@@ -361,6 +361,7 @@
         idle: function () { return phase === 'idle' || phase === 'demo'; }, // the visitor's demo round = the attract autopilot
         fail: function (why) {                                              // the player's own mistake
           if (phase !== 'play') return false;
+          if (R && R.vid) return false; // 2026-11-29 (propriétaire) : mode vidéo du compte admin → soldat invincible
           phase = 'failing'; sx('fail'); amb(false); say(why || l.fail, 'lost'); setBtn(l.bet, '', 'wait'); btn.disabled = true;
           sendFail(); return true;
         },
@@ -1548,7 +1549,7 @@
       var dmg = f.k === 'snp' ? 0.34 : f.k === 'boss' ? 0.15 : 0.2;
       danger = Math.min(1, danger + dmg); hurtT = 0; hitFx = 1; A.shake(0.18 + dmg * 0.4);
       A._xb = 1; A.burst(tx, ty, 6, ['#FDE68A', '#D6D3D1', '#78716C'], 90, 0.35, 2.4, 140); A._xb = 0;
-      if (danger >= 1 && !dead && A.fail(A.l.hit)) { dead = 1; A.shake(0.45); A.flash(0.4); }
+      if (danger >= 1 && !dead) { if (A.fail(A.l.hit)) { dead = 1; A.shake(0.45); A.flash(0.4); } else danger = 0.5; } // mode vidéo : il encaisse et continue
     }
     // ---- dessin des abris
     function drawCover(c, cv) {
@@ -1643,7 +1644,7 @@
             }
             if (f.jT < 9 && f.z < f.jT) { f.jT = 9; f.jump = 0.001; }
             if (f.jump) { f.jump += dt / 0.55; if (f.jump >= 1) f.jump = 0; }
-            if (f.z <= 0) { if (A.live()) { if (A.fail(A.l.fail)) { dead = 1; A.shake(0.4); } } else foes.splice(i, 1); }
+            if (f.z <= 0) { if (A.live() && A.fail(A.l.fail)) { dead = 1; A.shake(0.4); } else foes.splice(i, 1); } // mode vidéo : le soldat arrivé disparaît
             continue;
           }
           var cv = f.cv;

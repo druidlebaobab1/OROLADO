@@ -136,6 +136,7 @@ function casino_skill_public(string $g, array $st, float $now): array {
   $o = ['game' => $g, 'mode' => (string) $st['mode'], 'stake' => (float) $st['stake'], 'done' => !empty($st['done']) ? 1 : 0, 'win' => (float) ($st['win'] ?? 0),
     't0' => (float) $st['t0'], 'rate' => casino_skill_rate($g), 'ref' => substr(hash('sha256', (string) $st['ref']), 0, 10)];
   if (!empty($st['done'])) { $o['c'] = (float) $st['c']; $o['out'] = (float) ($st['out'] ?? 0); $o['why'] = (string) ($st['why'] ?? ''); }
+  if (!empty($st['v'])) $o['vid'] = 1; // mode vidéo (compte admin) : soldat invincible
   return $o;
 }
 /** Règle la partie si le moment secret est passé (ou si elle a dépassé 3 minutes). */
@@ -187,6 +188,7 @@ function casino_skill_act(array $db, array $user, string $g, string $act, string
       $deb = casino_debit($db, $uid, $mode, $stake, $ref);
       if (empty($deb['ok'])) return ['ok' => false, 'reason' => $deb['reason'] ?? 'unavailable'];
       $x = ['ref' => $ref, 'mode' => $mode, 'stake' => $stake, 't0' => $now, 'c' => $vidOn ? round($vid * 1.08, 2) : casino_crash_point(), 'done' => 0];
+      if ($vidOn) $x['v'] = 1; // 2026-11-29 (propriétaire) : en mode vidéo le soldat est INVINCIBLE (aucune mort dans le jeu)
       casino_with($file, static function (array &$st) use ($g, $x) { $st['g'][$g] = $x; return true; });
       return ['ok' => true, 'now' => $now, 'bal' => $mode === 'demo' ? ($deb['demo'] ?? null) : ($deb['real'] ?? null)] + casino_skill_public($g, $x, $now);
     });
@@ -194,6 +196,7 @@ function casino_skill_act(array $db, array $user, string $g, string $act, string
   if (!is_array($cur)) return ['ok' => false, 'reason' => 'noGame'];
   if (!empty($cur['done'])) return empty($cur['paid']) ? casino_finish($db, $uid, $g, $cur, $now) : (['ok' => true, 'now' => $now] + casino_skill_public($g, $cur, $now));
   if ($act === 'state') return ['ok' => true, 'now' => $now] + casino_skill_public($g, $cur, $now);
+  if ($act === 'fail' && !empty($cur['v'])) return ['ok' => true, 'now' => $now] + casino_skill_public($g, $cur, $now); // mode vidéo : pas de mort
   if ($act === 'cash' || $act === 'fail') {
     $r = casino_with($file, static function (array &$st) use ($g, $now, $act) {
       $x = $st['g'][$g] ?? null;
