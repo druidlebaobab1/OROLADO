@@ -29,8 +29,9 @@ ck('admin, Trench Defense, ?video=30 : la partie monte jusqu\'à ×30', !empty($
 $N = 0; $hi = 0; for ($i = 0; $i < 40; $i++) { casino_with(casino_user_file($usr['id']), static function (array &$s) { unset($s['g']['trenchdef']); return true; }); casino_skill_act($db, $usr, 'trenchdef', 'start', 'real', 0.10, ['video' => 30]); $N++; if (abs($c($usr, 'trenchdef') - 32.4) < 0.001) $hi++; }
 ck('joueur normal qui envoie ?video=30 : jamais', $hi === 0, "$hi sur $N");
 casino_with(casino_user_file($adm['id']), static function (array &$s) { unset($s['g']['trenchdef']); return true; });
-casino_skill_act($db, $adm, 'trenchdef', 'start', 'real', 2.0, ['video' => 30]);
-ck('admin mais mise de 2 $ (> 1 $) : jamais', abs($c($adm, 'trenchdef') - 32.4) > 0.001);
+$bal[$adm['id']] = 100000.0;
+casino_skill_act($db, $adm, 'trenchdef', 'start', 'real', 6000.0, ['video' => 30]);
+ck('admin mais mise de 6 000 $ (> 5 000 $) : jamais', abs($c($adm, 'trenchdef') - 32.4) > 0.001);
 casino_skill_act($db, $adm, 'commando', 'start', 'real', 0.10, ['video' => 30]);
 ck('admin sur un autre jeu (Commando) : jamais', abs($c($adm, 'commando') - 32.4) > 0.001);
 // bouton 🎬 du tableau admin (fichier data/video_mode.json), sans lien

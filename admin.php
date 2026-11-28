@@ -5704,11 +5704,11 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     ajax({action:'video_mode'}).then(show).catch(() => {});
     b.onclick = async () => {
       const cur = await ajax({action:'video_mode'}).catch(() => null);
-      const v = prompt('🎬 Mode vidéo — Trench Defense, ton compte admin seulement, mise de 1 $ au plus.\nJusqu’à quel multiplicateur la partie doit monter ? (2 à 100)\nTape 0 pour éteindre.' + (cur && cur.x ? '\n\nActuellement : ×' + cur.x : ''), cur && cur.x ? String(cur.x) : '30');
+      const v = prompt('🎬 Mode vidéo — Trench Defense, ton compte admin seulement, mise de 5 000 $ au plus.\nJusqu’à quel multiplicateur la partie doit monter ? (2 à 100)\nTape 0 pour éteindre.' + (cur && cur.x ? '\n\nActuellement : ×' + cur.x : ''), cur && cur.x ? String(cur.x) : '30');
       if (v === null) return;
       const j = await ajax({action:'video_mode', x: parseInt(v, 10) || 0}).catch(() => null);
       show(j);
-      alert(j && j.x ? 'Mode vidéo allumé : ×' + j.x + '.\nOuvre Trench Defense avec ton compte admin, mise 1 $ au plus, et encaisse à ×' + j.x + '.\nIl s’éteint tout seul dans 6 h.' : 'Mode vidéo éteint.');
+      alert(j && j.x ? 'Mode vidéo allumé : ×' + j.x + '.\nOuvre Trench Defense avec ton compte admin, mise 5 000 $ au plus, et encaisse à ×' + j.x + '.\nIl s’éteint tout seul dans 6 h.' : 'Mode vidéo éteint.');
     };
   })();
   $k('closeKeys').onclick = () => $k('keysModal').classList.remove('on');
