@@ -1295,10 +1295,14 @@
     try {
       ['#modeReal .mb-lbl', '#modeReal .mb-amt', '#modeDemo .mb-lbl', '#modeDemo .mb-amt'].forEach(function (sel) {
         var el = document.querySelector(sel);
+        // 2026-11-29 : texte et écran inchangés → taille déjà bonne, rien à remesurer (moins de « tic » pendant les trades)
+        var mk = el ? el.textContent + '|' + window.innerWidth + '|' + document.documentElement.classList.contains('fs-trade') + '|' + (document.documentElement.lang || '') : '';
+        if (el && el.__fitK === mk) return;
         // 2026-10-21 (propriétaire : « en quittant le plein écran, le montant du compte réel grandit puis rapetisse ») : barre
         // cachée (plein écran) → on ne touche à rien ; avant, la taille ajustée était effacée pendant le plein écran et le
         // montant réapparaissait en grand puis rapetissait.
         if (!el || !el.offsetWidth || !el.getClientRects().length || document.documentElement.classList.contains('fs-trade')) return;
+        el.__fitK = mk; // visible : ajusté une fois pour ce texte
         el.style.removeProperty('font-size');
         if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 1) return;
         var fs = parseFloat(getComputedStyle(el).fontSize) || 12;
@@ -1342,7 +1346,6 @@
     var trade = $('screenTrade');
     if (!trade) return;
     u = u || user();
-    setTimeout(function () { try { updatePayoutUi(); } catch (e) { /* ignore */ } }, 0); // 2026-11-28 : démo sans marge → gains affichés selon le mode
     var guest = !u || isGuest(u);
     if (u) {
       trade.classList.toggle('mode-demo', u.mode !== 'real');
@@ -3096,8 +3099,13 @@
   function fitGainText(el) {
     try {
       if (!el) return;
+      // 2026-11-29 (propriétaire : « tic-tic » du graphique) : même texte, même largeur d'écran → déjà ajusté, on ne remesure pas
+      // (avant : jusqu'à 30 recalculs de la page à chaque solde / mise, pendant que le graphique bouge).
+      var fk = el.textContent + '|' + window.innerWidth + '|' + document.documentElement.classList.contains('fs-trade');
+      if (el.__fitK === fk) return;
       el.style.removeProperty('font-size');
       if (!el.clientWidth) return;
+      el.__fitK = fk; // seulement quand la case est visible (sinon on réessaiera)
       var fs = parseFloat(window.getComputedStyle(el).fontSize) || 17;
       var guard = 0;
       while (el.scrollWidth > el.clientWidth + 1 && fs > 8 && guard < 30) {
