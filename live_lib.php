@@ -69,6 +69,29 @@ function live_clean_text(string $t): string {
   return $t;
 }
 
+/**
+ * 2026-11-28 (propriétaire : « vérifie si tu as retiré les messages qui répondent seuls… comment retirer, comment bien jouer ») :
+ * les anciens boutons de messages tout faits (« Mon retrait », « Comment jouer ? »…) ont été retirés en v3858, mais des
+ * téléphones gardant l'ancienne version les envoient encore. Le serveur refuse donc un message qui n'est QUE l'un de ces
+ * textes tout faits (12 langues, lus dans js/live.js et js/live-i18n/*.js) ; dès que le joueur écrit autre chose, ça passe.
+ */
+function live_norm_tpl(string $t): string {
+  return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($t, 'UTF-8'));
+}
+function live_is_template(string $text): bool {
+  static $set = null;
+  if ($set === null) {
+    $set = [];
+    foreach (array_merge([__DIR__ . '/js/live.js'], glob(__DIR__ . '/js/live-i18n/*.js') ?: []) as $f) {
+      $src = @file_get_contents($f);
+      if (!is_string($src) || !preg_match_all('/q[1-4]t\s*:\s*([\x27"])((?:\\\\.|(?!\1).)*)\1/u', $src, $m)) continue;
+      foreach ($m[2] as $q) { $k = live_norm_tpl(stripcslashes($q)); if ($k !== '') $set[$k] = true; }
+    }
+  }
+  $k = live_norm_tpl($text);
+  return $k !== '' && isset($set[$k]);
+}
+
 /** Photo envoyée en « data:image/jpeg;base64,… » → fichier ; '' si refusée. */
 function live_save_image(string $dataUrl, string $sub = 'img', int $max = LIVE_IMG_MAX): string {
   if (!preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=\s]+)$#', $dataUrl, $m)) return '';
