@@ -97,6 +97,7 @@ if ($action === 'send') {
   $imgData = (string) ($req['img'] ?? '');
   $audData = (string) ($req['aud'] ?? ''); // v2790 : note vocale (10 s max)
   if ($text === '' && $imgData === '' && $audData === '') live_out(['ok' => false, 'reason' => 'empty']);
+  if ($imgData === '' && $audData === '' && live_is_template($text)) live_out(['ok' => false, 'reason' => 'fail']); // ancien message tout fait (voir live_is_template)
   if (!live_burst_ok($uid)) live_out(['ok' => false, 'reason' => 'slow']); // v2905 : rafale de robot
   if (!live_quota_ok($uid, 'msg', LIVE_MSG_HOUR, 3600)) live_out(['ok' => false, 'reason' => 'tooMany']);
   $img = '';
