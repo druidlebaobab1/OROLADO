@@ -610,7 +610,7 @@
     var rows = (S.subs && S.subs.rows) || null;
     if (!rows) return h + '<div class="spin"></div>';
     if (!rows.length) return h + '<div class="card empty mt">' + esc(t('teamNone')) + '</div>';
-    h += '<div class="pl-list mt">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="ell b">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
+    h += '<div class="pl-list mt">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm hide-m">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="nm">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
       '<div class="cell hide-m"><small>' + esc(t('teamPlayers')) + '</small><span class="v num">' + int(r.players) + '</span></div><div class="cell"><small>' + esc(t('teamPaid')) + '</small><span class="v num">' + money(r.paid) + '</span></div>' +
       '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div>';
     return h;
@@ -664,6 +664,41 @@
   }
   function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
 
+  /* ---------- RÈGLE DU PROPRIÉTAIRE (2026-11-29, comme l'admin) : chaque chiffre, bouton et onglet prend la PLUS GRANDE taille
+     qui tient sur une ligne dans sa case, quel que soit le nombre de chiffres et le téléphone. Dans une même rangée (cases d'une
+     grille, onglets, barre du bas), tous ont la même taille. Jamais de débordement, jamais de texte coupé en « … » si ça peut tenir. */
+  function overW(e) {
+    var r = document.createRange(); r.selectNodeContents(e);
+    var cs = getComputedStyle(e), w = e.getBoundingClientRect().width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    return w > 0 && r.getBoundingClientRect().width > w + 0.5;
+  }
+  function fitGroup(els, minPx) {
+    els = Array.prototype.filter.call(els, function (e) { return e && e.offsetParent !== null; });
+    if (!els.length) return;
+    els.forEach(function (e) { e.style.fontSize = ''; });
+    var fs = Math.max.apply(null, els.map(function (e) { return parseFloat(getComputedStyle(e).fontSize) || 14; }));
+    var min = minPx || 10;
+    if (!els.some(overW)) return;
+    for (var i = 0; i < 60 && fs > min; i++) { fs = Math.max(min, fs - 0.5); els.forEach(function (e) { e.style.fontSize = fs + 'px'; }); if (!els.some(overW)) break; }
+  }
+  function fitAll() {
+    var root = document.getElementById('app'); if (!root) return;
+    root.querySelectorAll('.grid').forEach(function (g) { fitGroup(g.querySelectorAll(':scope > .kpi > b'), 11); });
+    root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
+    root.querySelectorAll('.pay-log b, .prod-t span, .code-tag, .onl-i, .chart-max').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.pid .b').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.seg').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 10); });
+    var bn = root.querySelector('.bnav'); if (bn) fitGroup(bn.querySelectorAll('span'), 9);
+    var sn = root.querySelector('.side-nav'); if (sn) fitGroup(sn.querySelectorAll('.nav-i > span'), 11);
+    root.querySelectorAll('.feat b, .why h3, .step h3, .deep-t b').forEach(function (e) { e.style.overflowWrap = 'anywhere'; });
+    root.querySelectorAll('.btn > span, .bn-bar .ell, .lb-acts .btn-gold span').forEach(function (e) { fitGroup([e], 10); });
+  }
+  var fitT = 0;
+  function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(function () { try { fitAll(); } catch (e) { /* jamais bloquant */ } }); }
+  window.addEventListener('resize', function () { clearTimeout(fitSoon._r); fitSoon._r = setTimeout(fitSoon, 120); });
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon); } catch (eF) { /* ignore */ }
+
   /* ---------- rendu ---------- */
   function render() {
     closeModal();
@@ -675,6 +710,7 @@
         v === 'faq' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('faqTitle')) + '</h1>' + faqList() + '</section>') :
         v === 'terms' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('termsTitle')) + '</h1>' + termsBody() + '</section>') : viewHome();
       if (v === 'join' && S.reg.step === 'code') tickResend();
+      fitSoon();
       return;
     }
     if (PRIVATE.indexOf(S.page) < 0) S.page = 'dash';
@@ -687,6 +723,7 @@
     if (S.page === 'links' && S.st && S.pro) afterLinks();
     if (S.page === 'banners' && S.pro) afterBanners();
     if (S.page === 'team' && S.pro && !S.subs) loadSubs();
+    fitSoon();
   }
 
   /* ---------- événements ---------- */
@@ -747,7 +784,7 @@
     else if (tg.hasAttribute('data-calc')) {
       S.calc[tg.getAttribute('data-calc')] = +tg.value; var c = calcOut();
       var set = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
-      set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y));
+      set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y)); fitSoon();
     }
     else if (tg.id === 'bnCode') { var bc = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); if (bc !== tg.value) tg.value = bc; S.bn.code = bc; ls('pt_bncode', bc); clearTimeout(bnT); bnT = setTimeout(bnRedraw, 250); }
     else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; }
