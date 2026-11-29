@@ -1314,6 +1314,8 @@ function orolado_user_deposit_total(array $db, string $uid, array $user = []): f
 function orolado_wd_need_deposit_msg(array $db, string $uid, array $user = []): string {
   if ($uid === '' || (function_exists('orolado_is_house_account') && orolado_is_house_account($uid, $user))) return '';
   if (orolado_user_deposit_total($db, $uid, $user) > 0.009) return '';
+  // 2026-11-29 : compte qui reçoit les gains d'un partenaire pro (site partenaires) → argent libre, retirable sans dépôt
+  if (function_exists('orolado_aff_received') && orolado_aff_received($uid) > 0.009) return '';
   $T = [
     'fr' => 'Pour retirer, fais d’abord un dépôt (n’importe quel montant). Ensuite, tes gains — bonus compris — pourront être retirés.',
     'en' => 'To withdraw, make a deposit first (any amount). After that, your winnings — bonuses included — can be withdrawn.',

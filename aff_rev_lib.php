@@ -140,6 +140,7 @@ function orolado_aff_rev_bet_totals(array $db, array $ids, int $cutTs): array {
   $credits = 0.0;
   $stakesAll = 0.0;
   $creditsAll = 0.0;
+  $tS = 0.0; $tC = 0.0;
   $seen = [];
   // 2026-11-11 : avec l'index de la requête, seulement les ordres de CE joueur (avant : toute la liste du site, à chaque ami).
   $dbO = $db;
@@ -170,6 +171,7 @@ function orolado_aff_rev_bet_totals(array $db, array $ids, int $cutTs): array {
     $payout = (float) ($o['payout'] ?? $o['payoutMult'] ?? 1.88);
     $cr = $voided ? $stake : ($won ? orolado_money($stake * $payout) : 0.0);
     $stakesAll += $stake; $creditsAll += $cr;
+    $tS += $stake; $tC += $cr; // 2026-11-29 : trading seul (statistiques du site partenaires)
     if ($ts > 0 && $ts > $cutTs) continue; // trop récent : pas encore compté (seulement « en attente »)
     $stakes += $stake; $credits += $cr;
   }
@@ -179,7 +181,9 @@ function orolado_aff_rev_bet_totals(array $db, array $ids, int $cutTs): array {
   [$ss, $sc, $ssA, $scA] = orolado_aff_rev_sports_margin($ids, $cutTs);
   $stakes += $cs + $ss; $credits += $cc + $sc;
   $stakesAll += $csA + $ssA; $creditsAll += $ccA + $scA;
-  return ['s' => $stakes, 'c' => $credits, 'sAll' => $stakesAll, 'cAll' => $creditsAll];
+  // 2026-11-29 : par produit (misé / gains rendus, tout compris) — AFFICHAGE seulement, ne change aucun calcul de gains
+  $byP = ['t' => [orolado_money($tS), orolado_money($tC)], 'c' => [orolado_money($csA), orolado_money($ccA)], 's' => [orolado_money($ssA), orolado_money($scA)]];
+  return ['s' => $stakes, 'c' => $credits, 'sAll' => $stakesAll, 'cAll' => $creditsAll, 'byP' => $byP];
 }
 
 /** Parties réelles (Casino, Live, Action) du journal du joueur, terminées depuis ≥ HOLD : [mises, gains rendus]. */
@@ -257,7 +261,7 @@ function orolado_aff_rev_friend(array $db, string $friendUid): array {
   $cf = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'rc_' . hash('sha256', 'aff-rc|' . $friendUid) . '.json';
   $c = json_decode((string) @file_get_contents($cf), true);
   $now = time();
-  if (is_array($c) && ($c['sig'] ?? '') === $sig['h'] && is_array($c['res'] ?? null)) {
+  if (is_array($c) && ($c['sig'] ?? '') === $sig['h'] && is_array($c['res'] ?? null) && (array_key_exists('byP', $c['res']) || empty($c['res']['staked']))) { // 2026-11-29 : ancien résultat sans « byP » (ami qui a joué) → recalculé une fois
     $calm = (int) ($c['at'] ?? 0) - $sig['last'] > orolado_aff_rev_hold_h() * 3600 + 120; // tout était déjà « compté »
     if ($calm || $now - (int) ($c['at'] ?? 0) < 600) return $c['res'];
   }
@@ -321,7 +325,7 @@ function orolado_aff_rev_friend_calc(array $db, string $friendUid): array {
   $marginAll = orolado_money($tot['sAll'] - $tot['cAll']);
   $ngrAll = orolado_money(min($marginAll, orolado_money($depAll - $wd)));
   return ['uid' => $friendUid, 'margin' => $margin, 'settledIn' => $settledIn, 'deposits' => $dep, 'withdrawals' => $wd, 'ngr' => $ngr,
-    'staked' => orolado_money($tot['sAll']), 'ngrAll' => $ngrAll, 'depAll' => orolado_money($depAll)];
+    'staked' => orolado_money($tot['sAll']), 'ngrAll' => $ngrAll, 'depAll' => orolado_money($depAll), 'byP' => $tot['byP'] ?? null];
 }
 
 /** Agrégat de TOUS les amis d'un affilié (report négatif inclus : la somme peut être négative). */
@@ -520,6 +524,13 @@ function orolado_aff_rev_run(array $db, string $inviterUid): array {
     if ($grpR['home'] !== '') $inviterUid = $grpR['home'];
   }
   if (!orolado_aff_rev_enabled() || $inviterUid === '') return orolado_aff_rev_wallet($db, $inviterUid);
+  // 2026-11-29 (propriétaire) : PARTENAIRE PRO (site partenaires) → JAMAIS versé tout seul sur son propre compte. Ses gains
+  // restent sur le site partenaires ; seul son retrait (ou son retrait automatique, s'il l'a allumé) les envoie sur le compte
+  // joueur qu'il a choisi (partners_lib.php). Si partners_lib n'est pas chargé ici (admin…), on ne paie rien du tout.
+  if (function_exists('orolado_aff_is_pro') && orolado_aff_is_pro($inviterUid, $db)) {
+    if (function_exists('orolado_pro_auto')) { try { orolado_pro_auto($db, $inviterUid); } catch (Throwable $eP) { error_log('OROLADO pro auto ' . $eP->getMessage()); } }
+    return orolado_aff_rev_wallet($db, $inviterUid);
+  }
   $iu = $db['users'][$inviterUid] ?? null;
   if (!is_array($iu) || !orolado_aff_allowed($iu + ['id' => $inviterUid])) return orolado_aff_rev_wallet($db, $inviterUid);
   // 2026-11-12 (revue) : UN SEUL versement à la fois par affilié (cron, page Invitation, rafraîchissement, bouton admin

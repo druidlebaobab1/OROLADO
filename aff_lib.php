@@ -27,7 +27,7 @@ function orolado_aff_is_tester(array $user): bool {
 }
 
 function orolado_aff_allowed(array $user): bool {
-  return orolado_aff_public() || orolado_aff_is_tester($user);
+  return orolado_aff_public() || orolado_aff_is_tester($user) || (function_exists('orolado_aff_is_pro') && orolado_aff_is_pro((string) ($user['id'] ?? '')));
 }
 
 function orolado_aff_dir(): string {
@@ -345,6 +345,27 @@ function orolado_aff_norm_code(string $code): string {
 }
 
 const OROLADO_AFF_MAX_CODES = 5; // codes promo personnalisés max par affilié (demande du propriétaire)
+const OROLADO_AFF_MAX_CODES_PRO = 25; // 2026-11-29 (propriétaire) : partenaire pro (site partenaires) → 25 codes au plus
+
+/*
+ * 2026-11-29 (propriétaire : « un compte partenaire À PART, comme 1win ») — PARTENAIRE PRO (inscrit sur le site partenaires).
+ * Fiche pro_… (dossier data/aff/) : payTo = compte joueur OROLADO qui REÇOIT ses gains (choisi par lui, modifiable), auto =
+ * retrait automatique toutes les 24 h, mgr = manager qui l'a invité. Ses gains ne sont JAMAIS versés tout seuls sur son propre
+ * compte (orolado_aff_rev_run s'arrête pour lui) : ils restent sur le site partenaires jusqu'à son retrait (partners_lib.php).
+ * Rien ici ne paie : lecture / écriture de la fiche seulement. (Nom « pro » : « partner » sert déjà aux comptes démo d'affiliés.)
+ */
+function orolado_aff_pro_name(string $uid): string { return 'pro_' . hash('sha256', 'aff-pro|' . $uid); }
+function orolado_aff_pro_get(string $uid): array { return $uid === '' ? [] : orolado_aff_read(orolado_aff_pro_name($uid)); }
+function orolado_aff_is_pro(string $uid, ?array $db = null): bool {
+  if ($uid === '') return false;
+  if (!empty(orolado_aff_pro_get($uid)['pro'])) return true;
+  if ($db !== null) foreach (orolado_aff_group_ids($uid, $db) as $id) if ($id !== $uid && !empty(orolado_aff_pro_get((string) $id)['pro'])) return true;
+  return false;
+}
+/** Compte joueur qui a REÇU des gains de partenaire pro : total reçu (argent libre, retirable sans dépôt ni mise). */
+function orolado_aff_rcv_name(string $uid): string { return 'rcv_' . hash('sha256', 'aff-rcv|' . $uid); }
+function orolado_aff_received(string $uid): float { return $uid === '' ? 0.0 : orolado_money(orolado_aff_read(orolado_aff_rcv_name($uid))['total'] ?? 0); }
+function orolado_aff_max_codes(string $uid, ?array $db = null): int { return orolado_aff_is_pro($uid, $db) ? OROLADO_AFF_MAX_CODES_PRO : OROLADO_AFF_MAX_CODES; }
 
 /**
  * Codes de l'affilié : son code par défaut + ses codes promo personnalisés. Avec $db (2026-11-21) : code par défaut de sa fiche
@@ -357,7 +378,7 @@ function orolado_aff_codes(string $uid, ?array $db = null): array {
     $own = orolado_aff_read(orolado_aff_owner_name($id));
     foreach ((array) ($own['codes'] ?? []) as $c) { $c = orolado_aff_norm_code((string) $c); if ($c !== '') $custom[$c] = true; }
   }
-  return ['default' => orolado_aff_code($home), 'custom' => array_keys($custom), 'max' => OROLADO_AFF_MAX_CODES];
+  return ['default' => orolado_aff_code($home), 'custom' => array_keys($custom), 'max' => orolado_aff_max_codes($home, $db)];
 }
 
 /** Code réservé : mots officiels, ou toute imitation du nom OROLADO (chiffres pris pour des lettres compris). */
@@ -385,7 +406,7 @@ function orolado_aff_code_create(array $db, string $uid, string $raw): array {
   if (($u['role'] ?? '') !== 'admin' && orolado_aff_code_reserved($code)) return ['ok' => false, 'reason' => 'reserved'];
   $cur = orolado_aff_codes($uid, $db);
   if (in_array($code, $cur['custom'], true)) return ['ok' => true, 'code' => $code]; // déjà à lui
-  if (count($cur['custom']) >= OROLADO_AFF_MAX_CODES) return ['ok' => false, 'reason' => 'max'];
+  if (count($cur['custom']) >= (int) $cur['max']) return ['ok' => false, 'reason' => 'max'];
   $taken = false;
   $mine = $grp['ids'] ?: [$uid];
   orolado_aff_with('code_' . $code, static function (&$st) use ($home, $mine, &$taken) {
@@ -394,10 +415,11 @@ function orolado_aff_code_create(array $db, string $uid, string $raw): array {
     else if (!in_array($owner, $mine, true)) { $taken = true; }
   });
   if ($taken) return ['ok' => false, 'reason' => 'taken'];
-  orolado_aff_with(orolado_aff_owner_name($home), static function (&$st) use ($code) {
+  $maxC = (int) $cur['max'];
+  orolado_aff_with(orolado_aff_owner_name($home), static function (&$st) use ($code, $maxC) {
     if (!isset($st['codes']) || !is_array($st['codes'])) $st['codes'] = [];
     if (!in_array($code, $st['codes'], true)) $st['codes'][] = $code;
-    $st['codes'] = array_slice($st['codes'], 0, OROLADO_AFF_MAX_CODES);
+    $st['codes'] = array_slice($st['codes'], 0, $maxC);
   });
   return ['ok' => true, 'code' => $code];
 }
@@ -628,7 +650,7 @@ function orolado_aff_pay_friend(array $db, string $uid, float $gift, string $ref
 }
 
 /** Part de celui qui invite : LIBRE (comme un gain), aucune ligne de dépôt → rien à miser. Une seule fois. */
-function orolado_aff_pay_inviter(array $db, string $uid, float $gift, string $ref): bool {
+function orolado_aff_pay_inviter(array $db, string $uid, float $gift, string $ref, string $note = 'Invitation ami'): bool {
   $user = $db['users'][$uid] ?? [];
   if (is_array($user) && orolado_aff_is_tester($user + ['id' => $uid])) {
     // Compte admin (mode test) : sur sa démo, jamais d'argent réel.
@@ -643,13 +665,13 @@ function orolado_aff_pay_inviter(array $db, string $uid, float $gift, string $re
   if ($payId === '') return false;
   $got = orolado_trade_credit_once($payId, $ref, $gift);
   if ($got === null) return false;
-  with_db_lock(static function ($box) use ($uid, $gift, $ref, $got) {
+  with_db_lock(static function ($box) use ($uid, $gift, $ref, $got, $note) {
     $locked =& $box->db;
     if (isset($locked['users'][$uid]) && is_array($locked['users'][$uid])) {
       $u =& $locked['users'][$uid];
       if (!isset($u['transactions']) || !is_array($u['transactions'])) $u['transactions'] = [];
       foreach ($u['transactions'] as $t) if (is_array($t) && ($t['id'] ?? '') === $ref) return ['ok' => true, 'skip_write' => true];
-      array_unshift($u['transactions'], ['id' => $ref, 'at' => date('c'), 'type' => 'bonus', 'amount' => $gift, 'note' => 'Invitation ami', 'mode' => 'real', 'status' => 'COMPLETED']);
+      array_unshift($u['transactions'], ['id' => $ref, 'at' => date('c'), 'type' => 'bonus', 'amount' => $gift, 'note' => $note, 'mode' => 'real', 'status' => 'COMPLETED']);
       $u['transactions'] = array_slice($u['transactions'], 0, 80);
       unset($u);
     }

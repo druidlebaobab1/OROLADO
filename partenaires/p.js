@@ -8,12 +8,12 @@
   var SITE = 'https://orolado.com';
   var LANGS = ['fr', 'en', 'es', 'pt', 'ar', 'tr', 'vi', 'id', 'ru', 'de', 'hi', 'zh'];
   var PUBLIC = ['home', 'login', 'join', 'forgot', 'faq', 'terms'];
-  var PRIVATE = ['dash', 'links', 'codes', 'promo', 'stats', 'players', 'pay', 'faq', 'contact', 'terms'];
+  var PRIVATE = ['dash', 'links', 'codes', 'banners', 'promo', 'stats', 'players', 'wd', 'team', 'rules', 'faq', 'contact', 'terms'];
   var I = window.PT_I18N || {};
   var app = document.getElementById('app');
   var S = {
     token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'month', sDays: 30, pf: 'all', pq: '', pShow: 60,
-    loading: false, err: '', at: 0, lc: '', welcome: false,
+    loading: false, err: '', at: 0, lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, bn: { code: '', fmt: 'sq' },
     reg: { step: 'form', email: '', name: '', until: 0 }, fg: { step: 'mail', email: '' }, calc: { p: 50, l: 20 }
   };
   var installEv = null;
@@ -76,7 +76,9 @@
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
       bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>', chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>', globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
       wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>', gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
-      tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', check: '<path d="M20 6 9 17l-5-5"/>', eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
+      tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+      texts: '<path d="M4 6h16M4 12h16M4 18h10"/>', team: '<circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/><path d="M12 10v3M12 13l-5 2.5M12 13l5 2.5"/>',
+      shield: '<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/>', check: '<path d="M20 6 9 17l-5-5"/>', eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
     };
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>';
   }
@@ -98,6 +100,13 @@
     if (S.loading) return; S.loading = true; S.err = '';
     if (force || !S.st) render();
     var tz = -new Date().getTimezoneOffset();
+    // compte partenaire pro (compte à part) : un compte NEUF devient pro tout seul ; un compte joueur est refusé (pas de mélange)
+    var pi = await api('proInfo', {}, 30000);
+    if (pi && pi.ok && !pi.pro && pi.can === '') { var mg = ls('pt_mgr') || ''; pi = await api('proSetup', { mgr: mg }, 30000); if (pi && pi.ok) ls('pt_mgr', null); }
+    if (!S.token) { S.loading = false; return; }
+    if (!pi || !('pro' in pi)) { S.loading = false; S.err = t('errLoad'); render(); return; }
+    S.pro = !!pi.pro; S.can = pi.can || ''; S.w = pi.wallet || null;
+    if (!S.pro) { S.loading = false; S.st = { enabled: true }; render(); return; }
     var res = await Promise.all([api('affStatus', { tz: tz }, 30000), api('affDaily', { tz: tz, days: 90 }, 30000)]);
     S.loading = false;
     if (!S.token) return;
@@ -109,7 +118,7 @@
   }
   function signedIn(tok, user) {
     S.token = tok; S.user = user || null; ls('pt_token', tok); ls('pt_user', JSON.stringify(S.user || {})); ls('pt_out', null);
-    S.st = null; S.dy = null; S.page = 'dash'; history.replaceState(null, '', '#dash'); window.scrollTo(0, 0); load(true);
+    S.st = null; S.dy = null; S.pro = null; S.w = null; S.subs = null; S.page = 'dash'; history.replaceState(null, '', '#dash'); window.scrollTo(0, 0); load(true);
   }
 
   /* ---------- langue / thème ---------- */
@@ -288,14 +297,14 @@
     if (j && j.ok && j.token) signedIn(j.token, j.user); else go('login');
   }
   function logout(expired) {
-    S.token = ''; S.user = null; S.st = null; S.dy = null; ls('pt_token', null); ls('pt_user', null); if (!expired) ls('pt_out', '1');
+    S.token = ''; S.user = null; S.st = null; S.dy = null; S.pro = null; S.w = null; S.subs = null; ls('pt_token', null); ls('pt_user', null); if (!expired) ls('pt_out', '1');
     S.page = 'login'; history.replaceState(null, '', '#login'); closeDrawer(); render();
     if (expired) setTimeout(function () { setMsg('lgMsg', t('sessionOut')); }, 30);
   }
 
   /* ---------- espace partenaire ---------- */
-  var NAV = [['dash', 'nDash'], ['links', 'nLinks'], ['codes', 'nCodes'], ['promo', 'nPromo'], ['stats', 'nStats'], ['players', 'nPlayers'], ['pay', 'nPay']];
-  var NAV2 = [['faq', 'nFaq'], ['contact', 'nContact'], ['terms', 'nTerms']];
+  var NAV = [['dash', 'nDash'], ['wd', 'nWd'], ['links', 'nLinks'], ['codes', 'nCodes'], ['banners', 'nBanners'], ['promo', 'nTexts'], ['stats', 'nStats'], ['players', 'nPlayers'], ['team', 'nTeam']];
+  var NAV2 = [['rules', 'nRules'], ['faq', 'nFaq'], ['contact', 'nContact'], ['terms', 'nTerms']];
   function go(p) { if (location.hash !== '#' + p) history.pushState(null, '', '#' + p); S.page = p; closeDrawer(); render(); window.scrollTo(0, 0); }
   function closeDrawer() { var s = document.querySelector('.side'), b = document.querySelector('.drawer-bg'); if (s) s.classList.remove('on'); if (b) b.classList.remove('on'); document.body.classList.remove('lock'); }
   function rev() { return (S.st && S.st.rev) || {}; }
@@ -312,12 +321,13 @@
   function uname() { return (S.user && (S.user.displayName || S.user.name || (S.user.email || '').split('@')[0])) || ''; }
   function shell(inner) {
     var name = uname(), email = (S.user && S.user.email) || '', pid = (S.user && S.user.publicId) || '';
-    var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; };
+    var ICO = { wd: 'pay', banners: 'promo', promo: 'texts', team: 'team', rules: 'terms', terms: 'shield' };
+    var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(ICO[n[0]] || n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; };
     var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
       (standalone() ? '' : '<button class="nav-i" data-act="install">' + svg('app') + '<span class="ell">' + esc(t('install')) + '</span></button>') +
       '<button class="nav-i" data-act="logout">' + svg('out') + '<span class="ell">' + esc(t('logout')) + '</span></button>';
     var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
-    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['pay', 'nPayS', 'pay']];
+    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
     return '<div class="shell">' +
       '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
       (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div class="ell"><b class="ell">' + esc(name) + '</b><small class="ell">' + esc(email) + '</small>' + (pid ? '<small class="ell">' + esc(t('idLbl')) + ' ' + esc(pid) + '</small>' : '') + '</div></div>' : '') +
@@ -325,7 +335,7 @@
       '<div class="drawer-bg" data-act="close"></div>' +
       '<header class="top"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
       '<div class="top-title ell">' + esc(t(title)) + '</div>' +
-      '<div class="top-kpi"><div class="kp1"><small>' + esc(t('revShare')) + '</small><b>' + esc(String((rev().pct || (S.st && S.st.pct) || 60))) + ' %</b></div><div><small>' + esc(t('balance')) + '</small><b class="g num">' + money(rev().paid != null ? rev().paid : (S.st ? S.st.earned : 0)) + '</b></div></div></header>' +
+      '<div class="top-kpi"><div class="kp1"><small>' + esc(t('revShare')) + '</small><b>' + esc(String(((S.w && S.w.pct) || 60))) + '\u00a0%</b></div><button class="tk-av" data-go="wd"><small>' + esc(t('avail')) + '</small><b class="g num">' + money(S.w ? S.w.available : 0) + '</b></button></div></header>' +
       '<main class="main" id="main">' + inner + '</main>' +
       '<nav class="bnav" aria-label="' + esc(t('nMenu')) + '">' + bn.map(function (n) { return '<button class="' + (S.page === n[0] ? 'on' : '') + '" ' + (n[0] === 'menu' ? 'data-act="menu"' : 'data-go="' + n[0] + '"') + '>' + svg(n[2]) + '<span>' + esc(t(n[1])) + '</span></button>'; }).join('') + '</nav>' +
       '</div>';
@@ -367,14 +377,21 @@
     if (S.welcome) h += '<div class="welcome card"><button class="x" data-act="hideWelcome" aria-label="' + esc(t('close')) + '">×</button><h2>' + esc(t('welcomeT', { name: name.split(' ')[0] })) + ' 🎉</h2><p class="sub">' + esc(t('welcomeS')) + '</p>' + linkBox(myLink(), true) + '</div>';
     h += '<div class="page-h"><div class="ph-t"><h1 class="ell">' + esc(name ? t('hello', { name: name.split(' ')[0] }) : t('nDash')) + '</h1><p>' + esc(t('dashSub')) + '</p></div>' +
       '<div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="income"><div class="inc-main"><small>' + esc(t('income')) + '</small><b class="num">' + money(s.income) + '</b><span>' + esc(t('incomeSub')) + '</span></div>' +
-      '<div class="inc-side"><small>' + esc(t('pending')) + '</small><b class="num">' + money(r.pending || 0) + '</b><span>' + esc(t('pendingSub')) + '</span></div></div>';
+    var w = S.w || { available: 0, earned: 0, pending: 0, min: 10 };
+    h += '<div class="income"><div class="inc-main"><small>' + esc(t('walletT')) + '</small><b class="num">' + money(w.available) + '</b><span>' + esc(t('earnedTot')) + ' ' + money(w.earned) + '</span></div>' +
+      '<div class="inc-side"><small>' + esc(t('pending')) + '</small><b class="num">' + money(w.pending || 0) + '</b><span>' + esc(t('pendingSub')) + '</span><button class="btn btn-dark btn-sm mt" data-go="wd">' + esc(t('walletGo')) + '</button></div></div>';
     var k = [
-      ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['avgIncome', money(s.ftd ? s.income / s.ftd : 0)],
-      ['depN', int(s.depN)], ['depSum', money(s.dep)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)]
+      ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['depSum', money(s.dep)],
+      ['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]
     ];
     h += '<div class="grid g4 mt">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
-    h += '<div class="grid g4 mt">' + [['staked', money(r.staked || 0)], ['active', int(r.active || st.played || 0)], ['online', int(st.online || 0)], ['act7', int(st.act7 || 0)]].map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    // joueurs en ligne + produits
+    var onl = ((st && st.list) || []).filter(function (p) { return p.on; });
+    var pr = S.dy && S.dy.products, ptot = pr ? (pr.t.staked + pr.c.staked + pr.s.staked) : 0;
+    h += '<div class="grid g2 mt"><div class="card"><h3><i class="dot on"></i> ' + esc(t('onlineT')) + ' <span class="badge on">' + int(st.online || onl.length) + '</span></h3>' +
+      (onl.length ? '<div class="onl">' + onl.slice(0, 10).map(function (p) { return '<span class="onl-i"><i class="dot on"></i>' + esc(p.id) + '</span>'; }).join('') + (onl.length > 10 ? '<span class="onl-i muted">' + esc(t('onlineMore', { n: onl.length - 10 })) + '</span>' : '') + '</div>' : '<p class="sub mt">' + esc(t('onlineNone')) + '</p>') +
+      '<p class="note">' + esc(t('act7')) + ' ' + int(st.act7 || 0) + '</p></div>' +
+      '<div class="card"><h3>' + esc(t('prodT')) + '</h3><p class="sub">' + esc(t('prodS')) + '</p>' + (pr ? [['t', 'pTrade', 'chart'], ['c', 'pCasino', 'gift'], ['s', 'pSport', 'globe']].map(function (x) { var v = pr[x[0]], pc = ptot > 0 ? v.staked / ptot * 100 : 0; return '<div class="prod"><div class="prod-t">' + svg(x[2]) + '<b>' + esc(t(x[1])) + '</b><span class="num">' + money(v.staked) + '</span></div><div class="bar-bg"><i style="width:' + pc.toFixed(1) + '%"></i></div><small>' + esc(t('prodPl', { n: int(v.players) })) + '</small></div>'; }).join('') : '<p class="note">—</p>') + '</div></div>';
     h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('yourLink')) + '</h3>' + linkBox(myLink()) +
       '<div class="code-inline"><small>' + esc(t('yourCode')) + '</small><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(defCode()) + '">' + svg('copy') + '<span>' + esc(t('copyCode')) + '</span></button></div></div>' +
       '<div class="card"><h3>' + esc(t('quickStart')) + '</h3><ol class="steps mt"><li>' + esc(t('qs1')) + '</li><li>' + esc(t('qs2')) + '</li><li>' + esc(t('qs3')) + '</li><li>' + esc(t('qs4')) + '</li></ol></div></div>';
@@ -415,9 +432,9 @@
     var c = (S.st && S.st.codes) || {}, def = defCode(), list = c.custom || [], max = c.max || 5;
     var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('codesTitle')) + '</h1><p>' + esc(t('codesSub')) + '</p></div></div>';
     h += '<div class="grid g2"><div class="card"><h3>' + esc(t('defCode')) + '</h3><div class="code-row"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc((SITE + '/r/' + def).replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(def) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>' +
-      '<h3 class="mt2">' + esc(t('newCode')) + '</h3><p class="sub">' + esc(t('codeRules', { max: max })) + '</p><form class="form-row mt" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit">' + esc(t('create')) + '</button></form><div class="msg" id="codeMsg" role="alert"></div>' +
+      '<h3 class="mt2">' + esc(t('newCode')) + '</h3><p class="sub">' + esc(t('codeRules', { max: max })) + '</p><p class="pill">' + esc(t('codesLimit', { n: max })) + '</p><form class="form-row mt" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit">' + esc(t('create')) + '</button></form><div class="msg" id="codeMsg" role="alert"></div>' +
       '<p class="note">' + esc(t('campS')) + '</p></div>' +
-      '<div class="card"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + list.length + ' / ' + max + '</span></h3>' +
+      '<div class="card"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + esc(t('codesUsed', { a: list.length, b: max })) + '</span></h3>' +
       (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p>') + '</div></div>';
     return h;
   }
@@ -436,8 +453,8 @@
   function pageProm() {
     var link = myLink(), bl = S.lang === 'fr' ? 'fr' : 'en'; // bannières en français ou en anglais
     var bans = [['banners/b1-' + bl + '.jpg', 'Casino 1200×630', ''], ['banners/b2-' + bl + '.jpg', 'Sport 1200×630', ''], ['banners/b3-' + bl + '.jpg', 'Trading 1200×630', ''], ['banners/b4-' + bl + '.jpg', 'Story 1080×1920', 'story'], ['/icons/og-card.png', 'Logo 1200×630', ''], ['/icons/og-logo-square.png', 'Logo 1200×1200', 'sq']];
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('promoTitle')) + '</h1><p>' + esc(t('promoSub')) + '</p></div></div>';
-    h += '<div class="card"><h3>' + esc(t('banners')) + '</h3><div class="grid g3 mt">' + bans.map(function (b) { return '<div class="ban ' + b[2] + '"><img src="' + esc(b[0]) + '" alt="" loading="lazy" decoding="async" onerror="this.closest(\'.ban\').hidden=true"><div><span class="ell">' + esc(b[1]) + '</span><a class="btn btn-ghost btn-sm" href="' + esc(b[0]) + '" download>' + svg('dl') + '<span>' + esc(t('dl')) + '</span></a></div></div>'; }).join('') + '</div></div>';
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('nTexts')) + '</h1><p>' + esc(t('textsSub')) + '</p></div></div>';
+    h += '<div class="card bn-go"><div><h3>' + esc(t('bnTitle')) + '</h3><p class="sub">' + esc(t('bnSub')) + '</p></div><button class="btn btn-gold" data-go="banners">' + svg('promo') + '<span>' + esc(t('bnTitle')) + '</span></button></div>';
     h += '<div class="card mt"><h3>' + esc(t('texts')) + '</h3><p class="sub">' + esc(t('textsSub')) + '</p><div class="grid g2 mt">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div>';
     h += '<div class="card mt"><h3>' + esc(t('rules')) + '</h3><ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul></div>';
     return h;
@@ -447,7 +464,7 @@
     var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('statsTitle')) + '</h1><p>' + esc(t('statsSub')) + '</p></div><div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
     if (!S.dy) return h + '<div class="err-box">' + esc(t('errLoad')) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>';
     var rows = S.dy.rows.slice(0, S.sDays), p = sumRows(S.sDays), a = S.dy.all;
-    var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'income'];
+    var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'nWd'];
     var cell = function (r) { return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [int(r.ftd), r.ftd], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(r.income), r.income]]; };
     var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 5 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
     h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + esc(t('date')) + '</th>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -463,7 +480,7 @@
   }
   function csv() {
     if (!S.dy) return;
-    var L = [[t('date'), t('clicks'), t('regs'), t('ftd'), t('depN'), t('depSum'), t('income')].join(';')];
+    var L = [[t('date'), t('clicks'), t('regs'), t('ftd'), t('depN'), t('depSum'), t('nWd')].join(';')];
     S.dy.rows.slice(0, S.sDays).forEach(function (r) { L.push([r.d, r.clicks, r.reg, r.ftd, r.depN, String(r.dep).replace('.', ','), String(r.income).replace('.', ',')].join(';')); });
     var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'orolado-partenaires-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -518,6 +535,124 @@
     return '<div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t('offTitle')) + '</h2><p class="sub mt">' + esc(t('offText')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + esc(t('cOpen')) + '</a></div>';
   }
 
+  /* ---------- compte partenaire pro : retraits, managers, règles, bannières ---------- */
+  function wdMsg(id, j) {
+    if (!j) return setMsg(id, t('netErr'));
+    var r = j.reason || '', a = money(j.available || 0);
+    setMsg(id, t('wdErr_' + r, { m: money((S.w && S.w.min) || 10), a: a }) !== 'wdErr_' + r ? t('wdErr_' + r, { m: money((S.w && S.w.min) || 10), a: a }) : t('errLoad'));
+  }
+  function pagePlayerAcc() {
+    var bl = S.can === 'blocked';
+    return '<div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t(bl ? 'blockedT' : 'plT')) + '</h2><p class="sub mt">' + esc(t(bl ? 'blockedS' : 'plS')) + '</p>' +
+      (bl ? '' : '<button class="btn btn-gold mt" data-act="toJoin">' + esc(t('plBtn')) + '</button>') + '<button class="btn btn-ghost mt" data-act="logout">' + esc(t('logout')) + '</button></div>';
+  }
+  function payCard() {
+    var w = S.w || {}, p = w.pay;
+    var h = '<div class="card"><h3>' + esc(t('payT')) + '</h3><p class="sub">' + esc(t('payS')) + '</p>';
+    if (p && !S.payForm) h += '<div class="pay-acc"><span class="av">' + svg('user') + '</span><div class="ell"><b class="ell">' + esc(p.email || '') + '</b><small class="ell">' + esc((p.name || '') + (p.pid ? ' ' + p.pid : '')) + '</small></div><button class="btn btn-ghost btn-sm" data-act="payForm">' + esc(t('payChange')) + '</button></div>';
+    else if (!S.payForm) h += '<p class="empty sm">' + esc(t('payNone')) + '</p><button class="btn btn-gold btn-block" data-act="payForm">' + esc(t('payAdd')) + '</button><p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p>';
+    else h += '<form id="payForm" class="mt" novalidate>' + field('pyMail', t('payEmail'), 'email', 'off', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('pyPass', t('payPass'), 'password', 'current-password') +
+      '<p class="hint">' + esc(t('payWhy')) + '</p><div class="msg" id="pyMsg" role="alert"></div><div class="row2"><button class="btn btn-gold" id="pyBtn" type="submit">' + esc(t('paySave')) + '</button><button class="btn btn-ghost" type="button" data-act="payCancel">' + esc(t('back')) + '</button></div>' +
+      '<p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p></form>';
+    return h + '<p class="note">' + esc(t('payNote')) + '</p></div>';
+  }
+  function pageWd() {
+    var w = S.w || { available: 0, min: 10, mgr: {} }, mn = money(w.min || 10);
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('wdTitle')) + '</h1><p>' + esc(t('wdSub')) + '</p></div></div>';
+    h += '<div class="grid g2"><div class="income one wd-card"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b><span>' + esc(t('availS')) + '</span>' +
+      (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div></div>' +
+      '<div class="card"><h3>' + esc(t('wdBtn')) + '</h3>' + (w.pay ? '<form id="wdForm" novalidate><label class="fld"><span>' + esc(t('amountLbl')) + '</span><span class="inp-w"><input class="inp num" id="wdAmt" type="number" inputmode="decimal" min="' + (w.min || 10) + '" step="0.01" placeholder="' + esc(String(w.min || 10)) + '"><button type="button" class="eye all" data-act="wdAll">' + esc(t('allBtn')) + '</button></span></label>' +
+        '<div class="msg" id="wdMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="wdBtn" type="submit"' + (w.available + 0.001 < (w.min || 10) ? ' disabled' : '') + '>' + esc(t('wdBtn')) + '</button><p class="hint">' + esc(t('toLbl')) + ' ' + esc(w.pay.email || '') + '</p></form>'
+        : '<p class="sub">' + esc(t('wdErr_nopay')) + '</p>') + '</div></div>';
+    h += '<div class="grid g2 mt">' + payCard() +
+      '<div class="card"><div class="sw-row"><div><h3>' + esc(t('autoT')) + '</h3><p class="sub">' + esc(t('autoS', { m: mn })) + '</p></div><button class="sw' + (w.auto ? ' on' : '') + '" role="switch" aria-checked="' + (w.auto ? 'true' : 'false') + '" data-act="auto" aria-label="' + esc(t('autoT')) + '"' + (w.pay ? '' : ' disabled') + '><i></i></button></div>' +
+      '<p class="note">' + esc(w.pay ? t(w.auto ? 'autoOn' : 'autoOff') : t('autoNeedPay')) + '</p><div class="msg" id="auMsg"></div>' +
+      '<h3 class="mt2">' + esc(t('nextT')) + '</h3><p class="sub">' + esc(t('nextS')) + '</p></div></div>';
+    h += '<div class="grid g4 mt">' + [['earnedTot', money(w.earned || 0)], ['wdTot', money(w.withdrawn || 0)], ['pending', money(w.pending || 0)], ['carry', money(w.carry || 0)]].map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    var hist = w.wd || [];
+    h += '<div class="card mt"><h3>' + esc(t('histT')) + '</h3><div class="pay-log mt">' + (hist.length ? hist.map(function (x) { return '<div><span>' + esc(dstr(x.at, true)) + (x.auto ? ' <span class="badge">' + esc(t('histAuto')) + '</span>' : '') + '<small class="ell">' + esc(t('toLbl')) + ' ' + esc(x.to || '') + '</small></span><b class="num">' + money(x.a) + '</b></div>'; }).join('') : '<p class="empty">' + esc(t('histNone')) + '</p>') + '</div></div>';
+    return h;
+  }
+  async function doPayTo() {
+    var m = val('pyMail').toLowerCase(), p = document.getElementById('pyPass').value;
+    if (!MAIL.test(m)) return setMsg('pyMsg', t('payErr_email'));
+    busy('pyBtn', true, t('loading'));
+    var j = await api('proPayTo', { email: m, password: p }, 25000);
+    busy('pyBtn', false, t('paySave'));
+    if (!j) return setMsg('pyMsg', t('netErr'));
+    if (!j.ok) return setMsg('pyMsg', t('payErr_' + (j.reason || 'bad')) !== 'payErr_' + (j.reason || 'bad') ? t('payErr_' + (j.reason || 'bad')) : t('errLoad'));
+    if (j.wallet) S.w = j.wallet; S.payForm = false; render(); toast('✓ ' + t('payOk'));
+  }
+  async function doWithdraw() {
+    var a = parseFloat(String(val('wdAmt')).replace(',', '.')) || 0, w = S.w || {};
+    if (a < (w.min || 10)) return setMsg('wdMsg', t('wdErr_min', { m: money(w.min || 10) }));
+    if (a > (w.available || 0) + 0.001) return setMsg('wdMsg', t('wdErr_max', { a: money(w.available || 0) }));
+    busy('wdBtn', true, t('wdGo'));
+    var j = await api('proWithdraw', { amount: a }, 30000);
+    busy('wdBtn', false, t('wdBtn'));
+    if (j && j.wallet) S.w = j.wallet;
+    if (!j || !j.ok) { render(); return wdMsg('wdMsg', j); }
+    render(); setMsg('wdMsg', '✓ ' + t('wdOk', { a: money(j.amount), to: (j.to && j.to.email) || '' }), true); toast('✓ ' + money(j.amount));
+  }
+  async function doAuto() {
+    var on = !(S.w && S.w.auto);
+    var j = await api('proAuto', { on: on ? 1 : 0 }, 25000);
+    if (j && j.wallet) S.w = j.wallet;
+    render(); if (!j || !j.ok) setMsg('auMsg', t('errLoad'));
+  }
+  async function loadSubs() { var j = await api('proSubs', {}, 30000); S.subs = j && j.ok ? j : { rows: [], wallet: {} }; if (S.page === 'team') render(); }
+  function siteUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+  function pageTeam() {
+    var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = (m.pct || 5) + ' %', link = siteUrl() + '?m=' + defCode();
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('teamTitle')) + '</h1><p>' + esc(t('teamSub', { p: pc })) + '</p></div></div>';
+    h += '<div class="card"><h3>' + esc(t('teamLink')) + '</h3><p class="sub">' + esc(t('teamLinkS')) + '</p>' + linkBox(link, true) + '<p class="note">' + esc(t('teamEx')) + '</p></div>';
+    h += '<div class="grid g3 mt">' + [['teamN', int(m.subs || 0)], ['teamEarn', money(m.earned || 0)], ['teamAvail', money(m.available || 0)]].map(function (x, i) { return '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    var rows = (S.subs && S.subs.rows) || null;
+    if (!rows) return h + '<div class="spin"></div>';
+    if (!rows.length) return h + '<div class="card empty mt">' + esc(t('teamNone')) + '</div>';
+    h += '<div class="pl-list mt">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="ell b">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
+      '<div class="cell hide-m"><small>' + esc(t('teamPlayers')) + '</small><span class="v num">' + int(r.players) + '</span></div><div class="cell"><small>' + esc(t('teamPaid')) + '</small><span class="v num">' + money(r.paid) + '</span></div>' +
+      '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div>';
+    return h;
+  }
+  function pageRules() {
+    var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: (((S.w && S.w.mgr && S.w.mgr.pct) || 5)) + ' %' };
+    return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('rulesTitle')) + '</h1><p>' + esc(t('rulesSub')) + '</p></div></div><div class="rules-l">' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return '<div class="card rule"><span class="rn">' + i + '</span><div><h3>' + esc(t('r' + i + 't')) + '</h3><p class="sub">' + esc(t('r' + i, o)) + '</p></div></div>'; }).join('') + '</div>';
+  }
+  var bnT = 0;
+  function bnCode() { return (S.bn.code || ls('pt_bncode') || defCode() || 'OROLADO').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); }
+  function bnTexts(it) {
+    return { title: it.name || t(it.t === 'trade' ? 'bnTrade' : 'bnSport'), sub: t(it.t === 'trade' ? 'bnTradeS' : it.t === 'sport' ? 'bnSportS' : 'bnPlay'), code: t('bnCode'), cta: t('bnCta'), age: '18+' };
+  }
+  function pageBanners() {
+    var B = window.PTBanners; if (!B) return '<div class="spin"></div>';
+    var f = S.bn.fmt, fs = [['sq', 'bnFmtSq', '1080×1080'], ['fb', 'bnFmtFb', '1200×628'], ['st', 'bnFmtSt', '1080×1920']];
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('bnTitle')) + ' <span class="badge">' + esc(t('bnCount', { n: B.list.length * 3 })) + '</span></h1><p>' + esc(t('bnSub')) + '</p></div></div>';
+    h += '<div class="card bn-ctl"><label class="fld"><span>' + esc(t('bnCodeLbl')) + '</span><input class="inp bn-in" id="bnCode" maxlength="16" value="' + esc(bnCode()) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+      '<div class="seg">' + fs.map(function (x) { return '<button data-bnf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div><p class="hint">' + esc(t('bnTip')) + '</p></div>';
+    h += '<div class="bn-grid ' + f + ' mt">' + B.list.map(function (it, i) { return '<div class="bn-item"><canvas data-bn="' + i + '"></canvas><div class="bn-bar"><span class="ell">' + esc(bnTexts(it).title) + '</span><button class="btn btn-gold btn-sm" data-bndl="' + i + '">' + svg('dl') + '<span>' + esc(t('bnDl')) + '</span></button></div></div>'; }).join('') + '</div>';
+    return h;
+  }
+  function afterBanners() {
+    var B = window.PTBanners; if (!B) return;
+    var f = S.bn.fmt, code = bnCode(), sc = f === 'fb' ? 0.3 : f === 'st' ? 0.2 : 0.3, list = document.querySelectorAll('[data-bn]'), i = 0;
+    (function next() { if (i >= list.length || S.page !== 'banners' || S.bn.fmt !== f) return; var cv = list[i++]; B.draw(cv, B.list[+cv.getAttribute('data-bn')], f, code, bnTexts(B.list[+cv.getAttribute('data-bn')]), sc).then(function () { setTimeout(next, 0); }); })();
+  }
+  function bnRedraw() { var B = window.PTBanners; if (!B) return; var f = S.bn.fmt, code = bnCode(), sc = f === 'fb' ? 0.3 : f === 'st' ? 0.2 : 0.3; document.querySelectorAll('[data-bn]').forEach(function (cv) { var it = B.list[+cv.getAttribute('data-bn')]; B.draw(cv, it, f, code, bnTexts(it), sc); }); }
+  async function bnDownload(i, btn) {
+    var B = window.PTBanners, it = B.list[i], f = S.bn.fmt, code = bnCode(), cv = document.createElement('canvas');
+    if (btn) { btn.disabled = true; }
+    await B.draw(cv, it, f, code, bnTexts(it), 1);
+    var name = 'orolado-' + it.k + '-' + f + '-' + code + '.jpg';
+    cv.toBlob(async function (blob) {
+      if (btn) btn.disabled = false;
+      if (!blob) return;
+      try { var file = new File([blob], name, { type: 'image/jpeg' }); if (isIos() && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (eS) { /* téléchargement normal */ }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, 'image/jpeg', 0.92);
+  }
+
   /* ---------- appli (installation) ---------- */
   function installModal() {
     closeModal();
@@ -546,14 +681,19 @@
     var inner;
     if (!S.st) inner = S.err ? '<div class="err-box">' + esc(S.err) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>' : '<div class="spin" role="progressbar" aria-label="' + esc(t('loading')) + '"></div>';
     else if (S.st.enabled === false) inner = pageOff();
-    else inner = ({ dash: pageDash, links: pageLinks, codes: pageCodes, promo: pageProm, stats: pageStats, players: pagePlayers, pay: pagePay, faq: pageFaq, contact: pageContact, terms: pageTerms }[S.page] || pageDash)();
+    else if (S.pro === false) inner = pagePlayerAcc();
+    else inner = ({ dash: pageDash, wd: pageWd, team: pageTeam, rules: pageRules, banners: pageBanners, links: pageLinks, codes: pageCodes, promo: pageProm, stats: pageStats, players: pagePlayers, faq: pageFaq, contact: pageContact, terms: pageTerms }[S.page] || pageDash)();
     app.innerHTML = shell(inner);
-    if (S.page === 'links' && S.st) afterLinks();
+    if (S.page === 'links' && S.st && S.pro) afterLinks();
+    if (S.page === 'banners' && S.pro) afterBanners();
+    if (S.page === 'team' && S.pro && !S.subs) loadSubs();
   }
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-pf],[data-del],[data-eye]'); if (!el) return;
+    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl]'); if (!el) return;
+    if (el.hasAttribute('data-bnf')) { S.bn.fmt = el.getAttribute('data-bnf'); render(); return; }
+    if (el.hasAttribute('data-bndl')) { bnDownload(+el.getAttribute('data-bndl'), el); return; }
     if (el.tagName === 'SELECT') return;
     if (el.hasAttribute('data-go')) { e.preventDefault(); go(el.getAttribute('data-go')); return; }
     if (el.hasAttribute('data-eye')) { var pi = document.getElementById(el.getAttribute('data-eye')); if (pi) { pi.type = pi.type === 'password' ? 'text' : 'password'; el.classList.toggle('on'); } return; }
@@ -576,6 +716,11 @@
     else if (a === 'regBack') { S.reg.step = 'form'; render(); }
     else if (a === 'fgBack') { S.fg.step = 'mail'; render(); }
     else if (a === 'install') { closeDrawer(); installModal(); }
+    else if (a === 'toJoin') { logout(); S.page = 'join'; history.replaceState(null, '', '#join'); render(); }
+    else if (a === 'payForm') { S.payForm = true; render(); var pm = document.getElementById('pyMail'); if (pm) pm.focus(); }
+    else if (a === 'payCancel') { S.payForm = false; render(); }
+    else if (a === 'wdAll') { var wa = document.getElementById('wdAmt'); if (wa && S.w) wa.value = (Math.floor((S.w.available || 0) * 100) / 100).toFixed(2); }
+    else if (a === 'auto') doAuto();
     else if (a === 'mclose') closeModal();
     else if (a === 'doInstall') { if (installEv) { installEv.prompt(); installEv.userChoice.finally(function () { installEv = null; closeModal(); }); } }
     else if (a === 'qrdl') { var im = document.querySelector('#qrBox canvas') || document.querySelector('#qrBox img'); if (!im) return; var href = im.tagName === 'CANVAS' ? im.toDataURL('image/png') : im.src; var dl = document.createElement('a'); dl.href = href; dl.download = 'orolado-qr-' + (S.lc || defCode()) + '.png'; document.body.appendChild(dl); dl.click(); dl.remove(); }
@@ -591,6 +736,8 @@
     else if (id === 'regCodeForm') doRegVerify();
     else if (id === 'fgForm') doForgot();
     else if (id === 'fgCodeForm') doForgotSet();
+    else if (id === 'payForm') doPayTo();
+    else if (id === 'wdForm') doWithdraw();
     else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } codeAction('affCodeNew', v); }
   });
   var qT = 0;
@@ -602,21 +749,25 @@
       var set = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
       set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y));
     }
+    else if (tg.id === 'bnCode') { var bc = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); if (bc !== tg.value) tg.value = bc; S.bn.code = bc; ls('pt_bncode', bc); clearTimeout(bnT); bnT = setTimeout(bnRedraw, 250); }
     else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; }
     else if (tg.classList.contains('otp')) { tg.value = tg.value.replace(/\D/g, '').slice(0, 6); if (tg.value.length === 6 && tg.id === 'rgCode') doRegVerify(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
   window.addEventListener('popstate', function () { var p = location.hash.slice(1) || (S.token ? 'dash' : 'home'); if (p !== S.page) { S.page = p; render(); window.scrollTo(0, 0); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token && S.at && Date.now() - S.at > 5 * 60000) load(false); });
+  setInterval(function () { if (!document.hidden && S.token && S.pro && (S.page === 'dash' || S.page === 'wd') && !S.payForm && Date.now() - S.at > 90000 && !(document.activeElement && document.activeElement.matches('input'))) load(false); }, 30000); // joueurs en ligne, gains
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEv = e; });
   window.addEventListener('appinstalled', function () { installEv = null; toast('✓ ' + t('installOk')); });
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw-p.js', { scope: './' }).catch(function () { /* ignore */ }); });
 
   /* ---------- démarrage ---------- */
   pickLang();
-  S.token = ls('pt_token') || (ls('pt_out') ? '' : ls('oro_token')) || ''; // même site : déjà connecté sur OROLADO → déjà connecté ici (sauf après « Se déconnecter »)
+  S.token = ls('pt_token') || ''; // compte partenaire À PART : jamais la session du site joueurs
+  try { var mq = /[?&]m=([A-Za-z0-9]{3,16})\b/.exec(location.search); if (mq) ls('pt_mgr', mq[1].toUpperCase()); } catch (eM) { /* ignore */ }
   try { S.user = JSON.parse(ls('pt_user') || 'null'); } catch (e) { S.user = null; }
-  var h0 = location.hash.slice(1); S.page = h0 || (S.token ? 'dash' : 'home');
+  var h0 = location.hash.slice(1); if (h0 === 'pay') h0 = 'wd'; S.page = h0 || (S.token ? 'dash' : 'home');
+  if (ls('pt_mgr') && !S.token && !h0) S.page = 'join';
   if (/[?&](inscription|join)=1\b/.test(location.search) && !S.token) S.page = 'join';
   render();
   if (S.token) load(true);
