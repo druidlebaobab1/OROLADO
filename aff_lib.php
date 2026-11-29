@@ -1045,9 +1045,14 @@ function orolado_aff_click(string $code, string $device): bool {
     if ($fh) { fclose($fh); $fresh = true; }
   }
   if (!$fresh) return false;
-  orolado_aff_with(orolado_aff_owner_name($inviter), static function (&$own) {
+  orolado_aff_with(orolado_aff_owner_name($inviter), static function (&$own) use ($day) {
     unset($own['clickSeen'], $own['clickDay']); // ancienne liste (avant 2026-11-11)
     $own['clicks'] = (int) ($own['clicks'] ?? 0) + 1;
+    // 2026-11-29 (site partenaires) : clics par jour aussi (tableau « Statistiques »), 400 jours gardés
+    $cd = is_array($own['clkDay'] ?? null) ? $own['clkDay'] : [];
+    $cd[$day] = (int) ($cd[$day] ?? 0) + 1;
+    if (count($cd) > 400) { ksort($cd); $cd = array_slice($cd, -400, null, true); }
+    $own['clkDay'] = $cd;
   });
   return true;
 }
