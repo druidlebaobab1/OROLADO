@@ -27,6 +27,7 @@ require_once __DIR__ . '/account_lib.php';
 if (is_file(__DIR__ . '/defi_lib.php')) require_once __DIR__ . '/defi_lib.php';
 if (is_file(__DIR__ . '/aff_lib.php')) require_once __DIR__ . '/aff_lib.php';
 if (is_file(__DIR__ . '/aff_rev_lib.php')) require_once __DIR__ . '/aff_rev_lib.php';
+if (is_file(__DIR__ . '/partners_lib.php')) require_once __DIR__ . '/partners_lib.php'; // 2026-11-29 : site partenaires
 if (is_file(__DIR__ . '/top_lib.php')) require_once __DIR__ . '/top_lib.php';
 if (is_file(__DIR__ . '/bonus_lib.php')) require_once __DIR__ . '/bonus_lib.php';
 if (is_file(__DIR__ . '/gifts_lib.php')) require_once __DIR__ . '/gifts_lib.php';
@@ -315,6 +316,7 @@ $OROLADO_RATE_RULES = [
   'googleLogin'       => [['i', 3000, 3600]],
   'defiStatus'        => [['t', 120, 60]],
   'affStatus'         => [['t', 60, 60]],
+  'affDaily'          => [['t', 30, 60]],
   'affClick'          => [['i', 30, 3600]],
   'affCodeNew'        => [['t', 20, 3600]],
   'affCodeDel'        => [['t', 20, 3600]],
@@ -455,6 +457,18 @@ if ($action === 'affStatus') {
     error_log('OROLADO aff ' . $eAff->getMessage());
     $res = ['ok' => false, 'reason' => 'Indisponible'];
   }
+  echo json_encode(['server' => true] + $res);
+  exit;
+}
+
+// 2026-11-29 — site partenaires (partenaires/) : statistiques jour par jour (lecture seule, partners_lib.php).
+if ($action === 'affDaily') {
+  $me = session_user($db, $token);
+  if (!$me || empty($me['id'])) { echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Session invalide']); exit; }
+  $res = ['ok' => false, 'reason' => 'Indisponible'];
+  try {
+    if (function_exists('orolado_partner_daily')) $res = orolado_partner_daily($db, $me, (int) ($req['tz'] ?? 0), (int) ($req['days'] ?? 30));
+  } catch (Throwable $eDy) { error_log('OROLADO affDaily ' . $eDy->getMessage()); $res = ['ok' => false, 'reason' => 'Indisponible']; }
   echo json_encode(['server' => true] + $res);
   exit;
 }
