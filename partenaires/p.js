@@ -141,7 +141,7 @@
   }
   function theme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
   function themeBtn() { return '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button>'; }
-  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0B0A08' : '#F4F2EC'; render(); }
+  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme2', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0A1020' : '#FFFFFF'; render(); }
 
   /* ---------- partie publique ---------- */
   function feats() { return [['heroA', 'heroAs', 'gift'], ['heroB', 'heroBs', 'user'], ['heroC', 'heroCs', 'bolt'], ['heroD', 'heroDs', 'chart']].map(function (f) { return '<div class="feat">' + svg(f[2]) + '<div><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div></div>'; }).join(''); }
