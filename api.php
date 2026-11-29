@@ -317,6 +317,12 @@ $OROLADO_RATE_RULES = [
   'defiStatus'        => [['t', 120, 60]],
   'affStatus'         => [['t', 60, 60]],
   'affDaily'          => [['t', 30, 60]],
+  'proSetup'          => [['t', 10, 3600]],
+  'proInfo'           => [['t', 60, 60]],
+  'proPayTo'          => [['t', 10, 3600]],
+  'proWithdraw'       => [['t', 20, 3600]],
+  'proAuto'           => [['t', 20, 3600]],
+  'proSubs'           => [['t', 30, 60]],
   'affClick'          => [['i', 30, 3600]],
   'affCodeNew'        => [['t', 20, 3600]],
   'affCodeDel'        => [['t', 20, 3600]],
@@ -472,6 +478,31 @@ if ($action === 'affDaily') {
     if (!empty($res['ok'])) $res['me'] = ['displayName' => (string) ($me['displayName'] ?? ''), 'email' => (string) ($me['email'] ?? ''), 'publicId' => (string) ($me['publicId'] ?? '')];
   } catch (Throwable $eDy) { error_log('OROLADO affDaily ' . $eDy->getMessage()); $res = ['ok' => false, 'reason' => 'Indisponible']; }
   echo json_encode(['server' => true] + $res);
+  exit;
+}
+
+// 2026-11-29 — PARTENAIRE PRO (site partenaires, partners_lib.php) : compte à part, retraits vers un compte joueur choisi.
+if (in_array($action, ['proSetup', 'proInfo', 'proPayTo', 'proWithdraw', 'proAuto', 'proSubs'], true)) {
+  $me = session_user($db, $token);
+  if (!$me || empty($me['id'])) { echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Session invalide']); exit; }
+  $out = $action === 'proInfo' ? ['ok' => true] : ['ok' => false, 'reason' => 'Indisponible'];
+  try {
+    if (!function_exists('orolado_pro_setup')) throw new RuntimeException('partners_lib');
+    if ($action === 'proSetup') $out = orolado_pro_setup($db, $me, substr((string) ($req['mgr'] ?? ''), 0, 24));
+    elseif ($action === 'proPayTo') $out = orolado_pro_set_payto($db, $me, substr((string) ($req['email'] ?? ''), 0, 120), (string) ($req['password'] ?? ''));
+    elseif ($action === 'proAuto') $out = orolado_pro_set_auto($db, $me, !empty($req['on']));
+    elseif ($action === 'proWithdraw') $out = orolado_pro_withdraw($db, (string) $me['id'], (float) ($req['amount'] ?? 0), false);
+    elseif ($action === 'proSubs') $out = orolado_aff_is_pro((string) $me['id'], $db) ? ['ok' => true] + orolado_pro_subs_view($db, (string) $me['id']) : ['ok' => false, 'reason' => 'notpro'];
+    if ($action !== 'proSubs') {
+      // état complet renvoyé après chaque action (le site partenaires se met à jour d'un coup)
+      $isPro = orolado_aff_is_pro((string) $me['id'], $db);
+      $out['pro'] = $isPro;
+      $out['can'] = $isPro ? '' : orolado_pro_can_setup($db, $me);
+      if ($isPro) $out['wallet'] = orolado_pro_wallet($db, (string) $me['id']);
+      if ($action === 'proInfo') $out['ok'] = true;
+    }
+  } catch (Throwable $ePro) { error_log('OROLADO pro ' . $ePro->getMessage()); $out = ['ok' => false, 'reason' => 'Indisponible']; }
+  echo json_encode(['server' => true] + $out, JSON_UNESCAPED_UNICODE);
   exit;
 }
 
@@ -2350,6 +2381,7 @@ if ($action === 'withdraw') {
     $affOwn = function_exists('orolado_aff_own_all') ? orolado_aff_own_all((string) ($me['id'] ?? ''), $db) : orolado_aff_read(orolado_aff_owner_name((string) ($me['id'] ?? ''))); // 2026-11-21 : toutes ses fiches
     $affEarned = (float) ($affOwn['earned'] ?? 0);
   }
+  if (function_exists('orolado_aff_received')) $affEarned += orolado_aff_received((string) ($me['id'] ?? '')); // 2026-11-29 : gains de partenaire pro reçus (argent libre)
   $suspect = (($me['realTrades'] ?? 0) === 0) && $amount > $affEarned + 0.01;
   // v2359 : gagne trop souvent grâce au prix du clic (robot ?) → retrait signalé dans l'admin.
   if (function_exists('orolado_click_robot_reason') && orolado_click_robot_reason($me) !== '') $suspect = true; // 2026-10-20 : + mesure pondérée

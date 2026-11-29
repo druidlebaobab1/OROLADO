@@ -21,6 +21,7 @@ putenv('OROLADO_AFF_REV_HOLD_H=24');
 $credits = [];
 $GLOBALS['OROLADO_FAKE_HTTP'] = function (string $url, ?string $body, string $method) use (&$credits) {
   if (str_contains($url, '/rpc/resolve_trade')) {
+    if (!empty($GLOBALS['OROLADO_FAKE_HTTP_DOWN'])) return null;
     $b = json_decode((string) $body, true) ?: [];
     $k = $b['p_user'] . '|' . $b['p_order'];
     if (!isset($credits[$k])) $credits[$k] = (float) $b['p_amount'];
@@ -112,6 +113,7 @@ check('30 lignes, la plus récente d\'abord', count($r['rows']) === 30 && $r['ro
 $sumInc = 0.0; foreach ($r['rows'] as $row) $sumInc += $row['income'];
 check('gains : tout le temps = somme des versements (versés aujourd\'hui)', abs($all['income'] - $sumInc) < 0.01 && $all['income'] > 0, json_encode([$all['income'], $sumInc]));
 check('gains = 60 % de 35 $ perdus = 21 $', abs($all['income'] - 21) < 0.01, (string) $all['income']);
+check('par produit : trading 35 $ misés par 2 joueurs', abs(($r['products']['t']['staked'] ?? 0) - 35) < 0.01 && ($r['products']['t']['players'] ?? 0) === 2, json_encode($r['products']));
 $p = $r['period'];
 check('période 30 j = somme des lignes', $p['reg'] === 3 && $p['ftd'] === 2 && $p['depN'] === 3, json_encode($p));
 
@@ -149,6 +151,80 @@ putenv('OROLADO_AFF_PUBLIC=0');
 $r = orolado_partner_daily(load_db(), load_db()['users']['inv'], 0, 30);
 check('refusé', empty($r['ok']));
 putenv('OROLADO_AFF_PUBLIC=1');
+
+echo "4) PARTENAIRE PRO : compte à part, gains gardés sur le site, retrait vers le compte joueur choisi\n";
+reset_db();
+$credits = []; // caisse remise à zéro
+mkuser('pro', 'pro@g.com'); mkuser('pay', 'pay@g.com'); mkuser('f1', 'f1@g.com'); mkuser('f2', 'f2@g.com'); mkuser('old', 'old@g.com');
+$dbx = load_db(); $dbx['users']['pro']['passwordHash'] = orolado_hash_password('secret1'); $dbx['users']['pro']['createdAt'] = date('c'); save_db(orolado_data_file(), $dbx);
+check('compte neuf : devient pro', !empty(orolado_pro_setup(load_db(), load_db()['users']['pro'])['ok']));
+check('déjà pro : rien de neuf', empty(orolado_pro_setup(load_db(), load_db()['users']['pro'])['new']));
+$codeOld = (string) orolado_aff_status(load_db(), load_db()['users']['old'])['code'];
+orolado_aff_attach(load_db(), 'f2', $codeOld);
+check('compte joueur avec des amis : refusé (pas de mélange)', (orolado_pro_setup(load_db(), load_db()['users']['old'])['reason'] ?? '') === 'player');
+$codePro = (string) orolado_aff_status(load_db(), load_db()['users']['pro'])['code'];
+check('pro : 25 codes au plus', (int) orolado_aff_codes('pro', load_db())['max'] === 25 && (int) orolado_aff_codes('old', load_db())['max'] === 5);
+orolado_aff_attach(load_db(), 'f1', $codePro);
+deposit('f1', 100, $OLD); bet('f1', 100, false, $OLD); // l'ami perd 100 $ → 60 $ pour le pro
+orolado_aff_rev_run(load_db(), 'pro'); orolado_aff_status(load_db(), load_db()['users']['pro']);
+check('gains JAMAIS versés tout seuls sur le compte pro', paid_to($credits, 'pro') < 0.001 && paid_to($credits, 'pay') < 0.001, json_encode($credits));
+$w = orolado_pro_wallet(load_db(), 'pro');
+check('disponible = 60 $', abs($w['available'] - 60) < 0.01, json_encode($w));
+check('retrait sans compte de réception : refusé', (orolado_pro_withdraw(load_db(), 'pro', 20)['reason'] ?? '') === 'nopay');
+$me = load_db()['users']['pro'];
+check('compte de réception : mauvais mot de passe refusé', (orolado_pro_set_payto(load_db(), $me, 'pay@g.com', 'faux')['reason'] ?? '') === 'password');
+check('compte de réception : e-mail inconnu refusé', (orolado_pro_set_payto(load_db(), $me, 'nobody@g.com', 'secret1')['reason'] ?? '') === 'notfound');
+check('compte de réception : lui-même refusé', (orolado_pro_set_payto(load_db(), $me, 'pro@g.com', 'secret1')['reason'] ?? '') === 'self');
+check('compte de réception : un joueur qu\'il a amené refusé', (orolado_pro_set_payto(load_db(), $me, 'f1@g.com', 'secret1')['reason'] ?? '') === 'friend');
+$r = orolado_pro_set_payto(load_db(), $me, 'pay@g.com', 'secret1');
+check('compte de réception choisi', !empty($r['ok']) && ($r['pay']['email'] ?? '') !== 'pay@g.com', json_encode($r));
+check('sous 10 $ : refusé', (orolado_pro_withdraw(load_db(), 'pro', 9.99)['reason'] ?? '') === 'min');
+check('plus que le disponible : refusé', (orolado_pro_withdraw(load_db(), 'pro', 60.01)['reason'] ?? '') === 'max');
+$r = orolado_pro_withdraw(load_db(), 'pro', 25);
+check('retrait 25 $ : arrive sur le compte joueur choisi', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 25) < 0.001 && paid_to($credits, 'pro') < 0.001, json_encode([$r, $credits]));
+check('reste 35 $ disponible', abs(orolado_pro_wallet(load_db(), 'pro')['available'] - 35) < 0.01);
+check('compte joueur : peut retirer sans dépôt (argent libre)', orolado_wd_need_deposit_msg(load_db(), 'pay', load_db()['users']['pay']) === '' && abs(orolado_aff_received('pay') - 25) < 0.001);
+check('les autres joueurs : toujours un dépôt demandé', orolado_wd_need_deposit_msg(load_db(), 'f2', load_db()['users']['f2']) !== '');
+// coupure : la caisse ne répond plus → rien de payé, le versement reste « en cours » ; ensuite il est fini UNE fois, même référence
+$down = true; $GLOBALS['OROLADO_FAKE_HTTP_DOWN'] = true;
+$r = orolado_pro_withdraw(load_db(), 'pro', 15);
+check('caisse injoignable : pas versé, réessai demandé', empty($r['ok']) && ($r['reason'] ?? '') === 'retry' && abs(paid_to($credits, 'pay') - 25) < 0.001, json_encode($r));
+unset($GLOBALS['OROLADO_FAKE_HTTP_DOWN']);
+$r = orolado_pro_withdraw(load_db(), 'pro', 20);
+check('après la coupure : le versement en cours est fini (15 $) PUIS le nouveau (20 $)', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 60) < 0.001, json_encode([$r, paid_to($credits, 'pay')]));
+$wz = orolado_pro_wallet(load_db(), 'pro'); $rz = orolado_pro_withdraw(load_db(), 'pro', 10);
+check('plus rien de disponible, jamais payé 2 fois', $wz['available'] < 0.01 && in_array($rz['reason'] ?? '', ['min', 'max'], true), json_encode([$wz['available'], $wz['withdrawn'], $rz]));
+check('historique des retraits : 3 lignes', count(orolado_pro_wallet(load_db(), 'pro')['wd']) === 3);
+
+echo "5) Retrait automatique toutes les 24 h\n";
+deposit('f1', 50, $OLD); bet('f1', 50, false, $OLD); // +30 $
+orolado_pro_set_auto(load_db(), load_db()['users']['pro'], true);
+check('allumé : versé tout de suite (30 $)', abs(paid_to($credits, 'pay') - 90) < 0.001, (string) paid_to($credits, 'pay'));
+deposit('f1', 50, $OLD); bet('f1', 50, false, $OLD); // +30 $ encore
+orolado_aff_rev_run(load_db(), 'pro');
+check('moins de 24 h après : rien de plus', abs(paid_to($credits, 'pay') - 90) < 0.001);
+$dbP = orolado_aff_pro_name('pro'); orolado_aff_with($dbP, static function (&$st) { $st['autoAt'] = time() - 86401; });
+orolado_aff_rev_run(load_db(), 'pro');
+check('24 h après : versé tout seul (30 $)', abs(paid_to($credits, 'pay') - 120) < 0.001, (string) paid_to($credits, 'pay'));
+
+echo "6) MANAGER : 5 % de ce que retirent les partenaires qu'il a invités (payé en plus)\n";
+mkuser('sub', 'sub@g.com'); mkuser('pay2', 'pay2@g.com'); mkuser('f3', 'f3@g.com');
+$dbx = load_db(); $dbx['users']['sub']['passwordHash'] = orolado_hash_password('secret2'); $dbx['users']['sub']['createdAt'] = date('c'); save_db(orolado_data_file(), $dbx);
+check('le partenaire s\'inscrit avec le code du manager', !empty(orolado_pro_setup(load_db(), load_db()['users']['sub'], $codePro)['ok']) && orolado_aff_pro_get('sub')['mgr'] === 'pro');
+$codeSub = (string) orolado_aff_status(load_db(), load_db()['users']['sub'])['code'];
+orolado_aff_attach(load_db(), 'f3', $codeSub); deposit('f3', 200, $OLD); bet('f3', 200, false, $OLD); // 120 $ pour sub
+orolado_pro_set_payto(load_db(), load_db()['users']['sub'], 'pay2@g.com', 'secret2');
+$r = orolado_pro_withdraw(load_db(), 'sub', 0);
+check('le partenaire retire tout (120 $), rien ne lui est enlevé', !empty($r['ok']) && abs(paid_to($credits, 'pay2') - 120) < 0.001, json_encode($r));
+$wm = orolado_pro_wallet(load_db(), 'pro');
+check('manager : 5 % de 120 $ = 6 $ disponibles', abs($wm['mgr']['available'] - 6) < 0.01 && abs($wm['available'] - 6) < 0.01, json_encode($wm['mgr']));
+check('manager : sous le minimum de 10 $, pas encore retirable', orolado_pro_withdraw(load_db(), 'pro', 0)['reason'] === 'min');
+$sv = orolado_pro_subs_view(load_db(), 'pro');
+check('liste des partenaires du manager', count($sv['rows']) === 1 && abs($sv['rows'][0]['mine'] - 6) < 0.01, json_encode($sv['rows']));
+deposit('f3', 200, $OLD); bet('f3', 200, false, $OLD); orolado_pro_withdraw(load_db(), 'sub', 0); // +120 → manager 12 $
+$r = orolado_pro_withdraw(load_db(), 'pro', 0);
+check('manager retire ses 12 $ sur SON compte joueur', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 132) < 0.001, json_encode([$r, paid_to($credits, 'pay')]));
+check('se donner soi-même comme manager : refusé', empty(orolado_aff_pro_get('pro')['mgr']));
 
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

@@ -2875,7 +2875,7 @@ function admin_order_is_live_real(array $o): bool {
 function admin_aff_earned(string $uid): float {
   if ($uid === '' || !function_exists('orolado_aff_read') || !function_exists('orolado_aff_owner_name')) return 0.0;
   $own = orolado_aff_read(orolado_aff_owner_name($uid));
-  return (float) ($own['earned'] ?? 0);
+  return (float) ($own['earned'] ?? 0) + (function_exists('orolado_aff_received') ? orolado_aff_received($uid) : 0.0); // 2026-11-29 : + gains de partenaire pro reçus
 }
 
 /** v2672 — ancien motif unique (le premier trouvé) ; admin_alerts() le reprend et ajoute toutes les autres alertes. */
