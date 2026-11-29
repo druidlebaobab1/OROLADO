@@ -508,3 +508,33 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem;
   .tk-av b{font-size:.92rem}
 }
 @media (max-width:640px){.bn-ctl .seg{width:100%}.bn-ctl .seg button small{display:none}}
+
+/* règle « tout tient sur une ligne » (2026-11-29) : les chiffres ne passent jamais à la ligne ni ne dépassent ; p.js ajuste leur taille */
+.inc-main b,.inc-side b,.calc-r b,.big60 b,.top-kpi b,.tk-av b,.tk-av small,.top-kpi small,.pay-log b,.prod-t span,.onl-i,.code-tag{white-space:nowrap;overflow:hidden;max-width:100%}
+.inc-main,.inc-side{max-width:100%}
+.inc-main b,.inc-side b,.calc-r b{display:block}
+.top-kpi{min-width:0;max-width:62%;flex:0 1 auto}
+.top-kpi>div,.top-kpi>button{min-width:0;overflow:hidden}
+.top-brand{flex:0 1 auto}
+.pay-log b{flex:none;max-width:55%}
+.pay-log span{min-width:0}
+.prod-t span{flex:none;max-width:50%}
+.code-row .code-tag{max-width:45%}
+.seg button{overflow:hidden}
+.bnav button span{display:block}
+.kpi b{text-overflow:clip}
+.seg button{flex:1 1 auto;min-width:0}
+.pay-log{grid-template-columns:minmax(0,1fr)}.pay-log>div{min-width:0}.pay-log span small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* textes secondaires : passent à la ligne au lieu d'être coupés (« … ») */
+.pl small{white-space:normal;overflow:visible;text-overflow:clip}
+.pid .ell{white-space:normal}
+.pid .b{white-space:nowrap;overflow:hidden;text-overflow:clip}
+.pay-acc b,.pay-acc small{white-space:normal;word-break:break-all;overflow:visible}
+.pay-log span small{white-space:normal;word-break:break-all;overflow:visible}
+@media (max-width:980px){.pl{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}}
+.pid .nm{display:block;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+/* liens : jamais coupés en « … » sur téléphone, ils passent à la ligne */
+@media (max-width:640px){
+  .code-row .ell,.ll span{white-space:normal;word-break:break-all;overflow:visible;text-overflow:clip}
+  .code-row{flex-wrap:wrap}
+}
