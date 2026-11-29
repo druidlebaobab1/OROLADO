@@ -8,6 +8,17 @@ require_once __DIR__ . '/wipe_lib.php';
 require_once __DIR__ . '/admin_gift_lib.php';
 require_once __DIR__ . '/push_lib.php';
 if (is_file(__DIR__ . '/aff_rev_lib.php')) require_once __DIR__ . '/aff_rev_lib.php'; // suivi affiliation (part de revenu)
+if (is_file(__DIR__ . '/partners_lib.php')) require_once __DIR__ . '/partners_lib.php'; // 2026-11-29 : partenaires pro (site partenaires)
+/** 2026-11-29 : ce compte reçoit les gains d'un PARTENAIRE PRO (site partenaires) ? → ['from' => ORO-…, 'name', 'total'] pour l'étiquette du retrait. */
+function admin_wd_pro_info(string $uid): ?array {
+  if ($uid === '' || !function_exists('orolado_aff_rcv_name')) return null;
+  $r = orolado_aff_read(orolado_aff_rcv_name($uid));
+  if ((float) ($r['total'] ?? 0) <= 0.009) return null;
+  $log = (array) ($r['log'] ?? []); $last = end($log); $from = is_array($last) ? (string) ($last['from'] ?? '') : '';
+  static $ldb = null; if ($ldb === null) $ldb = function_exists('admin_local_db') ? admin_local_db() : load_db();
+  $fu = $ldb['users'][$from] ?? [];
+  return ['from' => (string) ($fu['publicId'] ?? $from), 'name' => (string) ($fu['displayName'] ?? ''), 'total' => round((float) $r['total'], 2)];
+}
 orolado_load_env();
 date_default_timezone_set(admin_tz()->getName()); // v2956 : heure du téléphone de l'admin (voir admin_tz)
 // 2026-11-23 : scripts/admin-warm.php (préparateur des chiffres, hors du serveur web) charge seulement les fonctions de cette page.
@@ -795,6 +806,7 @@ function admin_wdx_payload(array $req): array {
       'reason' => (string) ($w['reason'] ?? ''),
       'flags' => $flags,
       'level' => admin_alerts_level($flags),
+      'pro' => admin_wd_pro_info($uid),
     ];
   }
   $total = count($rows);
@@ -3746,6 +3758,7 @@ $ADMIN_TABS = [
   ],
   'gF' => [
     ['gift_aff', '🤝 Affiliés (suivi complet)'],
+    ['gift_pro', '🏆 Partenaires pro (site partenaires)'],
     ['gift_friends', '🔗 Amis invités par les affiliés'],
     ['gift_top', 'Tournoi démo : cette semaine'],
     ['gift_top_prev', 'Tournoi démo : semaine dernière'],
@@ -4649,6 +4662,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .nt-log td,.nt-log th{padding:4px 6px;border-bottom:1px solid var(--line);font-size:.78rem;text-align:left;vertical-align:top}
 
     /* 2026-11-23 — page « 💸 Retraits » (lisible dès 360 px) */
+    .wdx-pro{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#FDE68A;font-size:.8rem;line-height:1.35}
     .wdx-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(34,197,94,.55);background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(16,185,129,.08));color:#E8FFF1;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
     .wdx-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#22C55E;color:#06210F;text-align:center}
     .wdx-top small{font-weight:600;color:#BBF7D0;font-size:.82rem;flex:1 1 120px;min-width:0}
@@ -7393,6 +7407,8 @@ function gmPlayerInit(u) {
     if (r.state === 'rejected') h += '<div class="wdx-l"><span>Rejeté</span><b>par ' + esc(r.by || 'inconnu (avant le journal)') + (r.reason ? ' · « ' + esc(r.reason) + ' »' : '') + '</b></div>';
     h += '<div class="wdx-l"><span>Réf.</span><b style="font-size:.74rem;color:#8B95B5">' + esc(r.id) + '</b></div>';
     if ((r.flags || []).length) h += '<ul class="wdx-flags">' + r.flags.map(f => '<li class="' + (f.lvl === 'red' ? 'red' : '') + '">' + (f.lvl === 'red' ? '🔴 ' : '🟠 ') + esc(f.txt) + '</li>').join('') + '</ul>';
+    // 2026-11-29 : compte de réception d'un partenaire pro (site partenaires) → l'argent vient de ses gains de partenaire
+    if (r.pro) h += '<div class="wdx-pro">🏆 Retrait d’un <b>partenaire pro</b><br>Ce compte reçoit les gains du partenaire ' + esc(r.pro.from) + (r.pro.name ? ' (' + esc(r.pro.name) + ')' : '') + ', ' + esc(m2(r.pro.total)) + ' reçus au total</div>';
     if (pend) h += '<div class="wdx-act"><button type="button" class="wdx-pay" data-pay="' + i + '">✅ Marquer payé</button><button type="button" class="wdx-rej" data-rej="' + i + '">✖ Rejeter</button></div>';
     return h + audit(r) + '</div>';
   }
