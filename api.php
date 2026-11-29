@@ -468,6 +468,8 @@ if ($action === 'affDaily') {
   $res = ['ok' => false, 'reason' => 'Indisponible'];
   try {
     if (function_exists('orolado_partner_daily')) $res = orolado_partner_daily($db, $me, (int) ($req['tz'] ?? 0), (int) ($req['days'] ?? 30));
+    // nom, e-mail et ID affichés dans le menu du site partenaires (rien d'autre)
+    if (!empty($res['ok'])) $res['me'] = ['displayName' => (string) ($me['displayName'] ?? ''), 'email' => (string) ($me['email'] ?? ''), 'publicId' => (string) ($me['publicId'] ?? '')];
   } catch (Throwable $eDy) { error_log('OROLADO affDaily ' . $eDy->getMessage()); $res = ['ok' => false, 'reason' => 'Indisponible']; }
   echo json_encode(['server' => true] + $res);
   exit;

@@ -1045,7 +1045,7 @@ function orolado_aff_click(string $code, string $device): bool {
     if ($fh) { fclose($fh); $fresh = true; }
   }
   if (!$fresh) return false;
-  orolado_aff_with(orolado_aff_owner_name($inviter), static function (&$own) use ($day) {
+  orolado_aff_with(orolado_aff_owner_name($inviter), static function (&$own) use ($day, $code) {
     unset($own['clickSeen'], $own['clickDay']); // ancienne liste (avant 2026-11-11)
     $own['clicks'] = (int) ($own['clicks'] ?? 0) + 1;
     // 2026-11-29 (site partenaires) : clics par jour aussi (tableau « Statistiques »), 400 jours gardés
@@ -1053,6 +1053,10 @@ function orolado_aff_click(string $code, string $device): bool {
     $cd[$day] = (int) ($cd[$day] ?? 0) + 1;
     if (count($cd) > 400) { ksort($cd); $cd = array_slice($cd, -400, null, true); }
     $own['clkDay'] = $cd;
+    // … et par code promo (statistiques « Par code » du site partenaires), 50 codes au plus
+    $cc = is_array($own['clkCode'] ?? null) ? $own['clkCode'] : [];
+    if (isset($cc[$code]) || count($cc) < 50) $cc[$code] = (int) ($cc[$code] ?? 0) + 1;
+    $own['clkCode'] = $cc;
   });
   return true;
 }

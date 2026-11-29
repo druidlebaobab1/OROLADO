@@ -1,37 +1,55 @@
-/* OROLADO Partenaires — 2026-11-29. Site à part (dossier partenaires/), mêmes comptes et mêmes chiffres que le portail de
-   l'appli : affStatus (lien, codes, joueurs, gains 60 %) et affDaily (statistiques jour par jour, partners_lib.php). */
+/* OROLADO Partenaires — 2026-11-29 (propriétaire : « un produit fini, simple, qui marche aussi en appli Android et iPhone »).
+   Site à part (dossier partenaires/), mêmes comptes et mêmes chiffres que le portail de l'appli :
+   - visiteur : page d'accueil (calculateur), inscription avec code e-mail, connexion, mot de passe oublié ;
+   - partenaire : affStatus (lien, codes, joueurs, gains 60 %) et affDaily (jour par jour + par code, partners_lib.php). */
 (function () {
   'use strict';
   var API = '/api.php';
   var SITE = 'https://orolado.com';
   var LANGS = ['fr', 'en', 'es', 'pt', 'ar', 'tr', 'vi', 'id', 'ru', 'de', 'hi', 'zh'];
+  var PUBLIC = ['home', 'login', 'join', 'forgot', 'faq', 'terms'];
+  var PRIVATE = ['dash', 'links', 'codes', 'promo', 'stats', 'players', 'pay', 'faq', 'contact', 'terms'];
   var I = window.PT_I18N || {};
   var app = document.getElementById('app');
-  var S = { token: '', user: null, lang: 'fr', st: null, dy: null, page: 'dash', per: 'month', sDays: 30, pf: 'all', pq: '', pShow: 60, loading: false, err: '' };
+  var S = {
+    token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'month', sDays: 30, pf: 'all', pq: '', pShow: 60,
+    loading: false, err: '', at: 0, lc: '', welcome: false,
+    reg: { step: 'form', email: '', name: '', until: 0 }, fg: { step: 'mail', email: '' }, calc: { p: 50, l: 20 }
+  };
+  var installEv = null;
 
   /* ---------- outils ---------- */
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } return v; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function t(k, o) { var d = I[S.lang] || I.fr || {}; var s = d[k]; if (s == null) s = (I.en && I.en[k]) || (I.fr && I.fr[k]) || k; if (o) for (var p in o) s = s.split('{' + p + '}').join(o[p]); return s; }
-  function loc() { return { fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', ar: 'ar', tr: 'tr-TR', vi: 'vi-VN', id: 'id-ID', ru: 'ru-RU', de: 'de-DE', hi: 'hi-IN', zh: 'zh-CN' }[S.lang] || 'fr-FR'; }
+  function loc() { return { fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', ar: 'ar-u-nu-latn', tr: 'tr-TR', vi: 'vi-VN', id: 'id-ID', ru: 'ru-RU', de: 'de-DE', hi: 'hi-IN-u-nu-latn', zh: 'zh-CN' }[S.lang] || 'fr-FR'; }
+  function dollar(n) { return ['en', 'zh', 'hi'].indexOf(S.lang) >= 0 ? '$' + n : n + ' $'; }
   function money(v) { // comme sur OROLADO : « 12,50 $ » (ou « $12.50 » en anglais, chinois, hindi)
     v = Number(v) || 0; var n;
     try { n = new Intl.NumberFormat(loc(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(v)); } catch (e) { n = Math.abs(v).toFixed(2); }
-    return (v < 0 ? '−' : '') + (['en', 'zh', 'hi'].indexOf(S.lang) >= 0 ? '$' + n : n + '\u00a0$');
+    return (v < 0 ? '−' : '') + dollar(n);
   }
+  function money0(v) { v = Math.round(Number(v) || 0); var n; try { n = new Intl.NumberFormat(loc()).format(v); } catch (e) { n = String(v); } return dollar(n); }
   function int(v) { try { return new Intl.NumberFormat(loc()).format(Number(v) || 0); } catch (e) { return String(v); } }
-  function pct(a, b) { if (!b) return '0 %'; var p = a / b * 100; try { return new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(p) + ' %'; } catch (e) { return p.toFixed(1) + ' %'; } }
+  function pct(a, b) { if (!b) return '0 %'; var p = a / b * 100; try { return new Intl.NumberFormat(loc(), { maximumFractionDigits: 1 }).format(p) + ' %'; } catch (e) { return p.toFixed(1) + ' %'; } }
   function dstr(ts, withTime) { if (!ts) return '—'; var d = new Date(ts * 1000); try { return d.toLocaleDateString(loc(), { day: '2-digit', month: '2-digit', year: 'numeric' }) + (withTime ? ' ' + d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : ''); } catch (e) { return d.toISOString().slice(0, 10); } }
   function dayLabel(iso) { var p = iso.split('-'); var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)); try { return d.toLocaleDateString(loc(), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return iso; } }
   function dev() { var d = ls('oro_dev'); if (!d || !/^d[a-f0-9]{16,40}$/.test(d)) { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); d = 'd' + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); ls('oro_dev', d); } return d; }
+  async function sha(pw) { // même empreinte que l'appli OROLADO (js/auth.js hashPassword)
+    var payload = 'orolado|' + pw;
+    if (window.crypto && crypto.subtle) { var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload)); return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+    return btoa(unescape(encodeURIComponent(payload)));
+  }
   var toastT = 0;
-  function toast(msg) { var el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); } el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2200); }
+  function toast(msg) { var el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2200); }
   function copy(txt) {
     var ok = function () { toast('✓ ' + t('copied')); };
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
-    function fallback() { var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { /* ignore */ } document.body.removeChild(ta); }
+    function fallback() { var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { /* ignore */ } document.body.removeChild(ta); }
   }
-  function share(txt, url) { if (navigator.share) { navigator.share({ text: txt, url: url }).catch(function () {}); } else copy(url ? (txt ? txt + ' ' : '') + url : txt); }
+  function share(txt, url) { if (navigator.share) { navigator.share({ text: txt || undefined, url: url }).catch(function () {}); } else copy(url ? (txt ? txt + ' ' : '') + url : txt); }
+  function standalone() { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+  function isIos() { return /iphone|ipad|ipod/i.test(navigator.userAgent || ''); }
   function svg(name) {
     var P = {
       dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -53,20 +71,26 @@
       dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
       refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
       trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
-      ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>'
+      ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/>',
+      app: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+      bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>', chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>', globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+      wallet: '<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>', gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+      tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>', check: '<path d="M20 6 9 17l-5-5"/>', eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'
     };
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (P[name] || '') + '</svg>';
   }
 
   /* ---------- API ---------- */
+  var NOTOK = { login: 1, registerStart: 1, registerVerify: 1, registerResend: 1, forgotOtpStart: 1, forgotOtpVerify: 1, forgotPasswordSet: 1 };
   async function api(action, data, ms) {
     var ctrl = new AbortController(); var tm = setTimeout(function () { ctrl.abort(); }, ms || 20000);
     try {
-      var body = Object.assign({ action: action, token: action === 'login' ? '' : S.token, dev: dev(), lang: S.lang }, data || {});
+      var body = Object.assign({ action: action, token: NOTOK[action] ? '' : S.token, dev: dev(), lang: S.lang }, data || {});
       var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'same-origin', signal: ctrl.signal });
       clearTimeout(tm);
       var j = null; try { j = await r.json(); } catch (e) { j = null; }
-      if (j && j.ok === false && /session invalide|invalid session/i.test(String(j.reason || '')) && action !== 'login') { logout(true); return null; }
+      if (j && j.ok === false && /session invalide|invalid session/i.test(String(j.reason || '')) && S.token && body.token) { logout(true); return null; }
       return j;
     } catch (e) { clearTimeout(tm); return null; }
   }
@@ -79,13 +103,19 @@
     if (!S.token) return;
     if (!res[0] || res[0].ok === false) { S.err = t('errLoad'); render(); return; }
     S.st = res[0]; S.dy = res[1] && res[1].ok ? res[1] : null; S.at = Date.now();
+    if (S.dy && S.dy.me) { S.user = Object.assign({}, S.user || {}, S.dy.me); ls('pt_user', JSON.stringify(S.user)); }
+    if (!S.lc || allCodes().indexOf(S.lc) < 0) S.lc = defCode();
     render();
+  }
+  function signedIn(tok, user) {
+    S.token = tok; S.user = user || null; ls('pt_token', tok); ls('pt_user', JSON.stringify(S.user || {})); ls('pt_out', null);
+    S.st = null; S.dy = null; S.page = 'dash'; history.replaceState(null, '', '#dash'); window.scrollTo(0, 0); load(true);
   }
 
   /* ---------- langue / thème ---------- */
   function pickLang() {
     var q = /[?&]lang=([a-z]{2})/.exec(location.search); var l = q ? q[1] : ls('pt_lang');
-    if (!l) { var n = (navigator.language || 'fr').slice(0, 2).toLowerCase(); l = n; }
+    if (!l) l = (navigator.language || 'fr').slice(0, 2).toLowerCase();
     if (LANGS.indexOf(l) < 0 || !I[l]) l = I.fr ? 'fr' : 'en';
     setLang(l, true);
   }
@@ -95,67 +125,209 @@
     document.title = 'OROLADO ' + t('brandSub');
     if (!silent) render();
   }
-  function langSelect(cls) {
-    var h = '<select class="sel ' + (cls || '') + '" data-act="lang" aria-label="' + esc(t('lang')) + '">';
+  function langSelect() {
+    var h = '<select class="sel" data-act="lang" aria-label="' + esc(t('lang')) + '">';
     LANGS.forEach(function (l) { if (I[l]) h += '<option value="' + l + '"' + (l === S.lang ? ' selected' : '') + '>' + esc(I[l].langName || l) + '</option>'; });
     return h + '</select>';
   }
   function theme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
-  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0E0D0A' : '#F4F2EC'; render(); }
+  function themeBtn() { return '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button>'; }
+  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0B0A08' : '#F4F2EC'; render(); }
 
-  /* ---------- connexion ---------- */
-  function viewLogin() {
-    return '<div class="login">' +
-      '<section class="login-hero"><div class="login-brand"><img src="/icons/icon-192.png" alt="" width="56" height="56"><div><b>OROLADO</b><small>' + esc(t('brandSub')) + '</small></div></div>' +
-      '<h1>' + esc(t('loginSub')) + '</h1>' +
-      '<div class="feats">' + [['heroA', 'heroAs'], ['heroB', 'heroBs'], ['heroC', 'heroCs'], ['heroD', 'heroDs']].map(function (f) { return '<div class="feat"><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div>'; }).join('') + '</div></section>' +
-      '<section class="login-side"><div class="login-top">' + langSelect() + '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button></div>' +
-      '<form class="login-box" id="loginForm" autocomplete="on"><h2>' + esc(t('loginTitle')) + '</h2><p class="sub">' + esc(t('loginSameAccount')) + '</p>' +
-      '<label class="fld"><span>' + esc(t('email')) + '</span><input class="inp" id="lgMail" type="email" autocomplete="username" required inputmode="email"></label>' +
-      '<label class="fld"><span>' + esc(t('password')) + '</span><input class="inp" id="lgPass" type="password" autocomplete="current-password" required></label>' +
-      '<div class="msg" id="lgMsg"></div><button class="btn btn-gold btn-block" id="lgBtn" type="submit">' + esc(t('loginBtn')) + '</button>' +
-      '<div class="login-links"><a href="' + SITE + '/?connexion=1" target="_blank" rel="noopener">' + esc(t('forgot')) + '</a><span>' + esc(t('noAccount')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('createAccount')) + '</a></span></div>' +
-      '</form></section></div>';
+  /* ---------- partie publique ---------- */
+  function pubShell(inner, cls) {
+    var join = S.page === 'join';
+    return '<div class="pub ' + (cls || '') + '"><header class="pub-top"><button class="pub-brand" data-go="home" aria-label="OROLADO"><img src="/icons/icon-192.png" alt="" width="36" height="36"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></button>' +
+      '<div class="pub-acts">' + langSelect() + themeBtn() + (S.page !== 'login' && !join ? '<button class="btn btn-ghost btn-sm hide-xs" data-go="login">' + esc(t('navLogin')) + '</button>' : '') +
+      '<button class="btn btn-gold btn-sm cta" data-go="' + (join ? 'login' : 'join') + '"><span>' + esc(join ? t('navLogin') : t('navJoin')) + '</span></button></div></header>' +
+      inner +
+      '<footer class="pub-foot"><div class="pub-foot-in"><div class="pub-brand"><img src="/icons/icon-192.png" alt="" width="28" height="28"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
+      '<nav><button data-act="theme">' + esc(t('theme')) + '</button><button data-go="faq">' + esc(t('nFaq')) + '</button><button data-go="terms">' + esc(t('nTerms')) + '</button><button data-go="login">' + esc(t('navLogin')) + '</button><a href="' + SITE + '/" target="_blank" rel="noopener">orolado.com</a></nav>' +
+      '<p><span class="age">18+</span><span>' + esc(t('footResp')) + '</span></p></div></footer></div>';
   }
-  async function doLogin(e) {
-    e.preventDefault();
-    var m = document.getElementById('lgMail').value.trim(), p = document.getElementById('lgPass').value, msg = document.getElementById('lgMsg'), b = document.getElementById('lgBtn');
-    if (!m || !p) return;
-    b.disabled = true; b.textContent = t('loginWait'); msg.textContent = '';
+  function feats() { return [['heroA', 'heroAs', 'gift'], ['heroB', 'heroBs', 'user'], ['heroC', 'heroCs', 'bolt'], ['heroD', 'heroDs', 'chart']].map(function (f) { return '<div class="feat">' + svg(f[2]) + '<div><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div></div>'; }).join(''); }
+  function calcOut() { var m = S.calc.p * S.calc.l * 0.6; return { m: m, y: m * 12 }; }
+  function viewHome() {
+    var c = calcOut();
+    var h = '<section class="hero"><div class="hero-in"><div class="hero-txt"><span class="tag">' + svg('check') + '<span>' + esc(t('lHeroTag')) + '</span></span><h1>' + esc(t('lHeroT')) + '</h1><p>' + esc(t('lHeroS')) + '</p>' +
+      '<div class="hero-cta"><button class="btn btn-dark btn-lg" data-go="join">' + esc(t('lCta1')) + '</button><button class="btn btn-light btn-lg" data-go="login">' + esc(t('lCta2')) + '</button></div></div>' +
+      '<div class="hero-card"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><div class="feats">' + feats() + '</div></div></div></section>';
+    h += '<section class="sec"><h2 class="h2c">' + esc(t('lHowT')) + '</h2><div class="grid g3">' + [1, 2, 3].map(function (i) { return '<div class="card step"><span class="step-n">' + i + '</span><h3>' + esc(t('lHow' + i + 't')) + '</h3><p class="sub">' + esc(t('lHow' + i)) + '</p></div>'; }).join('') + '</div></section>';
+    h += '<section class="sec"><div class="calc"><div class="calc-l"><h2>' + esc(t('lCalcT')) + '</h2><p class="sub">' + esc(t('lCalcS')) + '</p>' +
+      '<label class="rng"><span><b>' + esc(t('lCalcP')) + '</b><output id="cP" class="num">' + int(S.calc.p) + '</output></span><input type="range" min="1" max="500" step="1" value="' + S.calc.p + '" data-calc="p" aria-label="' + esc(t('lCalcP')) + '"></label>' +
+      '<label class="rng"><span><b>' + esc(t('lCalcL')) + '</b><output id="cL" class="num">' + money0(S.calc.l) + '</output></span><input type="range" min="1" max="200" step="1" value="' + S.calc.l + '" data-calc="l" aria-label="' + esc(t('lCalcL')) + '"></label></div>' +
+      '<div class="calc-r"><small>' + esc(t('lCalcR')) + '</small><b id="cM" class="num">' + money0(c.m) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="cY" class="num">' + money0(c.y) + '</strong></span>' +
+      '<button class="btn btn-dark btn-block" data-go="join">' + esc(t('lCta1')) + '</button><em>' + esc(t('lCalcNote')) + '</em></div></div></section>';
+    var W = [['bolt', 'w1'], ['chart', 'w2'], ['gift', 'w3'], ['wallet', 'w4'], ['globe', 'w5'], ['tools', 'w6']];
+    h += '<section class="sec"><h2 class="h2c">' + esc(t('lWhyT')) + '</h2><div class="grid g3">' + W.map(function (w) { return '<div class="card why"><span class="why-i">' + svg(w[0]) + '</span><div><h3>' + esc(t(w[1] + 't')) + '</h3><p class="sub">' + esc(t(w[1])) + '</p></div></div>'; }).join('') + '</div></section>';
+    h += '<section class="sec"><h2 class="h2c">' + esc(t('lWhoT')) + '</h2><div class="grid g4 whog">' + [1, 2, 3, 4].map(function (i) { return '<div class="card who">' + svg('check') + '<span>' + esc(t('who' + i)) + '</span></div>'; }).join('') + '</div></section>';
+    h += '<section class="sec narrow"><h2 class="h2c">' + esc(t('faqTitle')) + '</h2>' + faqList() + '</section>';
+    h += '<section class="sec"><div class="final"><h2>' + esc(t('lFinalT')) + '</h2><p>' + esc(t('lFinalS')) + '</p><button class="btn btn-dark btn-lg" data-go="join">' + esc(t('lCta1')) + '</button></div></section>';
+    return pubShell(h, 'is-home');
+  }
+  function authLayout(form) {
+    return pubShell('<div class="auth"><aside class="auth-side"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><h2>' + esc(t('loginSub')) + '</h2><div class="feats">' + feats() + '</div></aside><div class="auth-main">' + form + '</div></div>');
+  }
+  function field(id, label, type, ac, extra) {
+    var pw = type === 'password';
+    return '<label class="fld"><span>' + esc(label) + '</span><span class="inp-w"><input class="inp" id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>' + (pw ? '<button type="button" class="eye" data-eye="' + id + '" aria-label="' + esc(t('showPass')) + '">' + svg('eye') + '</button>' : '') + '</span></label>';
+  }
+  function viewLogin() {
+    return authLayout('<form class="auth-box" id="loginForm" autocomplete="on" novalidate><h1>' + esc(t('loginTitle')) + '</h1><p class="sub">' + esc(t('loginSameAccount')) + '</p>' +
+      field('lgMail', t('email'), 'email', 'username', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('lgPass', t('password'), 'password', 'current-password') +
+      '<div class="msg" id="lgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="lgBtn" type="submit">' + esc(t('loginBtn')) + '</button>' +
+      '<div class="auth-links"><button type="button" class="lnk" data-go="forgot">' + esc(t('forgot')) + '</button><span>' + esc(t('noAccount')) + ' <button type="button" class="lnk" data-go="join">' + esc(t('navJoin')) + '</button></span></div></form>');
+  }
+  function viewJoin() {
+    if (S.reg.step === 'code') {
+      return authLayout('<form class="auth-box" id="regCodeForm" novalidate><h1>' + esc(t('codeTitle')) + '</h1><p class="sub">' + esc(t('codeSub', { email: S.reg.email })) + '</p>' +
+        '<label class="fld"><span>' + esc(t('codeLbl')) + '</span><input class="inp otp" id="rgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"></label>' +
+        '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn2" type="submit">' + esc(t('verifyBtn')) + '</button>' +
+        '<p class="hint">' + esc(t('checkSpam')) + '</p><div class="auth-links"><button type="button" class="lnk" id="rgResend" data-act="resend"></button><button type="button" class="lnk" data-act="regBack">' + esc(t('back')) + '</button></div></form>');
+    }
+    return authLayout('<form class="auth-box" id="regForm" novalidate><h1>' + esc(t('regTitle')) + '</h1><p class="sub">' + esc(t('regSub')) + '</p>' +
+      field('rgName', t('name'), 'text', 'nickname', ' maxlength="32"') + field('rgMail', t('email'), 'email', 'email', ' inputmode="email" autocapitalize="off" spellcheck="false"') +
+      field('rgPass', t('password'), 'password', 'new-password', ' minlength="6"') + field('rgPass2', t('confirm'), 'password', 'new-password', ' minlength="6"') +
+      '<label class="chk"><input type="checkbox" id="rgOk"><span>' + esc(t('accept')) + ' <button type="button" class="lnk" data-go="terms">' + esc(t('nTerms')) + '</button></span></label>' +
+      '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn" type="submit">' + esc(t('regBtn')) + '</button>' +
+      '<div class="auth-links"><span>' + esc(t('haveAccount')) + ' <button type="button" class="lnk" data-go="login">' + esc(t('navLogin')) + '</button></span></div></form>');
+  }
+  function viewForgot() {
+    if (S.fg.step === 'code') {
+      return authLayout('<form class="auth-box" id="fgCodeForm" novalidate><h1>' + esc(t('fgTitle')) + '</h1><p class="sub">' + esc(t('codeSub', { email: S.fg.email })) + '</p>' +
+        '<label class="fld"><span>' + esc(t('codeLbl')) + '</span><input class="inp otp" id="fgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"></label>' +
+        field('fgPass', t('newPass'), 'password', 'new-password', ' minlength="6"') +
+        '<div class="msg" id="fgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="fgBtn2" type="submit">' + esc(t('fgSave')) + '</button>' +
+        '<p class="hint">' + esc(t('checkSpam')) + '</p><div class="auth-links"><button type="button" class="lnk" data-act="fgBack">' + esc(t('back')) + '</button></div></form>');
+    }
+    return authLayout('<form class="auth-box" id="fgForm" novalidate><h1>' + esc(t('fgTitle')) + '</h1><p class="sub">' + esc(t('fgSub')) + '</p>' +
+      field('fgMail', t('email'), 'email', 'username', ' inputmode="email" autocapitalize="off" spellcheck="false"') +
+      '<div class="msg" id="fgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="fgBtn" type="submit">' + esc(t('fgBtn')) + '</button>' +
+      '<div class="auth-links"><button type="button" class="lnk" data-go="login">' + esc(t('back')) + '</button></div></form>');
+  }
+  function setMsg(id, txt, ok) { var m = document.getElementById(id); if (m) { m.className = 'msg' + (ok ? ' ok' : ''); m.textContent = txt || ''; } }
+  function busy(id, on, label) { var b = document.getElementById(id); if (b) { b.disabled = on; if (label) b.textContent = label; } }
+  function srvMsg(j, fallback) { return (j && j.reason && S.lang === 'fr') ? j.reason : fallback; }
+  function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
+  var MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  async function doLogin() {
+    var m = val('lgMail').toLowerCase(), p = document.getElementById('lgPass').value;
+    if (!MAIL.test(m)) return setMsg('lgMsg', t('errMail'));
+    if (!p) return setMsg('lgMsg', t('loginErr'));
+    busy('lgBtn', true, t('loginWait')); setMsg('lgMsg', '');
     var j = await api('login', { email: m, password: p }, 25000);
-    b.disabled = false; b.textContent = t('loginBtn');
-    if (!j) { msg.textContent = t('netErr'); return; }
-    if (!j.ok || !j.token) { msg.textContent = (j.reason && S.lang === 'fr') ? j.reason : t('loginErr'); return; }
-    S.token = j.token; S.user = j.user || null; ls('pt_token', j.token); ls('pt_out', null); ls('pt_user', JSON.stringify(S.user || {}));
-    S.st = null; S.dy = null; go('dash'); load(true);
+    busy('lgBtn', false, t('loginBtn'));
+    if (!j) return setMsg('lgMsg', t('netErr'));
+    if (!j.ok || !j.token) return setMsg('lgMsg', srvMsg(j, t('loginErr')));
+    signedIn(j.token, j.user);
+  }
+  async function doRegister() {
+    var n = val('rgName'), m = val('rgMail').toLowerCase(), p = document.getElementById('rgPass').value, p2 = document.getElementById('rgPass2').value;
+    if (n.length < 2 || n.length > 32) return setMsg('rgMsg', t('errName'));
+    if (!MAIL.test(m)) return setMsg('rgMsg', t('errMail'));
+    if (p.length < 6) return setMsg('rgMsg', t('errPass'));
+    if (p !== p2) return setMsg('rgMsg', t('errConfirm'));
+    if (!document.getElementById('rgOk').checked) return setMsg('rgMsg', t('errAccept'));
+    busy('rgBtn', true, t('loading')); setMsg('rgMsg', '');
+    var j = await api('registerStart', { displayName: n, email: m, phone: '', countryCode: '', passwordHash: await sha(p), trafficSource: 'partenaires', trafficMedium: 'partner-site', trafficCampaign: '', trafficReferrer: (document.referrer || '').slice(0, 200) }, 25000);
+    busy('rgBtn', false, t('regBtn'));
+    if (!j) return setMsg('rgMsg', t('netErr'));
+    if (!j.ok && !(j.pendingOtp || j.cooldown)) return setMsg('rgMsg', /existe déjà|already/i.test(String(j.reason || '')) ? t('errExists') : srvMsg(j, t('errSend')));
+    S.reg = { step: 'code', email: m, name: n, until: Date.now() + 1000 * (parseInt(j.resendIn || j.retryIn, 10) || 60) };
+    render(); var c = document.getElementById('rgCode'); if (c) c.focus();
+  }
+  var resendT = 0;
+  function tickResend() {
+    clearTimeout(resendT);
+    var b = document.getElementById('rgResend'); if (!b) return;
+    var s = Math.ceil((S.reg.until - Date.now()) / 1000);
+    if (s > 0) { b.disabled = true; b.textContent = t('resendIn', { s: s }); resendT = setTimeout(tickResend, 1000); } else { b.disabled = false; b.textContent = t('resend'); }
+  }
+  var verifying = false;
+  async function doRegVerify() {
+    if (verifying) return;
+    var c = val('rgCode').replace(/\D/g, '');
+    if (c.length !== 6) return setMsg('rgMsg', t('errCode'));
+    verifying = true; busy('rgBtn2', true, t('loading'));
+    var j = await api('registerVerify', { email: S.reg.email, code: c }, 25000);
+    verifying = false; busy('rgBtn2', false, t('verifyBtn'));
+    if (!j) return setMsg('rgMsg', t('netErr'));
+    if (!j.ok || !j.token) return setMsg('rgMsg', srvMsg(j, t('errCode')));
+    S.welcome = true; S.reg = { step: 'form', email: '', name: '', until: 0 };
+    signedIn(j.token, j.user);
+  }
+  async function doResend() {
+    var j = await api('registerResend', { email: S.reg.email }, 25000);
+    if (j && j.ok) { S.reg.until = Date.now() + 1000 * (parseInt(j.resendIn, 10) || 60); tickResend(); setMsg('rgMsg', '✓', true); }
+    else if (j && j.retryIn) { S.reg.until = Date.now() + 1000 * parseInt(j.retryIn, 10); tickResend(); }
+    else setMsg('rgMsg', j ? srvMsg(j, t('errSend')) : t('netErr'));
+  }
+  async function doForgot() {
+    var m = val('fgMail').toLowerCase();
+    if (!MAIL.test(m)) return setMsg('fgMsg', t('errMail'));
+    busy('fgBtn', true, t('loading'));
+    var j = await api('forgotOtpStart', { email: m }, 25000);
+    busy('fgBtn', false, t('fgBtn'));
+    if (!j) return setMsg('fgMsg', t('netErr'));
+    if (!j.ok) return setMsg('fgMsg', j.field === 'resetId' ? t('fgNoAccount') : srvMsg(j, t('errSend')));
+    S.fg = { step: 'code', email: m }; render(); var c = document.getElementById('fgCode'); if (c) c.focus();
+  }
+  async function doForgotSet() {
+    var c = val('fgCode').replace(/\D/g, ''), p = document.getElementById('fgPass').value;
+    if (c.length !== 6) return setMsg('fgMsg', t('errCode'));
+    if (p.length < 6) return setMsg('fgMsg', t('errPass'));
+    busy('fgBtn2', true, t('loading'));
+    var v = await api('forgotOtpVerify', { email: S.fg.email, code: c }, 25000);
+    if (!v || !v.ok || !v.otpToken) { busy('fgBtn2', false, t('fgSave')); return setMsg('fgMsg', v ? t('errCode') : t('netErr')); }
+    var s = await api('forgotPasswordSet', { email: S.fg.email, otpToken: v.otpToken, newPassword: p }, 25000);
+    if (!s || !s.ok) { busy('fgBtn2', false, t('fgSave')); return setMsg('fgMsg', s ? srvMsg(s, t('errSend')) : t('netErr')); }
+    var j = await api('login', { email: S.fg.email, password: p }, 25000);
+    busy('fgBtn2', false, t('fgSave'));
+    S.fg = { step: 'mail', email: '' };
+    toast('✓ ' + t('fgDone'));
+    if (j && j.ok && j.token) signedIn(j.token, j.user); else go('login');
   }
   function logout(expired) {
     S.token = ''; S.user = null; S.st = null; S.dy = null; ls('pt_token', null); ls('pt_user', null); if (!expired) ls('pt_out', '1');
-    render(); if (expired) setTimeout(function () { var m = document.getElementById('lgMsg'); if (m) m.textContent = t('sessionOut'); }, 30);
+    S.page = 'login'; history.replaceState(null, '', '#login'); closeDrawer(); render();
+    if (expired) setTimeout(function () { setMsg('lgMsg', t('sessionOut')); }, 30);
   }
 
-  /* ---------- coquille ---------- */
+  /* ---------- espace partenaire ---------- */
   var NAV = [['dash', 'nDash'], ['links', 'nLinks'], ['codes', 'nCodes'], ['promo', 'nPromo'], ['stats', 'nStats'], ['players', 'nPlayers'], ['pay', 'nPay']];
   var NAV2 = [['faq', 'nFaq'], ['contact', 'nContact'], ['terms', 'nTerms']];
-  function go(p) { if (location.hash !== '#' + p) history.replaceState(null, '', '#' + p); S.page = p; closeDrawer(); render(); window.scrollTo(0, 0); }
-  function closeDrawer() { var s = document.querySelector('.side'), b = document.querySelector('.drawer-bg'); if (s) s.classList.remove('on'); if (b) b.classList.remove('on'); }
+  function go(p) { if (location.hash !== '#' + p) history.pushState(null, '', '#' + p); S.page = p; closeDrawer(); render(); window.scrollTo(0, 0); }
+  function closeDrawer() { var s = document.querySelector('.side'), b = document.querySelector('.drawer-bg'); if (s) s.classList.remove('on'); if (b) b.classList.remove('on'); document.body.classList.remove('lock'); }
   function rev() { return (S.st && S.st.rev) || {}; }
+  function defCode() { return (S.st && ((S.st.codes && S.st.codes['default']) || S.st.code)) || ''; }
+  function allCodes() { var c = (S.st && S.st.codes) || {}; return [defCode()].concat(c.custom || []).filter(Boolean); }
+  function linkFor(kind, code) {
+    code = code || S.lc || defCode();
+    if (!code) return SITE;
+    if (kind === 'home') return SITE + '/r/' + code;
+    var q = { reg: '&inscription=1', sport: '&paris=1', games: '&casino=1' }[kind] || '';
+    return SITE + '/?ref=' + code + q;
+  }
+  function myLink() { return linkFor('home', defCode()); }
+  function uname() { return (S.user && (S.user.displayName || S.user.name || (S.user.email || '').split('@')[0])) || ''; }
   function shell(inner) {
-    var name = (S.user && (S.user.name || S.user.displayName || (S.user.email || '').split('@')[0])) || '';
-    var navH = NAV.map(function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; }).join('') +
-      '<div class="nav-sep"></div>' + NAV2.map(function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; }).join('') +
-      '<div class="nav-sep"></div><button class="nav-i" data-act="logout">' + svg('out') + '<span class="ell">' + esc(t('logout')) + '</span></button>';
+    var name = uname(), email = (S.user && S.user.email) || '', pid = (S.user && S.user.publicId) || '';
+    var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; };
+    var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
+      (standalone() ? '' : '<button class="nav-i" data-act="install">' + svg('app') + '<span class="ell">' + esc(t('install')) + '</span></button>') +
+      '<button class="nav-i" data-act="logout">' + svg('out') + '<span class="ell">' + esc(t('logout')) + '</span></button>';
     var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
-    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['pay', 'nPayS', 'pay']]; // libellés courts (barre du bas)
+    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['pay', 'nPayS', 'pay']];
     return '<div class="shell">' +
-      '<aside class="side"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><div class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></div></div>' +
-      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button>' + (name ? '<span class="ell" style="font-size:.8rem;color:var(--muted)">' + esc(name) + '</span>' : '') + '</div></aside>' +
+      '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
+      (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div class="ell"><b class="ell">' + esc(name) + '</b><small class="ell">' + esc(email) + '</small>' + (pid ? '<small class="ell">' + esc(t('idLbl')) + ' ' + esc(pid) + '</small>' : '') + '</div></div>' : '') +
+      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + themeBtn() + '</div></aside>' +
       '<div class="drawer-bg" data-act="close"></div>' +
-      '<header class="top"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><div class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></div></div>' +
+      '<header class="top"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
       '<div class="top-title ell">' + esc(t(title)) + '</div>' +
-      '<div class="top-kpi"><div><small>' + esc(t('revShare')) + '</small><b>' + esc(String((rev().pct || (S.st && S.st.pct) || 60))) + ' %</b></div><div><small>' + esc(t('balance')) + '</small><b class="g num">' + money(rev().paid != null ? rev().paid : (S.st ? S.st.earned : 0)) + '</b></div></div></header>' +
-      '<main class="main">' + inner + '</main>' +
-      '<nav class="bnav">' + bn.map(function (n) { return '<button class="' + (S.page === n[0] ? 'on' : '') + '" ' + (n[0] === 'menu' ? 'data-act="menu"' : 'data-go="' + n[0] + '"') + '>' + svg(n[2]) + '<span>' + esc(t(n[1])) + '</span></button>'; }).join('') + '</nav>' +
+      '<div class="top-kpi"><div class="kp1"><small>' + esc(t('revShare')) + '</small><b>' + esc(String((rev().pct || (S.st && S.st.pct) || 60))) + ' %</b></div><div><small>' + esc(t('balance')) + '</small><b class="g num">' + money(rev().paid != null ? rev().paid : (S.st ? S.st.earned : 0)) + '</b></div></div></header>' +
+      '<main class="main" id="main">' + inner + '</main>' +
+      '<nav class="bnav" aria-label="' + esc(t('nMenu')) + '">' + bn.map(function (n) { return '<button class="' + (S.page === n[0] ? 'on' : '') + '" ' + (n[0] === 'menu' ? 'data-act="menu"' : 'data-go="' + n[0] + '"') + '>' + svg(n[2]) + '<span>' + esc(t(n[1])) + '</span></button>'; }).join('') + '</nav>' +
       '</div>';
   }
 
@@ -168,31 +340,34 @@
     return o;
   }
   function perN() { return { day: 1, week: 7, month: 30, all: 'all' }[S.per]; }
-  function myLink() { var c = (S.st && (S.st.code || (S.st.codes && S.st.codes['default']))) || ''; return c ? SITE + '/r/' + c : SITE; }
-  function chartBars(rows, keys, cls, money_) {
-    var W = 720, H = 190, pad = 22, n = rows.length; if (!n) return '';
+  function chartBars(rows, keys, cls, isMoney) {
+    var W = 720, H = 190, n = rows.length; if (!n) return '';
     var max = 0; rows.forEach(function (r) { keys.forEach(function (k) { max = Math.max(max, Number(r[k]) || 0); }); });
-    if (max <= 0) max = 1;
-    var bw = (W - pad) / n, g = '<line class="axis" x1="' + pad + '" y1="' + (H - 18) + '" x2="' + W + '" y2="' + (H - 18) + '"/>';
+    var empty = max <= 0; if (empty) max = 1;
+    var bw = W / n, g = '<line class="axis" x1="0" y1="' + (H - 18) + '" x2="' + W + '" y2="' + (H - 18) + '"/>';
     rows.forEach(function (r, i) {
       keys.forEach(function (k, j) {
         var v = Number(r[k]) || 0, h = Math.max(v > 0 ? 2 : 0, (H - 30) * v / max), w = Math.max(2, bw / keys.length - 2);
-        var x = pad + i * bw + j * (bw / keys.length) + 1;
-        g += '<rect class="' + cls[j] + '" x="' + x.toFixed(1) + '" y="' + (H - 18 - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' + esc(dayLabel(r.d)) + ' ' + (money_ ? money(v) : int(v)) + '</title></rect>';
+        var x = i * bw + j * (bw / keys.length) + 1;
+        g += '<rect class="' + cls[j] + '" x="' + x.toFixed(1) + '" y="' + (H - 18 - h).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2"><title>' + esc(dayLabel(r.d)) + ' ' + (isMoney ? money(v) : int(v)) + '</title></rect>';
       });
-      if (i % Math.ceil(n / 6) === 0) g += '<text x="' + (pad + i * bw).toFixed(1) + '" y="' + (H - 4) + '">' + esc(r.d.slice(8, 10) + '/' + r.d.slice(5, 7)) + '</text>';
     });
-    g += '<text x="0" y="10">' + esc(money_ ? money(max) : int(max)) + '</text>';
-    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + g + '</svg>';
+    var lbl = rows.filter(function (r, i) { return i % Math.ceil(n / 5) === 0; }).map(function (r) { return '<span>' + esc(r.d.slice(8, 10) + '/' + r.d.slice(5, 7)) + '</span>'; }).join('');
+    return '<div class="chart-w"><span class="chart-max num">' + esc(empty ? '' : (isMoney ? money(max) : int(max))) + '</span><svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img">' + g + '</svg><div class="chart-x">' + lbl + '</div></div>';
+  }
+  function linkBox(url, big) {
+    return '<div class="linkbox' + (big ? ' big' : '') + '"><code>' + esc(url.replace('https://', '')) + '</code><div class="lb-acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(url) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(url) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div></div>';
   }
 
   /* ---------- pages ---------- */
   function pageDash() {
-    var st = S.st, r = rev(), s = sumRows(perN()), name = (S.user && (S.user.name || S.user.displayName)) || '';
+    var st = S.st, r = rev(), s = sumRows(perN()), name = uname();
     var segs = [['day', 'pDay'], ['week', 'pWeek'], ['month', 'pMonth'], ['all', 'pAll']];
-    var h = '<div class="page-h"><div><h1>' + esc(name ? t('hello', { name: name.split(' ')[0] }) : t('nDash')) + '</h1><p>' + esc(t('dashSub')) + '</p></div>' +
+    var h = '';
+    if (S.welcome) h += '<div class="welcome card"><button class="x" data-act="hideWelcome" aria-label="' + esc(t('close')) + '">×</button><h2>' + esc(t('welcomeT', { name: name.split(' ')[0] })) + ' 🎉</h2><p class="sub">' + esc(t('welcomeS')) + '</p>' + linkBox(myLink(), true) + '</div>';
+    h += '<div class="page-h"><div class="ph-t"><h1 class="ell">' + esc(name ? t('hello', { name: name.split(' ')[0] }) : t('nDash')) + '</h1><p>' + esc(t('dashSub')) + '</p></div>' +
       '<div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
-    h += '<div class="income"><small>' + esc(t('income')) + '</small><b class="num">' + money(s.income) + '</b><span>' + esc(t('incomeSub')) + '</span>' +
+    h += '<div class="income"><div class="inc-main"><small>' + esc(t('income')) + '</small><b class="num">' + money(s.income) + '</b><span>' + esc(t('incomeSub')) + '</span></div>' +
       '<div class="inc-side"><small>' + esc(t('pending')) + '</small><b class="num">' + money(r.pending || 0) + '</b><span>' + esc(t('pendingSub')) + '</span></div></div>';
     var k = [
       ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['avgIncome', money(s.ftd ? s.income / s.ftd : 0)],
@@ -200,74 +375,90 @@
     ];
     h += '<div class="grid g4 mt">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
     h += '<div class="grid g4 mt">' + [['staked', money(r.staked || 0)], ['active', int(r.active || st.played || 0)], ['online', int(st.online || 0)], ['act7', int(st.act7 || 0)]].map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('yourLink')) + '</h3>' + linkBox(myLink()) +
+      '<div class="code-inline"><small>' + esc(t('yourCode')) + '</small><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(defCode()) + '">' + svg('copy') + '<span>' + esc(t('copyCode')) + '</span></button></div></div>' +
+      '<div class="card"><h3>' + esc(t('quickStart')) + '</h3><ol class="steps mt"><li>' + esc(t('qs1')) + '</li><li>' + esc(t('qs2')) + '</li><li>' + esc(t('qs3')) + '</li><li>' + esc(t('qs4')) + '</li></ol></div></div>';
     if (S.dy) {
       var rows30 = S.dy.rows.slice(0, 30).reverse();
       h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('chartIncome')) + '</h3>' + chartBars(rows30, ['income'], ['bar'], true) + '</div>' +
         '<div class="card"><h3>' + esc(t('chartRegs')) + '</h3>' + chartBars(rows30, ['reg', 'ftd'], ['bar', 'bar2'], false) +
         '<div class="legend"><span><i style="background:var(--gold)"></i>' + esc(t('regs')) + '</span><span><i style="background:var(--blue)"></i>' + esc(t('ftd')) + '</span></div></div></div>';
     }
-    h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('yourLink')) + '</h3><div class="linkbox mt"><code>' + esc(myLink().replace('https://', '')) + '</code><button class="btn btn-gold btn-sm" data-copy="' + esc(myLink()) + '">' + svg('copy') + esc(t('copy')) + '</button><button class="btn btn-ghost btn-sm" data-share="' + esc(myLink()) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>' +
-      '<p class="note">' + esc(t('codesSub')) + '</p></div>' +
-      '<div class="card"><h3>' + esc(t('quickStart')) + '</h3><ol class="steps mt"><li>' + esc(t('qs1')) + '</li><li>' + esc(t('qs2')) + '</li><li>' + esc(t('qs3')) + '</li><li>' + esc(t('qs4')) + '</li></ol></div></div>';
-    h += '<p class="note">' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + ' <button class="btn btn-ghost btn-sm" data-act="refresh" style="height:28px">' + svg('refresh') + '</button></p>';
+    h += '<div class="foot-note"><span>' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</span><button class="btn btn-ghost btn-sm sq" data-act="refresh" aria-label="' + esc(t('retry')) + '">' + svg('refresh') + '</button></div>';
     return h;
   }
+  function codePicker() {
+    var cs = allCodes(); if (cs.length < 2) return '';
+    return '<label class="pick"><span>' + esc(t('forCode')) + '</span><select class="sel" data-act="lc">' + cs.map(function (c, i) { return '<option value="' + esc(c) + '"' + (c === S.lc ? ' selected' : '') + '>' + esc(c) + (i === 0 ? ' (' + esc(t('campDef')) + ')' : '') + '</option>'; }).join('') + '</select></label>';
+  }
   function pageLinks() {
-    var code = (S.st && S.st.code) || '', main = myLink();
-    var h = '<div class="page-h"><div><h1>' + esc(t('linksTitle')) + '</h1><p>' + esc(t('linksSub')) + '</p></div></div>';
-    h += '<div class="card"><h3>' + esc(t('mainLink')) + '</h3><div class="linkbox mt"><code>' + esc(main.replace('https://', '')) + '</code><button class="btn btn-gold btn-sm" data-copy="' + esc(main) + '">' + svg('copy') + esc(t('copy')) + '</button><button class="btn btn-ghost btn-sm" data-share="' + esc(main) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div></div>';
+    var code = S.lc || defCode();
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('linksTitle')) + '</h1><p>' + esc(t('linksSub')) + '</p></div>' + codePicker() + '</div>';
+    h += '<div class="card"><h3>' + esc(t('mainLink')) + '</h3>' + linkBox(linkFor('home', code), true) + '</div>';
+    var D = [['reg', 'dReg', 'dRegS', true], ['home', 'dHome', 'dHomeS'], ['sport', 'dSport', 'dSportS'], ['games', 'dGames', 'dGamesS']];
+    h += '<div class="card mt"><h3>' + esc(t('deepT')) + '</h3><p class="sub">' + esc(t('deepS')) + '</p><div class="deep mt">' + D.map(function (d) {
+      return '<div class="deep-i"><div class="deep-t"><b>' + esc(t(d[1])) + (d[3] ? ' <span class="badge act">' + esc(t('best')) + '</span>' : '') + '</b><small>' + esc(t(d[2])) + '</small></div>' + linkBox(linkFor(d[0], code)) + '</div>';
+    }).join('') + '</div></div>';
     h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('langLinks')) + '</h3><p class="sub">' + esc(t('langLinksSub')) + '</p><div class="lang-links mt">' +
-      LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div></div>' +
-      '<div class="card"><h3>' + esc(t('qrTitle')) + '</h3><p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-ghost" data-act="qrdl">' + svg('dl') + esc(t('qrDl')) + '</button></div></div>';
+      LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div></div>' +
+      '<div class="card"><h3>' + esc(t('qrTitle')) + '</h3><p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-ghost" data-act="qrdl">' + svg('dl') + '<span>' + esc(t('qrDl')) + '</span></button></div></div>';
     h += '<div class="tip mt"><div><b>' + esc(t('linkTip')) + '</b><br>' + esc(t('linkTipText')) + '</div></div>';
     return h;
   }
   function afterLinks() {
     var box = document.getElementById('qrBox'); if (!box) return;
-    var draw = function () { if (!window.QRCode) return false; box.innerHTML = ''; new window.QRCode(box, { text: myLink(), width: 360, height: 360, correctLevel: window.QRCode.CorrectLevel.M }); return true; };
-    if (!draw()) { var n = 0, iv = setInterval(function () { if (draw() || ++n > 40) clearInterval(iv); }, 150); }
+    var url = linkFor('reg');
+    var draw = function () { if (!window.QRCode) return false; box.innerHTML = ''; new window.QRCode(box, { text: url, width: 400, height: 400, correctLevel: window.QRCode.CorrectLevel.M }); return true; };
+    if (!draw()) { var n = 0, iv = setInterval(function () { if (draw() || ++n > 60) clearInterval(iv); }, 150); }
   }
   function pageCodes() {
-    var c = (S.st && S.st.codes) || {}, def = c['default'] || (S.st && S.st.code) || '', list = c.custom || [], max = c.max || 5;
-    var h = '<div class="page-h"><div><h1>' + esc(t('codesTitle')) + '</h1><p>' + esc(t('codesSub')) + '</p></div></div>';
-    h += '<div class="grid g2"><div class="card"><h3>' + esc(t('defCode')) + '</h3><div class="code-row"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc((SITE + '/r/' + def).replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(def) + '">' + svg('copy') + '</button></div>' +
-      '<h3 class="mt2">' + esc(t('newCode')) + '</h3><p class="sub">' + esc(t('codeRules', { max: max })) + '</p><form class="form-row mt" id="codeForm"><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters"><button class="btn btn-gold" type="submit">' + esc(t('create')) + '</button></form><div class="msg" id="codeMsg"></div></div>' +
+    var c = (S.st && S.st.codes) || {}, def = defCode(), list = c.custom || [], max = c.max || 5;
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('codesTitle')) + '</h1><p>' + esc(t('codesSub')) + '</p></div></div>';
+    h += '<div class="grid g2"><div class="card"><h3>' + esc(t('defCode')) + '</h3><div class="code-row"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc((SITE + '/r/' + def).replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(def) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>' +
+      '<h3 class="mt2">' + esc(t('newCode')) + '</h3><p class="sub">' + esc(t('codeRules', { max: max })) + '</p><form class="form-row mt" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit">' + esc(t('create')) + '</button></form><div class="msg" id="codeMsg" role="alert"></div>' +
+      '<p class="note">' + esc(t('campS')) + '</p></div>' +
       '<div class="card"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + list.length + ' / ' + max + '</span></h3>' +
-      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p>') + '</div></div>';
+      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p>') + '</div></div>';
     return h;
   }
   async function codeAction(action, code) {
-    var msg = document.getElementById('codeMsg');
     var j = await api(action, { code: code });
-    if (!j) { if (msg) msg.textContent = t('netErr'); return; }
+    if (!j) { setMsg('codeMsg', t('netErr')); return; }
     if (j.codes && S.st) S.st.codes = j.codes;
     if (j.ok === false) {
       var why = j.reason === 'max' ? t('codeMax', { max: (S.st.codes && S.st.codes.max) || 5 }) : (j.reason === 'taken' || j.reason === 'default' || j.reason === 'reserved') ? t('codeTaken') : j.reason === 'bad' ? t('codeBad') : t('codeErr');
-      render(); var m2 = document.getElementById('codeMsg'); if (m2) m2.textContent = why; return;
+      render(); setMsg('codeMsg', why); return;
     }
-    render(); if (action === 'affCodeNew') { var m3 = document.getElementById('codeMsg'); if (m3) { m3.className = 'msg ok'; m3.textContent = '✓ ' + t('codeOk', { c: String(code).toUpperCase() }); } }
+    if (allCodes().indexOf(S.lc) < 0) S.lc = defCode();
+    render(); if (action === 'affCodeNew') setMsg('codeMsg', '✓ ' + t('codeOk', { c: String(code).toUpperCase() }), true);
+    api('affDaily', { tz: -new Date().getTimezoneOffset(), days: 90 }, 30000).then(function (d) { if (d && d.ok) S.dy = d; });
   }
   function pageProm() {
-    var link = myLink();
-    var bl = S.lang === 'fr' ? 'fr' : 'en'; // bannières en français ou en anglais
+    var link = myLink(), bl = S.lang === 'fr' ? 'fr' : 'en'; // bannières en français ou en anglais
     var bans = [['banners/b1-' + bl + '.jpg', 'Casino 1200×630', ''], ['banners/b2-' + bl + '.jpg', 'Sport 1200×630', ''], ['banners/b3-' + bl + '.jpg', 'Trading 1200×630', ''], ['banners/b4-' + bl + '.jpg', 'Story 1080×1920', 'story'], ['/icons/og-card.png', 'Logo 1200×630', ''], ['/icons/og-logo-square.png', 'Logo 1200×1200', 'sq']];
-    var h = '<div class="page-h"><div><h1>' + esc(t('promoTitle')) + '</h1><p>' + esc(t('promoSub')) + '</p></div></div>';
-    h += '<div class="card"><h3>' + esc(t('banners')) + '</h3><div class="grid g3 mt">' + bans.map(function (b) { return '<div class="ban ' + b[2] + '" data-ban="' + esc(b[0]) + '"><img src="' + esc(b[0]) + '" alt="" loading="lazy" onerror="this.closest(\'.ban\').hidden=true"><div><span class="ell">' + esc(b[1]) + '</span><a class="btn btn-ghost btn-sm" href="' + esc(b[0]) + '" download>' + svg('dl') + esc(t('dl')) + '</a></div></div>'; }).join('') + '</div></div>';
-    h += '<div class="card mt"><h3>' + esc(t('texts')) + '</h3><p class="sub">' + esc(t('textsSub')) + '</p><div class="grid g2 mt">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + esc(t('copy')) + '</button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + esc(t('share')) + '</button></div></div>'; }).join('') + '</div></div>';
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('promoTitle')) + '</h1><p>' + esc(t('promoSub')) + '</p></div></div>';
+    h += '<div class="card"><h3>' + esc(t('banners')) + '</h3><div class="grid g3 mt">' + bans.map(function (b) { return '<div class="ban ' + b[2] + '"><img src="' + esc(b[0]) + '" alt="" loading="lazy" decoding="async" onerror="this.closest(\'.ban\').hidden=true"><div><span class="ell">' + esc(b[1]) + '</span><a class="btn btn-ghost btn-sm" href="' + esc(b[0]) + '" download>' + svg('dl') + '<span>' + esc(t('dl')) + '</span></a></div></div>'; }).join('') + '</div></div>';
+    h += '<div class="card mt"><h3>' + esc(t('texts')) + '</h3><p class="sub">' + esc(t('textsSub')) + '</p><div class="grid g2 mt">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div>';
     h += '<div class="card mt"><h3>' + esc(t('rules')) + '</h3><ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul></div>';
     return h;
   }
   function pageStats() {
     var segs = [[7, 'pWeek'], [30, 'pMonth'], [90, 'p90']];
-    var h = '<div class="page-h"><div><h1>' + esc(t('statsTitle')) + '</h1><p>' + esc(t('statsSub')) + '</p></div><div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('statsTitle')) + '</h1><p>' + esc(t('statsSub')) + '</p></div><div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
     if (!S.dy) return h + '<div class="err-box">' + esc(t('errLoad')) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>';
     var rows = S.dy.rows.slice(0, S.sDays), p = sumRows(S.sDays), a = S.dy.all;
     var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'income'];
-    var cell = function (r) { return [int(r.clicks), int(r.reg), int(r.ftd), int(r.depN), money(r.dep), money(r.income)]; };
-    var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { var z = !(Number(i === 4 ? r.dep : i === 5 ? r.income : [r.clicks, r.reg, r.ftd, r.depN][i]) > 0); return '<td class="' + (z ? 'z' : i === 5 ? 'gd' : '') + '">' + v + '</td>'; }).join('') + '</tr>'; };
+    var cell = function (r) { return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [int(r.ftd), r.ftd], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(r.income), r.income]]; };
+    var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 5 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
     h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + esc(t('date')) + '</th>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       tr(t('allTime'), a, 'sum') + tr(t('periodRow'), p, 'sum') + rows.map(function (r, i) { return tr(i === 0 ? t('today') : i === 1 ? t('yesterday') : dayLabel(r.d), r); }).join('') + '</tbody></table></div>';
-    h += '<div class="toolbar mt"><button class="btn btn-ghost" data-act="csv">' + svg('dl') + esc(t('csv')) + '</button></div><p class="note">' + esc(t('statsNote')) + ' ' + esc(t('clicksNote')) + '</p>';
+    h += '<div class="toolbar mt"><button class="btn btn-ghost" data-act="csv">' + svg('dl') + '<span>' + esc(t('csv')) + '</span></button></div><p class="note">' + esc(t('statsNote')) + ' ' + esc(t('clicksNote')) + '</p>';
+    // par code promo (comme les « sub-ID » des grandes plateformes)
+    var cr = S.dy.codes || [], hasGen = cr.some(function (c) { return c.gen !== null && c.gen !== undefined; });
+    h += '<div class="page-h mt2"><div class="ph-t"><h2 class="h2">' + esc(t('campT')) + '</h2><p>' + esc(t('campS')) + '</p></div><button class="btn btn-ghost btn-sm" data-go="codes">' + svg('codes') + '<span>' + esc(t('campTip')) + '</span></button></div>';
+    if (!cr.length) h += '<div class="card empty">' + esc(t('campNone')) + '</div>';
+    else h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + esc(t('campCode')) + '</th><th>' + esc(t('clicks')) + '</th><th>' + esc(t('regs')) + '</th><th>' + esc(t('ftd')) + '</th><th>' + esc(t('reg2dep')) + '</th><th>' + esc(t('depSum')) + '</th>' + (hasGen ? '<th>' + esc(t('campGen')) + '</th>' : '') + '</tr></thead><tbody>' +
+      cr.map(function (c) { return '<tr><td><span class="code-tag sm">' + esc(c.code) + '</span>' + (c.def ? ' <small class="muted">' + esc(t('campDef')) + '</small>' : '') + '</td><td class="' + (c.clicks ? '' : 'z') + '">' + int(c.clicks) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + int(c.reg) + '</td><td class="' + (c.ftd ? '' : 'z') + '">' + int(c.ftd) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + pct(c.ftd, c.reg) + '</td><td class="' + (c.dep > 0 ? '' : 'z') + '">' + money(c.dep) + '</td>' + (hasGen ? '<td class="' + (c.gen > 0 ? 'gd' : 'z') + '">' + money(c.gen || 0) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
     return h;
   }
   function csv() {
@@ -289,61 +480,83 @@
       return true;
     });
     var fs = [['all', 'fAll'], ['dep', 'fDep'], ['active', 'fActive'], ['idle', 'fIdle']];
-    var h = '<div class="page-h"><div><h1>' + esc(t('playersTitle')) + ' <span class="badge">' + int(S.st ? S.st.friends : 0) + '</span></h1><p>' + esc(t('playersSub')) + '</p></div></div>';
-    h += '<div class="toolbar"><input class="inp" id="plQ" placeholder="' + esc(t('search')) + '" value="' + esc(S.pq) + '" autocomplete="off"><div class="seg">' + fs.map(function (x) { return '<button data-pf="' + x[0] + '" class="' + (S.pf === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('playersTitle')) + ' <span class="badge">' + int(S.st ? S.st.friends : 0) + '</span></h1><p>' + esc(t('playersSub')) + '</p></div></div>';
+    h += '<div class="toolbar"><input class="inp" id="plQ" type="search" placeholder="' + esc(t('search')) + '" value="' + esc(S.pq) + '" autocomplete="off" spellcheck="false"><div class="seg">' + fs.map(function (x) { return '<button data-pf="' + x[0] + '" class="' + (S.pf === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
     if (!f.length) return h + '<div class="card empty">' + esc(t('noPlayers')) + '</div>';
     var stL = { on: ['stOnline', 'on'], act: ['stActive', 'act'], idle: ['stIdle', ''], 'new': ['stNew', ''] };
     h += '<div class="pl-list">' + f.slice(0, S.pShow).map(function (p) {
       var s = plState(p);
-      return '<div class="pl"><div class="pid"><i class="dot ' + (s === 'on' ? 'on' : s === 'act' ? 'act' : '') + '"></i><div class="ell"><span class="ell">' + esc(p.id) + '</span><small>' + esc(t('joined')) + ' ' + esc(dstr(p.at)) + '</small></div></div>' +
-        '<div><small>' + esc(t('deposited')) + '</small><div class="v num" style="text-align:inherit">' + money(p.deposit) + '</div></div>' +
-        '<div class="hide-m"><small>' + esc(t('nDeps')) + '</small><div class="v num" style="text-align:inherit">' + int(p.n) + '</div></div>' +
-        '<div class="hide-m"><small>' + esc(t('playStatus')) + '</small><span class="badge ' + stL[s][1] + '">' + esc(t(stL[s][0])) + '</span></div>' +
-        '<div><small style="text-align:end">' + esc(t('earnedOn')) + '</small><div class="v g num">' + money(p.gift) + '</div></div></div>';
+      return '<div class="pl"><div class="pid"><i class="dot ' + (s === 'on' ? 'on' : s === 'act' ? 'act' : '') + '"></i><div class="ell"><span class="ell b">' + esc(p.id) + '</span><small>' + esc(t('joined')) + ' ' + esc(dstr(p.at)) + '</small></div></div>' +
+        '<div class="cell"><small>' + esc(t('deposited')) + '</small><span class="v num">' + money(p.deposit) + '</span></div>' +
+        '<div class="cell hide-m"><small>' + esc(t('nDeps')) + '</small><span class="v num">' + int(p.n) + '</span></div>' +
+        '<div class="cell hide-m"><small>' + esc(t('playStatus')) + '</small><span class="badge ' + stL[s][1] + '">' + esc(t(stL[s][0])) + '</span></div>' +
+        '<div class="cell"><small>' + esc(t('earnedOn')) + '</small><span class="v g num">' + money(p.gift) + '</span></div></div>';
     }).join('') + '</div>';
     h += '<p class="note">' + esc(t('showing', { n: int(Math.min(S.pShow, f.length)) })) + '</p>' + (f.length > S.pShow ? '<button class="btn btn-ghost mt" data-act="more">' + esc(t('more')) + '</button>' : '');
     return h;
   }
   function pagePay() {
     var r = rev(), log = r.log || [], carry = Number(r.balance) < 0 ? -Number(r.balance) : 0;
-    var h = '<div class="page-h"><div><h1>' + esc(t('payTitle')) + '</h1><p>' + esc(t('paySub')) + '</p></div><a class="btn btn-gold" href="' + SITE + '/?connexion=1" target="_blank" rel="noopener">' + svg('ext') + esc(t('withdrawBtn')) + '</a></div>';
-    h += '<div class="grid g3"><div class="income"><small>' + esc(t('totalPaid')) + '</small><b class="num">' + money(r.paid || 0) + '</b><span>' + esc(t('revShare')) + ' ' + esc(String(r.pct || 60)) + ' %</span></div>' +
+    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('payTitle')) + '</h1><p>' + esc(t('paySub')) + '</p></div><a class="btn btn-gold" href="' + SITE + '/?connexion=1" target="_blank" rel="noopener">' + svg('ext') + '<span>' + esc(t('withdrawBtn')) + '</span></a></div>';
+    h += '<div class="grid g3"><div class="income one"><div class="inc-main"><small>' + esc(t('totalPaid')) + '</small><b class="num">' + money(r.paid || 0) + '</b><span>' + esc(t('revShare')) + ' ' + esc(String(r.pct || 60)) + ' %</span></div></div>' +
       '<div class="kpi"><small>' + esc(t('pendingPay')) + '</small><b class="num">' + money(r.pending || 0) + '</b><em>' + esc(t('pendingPaySub')) + '</em></div>' +
       '<div class="kpi"><small>' + esc(t('carry')) + '</small><b class="num">' + money(carry) + '</b><em>' + esc(t('carrySub')) + '</em></div></div>';
     h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('lastPays')) + '</h3><div class="pay-log mt">' + (log.length ? log.map(function (l) { return '<div><span>' + esc(dstr(l.t, true)) + '</span><b class="num">+' + money(l.a) + '</b></div>'; }).join('') : '<p class="empty">' + esc(t('noPays')) + '</p>') + '</div></div>' +
       '<div class="card"><h3>' + esc(t('howPaid')) + '</h3><ol class="how">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('hp' + i)) + '</li>'; }).join('') + '</ol></div></div>';
     return h;
   }
-  function pageFaq() {
-    return '<div class="page-h"><div><h1>' + esc(t('faqTitle')) + '</h1></div></div><div class="faq">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<details' + (i === 1 ? ' open' : '') + '><summary>' + esc(t('q' + i)) + '</summary><p>' + esc(t('a' + i)) + '</p></details>'; }).join('') + '</div>';
-  }
+  function faqList() { return '<div class="faq">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<details' + (i === 1 ? ' open' : '') + '><summary>' + esc(t('q' + i)) + '</summary><p>' + esc(t('a' + i)) + '</p></details>'; }).join('') + '</div>'; }
+  function pageFaq() { return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('faqTitle')) + '</h1></div></div>' + faqList(); }
   function pageContact() {
-    return '<div class="page-h"><div><h1>' + esc(t('contactTitle')) + '</h1><p>' + esc(t('contactSub')) + '</p></div></div><div class="grid g2">' +
-      '<div class="card"><h3>' + esc(t('cChat')) + '</h3><p class="sub">' + esc(t('cChatSub')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + svg('ext') + esc(t('cOpen')) + '</a></div>' +
+    return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('contactTitle')) + '</h1><p>' + esc(t('contactSub')) + '</p></div></div><div class="grid g2">' +
+      '<div class="card"><h3>' + esc(t('cChat')) + '</h3><p class="sub">' + esc(t('cChatSub')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + svg('ext') + '<span>' + esc(t('cOpen')) + '</span></a></div>' +
       '<div class="card"><h3>' + esc(t('cBig')) + '</h3><p class="sub">' + esc(t('cBigSub')) + '</p></div></div>';
   }
-  function pageTerms() {
-    return '<div class="page-h"><div><h1>' + esc(t('termsTitle')) + '</h1></div></div><div class="card terms">' + [1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<h3>' + esc(t('t' + i + 't')) + '</h3><p>' + esc(t('t' + i)) + '</p>'; }).join('') + '</div>';
-  }
+  function termsBody() { return '<div class="card terms">' + [1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<h3>' + esc(t('t' + i + 't')) + '</h3><p>' + esc(t('t' + i)) + '</p>'; }).join('') + '</div>'; }
+  function pageTerms() { return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('termsTitle')) + '</h1></div></div>' + termsBody(); }
   function pageOff() {
-    return '<div class="card" style="max-width:560px;margin:30px auto;text-align:center"><img src="/icons/icon-192.png" alt="" width="72" height="72" style="margin:0 auto 10px"><h2>' + esc(t('offTitle')) + '</h2><p class="sub mt">' + esc(t('offText')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + esc(t('cOpen')) + '</a></div>';
+    return '<div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t('offTitle')) + '</h2><p class="sub mt">' + esc(t('offText')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + esc(t('cOpen')) + '</a></div>';
   }
+
+  /* ---------- appli (installation) ---------- */
+  function installModal() {
+    closeModal();
+    var can = !!installEv, ios = isIos();
+    var w = document.createElement('div'); w.id = 'modal';
+    w.innerHTML = '<div class="modal-bg" data-act="mclose"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><button class="x" data-act="mclose" aria-label="' + esc(t('close')) + '">×</button><img src="/icons/icon-192.png" alt="" width="64" height="64"><h2 id="mT">' + esc(t('installT')) + '</h2>' +
+      '<p class="sub">' + esc(ios ? t('installIos') : t('installAnd')) + '</p>' + (can ? '<button class="btn btn-gold btn-block mt" data-act="doInstall">' + esc(t('installBtn')) + '</button>' : '') + '</div>';
+    document.body.appendChild(w);
+  }
+  function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
 
   /* ---------- rendu ---------- */
   function render() {
-    if (!S.token) { app.className = ''; app.innerHTML = viewLogin(); return; }
+    closeModal();
+    app.className = ''; // enlève l'écran de chargement (logo centré)
+    if (!S.token) {
+      if (PUBLIC.indexOf(S.page) < 0) S.page = 'home';
+      var v = S.page;
+      app.innerHTML = v === 'login' ? viewLogin() : v === 'join' ? viewJoin() : v === 'forgot' ? viewForgot() :
+        v === 'faq' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('faqTitle')) + '</h1>' + faqList() + '</section>') :
+        v === 'terms' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('termsTitle')) + '</h1>' + termsBody() + '</section>') : viewHome();
+      if (v === 'join' && S.reg.step === 'code') tickResend();
+      return;
+    }
+    if (PRIVATE.indexOf(S.page) < 0) S.page = 'dash';
     var inner;
-    if (!S.st) inner = S.err ? '<div class="err-box">' + esc(S.err) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>' : '<div class="spin"></div>';
+    if (!S.st) inner = S.err ? '<div class="err-box">' + esc(S.err) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>' : '<div class="spin" role="progressbar" aria-label="' + esc(t('loading')) + '"></div>';
     else if (S.st.enabled === false) inner = pageOff();
     else inner = ({ dash: pageDash, links: pageLinks, codes: pageCodes, promo: pageProm, stats: pageStats, players: pagePlayers, pay: pagePay, faq: pageFaq, contact: pageContact, terms: pageTerms }[S.page] || pageDash)();
-    app.className = ''; app.innerHTML = shell(inner);
+    app.innerHTML = shell(inner);
     if (S.page === 'links' && S.st) afterLinks();
   }
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-pf],[data-del]'); if (!el) return;
-    if (el.hasAttribute('data-go')) { go(el.getAttribute('data-go')); return; }
+    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-pf],[data-del],[data-eye]'); if (!el) return;
+    if (el.tagName === 'SELECT') return;
+    if (el.hasAttribute('data-go')) { e.preventDefault(); go(el.getAttribute('data-go')); return; }
+    if (el.hasAttribute('data-eye')) { var pi = document.getElementById(el.getAttribute('data-eye')); if (pi) { pi.type = pi.type === 'password' ? 'text' : 'password'; el.classList.toggle('on'); } return; }
     if (el.hasAttribute('data-per')) { S.per = el.getAttribute('data-per'); render(); return; }
     if (el.hasAttribute('data-sd')) { S.sDays = +el.getAttribute('data-sd'); render(); return; }
     if (el.hasAttribute('data-pf')) { S.pf = el.getAttribute('data-pf'); S.pShow = 60; render(); return; }
@@ -356,25 +569,55 @@
     else if (a === 'refresh') load(true);
     else if (a === 'csv') csv();
     else if (a === 'more') { S.pShow += 120; render(); }
-    else if (a === 'menu') { document.querySelector('.side').classList.add('on'); document.querySelector('.drawer-bg').classList.add('on'); }
+    else if (a === 'menu') { document.querySelector('.side').classList.add('on'); document.querySelector('.drawer-bg').classList.add('on'); document.body.classList.add('lock'); }
     else if (a === 'close') closeDrawer();
-    else if (a === 'qrdl') { var im = document.querySelector('#qrBox img, #qrBox canvas'); if (!im) return; var href = im.tagName === 'CANVAS' ? im.toDataURL('image/png') : im.src; var dl = document.createElement('a'); dl.href = href; dl.download = 'orolado-qr.png'; document.body.appendChild(dl); dl.click(); dl.remove(); }
+    else if (a === 'hideWelcome') { S.welcome = false; render(); }
+    else if (a === 'resend') doResend();
+    else if (a === 'regBack') { S.reg.step = 'form'; render(); }
+    else if (a === 'fgBack') { S.fg.step = 'mail'; render(); }
+    else if (a === 'install') { closeDrawer(); installModal(); }
+    else if (a === 'mclose') closeModal();
+    else if (a === 'doInstall') { if (installEv) { installEv.prompt(); installEv.userChoice.finally(function () { installEv = null; closeModal(); }); } }
+    else if (a === 'qrdl') { var im = document.querySelector('#qrBox canvas') || document.querySelector('#qrBox img'); if (!im) return; var href = im.tagName === 'CANVAS' ? im.toDataURL('image/png') : im.src; var dl = document.createElement('a'); dl.href = href; dl.download = 'orolado-qr-' + (S.lc || defCode()) + '.png'; document.body.appendChild(dl); dl.click(); dl.remove(); }
   });
-  document.addEventListener('change', function (e) { if (e.target.matches('[data-act="lang"]')) setLang(e.target.value); });
+  document.addEventListener('change', function (e) {
+    if (e.target.matches('[data-act="lang"]')) setLang(e.target.value);
+    else if (e.target.matches('[data-act="lc"]')) { S.lc = e.target.value; render(); }
+  });
   document.addEventListener('submit', function (e) {
-    if (e.target.id === 'loginForm') doLogin(e);
-    else if (e.target.id === 'codeForm') { e.preventDefault(); var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { document.getElementById('codeMsg').textContent = t('codeBad'); return; } codeAction('affCodeNew', v); }
+    var id = e.target.id; if (!id) return; e.preventDefault();
+    if (id === 'loginForm') doLogin();
+    else if (id === 'regForm') doRegister();
+    else if (id === 'regCodeForm') doRegVerify();
+    else if (id === 'fgForm') doForgot();
+    else if (id === 'fgCodeForm') doForgotSet();
+    else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } codeAction('affCodeNew', v); }
   });
   var qT = 0;
-  document.addEventListener('input', function (e) { if (e.target.id === 'plQ') { clearTimeout(qT); var v = e.target.value; qT = setTimeout(function () { S.pq = v; S.pShow = 60; render(); var i = document.getElementById('plQ'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }, 250); } });
-  window.addEventListener('hashchange', function () { var p = location.hash.slice(1); if (p && p !== S.page) { S.page = p; render(); } });
+  document.addEventListener('input', function (e) {
+    var tg = e.target;
+    if (tg.id === 'plQ') { clearTimeout(qT); var v = tg.value; qT = setTimeout(function () { S.pq = v; S.pShow = 60; render(); var i = document.getElementById('plQ'); if (i) { i.focus(); try { i.setSelectionRange(v.length, v.length); } catch (eS) { /* ignore */ } } }, 250); }
+    else if (tg.hasAttribute('data-calc')) {
+      S.calc[tg.getAttribute('data-calc')] = +tg.value; var c = calcOut();
+      var set = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
+      set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y));
+    }
+    else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; }
+    else if (tg.classList.contains('otp')) { tg.value = tg.value.replace(/\D/g, '').slice(0, 6); if (tg.value.length === 6 && tg.id === 'rgCode') doRegVerify(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
+  window.addEventListener('popstate', function () { var p = location.hash.slice(1) || (S.token ? 'dash' : 'home'); if (p !== S.page) { S.page = p; render(); window.scrollTo(0, 0); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token && S.at && Date.now() - S.at > 5 * 60000) load(false); });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEv = e; });
+  window.addEventListener('appinstalled', function () { installEv = null; toast('✓ ' + t('installOk')); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw-p.js', { scope: './' }).catch(function () { /* ignore */ }); });
 
   /* ---------- démarrage ---------- */
   pickLang();
   S.token = ls('pt_token') || (ls('pt_out') ? '' : ls('oro_token')) || ''; // même site : déjà connecté sur OROLADO → déjà connecté ici (sauf après « Se déconnecter »)
-  try { S.user = JSON.parse(ls('pt_user') || ls('oro_user') || 'null'); } catch (e) { S.user = null; }
-  var h0 = location.hash.slice(1); if (h0) S.page = h0;
+  try { S.user = JSON.parse(ls('pt_user') || 'null'); } catch (e) { S.user = null; }
+  var h0 = location.hash.slice(1); S.page = h0 || (S.token ? 'dash' : 'home');
+  if (/[?&](inscription|join)=1\b/.test(location.search) && !S.token) S.page = 'join';
   render();
   if (S.token) load(true);
 })();

@@ -21,6 +21,16 @@ function orolado_partner_click_days(string $uid, ?array $db = null): array {
   return $out;
 }
 
+/** Clics par code promo (code => n) de toutes les fiches (compteur ajouté le 2026-11-29 dans orolado_aff_click). */
+function orolado_partner_click_codes(string $uid, ?array $db = null): array {
+  $out = [];
+  foreach (orolado_aff_group_ids($uid, $db) as $id) {
+    $own = orolado_aff_read(orolado_aff_owner_name($id));
+    foreach ((array) ($own['clkCode'] ?? []) as $c => $n) { $c = (string) $c; $out[$c] = ($out[$c] ?? 0) + (int) $n; }
+  }
+  return $out;
+}
+
 /**
  * Lignes jour par jour (les $days derniers jours, à l'heure du téléphone : $tz = minutes à AJOUTER à l'heure UTC)
  * + totaux de la période et de tout le temps.
@@ -44,21 +54,45 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
   foreach (orolado_partner_click_days($uid, $db) as $d => $n) if (isset($rows[$d])) $rows[$d]['clicks'] += $n;
   $all['clicks'] = (int) (orolado_aff_own_all($uid, $db)['clicks'] ?? 0);
 
+  // Par code promo (comme les « sub-ID » des grandes plateformes) : quel réseau rapporte le plus.
+  $defCode = function_exists('orolado_aff_code') ? orolado_aff_code(orolado_aff_home($db, $uid)) : '';
+  $cBlank = ['clicks' => 0, 'reg' => 0, 'ftd' => 0, 'depN' => 0, 'dep' => 0.0, 'gen' => 0.0];
+  $codes = [];
+  foreach (orolado_partner_click_codes($uid, $db) as $c => $n) { $codes[$c] = $codes[$c] ?? $cBlank; $codes[$c]['clicks'] += $n; }
+  $codeOf = static function (array $f) use ($defCode): string { $c = strtoupper((string) ($f['code'] ?? '')); return $c !== '' ? $c : $defCode; };
+
   // Inscriptions, premiers dépôts, dépôts (nombre et montant) : amis de toutes ses fiches.
   orolado_aff_build_indexes($db);
   try {
-    foreach (orolado_aff_friends($uid, $db) as $f) {
+    // Gains générés par ami (part de revenu sur sa marge réelle) : seulement pour un affilié de taille normale (calcul déjà
+    // gardé en mémoire par ami) ; au-delà de OROLADO_AFF_BIG amis, la colonne n'est pas affichée.
+    $genBy = null;
+    $friendsAll = orolado_aff_friends($uid, $db);
+    if (function_exists('orolado_aff_rev_aggregate') && count($friendsAll) <= (defined('OROLADO_AFF_BIG') ? OROLADO_AFF_BIG : 1500)) {
+      $pctG = function_exists('orolado_aff_rev_pct') ? orolado_aff_rev_pct() : 0.6;
+      $genBy = [];
+      foreach ((array) (orolado_aff_rev_aggregate($db, $uid)['friends'] ?? []) as $fr) $genBy[(string) ($fr['uid'] ?? '')] = $pctG * (float) ($fr['ngr'] ?? 0);
+    }
+    foreach ($friendsAll as $f) {
       $fu = (string) ($f['uid'] ?? '');
       $t = (int) strtotime((string) ($f['at'] ?? ''));
+      $ck = $codeOf($f);
+      $codes[$ck] = $codes[$ck] ?? $cBlank;
+      $codes[$ck]['reg']++;
+      if ($genBy !== null) $codes[$ck]['gen'] += (float) ($genBy[$fu] ?? 0);
       $all['reg']++;
       if ($t > 0) { $d = $dayOf($t); if (isset($rows[$d])) $rows[$d]['reg']++; }
       $deps = $fu !== '' ? orolado_aff_real_deposits($db, $fu) : [];
       if (!$deps) {
         // Ancien ami sans dépôt lisible ici : on garde au moins ce que sa fiche d'invitation a noté (tout le temps seulement).
-        if (!empty($f['paid'])) { $all['ftd']++; $all['depN'] += max(1, (int) ($f['n'] ?? 0)); $all['dep'] += (float) ($f['deposit'] ?? 0); }
+        if (!empty($f['paid'])) {
+          $all['ftd']++; $all['depN'] += max(1, (int) ($f['n'] ?? 0)); $all['dep'] += (float) ($f['deposit'] ?? 0);
+          $codes[$ck]['ftd']++; $codes[$ck]['depN'] += max(1, (int) ($f['n'] ?? 0)); $codes[$ck]['dep'] += (float) ($f['deposit'] ?? 0);
+        }
         continue;
       }
       $all['ftd']++;
+      $codes[$ck]['ftd']++; $codes[$ck]['depN'] += count($deps); foreach ($deps as $dpc) $codes[$ck]['dep'] += (float) $dpc['amount'];
       $first = true;
       foreach ($deps as $dp) {
         $all['depN']++; $all['dep'] += (float) $dp['amount'];
@@ -95,5 +129,12 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
   }
   $period['dep'] = orolado_money($period['dep']); $period['income'] = orolado_money($period['income']);
   $all['dep'] = orolado_money($all['dep']); $all['income'] = orolado_money($all['income']);
-  return ['ok' => true, 'days' => $days, 'rows' => $outRows, 'period' => $period, 'all' => $all];
+  if ($defCode !== '' && !isset($codes[$defCode])) $codes[$defCode] = $cBlank;
+  $codeRows = [];
+  foreach ($codes as $c => $r) {
+    $codeRows[] = ['code' => (string) $c, 'def' => (string) $c === $defCode, 'clicks' => $r['clicks'], 'reg' => $r['reg'], 'ftd' => $r['ftd'], 'depN' => $r['depN'],
+      'dep' => orolado_money($r['dep']), 'gen' => $genBy === null ? null : orolado_money($r['gen'])];
+  }
+  usort($codeRows, static fn($a, $b) => [$b['def'] ? 1 : 0, $b['reg'], $b['clicks']] <=> [$a['def'] ? 1 : 0, $a['reg'], $a['clicks']]);
+  return ['ok' => true, 'days' => $days, 'rows' => $outRows, 'period' => $period, 'all' => $all, 'codes' => $codeRows];
 }
