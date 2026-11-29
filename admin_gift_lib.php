@@ -133,6 +133,41 @@ function admin_gift_payload(string $view, array $req, array $people): array {
     }
   }
 
+  // 2026-11-29 (propriétaire) : PARTENAIRES PRO du site partenaires (orolado.com/partenaires/) — tout suivre d'un coup d'œil.
+  if ($view === 'gift_pro' && function_exists('orolado_pro_wallet')) {
+    $all = []; $seen = []; $sumE = 0.0; $sumW = 0.0; $sumA = 0.0;
+    if (function_exists('orolado_aff_build_indexes')) orolado_aff_build_indexes($db);
+    foreach ($users as $uid => $u) {
+      $uid = (string) $uid;
+      if (!is_file(orolado_aff_dir() . DIRECTORY_SEPARATOR . orolado_aff_pro_name($uid) . '.json')) continue;
+      $home = function_exists('orolado_aff_home') ? orolado_aff_home($db, $uid) : $uid;
+      if (isset($seen[$home])) continue; $seen[$home] = true;
+      $pro = orolado_aff_pro_get($home);
+      if (empty($pro['pro'])) continue;
+      try { $w = orolado_pro_wallet($db, $home); } catch (Throwable $e) { continue; }
+      $fr = orolado_aff_friends($home, $db); $dep = 0;
+      foreach ($fr as $f) if (!empty($f['paid'])) $dep++;
+      $who = admin_gift_who($db, $home);
+      $pt = (string) ($pro['payTo'] ?? ''); $ptW = $pt !== '' ? admin_gift_who($db, $pt) : null;
+      $mg = (string) ($pro['mgr'] ?? ''); $mgW = $mg !== '' ? admin_gift_who($db, $mg) : null;
+      $earned = (float) $w['earned'] + (float) ($w['mgr']['earned'] ?? 0);
+      $sumE += $earned; $sumW += (float) $w['withdrawn'] + (float) ($w['mgr']['paid'] ?? 0); $sumA += (float) $w['available'];
+      $all[] = ['earned' => $earned, 'who' => $who, 'cells' => [
+        $who['id'], $who['name'], $who['email'] !== '' ? $who['email'] : '—', admin_gift_date($pro['at'] ?? ''),
+        (string) count($fr), (string) $dep, admin_money($earned), admin_money((float) $w['withdrawn'] + (float) ($w['mgr']['paid'] ?? 0)),
+        admin_money($w['available']), admin_money($w['pending']),
+        $ptW ? $ptW['id'] . ($ptW['email'] !== '' ? ' ' . $ptW['email'] : '') : '⚠ pas encore choisi',
+        !empty($pro['auto']) ? 'Oui' : 'Non', (string) (int) ($w['mgr']['subs'] ?? 0), $mgW ? $mgW['id'] : '—',
+      ]];
+    }
+    if (function_exists('orolado_aff_clear_indexes')) orolado_aff_clear_indexes();
+    usort($all, static fn($a, $b) => $b['earned'] <=> $a['earned']);
+    $cols = ['ID', 'Nom', 'E-mail', 'Partenaire depuis', 'Joueurs amenés', 'Ont déposé', 'Gagné', 'Retiré', 'Disponible', 'En attente (24 h)', 'Compte de réception', 'Retrait auto', 'Partenaires invités', 'Invité par'];
+    foreach ($all as $a) $rows[] = $row($a['cells'], $a['who']);
+    $summary = count($all) . ' partenaire(s) pro · ' . admin_money($sumE) . ' gagnés · ' . admin_money($sumW) . ' retirés vers leur compte de réception · '
+      . admin_money($sumA) . ' disponibles · leurs retraits apparaissent dans Retraits avec l’étiquette « partenaire pro »';
+  }
+
   if ($view === 'gift_top' || $view === 'gift_top_prev') {
     if (function_exists('orolado_top_week')) {
       $wk = orolado_top_week($view === 'gift_top' ? time() : time() - 7 * 86400);

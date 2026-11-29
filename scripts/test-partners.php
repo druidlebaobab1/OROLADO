@@ -226,5 +226,14 @@ $r = orolado_pro_withdraw(load_db(), 'pro', 0);
 check('manager retire ses 12 $ sur SON compte joueur', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 132) < 0.001, json_encode([$r, paid_to($credits, 'pay')]));
 check('se donner soi-même comme manager : refusé', empty(orolado_aff_pro_get('pro')['mgr']));
 
+echo "7) ADMIN : page « Partenaires pro »\n";
+if (!function_exists('admin_money')) { function admin_money($n): string { return number_format((float) $n, 2, ',', ' ') . ' $'; } }
+if (!function_exists('admin_page')) { function admin_page(array $r, array $q): array { return [$r, count($r), 1, 1]; } }
+copy(__DIR__ . '/../admin_gift_lib.php', $tmp . '/admin_gift_lib.php'); require_once $tmp . '/admin_gift_lib.php';
+$gp = admin_gift_payload('gift_pro', [], []);
+$ids = array_map(static fn($r) => $r['cells'][0], $gp['rows'] ?? []);
+check('les 2 partenaires pro sont listés (pas les joueurs)', count($gp['rows'] ?? []) === 2 && count($gp['cols']) === count($gp['rows'][0]['cells']), json_encode($ids));
+check('compte de réception et « invité par » affichés', str_contains(json_encode($gp['rows'], JSON_UNESCAPED_UNICODE), 'pay2@g.com'), $gp['summary'] ?? '');
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

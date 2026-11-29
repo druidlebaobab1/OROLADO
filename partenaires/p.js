@@ -13,7 +13,7 @@
   var app = document.getElementById('app');
   var S = {
     token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'month', sDays: 30, pf: 'all', pq: '', pShow: 60,
-    loading: false, err: '', at: 0, lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, bn: { code: '', fmt: 'sq' },
+    loading: false, err: '', at: 0, sheet: '', sv: 'day', lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, bn: { code: '', fmt: 'sq' },
     reg: { step: 'form', email: '', name: '', until: 0 }, fg: { step: 'mail', email: '' }, calc: { p: 50, l: 20 }
   };
   var installEv = null;
@@ -144,62 +144,13 @@
   function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0B0A08' : '#F4F2EC'; render(); }
 
   /* ---------- partie publique ---------- */
-  function pubShell(inner, cls) {
-    var join = S.page === 'join';
-    return '<div class="pub ' + (cls || '') + '"><header class="pub-top"><button class="pub-brand" data-go="home" aria-label="OROLADO"><img src="/icons/icon-192.png" alt="" width="36" height="36"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></button>' +
-      '<div class="pub-acts">' + langSelect() + themeBtn() + (S.page !== 'login' && !join ? '<button class="btn btn-ghost btn-sm hide-xs" data-go="login">' + esc(t('navLogin')) + '</button>' : '') +
-      '<button class="btn btn-gold btn-sm cta" data-go="' + (join ? 'login' : 'join') + '"><span>' + esc(join ? t('navLogin') : t('navJoin')) + '</span></button></div></header>' +
-      inner +
-      '<footer class="pub-foot"><div class="pub-foot-in"><div class="pub-brand"><img src="/icons/icon-192.png" alt="" width="28" height="28"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
-      '<nav><button data-act="theme">' + esc(t('theme')) + '</button><button data-go="faq">' + esc(t('nFaq')) + '</button><button data-go="terms">' + esc(t('nTerms')) + '</button><button data-go="login">' + esc(t('navLogin')) + '</button><a href="' + SITE + '/" target="_blank" rel="noopener">orolado.com</a></nav>' +
-      '<p><span class="age">18+</span><span>' + esc(t('footResp')) + '</span></p></div></footer></div>';
-  }
   function feats() { return [['heroA', 'heroAs', 'gift'], ['heroB', 'heroBs', 'user'], ['heroC', 'heroCs', 'bolt'], ['heroD', 'heroDs', 'chart']].map(function (f) { return '<div class="feat">' + svg(f[2]) + '<div><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div></div>'; }).join(''); }
   function calcOut() { var m = S.calc.p * S.calc.l * 0.6; return { m: m, y: m * 12 }; }
-  function viewHome() {
-    var c = calcOut();
-    var h = '<section class="hero"><div class="hero-in"><div class="hero-txt"><span class="tag">' + svg('check') + '<span>' + esc(t('lHeroTag')) + '</span></span><h1>' + esc(t('lHeroT')) + '</h1><p>' + esc(t('lHeroS')) + '</p>' +
-      '<div class="hero-cta"><button class="btn btn-dark btn-lg" data-go="join">' + esc(t('lCta1')) + '</button><button class="btn btn-light btn-lg" data-go="login">' + esc(t('lCta2')) + '</button></div></div>' +
-      '<div class="hero-card"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><div class="feats">' + feats() + '</div></div></div></section>';
-    h += '<section class="sec"><h2 class="h2c">' + esc(t('lHowT')) + '</h2><div class="grid g3">' + [1, 2, 3].map(function (i) { return '<div class="card step"><span class="step-n">' + i + '</span><h3>' + esc(t('lHow' + i + 't')) + '</h3><p class="sub">' + esc(t('lHow' + i)) + '</p></div>'; }).join('') + '</div></section>';
-    h += '<section class="sec"><div class="calc"><div class="calc-l"><h2>' + esc(t('lCalcT')) + '</h2><p class="sub">' + esc(t('lCalcS')) + '</p>' +
-      '<label class="rng"><span><b>' + esc(t('lCalcP')) + '</b><output id="cP" class="num">' + int(S.calc.p) + '</output></span><input type="range" min="1" max="500" step="1" value="' + S.calc.p + '" data-calc="p" aria-label="' + esc(t('lCalcP')) + '"></label>' +
-      '<label class="rng"><span><b>' + esc(t('lCalcL')) + '</b><output id="cL" class="num">' + money0(S.calc.l) + '</output></span><input type="range" min="1" max="200" step="1" value="' + S.calc.l + '" data-calc="l" aria-label="' + esc(t('lCalcL')) + '"></label></div>' +
-      '<div class="calc-r"><small>' + esc(t('lCalcR')) + '</small><b id="cM" class="num">' + money0(c.m) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="cY" class="num">' + money0(c.y) + '</strong></span>' +
-      '<button class="btn btn-dark btn-block" data-go="join">' + esc(t('lCta1')) + '</button><em>' + esc(t('lCalcNote')) + '</em></div></div></section>';
-    var W = [['bolt', 'w1'], ['chart', 'w2'], ['gift', 'w3'], ['wallet', 'w4'], ['globe', 'w5'], ['tools', 'w6']];
-    h += '<section class="sec"><h2 class="h2c">' + esc(t('lWhyT')) + '</h2><div class="grid g3">' + W.map(function (w) { return '<div class="card why"><span class="why-i">' + svg(w[0]) + '</span><div><h3>' + esc(t(w[1] + 't')) + '</h3><p class="sub">' + esc(t(w[1])) + '</p></div></div>'; }).join('') + '</div></section>';
-    h += '<section class="sec"><h2 class="h2c">' + esc(t('lWhoT')) + '</h2><div class="grid g4 whog">' + [1, 2, 3, 4].map(function (i) { return '<div class="card who">' + svg('check') + '<span>' + esc(t('who' + i)) + '</span></div>'; }).join('') + '</div></section>';
-    h += '<section class="sec narrow"><h2 class="h2c">' + esc(t('faqTitle')) + '</h2>' + faqList() + '</section>';
-    h += '<section class="sec"><div class="final"><h2>' + esc(t('lFinalT')) + '</h2><p>' + esc(t('lFinalS')) + '</p><button class="btn btn-dark btn-lg" data-go="join">' + esc(t('lCta1')) + '</button></div></section>';
-    return pubShell(h, 'is-home');
-  }
-  function authLayout(form) {
-    return pubShell('<div class="auth"><aside class="auth-side"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><h2>' + esc(t('loginSub')) + '</h2><div class="feats">' + feats() + '</div></aside><div class="auth-main">' + form + '</div></div>');
-  }
-  function field(id, label, type, ac, extra) {
-    var pw = type === 'password';
-    return '<label class="fld"><span>' + esc(label) + '</span><span class="inp-w"><input class="inp" id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>' + (pw ? '<button type="button" class="eye" data-eye="' + id + '" aria-label="' + esc(t('showPass')) + '">' + svg('eye') + '</button>' : '') + '</span></label>';
-  }
   function viewLogin() {
     return authLayout('<form class="auth-box" id="loginForm" autocomplete="on" novalidate><h1>' + esc(t('loginTitle')) + '</h1><p class="sub">' + esc(t('loginSameAccount')) + '</p>' +
       field('lgMail', t('email'), 'email', 'username', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('lgPass', t('password'), 'password', 'current-password') +
       '<div class="msg" id="lgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="lgBtn" type="submit">' + esc(t('loginBtn')) + '</button>' +
       '<div class="auth-links"><button type="button" class="lnk" data-go="forgot">' + esc(t('forgot')) + '</button><span>' + esc(t('noAccount')) + ' <button type="button" class="lnk" data-go="join">' + esc(t('navJoin')) + '</button></span></div></form>');
-  }
-  function viewJoin() {
-    if (S.reg.step === 'code') {
-      return authLayout('<form class="auth-box" id="regCodeForm" novalidate><h1>' + esc(t('codeTitle')) + '</h1><p class="sub">' + esc(t('codeSub', { email: S.reg.email })) + '</p>' +
-        '<label class="fld"><span>' + esc(t('codeLbl')) + '</span><input class="inp otp" id="rgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"></label>' +
-        '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn2" type="submit">' + esc(t('verifyBtn')) + '</button>' +
-        '<p class="hint">' + esc(t('checkSpam')) + '</p><div class="auth-links"><button type="button" class="lnk" id="rgResend" data-act="resend"></button><button type="button" class="lnk" data-act="regBack">' + esc(t('back')) + '</button></div></form>');
-    }
-    return authLayout('<form class="auth-box" id="regForm" novalidate><h1>' + esc(t('regTitle')) + '</h1><p class="sub">' + esc(t('regSub')) + '</p>' +
-      field('rgName', t('name'), 'text', 'nickname', ' maxlength="32"') + field('rgMail', t('email'), 'email', 'email', ' inputmode="email" autocapitalize="off" spellcheck="false"') +
-      field('rgPass', t('password'), 'password', 'new-password', ' minlength="6"') + field('rgPass2', t('confirm'), 'password', 'new-password', ' minlength="6"') +
-      '<label class="chk"><input type="checkbox" id="rgOk"><span>' + esc(t('accept')) + ' <button type="button" class="lnk" data-go="terms">' + esc(t('nTerms')) + '</button></span></label>' +
-      '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn" type="submit">' + esc(t('regBtn')) + '</button>' +
-      '<div class="auth-links"><span>' + esc(t('haveAccount')) + ' <button type="button" class="lnk" data-go="login">' + esc(t('navLogin')) + '</button></span></div></form>');
   }
   function viewForgot() {
     if (S.fg.step === 'code') {
@@ -298,14 +249,14 @@
   }
   function logout(expired) {
     S.token = ''; S.user = null; S.st = null; S.dy = null; S.pro = null; S.w = null; S.subs = null; ls('pt_token', null); ls('pt_user', null); if (!expired) ls('pt_out', '1');
-    S.page = 'login'; history.replaceState(null, '', '#login'); closeDrawer(); render();
+    S.page = 'login'; history.replaceState(null, '', '#login'); closeDrawer(); closeSheet(); render();
     if (expired) setTimeout(function () { setMsg('lgMsg', t('sessionOut')); }, 30);
   }
 
   /* ---------- espace partenaire ---------- */
   var NAV = [['dash', 'nDash'], ['wd', 'nWd'], ['links', 'nLinks'], ['codes', 'nCodes'], ['banners', 'nBanners'], ['promo', 'nTexts'], ['stats', 'nStats'], ['players', 'nPlayers'], ['team', 'nTeam']];
   var NAV2 = [['rules', 'nRules'], ['faq', 'nFaq'], ['contact', 'nContact'], ['terms', 'nTerms']];
-  function go(p) { if (location.hash !== '#' + p) history.pushState(null, '', '#' + p); S.page = p; closeDrawer(); render(); window.scrollTo(0, 0); }
+  function go(p) { S.sheet = ''; closeSheet(); if (location.hash !== '#' + p) history.pushState(null, '', '#' + p); S.page = p; closeDrawer(); render(); window.scrollTo(0, 0); }
   function closeDrawer() { var s = document.querySelector('.side'), b = document.querySelector('.drawer-bg'); if (s) s.classList.remove('on'); if (b) b.classList.remove('on'); document.body.classList.remove('lock'); }
   function rev() { return (S.st && S.st.rev) || {}; }
   function defCode() { return (S.st && ((S.st.codes && S.st.codes['default']) || S.st.code)) || ''; }
@@ -319,27 +270,6 @@
   }
   function myLink() { return linkFor('home', defCode()); }
   function uname() { return (S.user && (S.user.displayName || S.user.name || (S.user.email || '').split('@')[0])) || ''; }
-  function shell(inner) {
-    var name = uname(), email = (S.user && S.user.email) || '', pid = (S.user && S.user.publicId) || '';
-    var ICO = { wd: 'pay', banners: 'promo', promo: 'texts', team: 'team', rules: 'terms', terms: 'shield' };
-    var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(ICO[n[0]] || n[0]) + '<span class="ell">' + esc(t(n[1])) + '</span></button>'; };
-    var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
-      (standalone() ? '' : '<button class="nav-i" data-act="install">' + svg('app') + '<span class="ell">' + esc(t('install')) + '</span></button>') +
-      '<button class="nav-i" data-act="logout">' + svg('out') + '<span class="ell">' + esc(t('logout')) + '</span></button>';
-    var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
-    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
-    return '<div class="shell">' +
-      '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
-      (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div class="ell"><b class="ell">' + esc(name) + '</b><small class="ell">' + esc(email) + '</small>' + (pid ? '<small class="ell">' + esc(t('idLbl')) + ' ' + esc(pid) + '</small>' : '') + '</div></div>' : '') +
-      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + themeBtn() + '</div></aside>' +
-      '<div class="drawer-bg" data-act="close"></div>' +
-      '<header class="top"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
-      '<div class="top-title ell">' + esc(t(title)) + '</div>' +
-      '<div class="top-kpi"><div class="kp1"><small>' + esc(t('revShare')) + '</small><b>' + esc(String(((S.w && S.w.pct) || 60))) + '\u00a0%</b></div><button class="tk-av" data-go="wd"><small>' + esc(t('avail')) + '</small><b class="g num">' + money(S.w ? S.w.available : 0) + '</b></button></div></header>' +
-      '<main class="main" id="main">' + inner + '</main>' +
-      '<nav class="bnav" aria-label="' + esc(t('nMenu')) + '">' + bn.map(function (n) { return '<button class="' + (S.page === n[0] ? 'on' : '') + '" ' + (n[0] === 'menu' ? 'data-act="menu"' : 'data-go="' + n[0] + '"') + '>' + svg(n[2]) + '<span>' + esc(t(n[1])) + '</span></button>'; }).join('') + '</nav>' +
-      '</div>';
-  }
 
   /* ---------- chiffres ---------- */
   function sumRows(n) {
@@ -370,73 +300,9 @@
   }
 
   /* ---------- pages ---------- */
-  function pageDash() {
-    var st = S.st, r = rev(), s = sumRows(perN()), name = uname();
-    var segs = [['day', 'pDay'], ['week', 'pWeek'], ['month', 'pMonth'], ['all', 'pAll']];
-    var h = '';
-    if (S.welcome) h += '<div class="welcome card"><button class="x" data-act="hideWelcome" aria-label="' + esc(t('close')) + '">×</button><h2>' + esc(t('welcomeT', { name: name.split(' ')[0] })) + ' 🎉</h2><p class="sub">' + esc(t('welcomeS')) + '</p>' + linkBox(myLink(), true) + '</div>';
-    h += '<div class="page-h"><div class="ph-t"><h1 class="ell">' + esc(name ? t('hello', { name: name.split(' ')[0] }) : t('nDash')) + '</h1><p>' + esc(t('dashSub')) + '</p></div>' +
-      '<div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
-    var w = S.w || { available: 0, earned: 0, pending: 0, min: 10 };
-    h += '<div class="income"><div class="inc-main"><small>' + esc(t('walletT')) + '</small><b class="num">' + money(w.available) + '</b><span>' + esc(t('earnedTot')) + ' ' + money(w.earned) + '</span></div>' +
-      '<div class="inc-side"><small>' + esc(t('pending')) + '</small><b class="num">' + money(w.pending || 0) + '</b><span>' + esc(t('pendingSub')) + '</span><button class="btn btn-dark btn-sm mt" data-go="wd">' + esc(t('walletGo')) + '</button></div></div>';
-    var k = [
-      ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['depSum', money(s.dep)],
-      ['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]
-    ];
-    h += '<div class="grid g4 mt">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
-    // joueurs en ligne + produits
-    var onl = ((st && st.list) || []).filter(function (p) { return p.on; });
-    var pr = S.dy && S.dy.products, ptot = pr ? (pr.t.staked + pr.c.staked + pr.s.staked) : 0;
-    h += '<div class="grid g2 mt"><div class="card"><h3><i class="dot on"></i> ' + esc(t('onlineT')) + ' <span class="badge on">' + int(st.online || onl.length) + '</span></h3>' +
-      (onl.length ? '<div class="onl">' + onl.slice(0, 10).map(function (p) { return '<span class="onl-i"><i class="dot on"></i>' + esc(p.id) + '</span>'; }).join('') + (onl.length > 10 ? '<span class="onl-i muted">' + esc(t('onlineMore', { n: onl.length - 10 })) + '</span>' : '') + '</div>' : '<p class="sub mt">' + esc(t('onlineNone')) + '</p>') +
-      '<p class="note">' + esc(t('act7')) + ' ' + int(st.act7 || 0) + '</p></div>' +
-      '<div class="card"><h3>' + esc(t('prodT')) + '</h3><p class="sub">' + esc(t('prodS')) + '</p>' + (pr ? [['t', 'pTrade', 'chart'], ['c', 'pCasino', 'gift'], ['s', 'pSport', 'globe']].map(function (x) { var v = pr[x[0]], pc = ptot > 0 ? v.staked / ptot * 100 : 0; return '<div class="prod"><div class="prod-t">' + svg(x[2]) + '<b>' + esc(t(x[1])) + '</b><span class="num">' + money(v.staked) + '</span></div><div class="bar-bg"><i style="width:' + pc.toFixed(1) + '%"></i></div><small>' + esc(t('prodPl', { n: int(v.players) })) + '</small></div>'; }).join('') : '<p class="note">—</p>') + '</div></div>';
-    h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('yourLink')) + '</h3>' + linkBox(myLink()) +
-      '<div class="code-inline"><small>' + esc(t('yourCode')) + '</small><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(defCode()) + '">' + svg('copy') + '<span>' + esc(t('copyCode')) + '</span></button></div></div>' +
-      '<div class="card"><h3>' + esc(t('quickStart')) + '</h3><ol class="steps mt"><li>' + esc(t('qs1')) + '</li><li>' + esc(t('qs2')) + '</li><li>' + esc(t('qs3')) + '</li><li>' + esc(t('qs4')) + '</li></ol></div></div>';
-    if (S.dy) {
-      var rows30 = S.dy.rows.slice(0, 30).reverse();
-      h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('chartIncome')) + '</h3>' + chartBars(rows30, ['income'], ['bar'], true) + '</div>' +
-        '<div class="card"><h3>' + esc(t('chartRegs')) + '</h3>' + chartBars(rows30, ['reg', 'ftd'], ['bar', 'bar2'], false) +
-        '<div class="legend"><span><i style="background:var(--gold)"></i>' + esc(t('regs')) + '</span><span><i style="background:var(--blue)"></i>' + esc(t('ftd')) + '</span></div></div></div>';
-    }
-    h += '<div class="foot-note"><span>' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</span><button class="btn btn-ghost btn-sm sq" data-act="refresh" aria-label="' + esc(t('retry')) + '">' + svg('refresh') + '</button></div>';
-    return h;
-  }
   function codePicker() {
     var cs = allCodes(); if (cs.length < 2) return '';
     return '<label class="pick"><span>' + esc(t('forCode')) + '</span><select class="sel" data-act="lc">' + cs.map(function (c, i) { return '<option value="' + esc(c) + '"' + (c === S.lc ? ' selected' : '') + '>' + esc(c) + (i === 0 ? ' (' + esc(t('campDef')) + ')' : '') + '</option>'; }).join('') + '</select></label>';
-  }
-  function pageLinks() {
-    var code = S.lc || defCode();
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('linksTitle')) + '</h1><p>' + esc(t('linksSub')) + '</p></div>' + codePicker() + '</div>';
-    h += '<div class="card"><h3>' + esc(t('mainLink')) + '</h3>' + linkBox(linkFor('home', code), true) + '</div>';
-    var D = [['reg', 'dReg', 'dRegS', true], ['home', 'dHome', 'dHomeS'], ['sport', 'dSport', 'dSportS'], ['games', 'dGames', 'dGamesS']];
-    h += '<div class="card mt"><h3>' + esc(t('deepT')) + '</h3><p class="sub">' + esc(t('deepS')) + '</p><div class="deep mt">' + D.map(function (d) {
-      return '<div class="deep-i"><div class="deep-t"><b>' + esc(t(d[1])) + (d[3] ? ' <span class="badge act">' + esc(t('best')) + '</span>' : '') + '</b><small>' + esc(t(d[2])) + '</small></div>' + linkBox(linkFor(d[0], code)) + '</div>';
-    }).join('') + '</div></div>';
-    h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('langLinks')) + '</h3><p class="sub">' + esc(t('langLinksSub')) + '</p><div class="lang-links mt">' +
-      LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div></div>' +
-      '<div class="card"><h3>' + esc(t('qrTitle')) + '</h3><p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-ghost" data-act="qrdl">' + svg('dl') + '<span>' + esc(t('qrDl')) + '</span></button></div></div>';
-    h += '<div class="tip mt"><div><b>' + esc(t('linkTip')) + '</b><br>' + esc(t('linkTipText')) + '</div></div>';
-    return h;
-  }
-  function afterLinks() {
-    var box = document.getElementById('qrBox'); if (!box) return;
-    var url = linkFor('reg');
-    var draw = function () { if (!window.QRCode) return false; box.innerHTML = ''; new window.QRCode(box, { text: url, width: 400, height: 400, correctLevel: window.QRCode.CorrectLevel.M }); return true; };
-    if (!draw()) { var n = 0, iv = setInterval(function () { if (draw() || ++n > 60) clearInterval(iv); }, 150); }
-  }
-  function pageCodes() {
-    var c = (S.st && S.st.codes) || {}, def = defCode(), list = c.custom || [], max = c.max || 5;
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('codesTitle')) + '</h1><p>' + esc(t('codesSub')) + '</p></div></div>';
-    h += '<div class="grid g2"><div class="card"><h3>' + esc(t('defCode')) + '</h3><div class="code-row"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc((SITE + '/r/' + def).replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(def) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>' +
-      '<h3 class="mt2">' + esc(t('newCode')) + '</h3><p class="sub">' + esc(t('codeRules', { max: max })) + '</p><p class="pill">' + esc(t('codesLimit', { n: max })) + '</p><form class="form-row mt" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit">' + esc(t('create')) + '</button></form><div class="msg" id="codeMsg" role="alert"></div>' +
-      '<p class="note">' + esc(t('campS')) + '</p></div>' +
-      '<div class="card"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + esc(t('codesUsed', { a: list.length, b: max })) + '</span></h3>' +
-      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p>') + '</div></div>';
-    return h;
   }
   async function codeAction(action, code) {
     var j = await api(action, { code: code });
@@ -450,34 +316,6 @@
     render(); if (action === 'affCodeNew') setMsg('codeMsg', '✓ ' + t('codeOk', { c: String(code).toUpperCase() }), true);
     api('affDaily', { tz: -new Date().getTimezoneOffset(), days: 90 }, 30000).then(function (d) { if (d && d.ok) S.dy = d; });
   }
-  function pageProm() {
-    var link = myLink(), bl = S.lang === 'fr' ? 'fr' : 'en'; // bannières en français ou en anglais
-    var bans = [['banners/b1-' + bl + '.jpg', 'Casino 1200×630', ''], ['banners/b2-' + bl + '.jpg', 'Sport 1200×630', ''], ['banners/b3-' + bl + '.jpg', 'Trading 1200×630', ''], ['banners/b4-' + bl + '.jpg', 'Story 1080×1920', 'story'], ['/icons/og-card.png', 'Logo 1200×630', ''], ['/icons/og-logo-square.png', 'Logo 1200×1200', 'sq']];
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('nTexts')) + '</h1><p>' + esc(t('textsSub')) + '</p></div></div>';
-    h += '<div class="card bn-go"><div><h3>' + esc(t('bnTitle')) + '</h3><p class="sub">' + esc(t('bnSub')) + '</p></div><button class="btn btn-gold" data-go="banners">' + svg('promo') + '<span>' + esc(t('bnTitle')) + '</span></button></div>';
-    h += '<div class="card mt"><h3>' + esc(t('texts')) + '</h3><p class="sub">' + esc(t('textsSub')) + '</p><div class="grid g2 mt">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div>';
-    h += '<div class="card mt"><h3>' + esc(t('rules')) + '</h3><ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul></div>';
-    return h;
-  }
-  function pageStats() {
-    var segs = [[7, 'pWeek'], [30, 'pMonth'], [90, 'p90']];
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('statsTitle')) + '</h1><p>' + esc(t('statsSub')) + '</p></div><div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
-    if (!S.dy) return h + '<div class="err-box">' + esc(t('errLoad')) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>';
-    var rows = S.dy.rows.slice(0, S.sDays), p = sumRows(S.sDays), a = S.dy.all;
-    var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'nWd'];
-    var cell = function (r) { return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [int(r.ftd), r.ftd], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(r.income), r.income]]; };
-    var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 5 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
-    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + esc(t('date')) + '</th>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      tr(t('allTime'), a, 'sum') + tr(t('periodRow'), p, 'sum') + rows.map(function (r, i) { return tr(i === 0 ? t('today') : i === 1 ? t('yesterday') : dayLabel(r.d), r); }).join('') + '</tbody></table></div>';
-    h += '<div class="toolbar mt"><button class="btn btn-ghost" data-act="csv">' + svg('dl') + '<span>' + esc(t('csv')) + '</span></button></div><p class="note">' + esc(t('statsNote')) + ' ' + esc(t('clicksNote')) + '</p>';
-    // par code promo (comme les « sub-ID » des grandes plateformes)
-    var cr = S.dy.codes || [], hasGen = cr.some(function (c) { return c.gen !== null && c.gen !== undefined; });
-    h += '<div class="page-h mt2"><div class="ph-t"><h2 class="h2">' + esc(t('campT')) + '</h2><p>' + esc(t('campS')) + '</p></div><button class="btn btn-ghost btn-sm" data-go="codes">' + svg('codes') + '<span>' + esc(t('campTip')) + '</span></button></div>';
-    if (!cr.length) h += '<div class="card empty">' + esc(t('campNone')) + '</div>';
-    else h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + esc(t('campCode')) + '</th><th>' + esc(t('clicks')) + '</th><th>' + esc(t('regs')) + '</th><th>' + esc(t('ftd')) + '</th><th>' + esc(t('reg2dep')) + '</th><th>' + esc(t('depSum')) + '</th>' + (hasGen ? '<th>' + esc(t('campGen')) + '</th>' : '') + '</tr></thead><tbody>' +
-      cr.map(function (c) { return '<tr><td><span class="code-tag sm">' + esc(c.code) + '</span>' + (c.def ? ' <small class="muted">' + esc(t('campDef')) + '</small>' : '') + '</td><td class="' + (c.clicks ? '' : 'z') + '">' + int(c.clicks) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + int(c.reg) + '</td><td class="' + (c.ftd ? '' : 'z') + '">' + int(c.ftd) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + pct(c.ftd, c.reg) + '</td><td class="' + (c.dep > 0 ? '' : 'z') + '">' + money(c.dep) + '</td>' + (hasGen ? '<td class="' + (c.gen > 0 ? 'gd' : 'z') + '">' + money(c.gen || 0) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
-    return h;
-  }
   function csv() {
     if (!S.dy) return;
     var L = [[t('date'), t('clicks'), t('regs'), t('ftd'), t('depN'), t('depSum'), t('nWd')].join(';')];
@@ -486,92 +324,12 @@
     a.href = URL.createObjectURL(blob); a.download = 'orolado-partenaires-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   function plState(p) { var now = Date.now() / 1000; if (p.on) return 'on'; if (p.seen && now - p.seen < 7 * 86400) return 'act'; if (!(p.deposit > 0)) return 'new'; return 'idle'; }
-  function pagePlayers() {
-    var all = (S.st && S.st.list) || [], q = S.pq.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    var f = all.filter(function (p) {
-      var s = plState(p);
-      if (S.pf === 'dep' && !(p.deposit > 0)) return false;
-      if (S.pf === 'active' && !(s === 'on' || s === 'act')) return false;
-      if (S.pf === 'idle' && (s === 'on' || s === 'act')) return false;
-      if (q && String(p.id).toUpperCase().replace(/[^A-Z0-9]/g, '').indexOf(q) < 0) return false;
-      return true;
-    });
-    var fs = [['all', 'fAll'], ['dep', 'fDep'], ['active', 'fActive'], ['idle', 'fIdle']];
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('playersTitle')) + ' <span class="badge">' + int(S.st ? S.st.friends : 0) + '</span></h1><p>' + esc(t('playersSub')) + '</p></div></div>';
-    h += '<div class="toolbar"><input class="inp" id="plQ" type="search" placeholder="' + esc(t('search')) + '" value="' + esc(S.pq) + '" autocomplete="off" spellcheck="false"><div class="seg">' + fs.map(function (x) { return '<button data-pf="' + x[0] + '" class="' + (S.pf === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
-    if (!f.length) return h + '<div class="card empty">' + esc(t('noPlayers')) + '</div>';
-    var stL = { on: ['stOnline', 'on'], act: ['stActive', 'act'], idle: ['stIdle', ''], 'new': ['stNew', ''] };
-    h += '<div class="pl-list">' + f.slice(0, S.pShow).map(function (p) {
-      var s = plState(p);
-      return '<div class="pl"><div class="pid"><i class="dot ' + (s === 'on' ? 'on' : s === 'act' ? 'act' : '') + '"></i><div class="ell"><span class="ell b">' + esc(p.id) + '</span><small>' + esc(t('joined')) + ' ' + esc(dstr(p.at)) + '</small></div></div>' +
-        '<div class="cell"><small>' + esc(t('deposited')) + '</small><span class="v num">' + money(p.deposit) + '</span></div>' +
-        '<div class="cell hide-m"><small>' + esc(t('nDeps')) + '</small><span class="v num">' + int(p.n) + '</span></div>' +
-        '<div class="cell hide-m"><small>' + esc(t('playStatus')) + '</small><span class="badge ' + stL[s][1] + '">' + esc(t(stL[s][0])) + '</span></div>' +
-        '<div class="cell"><small>' + esc(t('earnedOn')) + '</small><span class="v g num">' + money(p.gift) + '</span></div></div>';
-    }).join('') + '</div>';
-    h += '<p class="note">' + esc(t('showing', { n: int(Math.min(S.pShow, f.length)) })) + '</p>' + (f.length > S.pShow ? '<button class="btn btn-ghost mt" data-act="more">' + esc(t('more')) + '</button>' : '');
-    return h;
-  }
-  function pagePay() {
-    var r = rev(), log = r.log || [], carry = Number(r.balance) < 0 ? -Number(r.balance) : 0;
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('payTitle')) + '</h1><p>' + esc(t('paySub')) + '</p></div><a class="btn btn-gold" href="' + SITE + '/?connexion=1" target="_blank" rel="noopener">' + svg('ext') + '<span>' + esc(t('withdrawBtn')) + '</span></a></div>';
-    h += '<div class="grid g3"><div class="income one"><div class="inc-main"><small>' + esc(t('totalPaid')) + '</small><b class="num">' + money(r.paid || 0) + '</b><span>' + esc(t('revShare')) + ' ' + esc(String(r.pct || 60)) + ' %</span></div></div>' +
-      '<div class="kpi"><small>' + esc(t('pendingPay')) + '</small><b class="num">' + money(r.pending || 0) + '</b><em>' + esc(t('pendingPaySub')) + '</em></div>' +
-      '<div class="kpi"><small>' + esc(t('carry')) + '</small><b class="num">' + money(carry) + '</b><em>' + esc(t('carrySub')) + '</em></div></div>';
-    h += '<div class="grid g2 mt"><div class="card"><h3>' + esc(t('lastPays')) + '</h3><div class="pay-log mt">' + (log.length ? log.map(function (l) { return '<div><span>' + esc(dstr(l.t, true)) + '</span><b class="num">+' + money(l.a) + '</b></div>'; }).join('') : '<p class="empty">' + esc(t('noPays')) + '</p>') + '</div></div>' +
-      '<div class="card"><h3>' + esc(t('howPaid')) + '</h3><ol class="how">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('hp' + i)) + '</li>'; }).join('') + '</ol></div></div>';
-    return h;
-  }
-  function faqList() { return '<div class="faq">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<details' + (i === 1 ? ' open' : '') + '><summary>' + esc(t('q' + i)) + '</summary><p>' + esc(t('a' + i)) + '</p></details>'; }).join('') + '</div>'; }
-  function pageFaq() { return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('faqTitle')) + '</h1></div></div>' + faqList(); }
-  function pageContact() {
-    return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('contactTitle')) + '</h1><p>' + esc(t('contactSub')) + '</p></div></div><div class="grid g2">' +
-      '<div class="card"><h3>' + esc(t('cChat')) + '</h3><p class="sub">' + esc(t('cChatSub')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + svg('ext') + '<span>' + esc(t('cOpen')) + '</span></a></div>' +
-      '<div class="card"><h3>' + esc(t('cBig')) + '</h3><p class="sub">' + esc(t('cBigSub')) + '</p></div></div>';
-  }
-  function termsBody() { return '<div class="card terms">' + [1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<h3>' + esc(t('t' + i + 't')) + '</h3><p>' + esc(t('t' + i)) + '</p>'; }).join('') + '</div>'; }
-  function pageTerms() { return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('termsTitle')) + '</h1></div></div>' + termsBody(); }
-  function pageOff() {
-    return '<div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t('offTitle')) + '</h2><p class="sub mt">' + esc(t('offText')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + esc(t('cOpen')) + '</a></div>';
-  }
 
   /* ---------- compte partenaire pro : retraits, managers, règles, bannières ---------- */
   function wdMsg(id, j) {
     if (!j) return setMsg(id, t('netErr'));
     var r = j.reason || '', a = money(j.available || 0);
     setMsg(id, t('wdErr_' + r, { m: money((S.w && S.w.min) || 10), a: a }) !== 'wdErr_' + r ? t('wdErr_' + r, { m: money((S.w && S.w.min) || 10), a: a }) : t('errLoad'));
-  }
-  function pagePlayerAcc() {
-    var bl = S.can === 'blocked';
-    return '<div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t(bl ? 'blockedT' : 'plT')) + '</h2><p class="sub mt">' + esc(t(bl ? 'blockedS' : 'plS')) + '</p>' +
-      (bl ? '' : '<button class="btn btn-gold mt" data-act="toJoin">' + esc(t('plBtn')) + '</button>') + '<button class="btn btn-ghost mt" data-act="logout">' + esc(t('logout')) + '</button></div>';
-  }
-  function payCard() {
-    var w = S.w || {}, p = w.pay;
-    var h = '<div class="card"><h3>' + esc(t('payT')) + '</h3><p class="sub">' + esc(t('payS')) + '</p>';
-    if (p && !S.payForm) h += '<div class="pay-acc"><span class="av">' + svg('user') + '</span><div class="ell"><b class="ell">' + esc(p.email || '') + '</b><small class="ell">' + esc((p.name || '') + (p.pid ? ' ' + p.pid : '')) + '</small></div><button class="btn btn-ghost btn-sm" data-act="payForm">' + esc(t('payChange')) + '</button></div>';
-    else if (!S.payForm) h += '<p class="empty sm">' + esc(t('payNone')) + '</p><button class="btn btn-gold btn-block" data-act="payForm">' + esc(t('payAdd')) + '</button><p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p>';
-    else h += '<form id="payForm" class="mt" novalidate>' + field('pyMail', t('payEmail'), 'email', 'off', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('pyPass', t('payPass'), 'password', 'current-password') +
-      '<p class="hint">' + esc(t('payWhy')) + '</p><div class="msg" id="pyMsg" role="alert"></div><div class="row2"><button class="btn btn-gold" id="pyBtn" type="submit">' + esc(t('paySave')) + '</button><button class="btn btn-ghost" type="button" data-act="payCancel">' + esc(t('back')) + '</button></div>' +
-      '<p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p></form>';
-    return h + '<p class="note">' + esc(t('payNote')) + '</p></div>';
-  }
-  function pageWd() {
-    var w = S.w || { available: 0, min: 10, mgr: {} }, mn = money(w.min || 10);
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('wdTitle')) + '</h1><p>' + esc(t('wdSub')) + '</p></div></div>';
-    h += '<div class="grid g2"><div class="income one wd-card"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b><span>' + esc(t('availS')) + '</span>' +
-      (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div></div>' +
-      '<div class="card"><h3>' + esc(t('wdBtn')) + '</h3>' + (w.pay ? '<form id="wdForm" novalidate><label class="fld"><span>' + esc(t('amountLbl')) + '</span><span class="inp-w"><input class="inp num" id="wdAmt" type="number" inputmode="decimal" min="' + (w.min || 10) + '" step="0.01" placeholder="' + esc(String(w.min || 10)) + '"><button type="button" class="eye all" data-act="wdAll">' + esc(t('allBtn')) + '</button></span></label>' +
-        '<div class="msg" id="wdMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="wdBtn" type="submit"' + (w.available + 0.001 < (w.min || 10) ? ' disabled' : '') + '>' + esc(t('wdBtn')) + '</button><p class="hint">' + esc(t('toLbl')) + ' ' + esc(w.pay.email || '') + '</p></form>'
-        : '<p class="sub">' + esc(t('wdErr_nopay')) + '</p>') + '</div></div>';
-    h += '<div class="grid g2 mt">' + payCard() +
-      '<div class="card"><div class="sw-row"><div><h3>' + esc(t('autoT')) + '</h3><p class="sub">' + esc(t('autoS', { m: mn })) + '</p></div><button class="sw' + (w.auto ? ' on' : '') + '" role="switch" aria-checked="' + (w.auto ? 'true' : 'false') + '" data-act="auto" aria-label="' + esc(t('autoT')) + '"' + (w.pay ? '' : ' disabled') + '><i></i></button></div>' +
-      '<p class="note">' + esc(w.pay ? t(w.auto ? 'autoOn' : 'autoOff') : t('autoNeedPay')) + '</p><div class="msg" id="auMsg"></div>' +
-      '<h3 class="mt2">' + esc(t('nextT')) + '</h3><p class="sub">' + esc(t('nextS')) + '</p></div></div>';
-    h += '<div class="grid g4 mt">' + [['earnedTot', money(w.earned || 0)], ['wdTot', money(w.withdrawn || 0)], ['pending', money(w.pending || 0)], ['carry', money(w.carry || 0)]].map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
-    var hist = w.wd || [];
-    h += '<div class="card mt"><h3>' + esc(t('histT')) + '</h3><div class="pay-log mt">' + (hist.length ? hist.map(function (x) { return '<div><span>' + esc(dstr(x.at, true)) + (x.auto ? ' <span class="badge">' + esc(t('histAuto')) + '</span>' : '') + '<small class="ell">' + esc(t('toLbl')) + ' ' + esc(x.to || '') + '</small></span><b class="num">' + money(x.a) + '</b></div>'; }).join('') : '<p class="empty">' + esc(t('histNone')) + '</p>') + '</div></div>';
-    return h;
   }
   async function doPayTo() {
     var m = val('pyMail').toLowerCase(), p = document.getElementById('pyPass').value;
@@ -602,37 +360,10 @@
   }
   async function loadSubs() { var j = await api('proSubs', {}, 30000); S.subs = j && j.ok ? j : { rows: [], wallet: {} }; if (S.page === 'team') render(); }
   function siteUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
-  function pageTeam() {
-    var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = (m.pct || 5) + ' %', link = siteUrl() + '?m=' + defCode();
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('teamTitle')) + '</h1><p>' + esc(t('teamSub', { p: pc })) + '</p></div></div>';
-    h += '<div class="card"><h3>' + esc(t('teamLink')) + '</h3><p class="sub">' + esc(t('teamLinkS')) + '</p>' + linkBox(link, true) + '<p class="note">' + esc(t('teamEx')) + '</p></div>';
-    h += '<div class="grid g3 mt">' + [['teamN', int(m.subs || 0)], ['teamEarn', money(m.earned || 0)], ['teamAvail', money(m.available || 0)]].map(function (x, i) { return '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
-    var rows = (S.subs && S.subs.rows) || null;
-    if (!rows) return h + '<div class="spin"></div>';
-    if (!rows.length) return h + '<div class="card empty mt">' + esc(t('teamNone')) + '</div>';
-    h += '<div class="pl-list mt">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm hide-m">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="nm">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
-      '<div class="cell hide-m"><small>' + esc(t('teamPlayers')) + '</small><span class="v num">' + int(r.players) + '</span></div><div class="cell"><small>' + esc(t('teamPaid')) + '</small><span class="v num">' + money(r.paid) + '</span></div>' +
-      '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div>';
-    return h;
-  }
-  function pageRules() {
-    var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: (((S.w && S.w.mgr && S.w.mgr.pct) || 5)) + ' %' };
-    return '<div class="page-h"><div class="ph-t"><h1>' + esc(t('rulesTitle')) + '</h1><p>' + esc(t('rulesSub')) + '</p></div></div><div class="rules-l">' +
-      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return '<div class="card rule"><span class="rn">' + i + '</span><div><h3>' + esc(t('r' + i + 't')) + '</h3><p class="sub">' + esc(t('r' + i, o)) + '</p></div></div>'; }).join('') + '</div>';
-  }
   var bnT = 0;
   function bnCode() { return (S.bn.code || ls('pt_bncode') || defCode() || 'OROLADO').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); }
   function bnTexts(it) {
     return { title: it.name || t(it.t === 'trade' ? 'bnTrade' : 'bnSport'), sub: t(it.t === 'trade' ? 'bnTradeS' : it.t === 'sport' ? 'bnSportS' : 'bnPlay'), code: t('bnCode'), cta: t('bnCta'), age: '18+' };
-  }
-  function pageBanners() {
-    var B = window.PTBanners; if (!B) return '<div class="spin"></div>';
-    var f = S.bn.fmt, fs = [['sq', 'bnFmtSq', '1080×1080'], ['fb', 'bnFmtFb', '1200×628'], ['st', 'bnFmtSt', '1080×1920']];
-    var h = '<div class="page-h"><div class="ph-t"><h1>' + esc(t('bnTitle')) + ' <span class="badge">' + esc(t('bnCount', { n: B.list.length * 3 })) + '</span></h1><p>' + esc(t('bnSub')) + '</p></div></div>';
-    h += '<div class="card bn-ctl"><label class="fld"><span>' + esc(t('bnCodeLbl')) + '</span><input class="inp bn-in" id="bnCode" maxlength="16" value="' + esc(bnCode()) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
-      '<div class="seg">' + fs.map(function (x) { return '<button data-bnf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div><p class="hint">' + esc(t('bnTip')) + '</p></div>';
-    h += '<div class="bn-grid ' + f + ' mt">' + B.list.map(function (it, i) { return '<div class="bn-item"><canvas data-bn="' + i + '"></canvas><div class="bn-bar"><span class="ell">' + esc(bnTexts(it).title) + '</span><button class="btn btn-gold btn-sm" data-bndl="' + i + '">' + svg('dl') + '<span>' + esc(t('bnDl')) + '</span></button></div></div>'; }).join('') + '</div>';
-    return h;
   }
   function afterBanners() {
     var B = window.PTBanners; if (!B) return;
@@ -651,6 +382,302 @@
       try { var file = new File([blob], name, { type: 'image/jpeg' }); if (isIos() && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (eS) { /* téléchargement normal */ }
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     }, 'image/jpeg', 0.92);
+  }
+
+  function pubShell(inner, cls) {
+    var join = S.page === 'join';
+    return '<div class="pub ' + (cls || '') + '"><header class="pub-top"><button class="pub-brand" data-go="home" aria-label="OROLADO"><img src="/icons/icon-192.png" alt="" width="36" height="36"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></button>' +
+      '<div class="pub-acts">' + langSelect() + themeBtn() + (S.page !== 'login' && !join ? '<button class="btn btn-ghost btn-sm hide-xs" data-go="login">' + esc(t('navLogin')) + '</button>' : '') +
+      '<button class="btn btn-gold btn-sm cta" data-go="' + (join ? 'login' : 'join') + '"><span>' + esc(join ? t('navLogin') : t('navJoin')) + '</span></button></div></header>' +
+      '<div class="pub-body">' + inner + '</div></div>';
+  }
+  function viewHome() {
+    var h = '<section class="hero"><div class="hero-in"><div class="hero-txt"><span class="tag">' + svg('check') + '<span>' + esc(t('lHeroTag')) + '</span></span><h1>' + esc(t('lHeroT')) + '</h1><p>' + esc(t('lHeroS')) + '</p>' +
+      '<div class="hero-60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div>' +
+      '<div class="hero-cta"><button class="btn btn-dark btn-lg" data-go="join"><span>' + esc(t('lCta1')) + '</span></button><button class="btn btn-light btn-lg" data-go="login"><span>' + esc(t('lCta2')) + '</span></button></div></div>' +
+      '<div class="hero-card"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><div class="feats">' + feats() + '</div></div></div></section>';
+    h += '<div class="home-tiles"><div class="tiles t4">' + tile('how', 'tools', t('lHowT')) + tile('calc', 'chart', t('tCalc')) + tile('why', 'gift', t('tWhy')) + tile('faq', 'faq', t('tFaq')) + '</div>' +
+      '<p class="home-foot"><span class="age">18+</span><span>' + esc(t('footResp')) + '</span><button class="lnk" data-sheet="terms">' + esc(t('nTerms')) + '</button></p></div>';
+    return pubShell(h, 'is-home');
+  }
+  function authLayout(form) {
+    return pubShell('<div class="auth"><aside class="auth-side"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><h2>' + esc(t('loginSub')) + '</h2><div class="feats">' + feats() + '</div></aside><div class="auth-main">' + form + '</div></div>');
+  }
+  function field(id, label, type, ac, extra) {
+    var pw = type === 'password';
+    return '<label class="fld"><span>' + esc(label) + '</span><span class="inp-w"><input class="inp" id="' + id + '" type="' + type + '" autocomplete="' + ac + '" placeholder="' + esc(label) + '"' + (extra || '') + '>' + (pw ? '<button type="button" class="eye" data-eye="' + id + '" aria-label="' + esc(t('showPass')) + '">' + svg('eye') + '</button>' : '') + '</span></label>';
+  }
+  function viewJoin() {
+    if (S.reg.step === 'code') {
+      return authLayout('<form class="auth-box" id="regCodeForm" novalidate><h1>' + esc(t('codeTitle')) + '</h1><p class="sub">' + esc(t('codeSub', { email: S.reg.email })) + '</p>' +
+        '<label class="fld"><span>' + esc(t('codeLbl')) + '</span><input class="inp otp" id="rgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"></label>' +
+        '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn2" type="submit">' + esc(t('verifyBtn')) + '</button>' +
+        '<p class="hint">' + esc(t('checkSpam')) + '</p><div class="auth-links"><button type="button" class="lnk" id="rgResend" data-act="resend"></button><button type="button" class="lnk" data-act="regBack">' + esc(t('back')) + '</button></div></form>');
+    }
+    return authLayout('<form class="auth-box" id="regForm" novalidate><h1>' + esc(t('regTitle')) + '</h1><p class="sub">' + esc(t('regSub')) + '</p>' +
+      field('rgName', t('name'), 'text', 'nickname', ' maxlength="32"') + field('rgMail', t('email'), 'email', 'email', ' inputmode="email" autocapitalize="off" spellcheck="false"') +
+      field('rgPass', t('password'), 'password', 'new-password', ' minlength="6"') + field('rgPass2', t('confirm'), 'password', 'new-password', ' minlength="6"') +
+      '<label class="chk"><input type="checkbox" id="rgOk"><span>' + esc(t('accept')) + ' <button type="button" class="lnk" data-sheet="terms">' + esc(t('nTerms')) + '</button></span></label>' +
+      '<div class="msg" id="rgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="rgBtn" type="submit">' + esc(t('regBtn')) + '</button>' +
+      '<div class="auth-links"><span>' + esc(t('haveAccount')) + ' <button type="button" class="lnk" data-go="login">' + esc(t('navLogin')) + '</button></span></div></form>');
+  }
+  function shell(inner) {
+    var name = uname(), email = (S.user && S.user.email) || '', pid = (S.user && S.user.publicId) || '';
+    var ICO = { wd: 'pay', banners: 'promo', promo: 'texts', team: 'team', rules: 'terms', terms: 'shield' };
+    var SH = { wd: 'nWdS', banners: 'nBanners', promo: 'nTexts', stats: 'nStats', players: 'nPlayers', dash: 'nDashS' };
+    var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(ICO[n[0]] || n[0]) + '<span>' + esc(t(n[0] === 'faq' ? 'tFaq' : n[1])) + '</span></button>'; };
+    var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
+      (standalone() ? '' : '<button class="nav-i" data-act="install">' + svg('app') + '<span>' + esc(t('install')) + '</span></button>') +
+      '<button class="nav-i" data-act="logout">' + svg('out') + '<span>' + esc(t('logout')) + '</span></button>';
+    var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
+    var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
+    return '<div class="shell">' +
+      '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
+      (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div><b>' + esc(name) + '</b><small>' + esc(email) + (pid ? ' ' + esc(t('idLbl')) + ' ' + esc(pid) : '') + '</small></div></div>' : '') +
+      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + themeBtn() + '</div></aside>' +
+      '<div class="drawer-bg" data-act="close"></div>' +
+      '<header class="top' + (S.page === 'dash' ? ' is-dash' : '') + '"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
+      '<div class="top-title ell">' + esc(t(title)) + '</div>' +
+      '<div class="top-kpi"><div class="kp1"><small>' + esc(t('revShare')) + '</small><b>' + esc(String(((S.w && S.w.pct) || 60))) + ' %</b></div><button class="tk-av" data-go="wd"><small>' + esc(t('tAvailS')) + '</small><b class="g num">' + money(S.w ? S.w.available : 0) + '</b></button></div></header>' +
+      '<main class="main" id="main">' + inner + '</main>' +
+      '<nav class="bnav" aria-label="' + esc(t('nMenu')) + '">' + bn.map(function (n) { return '<button class="' + (S.page === n[0] ? 'on' : '') + '" ' + (n[0] === 'menu' ? 'data-act="menu"' : 'data-go="' + n[0] + '"') + '>' + svg(n[2]) + '<span>' + esc(t(n[1])) + '</span></button>'; }).join('') + '</nav>' +
+      '</div>';
+  }
+  function tile(key, icon, label, extra, act) { return '<button class="tile" ' + (act ? act : 'data-sheet="' + key + '"') + '>' + svg(icon) + '<b>' + esc(label) + '</b>' + (extra || '') + '</button>'; }
+  function pgH(title, sub, right) { return '<div class="page-h' + (right ? '' : ' bare') + '"><div class="ph-t"><h1>' + title + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (right || '') + '</div>'; }
+  function pageDash() {
+    var st = S.st, r = rev(), s = sumRows(perN());
+    var segs = [['day', 'pDay'], ['week', 'pWeek'], ['month', 'pMonth'], ['all', 'pAll']];
+    var w = S.w || { available: 0, earned: 0, pending: 0, min: 10 };
+    var h = '<div class="pg dash">';
+    h += '<div class="dash-top"><div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><button class="btn btn-ghost btn-sm sq" data-act="refresh" aria-label="' + esc(t('retry')) + '">' + svg('refresh') + '</button></div>';
+    h += '<div class="income dinc"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b></div><button class="btn btn-dark btn-sm" data-go="wd"><span>' + esc(t('walletGo')) + '</span></button>' +
+      '<div class="inc-row"><span><small>' + esc(t('pending')) + '</small><b class="num">' + money(w.pending || 0) + '</b></span><span><small>' + esc(t('earnedTot')) + '</small><b class="num">' + money(w.earned) + '</b></span></div></div>';
+    var k = [
+      ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['depSum', money(s.dep)],
+      ['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]
+    ];
+    h += '<div class="grid kgrid">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + (i > 3 ? ' xk' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="dlink"><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-gold btn-sm" data-copy="' + esc(myLink()) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(myLink()) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>';
+    var onl = ((st && st.list) || []).filter(function (p) { return p.on; }).length || st.online || 0;
+    h += '<div class="tiles t4">' + tile('online', 'players', t('tOnline'), '<i class="tb' + (onl ? ' on' : '') + '">' + int(onl) + '</i>') + tile('prod', 'chart', t('tProd')) + tile('charts', 'stats', t('tCharts')) + tile('guide', 'check', t('tGuide')) + '</div>';
+    return h + '</div>';
+  }
+  function pageLinks() {
+    var code = S.lc || defCode();
+    var h = '<div class="pg">' + pgH(esc(t('linksTitle')), t('linksSub'), codePicker());
+    h += '<div class="card"><h3>' + esc(t('mainLink')) + '</h3>' + linkBox(linkFor('home', code), true) + '</div>';
+    h += '<div class="tiles t2 fill">' + tile('deep', 'links', t('deepT')) + tile('langs', 'globe', t('tLangs')) + tile('qr', 'app', t('qrTitle')) + tile('tip', 'bolt', t('linkTip')) + '</div>';
+    return h + '</div>';
+  }
+  function pageCodes() {
+    var c = (S.st && S.st.codes) || {}, def = defCode(), list = c.custom || [], max = c.max || 5;
+    var h = '<div class="pg">' + pgH(esc(t('codesTitle')), t('codesSub'));
+    h += '<div class="card"><div class="code-row first"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc(t('defCode')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(def) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>' +
+      '<form class="form-row" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit"><span>' + esc(t('create')) + '</span></button></form><div class="msg" id="codeMsg" role="alert"></div><p class="hint">' + esc(t('codeRules', { max: max })) + '</p></div>';
+    h += '<div class="card lst"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + esc(t('codesUsed', { a: list.length, b: max })) + '</span></h3><div class="scr">' +
+      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p><p class="note">' + esc(t('campS')) + '</p>') + '</div></div>';
+    return h + '</div>';
+  }
+  function pageProm() {
+    var link = myLink();
+    var h = '<div class="pg">' + pgH(esc(t('nTexts')), t('textsSub'));
+    h += '<div class="tiles t2">' + tile('', 'promo', t('bnTitle'), '', 'data-go="banners"') + tile('adrules', 'terms', t('nRules')) + '</div>';
+    h += '<div class="card lst"><h3>' + esc(t('texts')) + '</h3><div class="scr"><div class="grid g2">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div></div>';
+    return h + '</div>';
+  }
+  function pageStats() {
+    var segs = [[7, 'pWeek'], [30, 'pMonth'], [90, 'p90']], sv = S.sv || 'day';
+    var h = '<div class="pg">' + pgH(esc(t('statsTitle')), t('statsSub'));
+    h += '<div class="stat-ctl"><div class="seg">' + [['day', 'tByDay'], ['code', 'tByCode']].map(function (x) { return '<button data-sv="' + x[0] + '" class="' + (sv === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>' +
+      (sv === 'day' ? '<div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><button class="btn btn-ghost btn-sm sq" data-act="csv" aria-label="' + esc(t('csv')) + '">' + svg('dl') + '</button>' : '') + '</div>';
+    if (!S.dy) return h + '<div class="err-box">' + esc(t('errLoad')) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div></div>';
+    if (sv === 'day') {
+      var rows = S.dy.rows.slice(0, S.sDays), p = sumRows(S.sDays), a = S.dy.all;
+      var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'nWd'];
+      var cell = function (r) { return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [int(r.ftd), r.ftd], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(r.income), r.income]]; };
+      var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 5 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
+      h += '<div class="tbl-wrap scr"><table class="tbl"><thead><tr><th>' + esc(t('date')) + '</th>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        tr(t('allTime'), a, 'sum') + tr(t('periodRow'), p, 'sum') + rows.map(function (r, i) { return tr(i === 0 ? t('today') : i === 1 ? t('yesterday') : dayLabel(r.d), r); }).join('') + '</tbody></table><p class="note tnote">' + esc(t('statsNote')) + ' ' + esc(t('clicksNote')) + '</p></div>';
+      return h + '</div>';
+    }
+    var cr = S.dy.codes || [], hasGen = cr.some(function (c) { return c.gen !== null && c.gen !== undefined; });
+    if (!cr.length) return h + '<div class="card empty">' + esc(t('campNone')) + '</div></div>';
+    h += '<div class="tbl-wrap scr"><table class="tbl"><thead><tr><th>' + esc(t('campCode')) + '</th><th>' + esc(t('clicks')) + '</th><th>' + esc(t('regs')) + '</th><th>' + esc(t('ftd')) + '</th><th>' + esc(t('reg2dep')) + '</th><th>' + esc(t('depSum')) + '</th>' + (hasGen ? '<th>' + esc(t('campGen')) + '</th>' : '') + '</tr></thead><tbody>' +
+      cr.map(function (c) { return '<tr><td><span class="code-tag sm">' + esc(c.code) + '</span>' + (c.def ? ' <small class="muted">' + esc(t('campDef')) + '</small>' : '') + '</td><td class="' + (c.clicks ? '' : 'z') + '">' + int(c.clicks) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + int(c.reg) + '</td><td class="' + (c.ftd ? '' : 'z') + '">' + int(c.ftd) + '</td><td class="' + (c.reg ? '' : 'z') + '">' + pct(c.ftd, c.reg) + '</td><td class="' + (c.dep > 0 ? '' : 'z') + '">' + money(c.dep) + '</td>' + (hasGen ? '<td class="' + (c.gen > 0 ? 'gd' : 'z') + '">' + money(c.gen || 0) + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table><p class="note tnote">' + esc(t('campS')) + '</p></div>';
+    return h + '</div>';
+  }
+  function pagePlayers() {
+    var all = (S.st && S.st.list) || [], q = S.pq.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var f = all.filter(function (p) {
+      var s = plState(p);
+      if (S.pf === 'dep' && !(p.deposit > 0)) return false;
+      if (S.pf === 'active' && !(s === 'on' || s === 'act')) return false;
+      if (S.pf === 'idle' && (s === 'on' || s === 'act')) return false;
+      if (q && String(p.id).toUpperCase().replace(/[^A-Z0-9]/g, '').indexOf(q) < 0) return false;
+      return true;
+    });
+    var fs = [['all', 'fAll'], ['dep', 'fDep'], ['active', 'fActive'], ['idle', 'fIdle']];
+    var h = '<div class="pg">' + pgH(esc(t('playersTitle')) + ' <span class="badge">' + int(S.st ? S.st.friends : 0) + '</span>', t('playersSub'));
+    h += '<div class="toolbar"><input class="inp" id="plQ" type="search" placeholder="' + esc(t('search')) + '" value="' + esc(S.pq) + '" autocomplete="off" spellcheck="false"><div class="seg">' + fs.map(function (x) { return '<button data-pf="' + x[0] + '" class="' + (S.pf === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
+    if (!f.length) return h + '<div class="card empty">' + esc(t('noPlayers')) + '</div></div>';
+    var stL = { on: ['stOnline', 'on'], act: ['stActive', 'act'], idle: ['stIdle', ''], 'new': ['stNew', ''] };
+    h += '<div class="scr"><div class="pl-list">' + f.slice(0, S.pShow).map(function (p) {
+      var s = plState(p);
+      return '<div class="pl"><div class="pid"><i class="dot ' + (s === 'on' ? 'on' : s === 'act' ? 'act' : '') + '"></i><div class="ell"><span class="ell b">' + esc(p.id) + '</span><small>' + esc(t('joined')) + ' ' + esc(dstr(p.at)) + '</small></div></div>' +
+        '<div class="cell"><small>' + esc(t('deposited')) + '</small><span class="v num">' + money(p.deposit) + '</span></div>' +
+        '<div class="cell hide-m"><small>' + esc(t('nDeps')) + '</small><span class="v num">' + int(p.n) + '</span></div>' +
+        '<div class="cell hide-m"><small>' + esc(t('playStatus')) + '</small><span class="badge ' + stL[s][1] + '">' + esc(t(stL[s][0])) + '</span></div>' +
+        '<div class="cell"><small>' + esc(t('earnedOn')) + '</small><span class="v g num">' + money(p.gift) + '</span></div></div>';
+    }).join('') + '</div>';
+    h += '<p class="note">' + esc(t('showing', { n: int(Math.min(S.pShow, f.length)) })) + '</p>' + (f.length > S.pShow ? '<button class="btn btn-ghost btn-block mt" data-act="more">' + esc(t('more')) + '</button>' : '');
+    return h + '</div></div>';
+  }
+  function faqList() { return '<div class="faq">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<details' + (i === 1 ? ' open' : '') + '><summary>' + esc(t('q' + i)) + '</summary><p>' + esc(t('a' + i)) + '</p></details>'; }).join('') + '</div>'; }
+  function pageFaq() { return '<div class="pg">' + pgH(esc(t('faqTitle'))) + '<div class="scr">' + faqList() + '</div></div>'; }
+  function pageContact() {
+    return '<div class="pg">' + pgH(esc(t('contactTitle')), t('contactSub')) + '<div class="scr"><div class="grid g2">' +
+      '<div class="card"><h3>' + esc(t('cChat')) + '</h3><p class="sub">' + esc(t('cChatSub')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + svg('ext') + '<span>' + esc(t('cOpen')) + '</span></a></div>' +
+      '<div class="card"><h3>' + esc(t('cBig')) + '</h3><p class="sub">' + esc(t('cBigSub')) + '</p></div></div></div></div>';
+  }
+  function termsBody() { return '<div class="card terms">' + [1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<h3>' + esc(t('t' + i + 't')) + '</h3><p>' + esc(t('t' + i)) + '</p>'; }).join('') + '</div>'; }
+  function pageTerms() { return '<div class="pg">' + pgH(esc(t('termsTitle'))) + '<div class="scr">' + termsBody() + '</div></div>'; }
+  function pageOff() {
+    return '<div class="pg center"><div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t('offTitle')) + '</h2><p class="sub mt">' + esc(t('offText')) + '</p><a class="btn btn-gold mt" href="' + SITE + '/" target="_blank" rel="noopener">' + esc(t('cOpen')) + '</a></div></div>';
+  }
+  function pagePlayerAcc() {
+    var bl = S.can === 'blocked';
+    return '<div class="pg center"><div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t(bl ? 'blockedT' : 'plT')) + '</h2><p class="sub mt">' + esc(t(bl ? 'blockedS' : 'plS')) + '</p>' +
+      (bl ? '' : '<button class="btn btn-gold mt" data-act="toJoin">' + esc(t('plBtn')) + '</button>') + '<button class="btn btn-ghost mt" data-act="logout">' + esc(t('logout')) + '</button></div></div>';
+  }
+  function payCard() {
+    var w = S.w || {}, p = w.pay;
+    var h = '<p class="sub">' + esc(t('payS')) + '</p>';
+    if (p && !S.payForm) h += '<div class="pay-acc"><span class="av">' + svg('user') + '</span><div class="ell"><b class="ell">' + esc(p.email || '') + '</b><small class="ell">' + esc((p.name || '') + (p.pid ? ' ' + p.pid : '')) + '</small></div><button class="btn btn-ghost btn-sm" data-act="payForm">' + esc(t('payChange')) + '</button></div>';
+    else if (!S.payForm) h += '<p class="empty sm">' + esc(t('payNone')) + '</p><button class="btn btn-gold btn-block" data-act="payForm">' + esc(t('payAdd')) + '</button><p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p>';
+    else h += '<form id="payForm" class="mt" novalidate>' + field('pyMail', t('payEmail'), 'email', 'off', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('pyPass', t('payPass'), 'password', 'current-password') +
+      '<p class="hint">' + esc(t('payWhy')) + '</p><div class="msg" id="pyMsg" role="alert"></div><div class="row2"><button class="btn btn-gold" id="pyBtn" type="submit">' + esc(t('paySave')) + '</button><button class="btn btn-ghost" type="button" data-act="payCancel">' + esc(t('back')) + '</button></div>' +
+      '<p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p></form>';
+    return h + '<p class="note">' + esc(t('payNote')) + '</p>';
+  }
+  function pageWd() {
+    var w = S.w || { available: 0, min: 10, mgr: {} }, mn = money(w.min || 10);
+    var h = '<div class="pg">' + pgH(esc(t('wdTitle')), t('wdSub'));
+    h += '<div class="income one wd-card"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b>' +
+      (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div></div>';
+    h += '<div class="card">' + (w.pay ? '<form id="wdForm" novalidate><div class="wd-row"><span class="inp-w"><input class="inp num" id="wdAmt" type="number" inputmode="decimal" min="' + (w.min || 10) + '" step="0.01" placeholder="' + esc(t('amountLbl')) + '" aria-label="' + esc(t('amountLbl')) + '"><button type="button" class="eye all" data-act="wdAll">' + esc(t('allBtn')) + '</button></span>' +
+        '<button class="btn btn-gold" id="wdBtn" type="submit"' + (w.available + 0.001 < (w.min || 10) ? ' disabled' : '') + '><span>' + esc(t('wdBtn')) + '</span></button></div><div class="msg" id="wdMsg" role="alert"></div><p class="hint">' + esc(t('toLbl')) + ' ' + esc(w.pay.email || '') + '</p></form>'
+        : '<p class="sub">' + esc(t('wdErr_nopay')) + '</p><button class="btn btn-gold btn-block mt" data-sheet="payacc">' + esc(t('payAdd')) + '</button>') + '</div>';
+    h += '<div class="card sw-card"><div class="sw-row"><div><h3>' + esc(t('autoT')) + '</h3><p class="sub">' + esc(w.pay ? t(w.auto ? 'autoOn' : 'autoOff') : t('autoNeedPay')) + '</p></div><button class="sw' + (w.auto ? ' on' : '') + '" role="switch" aria-checked="' + (w.auto ? 'true' : 'false') + '" data-act="auto" aria-label="' + esc(t('autoT')) + '"' + (w.pay ? '' : ' disabled') + '><i></i></button></div><div class="msg" id="auMsg"></div></div>';
+    h += '<div class="tiles t3 wdt">' + tile('payacc', 'user', t('tPayAcc'), '<small class="' + (w.pay ? '' : 'warn') + '">' + esc(w.pay ? (w.pay.email || '') : '!') + '</small>') + tile('hist', 'refresh', t('tHist'), '<i class="tb">' + int((w.wd || []).length) + '</i>') + tile('totals', 'wallet', t('tTotals')) + '</div>';
+    return h + '</div>';
+  }
+  function pageTeam() {
+    var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = (m.pct || 5) + ' %', link = siteUrl() + '?m=' + defCode();
+    var h = '<div class="pg">' + pgH(esc(t('teamTitle')), t('teamSub', { p: pc }));
+    h += '<div class="card"><h3>' + esc(t('teamLink')) + '</h3>' + linkBox(link, true) + '<p class="note">' + esc(t('teamEx')) + '</p></div>';
+    h += '<div class="grid g3 k3">' + [['teamN', int(m.subs || 0)], ['teamEarn', money(m.earned || 0)], ['teamAvail', money(m.available || 0)]].map(function (x, i) { return '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    var rows = (S.subs && S.subs.rows) || null;
+    if (!rows) return h + '<div class="spin"></div></div>';
+    if (!rows.length) return h + '<div class="card empty">' + esc(t('teamNone')) + '</div></div>';
+    h += '<div class="scr"><div class="pl-list">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm hide-m">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="nm">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
+      '<div class="cell hide-m"><small>' + esc(t('teamPlayers')) + '</small><span class="v num">' + int(r.players) + '</span></div><div class="cell"><small>' + esc(t('teamPaid')) + '</small><span class="v num">' + money(r.paid) + '</span></div>' +
+      '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div></div>';
+    return h + '</div>';
+  }
+  function pageRules() {
+    var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: (((S.w && S.w.mgr && S.w.mgr.pct) || 5)) + ' %' };
+    return '<div class="pg">' + pgH(esc(t('rulesTitle')), t('rulesSub')) + '<div class="scr"><div class="rules-l">' +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return '<div class="card rule"><span class="rn">' + i + '</span><div><h3>' + esc(t('r' + i + 't')) + '</h3><p class="sub">' + esc(t('r' + i, o)) + '</p></div></div>'; }).join('') + '</div></div></div>';
+  }
+  function pageBanners() {
+    var B = window.PTBanners; if (!B) return '<div class="spin"></div>';
+    var f = S.bn.fmt, fs = [['sq', 'bnFmtSq', '1080×1080'], ['fb', 'bnFmtFb', '1200×628'], ['st', 'bnFmtSt', '1080×1920']];
+    var h = '<div class="pg">' + pgH(esc(t('bnTitle')) + ' <span class="badge">' + esc(t('bnCount', { n: B.list.length * 3 })) + '</span>', t('bnSub'));
+    h += '<div class="card bn-ctl"><label class="fld"><span>' + esc(t('bnCodeLbl')) + '</span><input class="inp bn-in" id="bnCode" maxlength="16" value="' + esc(bnCode()) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
+      '<div class="seg">' + fs.map(function (x) { return '<button data-bnf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div></div>';
+    h += '<div class="scr"><div class="bn-grid ' + f + '">' + B.list.map(function (it, i) { return '<div class="bn-item"><canvas data-bn="' + i + '"></canvas><div class="bn-bar"><span class="ell">' + esc(bnTexts(it).title) + '</span><button class="btn btn-gold btn-sm" data-bndl="' + i + '">' + svg('dl') + '<span>' + esc(t('bnDl')) + '</span></button></div></div>'; }).join('') + '</div><p class="hint">' + esc(t('bnTip')) + '</p></div>';
+    return h + '</div>';
+  }
+
+  /* ---------- FENÊTRES (2026-11-29 soir, propriétaire : « les pages ne défilent pas, tout rentre, comme une appli ; s'il faut des
+     boutons qui ouvrent d'autres pages, c'est encore mieux »). Chaque bouton (tuile) ouvre une fenêtre par-dessus la page ;
+     seul l'intérieur de la fenêtre peut défiler s'il est long (FAQ, conditions, historique…). ---------- */
+  var SHEETS = {
+    how: function () { return [t('lHowT'), '<div class="steps-l">' + [1, 2, 3].map(function (i) { return '<div class="step"><span class="step-n">' + i + '</span><div><h3>' + esc(t('lHow' + i + 't')) + '</h3><p class="sub">' + esc(t('lHow' + i)) + '</p></div></div>'; }).join('') + '</div><div class="who-l">' + [1, 2, 3, 4].map(function (i) { return '<div class="who">' + svg('check') + '<span>' + esc(t('who' + i)) + '</span></div>'; }).join('') + '</div>' + (S.token ? '' : '<button class="btn btn-gold btn-block mt" data-go="join"><span>' + esc(t('lCta1')) + '</span></button>')]; },
+    calc: function () {
+      var c = calcOut();
+      return [t('lCalcT'), '<p class="sub">' + esc(t('lCalcS')) + '</p>' +
+        '<label class="rng"><span><b>' + esc(t('lCalcP')) + '</b><output id="cP" class="num">' + int(S.calc.p) + '</output></span><input type="range" min="1" max="500" step="1" value="' + S.calc.p + '" data-calc="p" aria-label="' + esc(t('lCalcP')) + '"></label>' +
+        '<label class="rng"><span><b>' + esc(t('lCalcL')) + '</b><output id="cL" class="num">' + money0(S.calc.l) + '</output></span><input type="range" min="1" max="200" step="1" value="' + S.calc.l + '" data-calc="l" aria-label="' + esc(t('lCalcL')) + '"></label>' +
+        '<div class="calc-r"><small>' + esc(t('lCalcR')) + '</small><b id="cM" class="num">' + money0(c.m) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="cY" class="num">' + money0(c.y) + '</strong></span>' +
+        (S.token ? '' : '<button class="btn btn-dark btn-block" data-go="join"><span>' + esc(t('lCta1')) + '</span></button>') + '<em>' + esc(t('lCalcNote')) + '</em></div>'];
+    },
+    why: function () { var W = [['bolt', 'w1'], ['chart', 'w2'], ['gift', 'w3'], ['wallet', 'w4'], ['globe', 'w5'], ['tools', 'w6']]; return [t('lWhyT'), '<div class="why-l">' + W.map(function (w) { return '<div class="why"><span class="why-i">' + svg(w[0]) + '</span><div><h3>' + esc(t(w[1] + 't')) + '</h3><p class="sub">' + esc(t(w[1])) + '</p></div></div>'; }).join('') + '</div>']; },
+    faq: function () { return [t('faqTitle'), faqList()]; },
+    terms: function () { return [t('termsTitle'), termsBody()]; },
+    welcome: function () { var n = uname().split(' ')[0]; return [t('welcomeT', { name: n }) + ' 🎉', '<p class="sub">' + esc(t('welcomeS')) + '</p>' + linkBox(myLink(), true) + '<ol class="steps mt">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('qs' + i)) + '</li>'; }).join('') + '</ol>']; },
+    guide: function () { return [t('quickStart'), '<ol class="steps">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('qs' + i)) + '</li>'; }).join('') + '</ol><div class="code-inline"><small>' + esc(t('yourCode')) + '</small><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(defCode()) + '">' + svg('copy') + '<span>' + esc(t('copyCode')) + '</span></button></div>' + linkBox(myLink())]; },
+    online: function () {
+      var st = S.st || {}, onl = (st.list || []).filter(function (p) { return p.on; });
+      return [t('onlineT'), '<p class="sub"><i class="dot on"></i> ' + int(st.online || onl.length) + '</p>' + (onl.length ? '<div class="onl">' + onl.map(function (p) { return '<span class="onl-i"><i class="dot on"></i>' + esc(p.id) + '</span>'; }).join('') + '</div>' : '<p class="empty">' + esc(t('onlineNone')) + '</p>') +
+        '<p class="note">' + esc(t('act7')) + ' ' + int(st.act7 || 0) + '</p><button class="btn btn-ghost btn-block mt" data-go="players">' + svg('players') + '<span>' + esc(t('nPlayers')) + '</span></button>'];
+    },
+    prod: function () {
+      var pr = S.dy && S.dy.products, ptot = pr ? (pr.t.staked + pr.c.staked + pr.s.staked) : 0;
+      return [t('prodT'), '<p class="sub">' + esc(t('prodS')) + '</p>' + (pr ? [['t', 'pTrade', 'chart'], ['c', 'pCasino', 'gift'], ['s', 'pSport', 'globe']].map(function (x) { var v = pr[x[0]], pc = ptot > 0 ? v.staked / ptot * 100 : 0; return '<div class="prod"><div class="prod-t">' + svg(x[2]) + '<b>' + esc(t(x[1])) + '</b><span class="num">' + money(v.staked) + '</span></div><div class="bar-bg"><i style="width:' + pc.toFixed(1) + '%"></i></div><small>' + esc(t('prodPl', { n: int(v.players) })) + '</small></div>'; }).join('') : '<p class="note">—</p>')];
+    },
+    charts: function () {
+      var s = sumRows(perN()), r = rev(), st = S.st || {};
+      var k = [['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]];
+      var h = '<div class="grid g4 k4">' + k.map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+      if (S.dy) {
+        var rows30 = S.dy.rows.slice(0, 30).reverse();
+        h += '<h3 class="mt2">' + esc(t('chartIncome')) + '</h3>' + chartBars(rows30, ['income'], ['bar'], true) +
+          '<h3 class="mt2">' + esc(t('chartRegs')) + '</h3>' + chartBars(rows30, ['reg', 'ftd'], ['bar', 'bar2'], false) +
+          '<div class="legend"><span><i style="background:var(--gold)"></i>' + esc(t('regs')) + '</span><span><i style="background:var(--blue)"></i>' + esc(t('ftd')) + '</span></div>';
+      }
+      return [t('tCharts'), h + '<p class="note">' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</p><button class="btn btn-ghost btn-block mt" data-go="stats">' + svg('stats') + '<span>' + esc(t('nStats')) + '</span></button>'];
+    },
+    deep: function () {
+      var code = S.lc || defCode(), D = [['reg', 'dReg', 'dRegS', true], ['home', 'dHome', 'dHomeS'], ['sport', 'dSport', 'dSportS'], ['games', 'dGames', 'dGamesS']];
+      return [t('deepT'), '<p class="sub">' + esc(t('deepS')) + '</p><div class="deep mt">' + D.map(function (d) { return '<div class="deep-i"><div class="deep-t"><b>' + esc(t(d[1])) + (d[3] ? ' <span class="badge act">' + esc(t('best')) + '</span>' : '') + '</b><small>' + esc(t(d[2])) + '</small></div>' + linkBox(linkFor(d[0], code)) + '</div>'; }).join('') + '</div>'];
+    },
+    langs: function () {
+      var code = S.lc || defCode();
+      return [t('langLinks'), '<p class="sub">' + esc(t('langLinksSub')) + '</p><div class="lang-links mt">' + LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div>'];
+    },
+    qr: function () { return [t('qrTitle'), '<p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-gold btn-block" data-act="qrdl">' + svg('dl') + '<span>' + esc(t('qrDl')) + '</span></button>']; },
+    tip: function () { return [t('linkTip'), '<div class="tip"><div>' + esc(t('linkTipText')) + '</div></div>']; },
+    adrules: function () { return [t('rules'), '<ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul><button class="btn btn-ghost btn-block mt" data-go="rules">' + svg('terms') + '<span>' + esc(t('nRules')) + '</span></button>']; },
+    payacc: function () { return [t('payT'), payCard()]; },
+    hist: function () {
+      var hist = (S.w && S.w.wd) || [];
+      return [t('histT'), '<div class="pay-log">' + (hist.length ? hist.map(function (x) { return '<div><span>' + esc(dstr(x.at, true)) + (x.auto ? ' <span class="badge">' + esc(t('histAuto')) + '</span>' : '') + '<small>' + esc(t('toLbl')) + ' ' + esc(x.to || '') + '</small></span><b class="num">' + money(x.a) + '</b></div>'; }).join('') : '<p class="empty">' + esc(t('histNone')) + '</p>') + '</div>'];
+    },
+    totals: function () {
+      var w = S.w || {}, mn = money(w.min || 10);
+      return [t('tTotals'), '<div class="grid g2 k2">' + [['earnedTot', money(w.earned || 0)], ['wdTot', money(w.withdrawn || 0)], ['pending', money(w.pending || 0)], ['carry', money(w.carry || 0)]].map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>' +
+        '<h3 class="mt2">' + esc(t('autoT')) + '</h3><p class="sub">' + esc(t('autoS', { m: mn })) + '</p><h3 class="mt2">' + esc(t('nextT')) + '</h3><p class="sub">' + esc(t('nextS')) + '</p>'];
+    }
+  };
+  function openSheet(k) { if (!SHEETS[k]) return; S.sheet = k; drawSheet(true); }
+  function closeSheet() { S.sheet = ''; var e = document.getElementById('sheet'); if (e) e.remove(); }
+  function drawSheet(fresh) {
+    var f = SHEETS[S.sheet]; if (!f) { closeSheet(); return; }
+    var r = f(), el = document.getElementById('sheet'), top = 0;
+    if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); fresh = true; }
+    else { var ob = el.querySelector('.sh-b'); if (ob && !fresh) top = ob.scrollTop; }
+    el.innerHTML = '<div class="sh-bg" data-act="shclose"></div><div class="sh' + (fresh ? ' in' : '') + '" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh-h"><h2 id="shT">' + esc(r[0]) + '</h2><button class="x" data-act="shclose" aria-label="' + esc(t('close')) + '">×</button></div><div class="sh-b">' + r[1] + '</div></div>';
+    var nb = el.querySelector('.sh-b'); if (nb && top) nb.scrollTop = top;
+    if (S.sheet === 'qr') drawQr();
+    fitSoon();
+  }
+  function drawQr() {
+    var box = document.getElementById('qrBox'); if (!box) return;
+    var url = linkFor('reg');
+    var draw = function () { if (!window.QRCode) return false; box.innerHTML = ''; new window.QRCode(box, { text: url, width: 400, height: 400, correctLevel: window.QRCode.CorrectLevel.M }); return true; };
+    if (!draw()) { var n = 0, iv = setInterval(function () { if (draw() || ++n > 60) clearInterval(iv); }, 150); }
   }
 
   /* ---------- appli (installation) ---------- */
@@ -681,8 +708,11 @@
     if (!els.some(overW)) return;
     for (var i = 0; i < 60 && fs > min; i++) { fs = Math.max(min, fs - 0.5); els.forEach(function (e) { e.style.fontSize = fs + 'px'; }); if (!els.some(overW)) break; }
   }
-  function fitAll() {
-    var root = document.getElementById('app'); if (!root) return;
+  function fitAll() { ['app', 'sheet'].forEach(function (id) { var r = document.getElementById(id); if (r) fitIn(r); }); }
+  function fitIn(root) {
+    root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), 10); });
+    root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
+    root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) { fitGroup(g.querySelectorAll(':scope > .kpi > b'), 11); });
     root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
     root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
@@ -690,7 +720,7 @@
     root.querySelectorAll('.pid .b').forEach(function (e) { fitGroup([e], 10); });
     root.querySelectorAll('.seg').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 10); });
     var bn = root.querySelector('.bnav'); if (bn) fitGroup(bn.querySelectorAll('span'), 9);
-    var sn = root.querySelector('.side-nav'); if (sn) fitGroup(sn.querySelectorAll('.nav-i > span'), 11);
+    var sn = root.querySelector('.side-nav'); if (sn) { var its = sn.querySelectorAll('.nav-i > span'); if (getComputedStyle(sn).display !== 'grid') fitGroup(its, 11); else Array.prototype.forEach.call(its, function (e) { e.style.fontSize = ''; }); }
     root.querySelectorAll('.feat b, .why h3, .step h3, .deep-t b').forEach(function (e) { e.style.overflowWrap = 'anywhere'; });
     root.querySelectorAll('.btn > span, .bn-bar .ell, .lb-acts .btn-gold span').forEach(function (e) { fitGroup([e], 10); });
   }
@@ -707,10 +737,10 @@
       if (PUBLIC.indexOf(S.page) < 0) S.page = 'home';
       var v = S.page;
       app.innerHTML = v === 'login' ? viewLogin() : v === 'join' ? viewJoin() : v === 'forgot' ? viewForgot() :
-        v === 'faq' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('faqTitle')) + '</h1>' + faqList() + '</section>') :
-        v === 'terms' ? pubShell('<section class="sec narrow"><h1 class="h1">' + esc(t('termsTitle')) + '</h1>' + termsBody() + '</section>') : viewHome();
+        v === 'faq' ? pubShell('<div class="pg pub-pg">' + pgH(esc(t('faqTitle'))) + '<div class="scr">' + faqList() + '</div></div>') :
+        v === 'terms' ? pubShell('<div class="pg pub-pg">' + pgH(esc(t('termsTitle'))) + '<div class="scr">' + termsBody() + '</div></div>') : viewHome();
       if (v === 'join' && S.reg.step === 'code') tickResend();
-      fitSoon();
+      if (S.sheet) drawSheet(); fitSoon();
       return;
     }
     if (PRIVATE.indexOf(S.page) < 0) S.page = 'dash';
@@ -720,15 +750,17 @@
     else if (S.pro === false) inner = pagePlayerAcc();
     else inner = ({ dash: pageDash, wd: pageWd, team: pageTeam, rules: pageRules, banners: pageBanners, links: pageLinks, codes: pageCodes, promo: pageProm, stats: pageStats, players: pagePlayers, faq: pageFaq, contact: pageContact, terms: pageTerms }[S.page] || pageDash)();
     app.innerHTML = shell(inner);
-    if (S.page === 'links' && S.st && S.pro) afterLinks();
     if (S.page === 'banners' && S.pro) afterBanners();
     if (S.page === 'team' && S.pro && !S.subs) loadSubs();
-    fitSoon();
+    if (S.welcome && S.pro && S.st && !S.sheet) { S.welcome = false; S.sheet = 'welcome'; }
+    if (S.sheet) drawSheet(); fitSoon();
   }
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl]'); if (!el) return;
+    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
+    if (el.hasAttribute('data-sheet')) { e.preventDefault(); openSheet(el.getAttribute('data-sheet')); return; }
+    if (el.hasAttribute('data-sv')) { S.sv = el.getAttribute('data-sv'); render(); return; }
     if (el.hasAttribute('data-bnf')) { S.bn.fmt = el.getAttribute('data-bnf'); render(); return; }
     if (el.hasAttribute('data-bndl')) { bnDownload(+el.getAttribute('data-bndl'), el); return; }
     if (el.tagName === 'SELECT') return;
@@ -754,11 +786,12 @@
     else if (a === 'fgBack') { S.fg.step = 'mail'; render(); }
     else if (a === 'install') { closeDrawer(); installModal(); }
     else if (a === 'toJoin') { logout(); S.page = 'join'; history.replaceState(null, '', '#join'); render(); }
-    else if (a === 'payForm') { S.payForm = true; render(); var pm = document.getElementById('pyMail'); if (pm) pm.focus(); }
+    else if (a === 'payForm') { S.payForm = true; if (S.sheet !== 'payacc') S.sheet = 'payacc'; render(); var pm = document.getElementById('pyMail'); if (pm) pm.focus(); }
     else if (a === 'payCancel') { S.payForm = false; render(); }
     else if (a === 'wdAll') { var wa = document.getElementById('wdAmt'); if (wa && S.w) wa.value = (Math.floor((S.w.available || 0) * 100) / 100).toFixed(2); }
     else if (a === 'auto') doAuto();
     else if (a === 'mclose') closeModal();
+    else if (a === 'shclose') closeSheet();
     else if (a === 'doInstall') { if (installEv) { installEv.prompt(); installEv.userChoice.finally(function () { installEv = null; closeModal(); }); } }
     else if (a === 'qrdl') { var im = document.querySelector('#qrBox canvas') || document.querySelector('#qrBox img'); if (!im) return; var href = im.tagName === 'CANVAS' ? im.toDataURL('image/png') : im.src; var dl = document.createElement('a'); dl.href = href; dl.download = 'orolado-qr-' + (S.lc || defCode()) + '.png'; document.body.appendChild(dl); dl.click(); dl.remove(); }
   });
@@ -790,8 +823,8 @@
     else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; }
     else if (tg.classList.contains('otp')) { tg.value = tg.value.replace(/\D/g, '').slice(0, 6); if (tg.value.length === 6 && tg.id === 'rgCode') doRegVerify(); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); } });
-  window.addEventListener('popstate', function () { var p = location.hash.slice(1) || (S.token ? 'dash' : 'home'); if (p !== S.page) { S.page = p; render(); window.scrollTo(0, 0); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); closeSheet(); } });
+  window.addEventListener('popstate', function () { closeSheet(); var p = location.hash.slice(1) || (S.token ? 'dash' : 'home'); if (p !== S.page) { S.page = p; render(); window.scrollTo(0, 0); } });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token && S.at && Date.now() - S.at > 5 * 60000) load(false); });
   setInterval(function () { if (!document.hidden && S.token && S.pro && (S.page === 'dash' || S.page === 'wd') && !S.payForm && Date.now() - S.at > 90000 && !(document.activeElement && document.activeElement.matches('input'))) load(false); }, 30000); // joueurs en ligne, gains
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEv = e; });
