@@ -141,7 +141,7 @@
   }
   function theme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
   function themeBtn() { return '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button>'; }
-  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme2', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0A1020' : '#FFFFFF'; render(); }
+  function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0B0A08' : '#F4F2EC'; render(); }
 
   /* ---------- partie publique ---------- */
   function feats() { return [['heroA', 'heroAs', 'gift'], ['heroB', 'heroBs', 'user'], ['heroC', 'heroCs', 'bolt'], ['heroD', 'heroDs', 'chart']].map(function (f) { return '<div class="feat">' + svg(f[2]) + '<div><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div></div>'; }).join(''); }
@@ -387,7 +387,7 @@
   function pubShell(inner, cls) {
     var join = S.page === 'join';
     return '<div class="pub ' + (cls || '') + '"><header class="pub-top"><button class="pub-brand" data-go="home" aria-label="OROLADO"><img src="/icons/icon-192.png" alt="" width="36" height="36"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></button>' +
-      '<div class="pub-acts">' + langSelect() + themeBtn() + (S.page !== 'login' && !join ? '<button class="btn btn-ghost btn-sm hide-xs" data-go="login">' + esc(t('navLogin')) + '</button>' : '') +
+      '<div class="pub-acts">' + langSelect() + (S.page !== 'login' && !join ? '<button class="btn btn-ghost btn-sm hide-xs" data-go="login">' + esc(t('navLogin')) + '</button>' : '') +
       '<button class="btn btn-gold btn-sm cta" data-go="' + (join ? 'login' : 'join') + '"><span>' + esc(join ? t('navLogin') : t('navJoin')) + '</span></button></div></header>' +
       '<div class="pub-body">' + inner + '</div></div>';
   }
@@ -434,7 +434,7 @@
     return '<div class="shell">' +
       '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
       (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div><b>' + esc(name) + '</b><small>' + esc(email) + (pid ? ' ' + esc(t('idLbl')) + ' ' + esc(pid) : '') + '</small></div></div>' : '') +
-      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + themeBtn() + '</div></aside>' +
+      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + '</div></aside>' +
       '<div class="drawer-bg" data-act="close"></div>' +
       '<header class="top' + (S.page === 'dash' ? ' is-dash' : '') + '"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
       '<div class="top-title ell">' + esc(t(title)) + '</div>' +
