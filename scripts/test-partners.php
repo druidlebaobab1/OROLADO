@@ -115,6 +115,23 @@ check('gains = 60 % de 35 $ perdus = 21 $', abs($all['income'] - 21) < 0.01, (st
 $p = $r['period'];
 check('période 30 j = somme des lignes', $p['reg'] === 3 && $p['ftd'] === 2 && $p['depN'] === 3, json_encode($p));
 
+echo "1b) Par code promo : chaque code a ses clics, inscrits, dépôts et gains générés\n";
+reset_db();
+mkuser('inv', 'inv@g.com'); mkuser('f1', 'f1@g.com'); mkuser('f2', 'f2@g.com');
+$code = (string) orolado_aff_status(load_db(), load_db()['users']['inv'])['code'];
+check('code TIKTOK1 créé', !empty(orolado_aff_code_create(load_db(), 'inv', 'TIKTOK1')['ok']));
+orolado_aff_attach(load_db(), 'f1', $code); orolado_aff_attach(load_db(), 'f2', 'TIKTOK1');
+deposit('f2', 30, $D3); bet('f2', 30, false, $D3);
+exec('rm -rf ' . escapeshellarg(orolado_data_dir() . '/aff/clk')); // repères « déjà compté aujourd'hui » du test 1
+check('clic TIKTOK1 compté', orolado_aff_click('TIKTOK1', 'devB'));
+check('même connexion, autre code du même affilié : pas compté 2 fois', !orolado_aff_click($code, 'devD'));
+$r = orolado_partner_daily(load_db(), load_db()['users']['inv'], 0, 30);
+$bc = []; foreach ($r['codes'] as $c) $bc[$c['code']] = $c;
+check('code par défaut en premier', $r['codes'][0]['code'] === $code && $r['codes'][0]['def'] === true, $r['codes'][0]['code'] === $code ? '' : json_encode($r['codes']));
+check('TIKTOK1 : 1 inscrit, 1 premier dépôt, 30 $, 1 clic', ($bc['TIKTOK1']['reg'] ?? 0) === 1 && $bc['TIKTOK1']['ftd'] === 1 && abs($bc['TIKTOK1']['dep'] - 30) < 0.001 && $bc['TIKTOK1']['clicks'] === 1, json_encode($bc['TIKTOK1'] ?? null));
+check('TIKTOK1 : gains générés = 60 % de 30 $ = 18 $', abs((float) $bc['TIKTOK1']['gen'] - 18) < 0.01, json_encode($bc['TIKTOK1']));
+check('code par défaut : 1 inscrit, 0 dépôt, 0 clic', $bc[$code]['reg'] === 1 && $bc[$code]['ftd'] === 0 && $bc[$code]['clicks'] === 0, json_encode($bc[$code]));
+
 echo "2) Fuseau horaire : un dépôt à 23 h UTC compte le lendemain pour un joueur à UTC+5:45\n";
 reset_db();
 mkuser('inv', 'inv@g.com'); mkuser('f1', 'f1@g.com');
