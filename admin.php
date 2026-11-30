@@ -496,6 +496,14 @@ function admin_badges_compute(): array {
   $deps = admin_deposits();
   [$t0, $t1] = admin_day_bounds('today');
   [$y0, $y1] = admin_day_bounds('yesterday');
+  // 2026-11-30 (propriétaire : « voir si les gens utilisent le transfert ») : nombre d'envois aujourd'hui / hier
+  $xferRows = admin_xfer_rows();
+  $xferKpi = [0, 0];
+  foreach ($xferRows as $xr) {
+    $xi = !empty($xr['at']) ? date('c', (int) $xr['at']) : null;
+    if (admin_in_range($xi, $t0, $t1)) $xferKpi[0]++;
+    elseif (admin_in_range($xi, $y0, $y1)) $xferKpi[1]++;
+  }
   $signupToday = 0;
   $signupYest = 0;
   $noDep = 0;
@@ -672,6 +680,7 @@ function admin_badges_compute(): array {
       'ftd' => [$ftdToday, $ftdYest], 'ftdSum' => round($ftdTodaySum, 2), 'pushOn' => $pushOn,
       'dep' => [$depToday, $depYest], 'depSum' => [round($depTodaySum, 2), round($depYestSum, 2)],
       'wdSum' => [round($wdTodaySum, 2), round($wdYestSum, 2)], 'profit' => [round($profitToday, 2), round($profitYest, 2)],
+      'xfer' => $xferKpi, // 2026-11-30 (propriétaire) : transferts entre joueurs aujourd'hui / hier
     ],
     'dep_pending' => $depPend,
     'dep_failed' => $depFail,
@@ -679,7 +688,7 @@ function admin_badges_compute(): array {
     'dep_all' => $depPaidN,
     'dep_method' => count($channels),
     'dep_bonus' => $bonusN,
-    'xfer_list' => count(admin_xfer_rows()),
+    'xfer_list' => count($xferRows),
     'wd_pending' => $wdOpen,
     'wd_health' => admin_wd_health(), // 2026-11-23 : bandeau « source des retraits en panne » (jamais un 0 muet)
     'wd_today' => $wdToday,
@@ -1062,8 +1071,19 @@ function admin_xfer_payload(array $req): array {
       'wrap' => 1,
     ];
   }
+  // 2026-11-30 (propriétaire : « savoir combien de personnes utilisent cette fonction ») : qui envoie, qui reçoit, aujourd'hui, ouverture
+  $snd = []; $rcv = []; $nT = 0; $sT = 0.0;
+  [$t0, $t1] = admin_day_bounds('today');
+  foreach ($shown as $r) {
+    if ($r['fromUid'] !== '') $snd[$r['fromUid']] = 1;
+    if ($r['toUid'] !== '') $rcv[$r['toUid']] = 1;
+    if (admin_in_range($r['createdAt'] ?: null, $t0, $t1)) { $nT++; $sT += (float) $r['amount']; }
+  }
+  $open = function_exists('orolado_xfer_public') ? orolado_xfer_public() : false;
   return ['ok' => true, 'cols' => $cols, 'rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages,
-    'summary' => $total . ' transfert(s) · ' . admin_money($sum) . ' — chez celui qui reçoit, c’est un bonus à miser ×2 (aussi dans « Bonus Offerts »)', 'actions' => false];
+    'summary' => $total . ' transfert(s) pour ' . admin_money($sum) . ' · ' . count($snd) . ' joueur(s) ont envoyé · ' . count($rcv) . ' joueur(s) ont reçu · aujourd’hui : '
+      . $nT . ' transfert(s), ' . admin_money($sT) . ' · ' . ($open ? 'fonction ouverte à tous les joueurs' : '⚠ fonction visible seulement par le compte admin (réglage OROLADO_XFER_PUBLIC pas activé)')
+      . ' — chez celui qui reçoit, c’est un bonus à miser ×2', 'actions' => false];
 }
 
 function admin_list_payload_raw(string $view, array $req): array {
@@ -3917,6 +3937,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .kpi-band{max-width:1180px;margin:6px auto 4px;padding:0 16px;box-sizing:border-box}
     .kpi-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.kpi-h b{font-size:1rem;color:#fff}.kpi-h span{font-size:.78rem;color:#9AA4CC}
     .kpi-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    @media (max-width:699px){.kpi-g>.kpi-c:last-child:nth-child(odd){grid-column:1/-1}} /* 2026-11-30 : la dernière case seule prend toute la ligne */
     @media (min-width:700px){.kpi-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media (min-width:1000px){.kpi-g{grid-template-columns:repeat(6,minmax(0,1fr))}}
     .kpi-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:11px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
@@ -4934,7 +4955,8 @@ function paintKpi(k) {
     card('', '💳 Dépôts', k.dep[0], k.dep[1], false, 'dep_today', 'dep_yesterday')+
     card('k-dep', '💰 Argent déposé', k.depSum[0], k.depSum[1], true, 'dep_today', 'dep_yesterday')+
     card('k-wd', '💸 Retraits payés', k.wdSum[0], k.wdSum[1], true, 'wd_today', 'wd_yesterday')+
-    card('k-dep', '📈 Bénéfice', k.profit[0], k.profit[1], true, 'profit_today', 'profit_yesterday');
+    card('k-dep', '📈 Bénéfice', k.profit[0], k.profit[1], true, 'profit_today', 'profit_yesterday')+
+    (k.xfer ? card('k-aff', '💸 Transferts', k.xfer[0], k.xfer[1], false, 'xfer_list', 'xfer_list') : '');
   // 2026-11-27 (propriétaire : « tout sur une ligne, même forme, sans déborder ») : la même taille pour tous les titres (et pour
   // toutes les lignes « Hier »), la plus grande qui tient dans chaque case.
   const fitAllRow = sel => { const els = [...g.querySelectorAll(sel)]; if (!els.length) return; let fs = 12.5; els.forEach(e => e.style.fontSize = fs + 'px');
