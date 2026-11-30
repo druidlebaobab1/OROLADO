@@ -24,6 +24,7 @@
   machines `casino_ext_house` à 85 % avec gros gains ÷ 3 à ÷ 6 et jamais au-delà de ×50 (`CASINO_EXT_MAX_MULT`), avion jusqu’à ×1000) et sur les matchs virtuels (`VF_MARGE = 0.15`). Jeux classiques aussi à 85 % (2026-11-28 : pile ou face ×1,70, roulette ×1,74 / ×2,61 / ×31,4,
   baccara, dragon, sic bo, roue, cascade, keno, loto ≤ ×900, etc. — serveur `casino_instant` ET textes des jeux). Trading inchangé (×1,90).
   Ne pas changer sans demande explicite du propriétaire. 12 langues ; aucun texte qui déborde, de l'iPhone SE à la télé.
+  Contrôle (2026-11-30, les ~1 400 jeux un par un) : `php scripts/audit-marges.php` doit finir par « 0 échec(s) ».
 
 - FLUTTERWAVE RETIRÉ (propriétaire, 2026-11-28 : « je suis bloqué là-bas, supprime-le complètement ») : ne JAMAIS le rebrancher.
   `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : GeniusPay (minimum 3 $, `OROLADO_DEP_MIN`),

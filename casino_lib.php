@@ -1312,7 +1312,7 @@ if (!function_exists('casino_ext_type')) { function casino_ext_type(string $g): 
  * Chaque choix a sa chance EXACTE p et sa cote = 0,94 ÷ p arrondie VERS LE BAS au centime → retour ≤ 94 % pour CHAQUE choix
  * (vérifié par scripts/test-cg-live3.php : calcul exact + simulation). Une égalité fait perdre les choix qui ne l'ont pas prévue.
  *  - dtlive     Dragon Tiger Live : une carte (A…K) pour le Dragon, une pour le Tigre ; Dragon ×2,03 · Tigre ×2,03 · Égalité ×12,22.
- *  - hilolive   High-Low Live : la carte de base (3…K) est montrée pendant les mises ; la suivante (2…A) : plus haute / plus basse /
+ *  - hilolive   High-Low Live : la carte de base (4…Q depuis le 2026-11-30) est montrée pendant les mises ; la suivante (2…A) : plus haute / plus basse /
  *               égale — cotes du tour selon la carte de base (ex. base 8 : ×2,03 / ×2,03 / ×12,22).
  *  - sicbolive  Big Small Live : 3 dés ; Petit (4–10) / Grand (11–17) / Impair / Pair ×1,93 (un triple les fait perdre) · triple ×33,84.
  *  - kenolive   Keno Live : 20 boules sur 80 ; plus de boules en haut (1–40) / en bas (41–80) ×2,35, 10–10 ×4,63 ; idem impairs / pairs.
@@ -1398,7 +1398,7 @@ function casino_live3_hit(string $g, string $sel, array $out): bool {
 function casino_live3_draw(string $g): array {
   switch ($g) {
     case 'dtlive': $d = random_int(1, 13); $t = random_int(1, 13); return ['n' => $d > $t ? 0 : ($d < $t ? 1 : 2), 'd' => $d, 't' => $t, 's' => [random_int(0, 3), random_int(0, 3)]];
-    case 'hilolive': $b = random_int(3, 13); $x = random_int(2, 14); return ['n' => $x > $b ? 0 : ($x < $b ? 1 : 2), 'b' => $b, 'x' => $x, 's' => [random_int(0, 3), random_int(0, 3)]];
+    case 'hilolive': $b = random_int(4, 12); $x = random_int(2, 14); return ['n' => $x > $b ? 0 : ($x < $b ? 1 : 2), 'b' => $b, 'x' => $x, 's' => [random_int(0, 3), random_int(0, 3)]]; // 2026-11-30 (propriétaire : marge 15 % partout) : base 4…Q — avec 3 ou K, « plus bas / plus haut » gagnait 11 fois sur 13 et la cote plancher ×1,01 rendait 85,5 %
     case 'sicbolive': $d = [random_int(1, 6), random_int(1, 6), random_int(1, 6)]; return ['n' => array_sum($d), 'd' => $d];
     case 'kenolive':
       $all = range(1, 80); $b = [];
