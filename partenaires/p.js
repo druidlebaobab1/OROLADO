@@ -405,14 +405,52 @@
       '<button class="btn btn-gold btn-sm cta" data-go="' + (join ? 'login' : 'join') + '"><span>' + esc(join ? t('navLogin') : t('navJoin')) + '</span></button></div></header>' +
       '<div class="pub-body">' + inner + '</div></div>';
   }
+  /* 2026-12-01 (propriétaire, proposition A « Quatre univers ») : la première page montre tout OROLADO d'un coup — 4 écrans
+     dessinés (Trading, Casino, Paris, Virtuels), nets et lisibles, sans défilement. Noms d'équipes qui ne se traduisent pas. */
+  var HA_ICO = {
+    trade: '<svg class="hA-i" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 15V9M6 17v-2M6 9V7"/><rect x="4.5" y="9" width="3" height="6" rx=".6"/><path d="M12 12V6M12 16v-2M12 6V4"/><rect x="10.5" y="6" width="3" height="8" rx=".6"/><path d="M18 9V4M18 13v-1M18 4V3"/><rect x="16.5" y="4" width="3" height="8" rx=".6"/></svg>',
+    casino: '<svg class="hA-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M5.6 18.4l2.5-2.5M15.9 8.1l2.5-2.5"/></svg>',
+    sport: '<svg class="hA-i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M20.6 9.5 16 10.4M17.3 19.3l-2.8-4.2M6.7 19.3l2.8-4.2M3.4 9.5 8 10.4"/></svg>',
+    virt: '<svg class="hA-i" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.8 6.3l-.6 2.4a2.6 2.6 0 0 1-4.4 1.1L15 16H9l-1.8 1.8a2.6 2.6 0 0 1-4.4-1.1l-.6-2.4A5 5 0 0 1 7 8z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="17.5" cy="13.5" r=".9" fill="currentColor"/></svg>'
+  };
+  var HA_GAMES = ['crash', 'roulette', 'trenchdef', 'zombiesiege', 'wheel', 'lotto', 'champagne', 'mines', 'chicken', 'blackjack', 'tankbattle', 'moneywheel', 'penalty', 'neontokyo', 'sniper', 'baccarat', 'jetpack', 'koi', 'dogfight', 'cashrain', 'airstrike', 'viking', 'medusa', 'subwaydash', 'scarab', 'goldrush2', 'samurai'];
+  function hAmatch(lg, a, b, od, sa, sb, pick) {
+    return '<div class="hA-m"><div class="hA-lg">' + lg + '</div><div class="hA-tm"><span>' + esc(a) + '</span>' + (sa != null ? '<b>' + sa + '</b>' : '') + '</div><div class="hA-tm"><span>' + esc(b) + '</span>' + (sb != null ? '<b>' + sb + '</b>' : '') + '</div>' +
+      '<div class="hA-od">' + od.map(function (o, i) { return '<i' + (i === pick ? ' class="on"' : '') + '>' + o + '</i>'; }).join('') + '</div></div>';
+  }
   function viewHome() {
-    var h = '<section class="hero"><div class="hero-in"><div class="hero-txt"><span class="tag">' + svg('check') + '<span>' + esc(t('lHeroTag')) + '</span></span><h1>' + esc(t('lHeroT')) + '</h1><p>' + esc(t('lHeroS')) + '</p>' +
-      '<div class="hero-60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div>' +
-      '<div class="hero-cta"><button class="btn btn-dark btn-lg" data-go="join"><span>' + esc(t('lCta1')) + '</span></button><button class="btn btn-light btn-lg" data-go="login"><span>' + esc(t('lCta2')) + '</span></button></div></div>' +
-      '<div class="hero-card"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><div class="feats">' + feats() + '</div></div></div></section>';
-    h += '<div class="home-tiles"><div class="tiles t4">' + tile('how', 'tools', t('lHowT')) + tile('calc', 'chart', t('tCalc')) + tile('why', 'gift', t('tWhy')) + tile('faq', 'faq', t('tFaq')) + '</div>' +
+    var live = function (m) { return '<i class="hA-lv"></i>' + esc(t('hA_live')) + ' ' + m + '’'; };
+    var ph = function (ico, title, body, foot, cls) { return '<div class="hA-ph ' + (cls || '') + '"><div class="hA-hd">' + HA_ICO[ico] + '<span>' + esc(title) + '</span></div><div class="hA-bd">' + body + '</div><div class="hA-ft">' + esc(foot) + '</div></div>'; };
+    var trade = '<div class="hA-m"><div class="hA-lg">VOLATILITY 75</div><div class="hA-px num">19 120,45</div></div>' +
+      '<svg class="hA-chart" viewBox="0 0 80 110" preserveAspectRatio="xMidYMid meet"><g stroke-width="1.2">' +
+      [[8, 70, 96, 76, 14, 0], [18, 72, 100, 82, 12, 0], [28, 78, 104, 84, 14, 1], [38, 60, 90, 66, 20, 1], [48, 50, 74, 56, 10, 0], [58, 34, 66, 40, 22, 1], [68, 16, 46, 20, 22, 1]].map(function (c) { var col = c[5] ? '#22C55E' : '#EF4444'; return '<line x1="' + c[0] + '" y1="' + c[1] + '" x2="' + c[0] + '" y2="' + c[2] + '" stroke="' + col + '"/><rect x="' + (c[0] - 3) + '" y="' + c[3] + '" width="6" height="' + c[4] + '" fill="' + col + '"/>'; }).join('') +
+      '</g><line x1="0" y1="20" x2="80" y2="20" stroke="#F59E0B" stroke-dasharray="2 2" stroke-width=".8"/></svg>' +
+      '<div class="hA-m"><div class="hA-lg">5 s ' + esc(t('hA_stake')) + '</div><div class="hA-px gd num">+9,00 $</div></div>' +
+      '<div class="hA-bs"><i class="b">' + esc(t('hA_buy')) + '</i><i class="s">' + esc(t('hA_sell')) + '</i></div>';
+    var casino = '<div class="hA-gg">' + HA_GAMES.map(function (k) { return '<img src="/img/games/' + k + '.webp" alt="" decoding="async" onload="this.style.opacity=1">'; }).join('') + '</div><div class="hA-more">' + esc(t('hA_games')) + '</div>';
+    var sport = hAmatch(live(67), 'Real Madrid', 'Barcelona', ['1.45', '4.10', '6.80'], 2, 1) + hAmatch('PREMIER LEAGUE', 'Arsenal', 'Chelsea', ['1.95', '3.60', '3.85'], null, null, 0) +
+      hAmatch('LIGUE 1', 'PSG', 'Marseille', ['1.52', '4.40', '5.60']) + hAmatch('SERIE A', 'Juventus', 'Inter', ['2.40', '3.10', '2.95']);
+    var virt = hAmatch(esc(t('hA_league')), 'Barcelona', 'Portugal', ['1.93', '3.22', '2.85']) + hAmatch(live(52), 'Milan', 'Argentina', ['2.60', '2.90', '3.10'], 1, 1, 1) +
+      hAmatch(esc(t('hA_in7')), 'Chelsea', 'Brasil', ['2.75', '3.30', '2.20']) + hAmatch(esc(t('hA_in7')), 'Real Madrid', 'Uruguay', ['1.71', '3.34', '3.40']);
+    var h = '<div class="hA">' +
+      '<span class="hA-pill">' + svg('check') + '<span>' + esc(t('hA_tag')) + '</span></span>' +
+      '<h1 class="hA-h1">' + esc(t('hA_t1')) + ' <em>' + esc(t('hA_t2')) + '</em></h1><p class="hA-sub">' + esc(t('hA_sub')) + '</p>' +
+      '<div class="hA-uni">' + ph('trade', t('hA_trade'), trade, t('hA_gain')) + ph('casino', t('hA_casino'), casino, t('hA_casinoS')) + ph('sport', t('hA_sport'), sport, t('hA_sportS')) + ph('virt', t('hA_virt'), virt, t('hA_virtS'), 'v') + '</div>' +
+      '<div class="hA-stats"><div><b class="o num">60 %</b><span>' + esc(t('hA_rev')) + '</span></div><div><b class="num">' + esc(dollar('10')) + '</b><span>' + esc(t('hA_min')) + '</span></div><div><b class="num">1 400+</b><span>' + esc(t('hA_jeux')) + '</span></div><div><b class="num">12</b><span>' + esc(t('hA_langs')) + '</span></div></div>' +
+      '<div class="hA-cta"><button class="btn btn-dark btn-lg" data-go="join"><span>' + esc(t('lCta1')) + '</span></button><button class="btn btn-ghost btn-lg" data-go="login"><span>' + esc(t('navLogin')) + '</span></button></div>' +
+      '<div class="tiles t4 hA-tiles">' + tile('how', 'tools', t('lHowT')) + tile('calc', 'chart', t('tCalc')) + tile('why', 'gift', t('tWhy')) + tile('faq', 'faq', t('tFaq')) + '</div>' +
       '<p class="home-foot"><span class="age">18+</span><span>' + esc(t('footResp')) + '</span><button class="lnk" data-sheet="terms">' + esc(t('nTerms')) + '</button></p></div>';
-    return pubShell(h, 'is-home');
+    return pubShell(h, 'is-home is-hA');
+  }
+  /* Dans les 4 écrans : une carte qui ne tient pas en entier est cachée (jamais de carte coupée), les jeux remplissent le reste. */
+  function hAfit() {
+    document.querySelectorAll('.hA-bd').forEach(function (bd) {
+      var kids = Array.prototype.slice.call(bd.children); kids.forEach(function (k) { k.style.display = ''; });
+      var bot = bd.getBoundingClientRect().bottom - 2;
+      var gg = bd.querySelector('.hA-gg');
+      if (gg) { var imgs = gg.querySelectorAll('img'); Array.prototype.forEach.call(imgs, function (im) { im.style.display = ''; }); var more = bd.querySelector('.hA-more'), lim = bot - (more ? more.getBoundingClientRect().height + 4 : 0); Array.prototype.forEach.call(imgs, function (im) { if (im.getBoundingClientRect().bottom > lim) im.style.display = 'none'; }); return; }
+      kids.forEach(function (k) { if (k.classList.contains('hA-m') && k.getBoundingClientRect().bottom > bot && kids.indexOf(k) > 0) k.style.display = 'none'; });
+    });
   }
   function authLayout(form) {
     return pubShell('<div class="auth"><aside class="auth-side"><div class="big60"><b>60<span>%</span></b><small>' + esc(t('revShare')) + '</small></div><h2>' + esc(t('loginSub')) + '</h2><div class="feats">' + feats() + '</div></aside><div class="auth-main">' + form + '</div></div>');
@@ -744,9 +782,11 @@
   }
   function fitAll() { ['app', 'sheet'].forEach(function (id) { var r = document.getElementById(id); if (r) fitIn(r); }); }
   function fitIn(root) {
-    root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), 10); });
+    root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), g.classList.contains('hA-tiles') ? 8.5 : 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.onl-t, .lang-o span').forEach(function (e) { fitGroup([e], 11); });
+    root.querySelectorAll('.hA-stats').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
+    root.querySelectorAll('.hA-cta').forEach(function (g) { fitGroup(g.querySelectorAll('.btn > span'), 10); });
     root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
     root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) {
@@ -766,7 +806,7 @@
   }
   var fitT = 0;
   function fitSoon() { cancelAnimationFrame(fitT); fitT = requestAnimationFrame(function () { try { fitAll(); } catch (e) { /* jamais bloquant */ } }); }
-  window.addEventListener('resize', function () { clearTimeout(fitSoon._r); fitSoon._r = setTimeout(fitSoon, 120); });
+  window.addEventListener('resize', function () { clearTimeout(fitSoon._r); fitSoon._r = setTimeout(function () { fitSoon(); if (!S.token && S.page === 'home') hAfit(); }, 120); });
   try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon); } catch (eF) { /* ignore */ }
 
   /* ---------- rendu ---------- */
@@ -781,6 +821,7 @@
         v === 'terms' ? pubShell('<div class="pg pub-pg">' + pgH(esc(t('termsTitle'))) + '<div class="scr">' + termsBody() + '</div></div>') : viewHome();
       if (v === 'join' && S.reg.step === 'code') tickResend();
       if (S.sheet) drawSheet(); fitSoon();
+      if (v === 'home') { requestAnimationFrame(hAfit); setTimeout(function () { hAfit(); fitSoon(); }, 400); setTimeout(function () { hAfit(); fitSoon(); }, 1500); try { document.fonts.ready.then(function () { hAfit(); fitSoon(); }); } catch (eH) { /* ignore */ } }
       return;
     }
     if (PRIVATE.indexOf(S.page) < 0) S.page = 'dash';
