@@ -159,7 +159,12 @@
 
   /* ---------- partie publique ---------- */
   function feats() { return [['heroA', 'heroAs', 'gift'], ['heroB', 'heroBs', 'user'], ['heroC', 'heroCs', 'bolt'], ['heroD', 'heroDs', 'chart']].map(function (f) { return '<div class="feat">' + svg(f[2]) + '<div><b>' + esc(t(f[0])) + '</b><span>' + esc(t(f[1])) + '</span></div></div>'; }).join(''); }
-  function calcOut() { var m = S.calc.p * S.calc.l * 0.6; return { m: m, y: m * 12 }; }
+  function calcOut() { var m = S.calc.p * S.calc.l * ((S.w && S.w.pct) ? S.w.pct / 100 : 0.6); return { m: m, y: m * 12 }; }
+  // 2026-12-01 (propriétaire : « le calculateur ne doit pas s'arrêter à 500, il doit aller jusqu'à 1 million de joueurs ») :
+  // curseur progressif (précis au début, de 1 à 1 000 000 au bout) ; chiffres ronds selon la taille.
+  var CALC_MAXP = 1000000;
+  function calcP(v) { var x = Math.round(Math.pow(10, (+v / 1000) * Math.log10(CALC_MAXP))); var st = x < 100 ? 1 : x < 1000 ? 10 : x < 10000 ? 50 : x < 100000 ? 500 : 5000; return Math.max(1, Math.min(CALC_MAXP, Math.round(x / st) * st)); }
+  function calcV(p) { return Math.round(Math.log10(Math.max(1, p)) / Math.log10(CALC_MAXP) * 1000); }
   function viewLogin() {
     return authLayout('<form class="auth-box" id="loginForm" autocomplete="on" novalidate><h1>' + esc(t('loginTitle')) + '</h1><p class="sub">' + esc(t('loginSameAccount')) + '</p>' +
       field('lgMail', t('email'), 'email', 'username', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('lgPass', t('password'), 'password', 'current-password') +
@@ -490,8 +495,8 @@
     var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(ICO[n[0]] || n[0]) + '<span>' + esc(t(n[0] === 'faq' ? 'tFaq' : n[1])) + '</span></button>'; };
     var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
       // 2026-12-01 (propriétaire) : « Installer l'application » disparaissait une fois l'appli installée → un trou dans la grille.
-      // À sa place, toujours là : « Vos joueurs en ligne ». L'installation passe en petit lien sous la langue (si pas installée).
-      '<button class="nav-i" data-sheet="online">' + svg('players') + '<span>' + esc(t('onlineT')) + '</span></button>' +
+      // À sa place, toujours là : « Calculateur » (propriétaire, 2026-12-01, 2e choix). L'installation passe en petit lien sous la langue (si pas installée).
+      '<button class="nav-i" data-sheet="calc">' + svg('chart') + '<span>' + esc(t('tCalc')) + '</span></button>' +
       '<button class="nav-i" data-act="logout">' + svg('out') + '<span>' + esc(t('logout')) + '</span></button>';
     var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
     var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
@@ -713,7 +718,7 @@
     calc: function () {
       var c = calcOut();
       return [t('lCalcT'), '<p class="sub">' + esc(t('lCalcS')) + '</p>' +
-        '<label class="rng"><span><b>' + esc(t('lCalcP')) + '</b><output id="cP" class="num">' + int(S.calc.p) + '</output></span><input type="range" min="1" max="500" step="1" value="' + S.calc.p + '" data-calc="p" aria-label="' + esc(t('lCalcP')) + '"></label>' +
+        '<label class="rng"><span><b>' + esc(t('lCalcP')) + '</b><output id="cP" class="num">' + int(S.calc.p) + '</output></span><input type="range" min="0" max="1000" step="1" value="' + calcV(S.calc.p) + '" data-calc="p" aria-label="' + esc(t('lCalcP')) + '"></label>' +
         '<label class="rng"><span><b>' + esc(t('lCalcL')) + '</b><output id="cL" class="num">' + money0(S.calc.l) + '</output></span><input type="range" min="1" max="200" step="1" value="' + S.calc.l + '" data-calc="l" aria-label="' + esc(t('lCalcL')) + '"></label>' +
         '<div class="calc-r"><small>' + esc(t('lCalcR')) + '</small><b id="cM" class="num">' + money0(c.m) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="cY" class="num">' + money0(c.y) + '</strong></span>' +
         (S.token ? '' : '<button class="btn btn-dark btn-block" data-go="join"><span>' + esc(t('lCta1')) + '</span></button>') + '<em>' + esc(t('lCalcNote')) + '</em></div>'];
@@ -971,7 +976,7 @@
       st2('mgN', int(S.mgc.n)); st2('mgE', money0(S.mgc.e)); st2('mgR', money0(tt)); st2('mgY', money0(tt * 12)); fitSoon();
     }
     else if (tg.hasAttribute('data-calc')) {
-      S.calc[tg.getAttribute('data-calc')] = +tg.value; var c = calcOut();
+      var ck = tg.getAttribute('data-calc'); S.calc[ck] = ck === 'p' ? calcP(tg.value) : +tg.value; var c = calcOut();
       var set = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
       set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y)); fitSoon();
     }
