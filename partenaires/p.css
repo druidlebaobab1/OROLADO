@@ -1107,3 +1107,8 @@ html.ios-ov::before{background:#fff}
 .onl-card b.onl-n{min-width:118px;max-width:48%;padding:6px 16px}
 @media (max-width:380px){.onl-card b.onl-n{min-width:96px;padding:5px 12px}}
 @media (max-width:340px){.onl-card b.onl-n{min-width:84px;padding:5px 9px}}
+
+/* 2026-12-01 (propriétaire) : compte de réception, l'adresse e-mail sur UNE ligne en entier (p.js réduit la taille) */
+.pay-acc b,.pay-acc small,.wd-acc b{white-space:nowrap!important;word-break:normal!important;overflow:hidden!important;text-overflow:clip!important;display:block;max-width:100%}
+@media (max-width:400px){.pay-acc .av{display:none}.pay-acc{gap:8px;padding:10px 10px 10px 12px}.pay-acc .btn-sm{padding:0 10px}}
+.pay-acc b.two .em-p{display:block;white-space:nowrap;overflow:hidden;line-height:1.2}
