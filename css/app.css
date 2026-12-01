@@ -15183,3 +15183,6 @@ html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerPr
 html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge::before,html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge::after{content:none!important;animation:none!important}
 /* 2026-12-01 (propriétaire) : la photo remplit toujours la boule exactement (ni débordement, ni bandes, ni déformation). */
 html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #profAvatar > img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 35%!important;border-radius:50%!important;display:block!important}
+/* 2026-12-01 (propriétaire : « Connexion / Inscription, ça bouge encore ») : la case du bouton Google a UNE hauteur fixe ; quand le
+   vrai bouton de Google finit de se charger (son cadre est un instant plus haut), plus rien ne pousse la page. */
+html body #screenAuth#screenAuth .g-official{height:50px!important;min-height:50px!important;max-height:50px!important;overflow:hidden!important}
