@@ -240,26 +240,53 @@ function orolado_pro_setup(array $db, array $user, string $mgrCode = ''): array 
 }
 
 /** Choisit (ou change) le compte joueur qui reçoit les retraits. Mot de passe du compte partenaire demandé (sécurité). */
+/** Compte déjà utilisé pour jouer : au moins un dépôt, ou 10 ordres (ou plus) en argent réel. */
+function orolado_pro_payto_played(array $db, string $uid): bool {
+  $u = is_array($db['users'][$uid] ?? null) ? $db['users'][$uid] : [];
+  if (function_exists('orolado_user_deposit_total') && orolado_user_deposit_total($db, $uid, $u) > 0.009) return true;
+  $ids = function_exists('orolado_linked_balance_ids') ? (orolado_linked_balance_ids($db, $uid) ?: [$uid]) : [$uid];
+  $n = 0;
+  foreach (($db['orders'] ?? []) as $o) {
+    if (!is_array($o) || ($o['mode'] ?? '') !== 'real' || !in_array((string) ($o['userId'] ?? ''), $ids, true)) continue;
+    if (++$n >= 10) return true;
+  }
+  return false;
+}
+
 function orolado_pro_set_payto(array $db, array $me, string $email, string $password): array {
   $uid = orolado_aff_home($db, (string) ($me['id'] ?? ''));
   if (!orolado_aff_is_pro($uid, $db)) return ['ok' => false, 'reason' => 'notpro'];
   $u = $db['users'][(string) ($me['id'] ?? '')] ?? $me;
   $stored = function_exists('orolado_stored_password_hash') ? orolado_stored_password_hash(is_array($u) ? $u : []) : '';
   $isAdm = function_exists('orolado_is_admin_user') && orolado_is_admin_user($me);
-  if (!$isAdm && ($stored === '' || !orolado_password_ok($password, $stored))) return ['ok' => false, 'reason' => 'password'];
+  // 2026-12-01 (propriétaire : « trop de modifications, réessayez demain : on va perdre des partenaires ») : plus de limite par jour.
+  // Seuls les MAUVAIS mots de passe sont limités (10 par heure), pour qu'on ne puisse pas deviner le mot de passe.
+  if (!$isAdm && ($stored === '' || !orolado_password_ok($password, $stored))) {
+    if (!orolado_rate_ok('pro_payto_pw', $uid, 10, 3600)) return ['ok' => false, 'reason' => 'slow'];
+    return ['ok' => false, 'reason' => 'password'];
+  }
   $email = strtolower(trim($email));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return ['ok' => false, 'reason' => 'email'];
-  if (!orolado_rate_ok('pro_payto', $uid, 6, 86400)) return ['ok' => false, 'reason' => 'slow'];
   $target = '';
   foreach (orolado_users_by_email($db, $email) as $id => $tu) { if (!is_array($tu)) continue; $target = (string) ($tu['id'] ?? $id); break; }
+  if ($target === '') { // même adresse écrite autrement (majuscules, points ou « + » de Gmail) : retrouvée quand même
+    $key = orolado_aff_email_key($email);
+    if ($key !== '') foreach (($db['users'] ?? []) as $id => $tu) { if (is_array($tu) && orolado_aff_email_key((string) ($tu['email'] ?? '')) === $key) { $target = (string) ($tu['id'] ?? $id); break; } }
+  }
   if ($target === '') return ['ok' => false, 'reason' => 'notfound'];
   $mine = orolado_aff_group_ids($uid, $db) ?: [$uid];
-  if (in_array($target, $mine, true) || $target === (string) ($me['id'] ?? '')) return ['ok' => false, 'reason' => 'self'];
-  if (orolado_aff_is_pro($target, $db)) return ['ok' => false, 'reason' => 'pro'];
+  // 2026-12-01 (propriétaire : « beaucoup n'ont qu'une adresse e-mail ») : la MÊME adresse que le compte partenaire est acceptée
+  // (les gains arrivent alors sur ce même compte, qui sert de compte joueur de réception).
+  $isSelf = in_array($target, $mine, true) || $target === (string) ($me['id'] ?? '');
+  if (!$isSelf && orolado_aff_is_pro($target, $db)) return ['ok' => false, 'reason' => 'pro'];
   $tUser = $db['users'][$target] ?? [];
   if (!empty($tUser['partner']) || (function_exists('orolado_is_admin_user') && orolado_is_admin_user($tUser + ['id' => $target]) && !$isAdm)) return ['ok' => false, 'reason' => 'bad'];
   if (function_exists('orolado_user_block_kind') && orolado_user_block_kind($db, $target) !== '') return ['ok' => false, 'reason' => 'blocked'];
   foreach (orolado_aff_friends($uid, $db) as $f) if ((string) ($f['uid'] ?? '') === $target) return ['ok' => false, 'reason' => 'friend']; // un joueur qu'il a amené : non
+  // 2026-12-01 (propriétaire : « le compte qui reçoit les gains ne doit jamais servir à jouer, c'est la règle de toutes les
+  // plateformes ») : un compte qui a déjà rechargé, ou joué en argent réel plusieurs fois, est refusé (une petite erreur, 1 à 9
+  // ordres en réel sans aucun dépôt, est tolérée).
+  if (orolado_pro_payto_played($db, $target)) return ['ok' => false, 'reason' => 'played'];
   if (orolado_aff_pay_uuid($db, $target) === '') return ['ok' => false, 'reason' => 'nowallet'];
   $info = ['email' => orolado_pro_mask($email), 'name' => (string) ($tUser['displayName'] ?? ''), 'pid' => (string) ($tUser['publicId'] ?? '')];
   orolado_aff_with(orolado_aff_pro_name($uid), static function (&$st) use ($target, $info) {
