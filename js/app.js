@@ -1112,6 +1112,7 @@
     if ($('formLogin')) setHidden($('formLogin'), tab !== 'login');
     if ($('formRegister')) setHidden($('formRegister'), tab !== 'register');
     if (D6.ppFit) D6.ppFit(false);
+    try { pcAuthFit(); } catch (ePf) { /* même taille tout de suite, dans la même image */ }
     var pitch = $('authRealPitch');
     if (pitch) {
       pitch.classList.add('hidden');
@@ -1535,18 +1536,32 @@
       var scr = $('screenAuth');
       if (!scr || scr.classList.contains('hidden') || !wrap.offsetHeight) { wrap.style.zoom = ''; return; }
       wrap.style.zoom = '';
-      var kids = wrap.children, top = Infinity, bot = -Infinity, i;
-      for (i = 0; i < kids.length; i++) {
-        if (!kids[i].offsetParent) continue;
-        // 2026-12-01 (propriétaire : « depuis le bouton partenaires, tout vibre ») : le bouton partenaires ne compte JAMAIS ici
-        // (sinon il faisait rapetisser tout le bloc à chaque clic). Sa place est réglée à part (ppFit, ci-dessous).
-        if (kids[i].classList && kids[i].classList.contains('oro-pprog')) continue;
-        var r = kids[i].getBoundingClientRect();
-        if (r.height <= 0) continue;
-        if (r.top < top) top = r.top;
-        if (r.bottom > bot) bot = r.bottom;
-      }
-      var need = bot - top;
+      var measure = function () {
+        var kids = wrap.children, top = Infinity, bot = -Infinity, i;
+        for (i = 0; i < kids.length; i++) {
+          if (!kids[i].offsetParent) continue;
+          // 2026-12-01 (propriétaire : « depuis le bouton partenaires, tout vibre ») : le bouton partenaires ne compte JAMAIS ici
+          // (sinon il faisait rapetisser tout le bloc à chaque clic). Sa place est réglée à part (ppFit, ci-dessous).
+          if (kids[i].classList && kids[i].classList.contains('oro-pprog')) continue;
+          var r = kids[i].getBoundingClientRect();
+          if (r.height <= 0) continue;
+          if (r.top < top) top = r.top;
+          if (r.bottom > bot) bot = r.bottom;
+        }
+        return bot - top;
+      };
+      var need = measure();
+      // 2026-12-01 (propriétaire : « Connexion / Inscription, ça vibre encore ») : UNE SEULE taille pour les deux onglets — on mesure
+      // aussi l'autre onglet (affiché un instant sans être dessiné), et on prend le plus grand. Changer d'onglet ne change plus la
+      // taille du bloc ni celle du bouton Google (avant : 2 ou 3 sauts de taille à chaque changement sur iPhone).
+      try {
+        var fL = $('formLogin'), fR = $('formRegister'), isReg = scr.classList.contains('auth-tab-register');
+        if (fL && fR) {
+          var sw = function (reg) { scr.classList.toggle('auth-tab-register', reg); scr.classList.toggle('auth-tab-login', !reg); setHidden(fL, reg); setHidden(fR, !reg); };
+          sw(!isReg); var need2 = measure(); sw(isReg);
+          if (need2 > need) need = need2;
+        }
+      } catch (eTw) { /* ignore */ }
       // 2026-10-31 (propriétaire : « rien ne doit défiler, ni Connexion ni Inscription ») : l'ajustement
       // marche maintenant AUSSI sur téléphone (avant : seulement sur ordinateur). Sur un écran trop court,
       // tout le bloc rapetisse juste ce qu'il faut pour tenir en entier — jamais de défilement, jamais coupé.
