@@ -560,8 +560,12 @@
           // v2444 — « tic-tic » : on ne redessine plus pour 1 ou 2 pixels de différence (barre de défilement,
           // barre de Safari qui bouge…) ; seulement si la largeur change vraiment (rotation, autre écran).
           var gwOld = parseFloat(box.getAttribute('data-gw') || '');
-          if (gwOld && Math.abs(gwOld - w) < 12) return;
+          // 2026-12-01 : redessiné aussi quand la LANGUE du site change (avant : « Continue with Google » restait en anglais
+          // — langue du téléphone — sur un site en français, ou en chinois après un changement de langue).
+          var gLoc = ({ zh: 'zh_CN' })[(D6.I18N && D6.I18N.lang) || ''] || (D6.I18N && D6.I18N.lang) || 'fr';
+          if (gwOld && Math.abs(gwOld - w) < 12 && box.getAttribute('data-gl') === gLoc) return;
           box.setAttribute('data-gw', String(w));
+          box.setAttribute('data-gl', gLoc);
           var holder = box.querySelector('.g-holder');
           if (!holder) { holder = document.createElement('div'); holder.className = 'g-holder'; box.insertBefore(holder, box.firstChild); }
           holder.innerHTML = '';
@@ -570,7 +574,7 @@
             type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
             shape: 'rectangular', logo_alignment: 'center', width: w,
             click_listener: function () { gClicked = Date.now(); gGotCred = false; },
-            locale: ({ zh: 'zh_CN' })[(D6.I18N && D6.I18N.lang) || ''] || (D6.I18N && D6.I18N.lang) || 'fr'
+            locale: gLoc
           });
         });
       });
@@ -603,6 +607,15 @@
     }
     // Ouverture de l'écran de connexion / rotation : dessiné si pas encore fait à cette largeur (sinon rien).
     window.addEventListener('resize', function () { setTimeout(render, 120); });
+    // Langue du site changée (choix du joueur, ou langue du pays trouvée après le chargement) : <html lang> change → bouton redessiné.
+    try {
+      var gLangLast = document.documentElement.lang;
+      new MutationObserver(function () {
+        if (document.documentElement.lang === gLangLast) return;
+        gLangLast = document.documentElement.lang;
+        if (window.google && window.google.accounts && window.google.accounts.id) setTimeout(render, 30);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (eGl) { /* ignore */ }
     if ($('btnGoLogin')) $('btnGoLogin').addEventListener('click', function () { loadGsi(); setTimeout(render, 60); });
     if ($('btnGoRegister')) $('btnGoRegister').addEventListener('click', function () { loadGsi(); setTimeout(render, 60); });
     // v2432 — fenêtre Google fermée sans finir (annulée, erreur) : quand on revient sur le site, le bouton est

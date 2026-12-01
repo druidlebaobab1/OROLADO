@@ -948,7 +948,9 @@ body{min-height:0}
 @media (min-width:641px){.hA-gg{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}}
 @media (min-width:981px){.hA-uni{min-height:0}.hA{gap:9px;padding-top:10px}}
 @media (min-width:981px) and (max-height:820px){.hA-sub{display:none}.hA-tiles .tile{min-height:44px}}
-@media (max-width:640px){.hA-tiles .tile b{white-space:normal;overflow:visible;overflow-wrap:anywhere;hyphens:auto}}
+/* 2026-12-01 : jamais de mot coupé par un tiret (« Calcula-teur ») : passage à la ligne seulement ENTRE les mots ; un mot trop long
+   fait rapetisser le texte (fitAll). */
+@media (max-width:640px){.hA-tiles .tile b{white-space:normal;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:manual;-webkit-hyphens:manual}}
 /* écran de chargement (2026-12-01) : logo, nom, barre qui avance */
 .boot{display:grid;place-items:center;height:100%;background:#FAF8F4}
 .ldr{display:flex;flex-direction:column;align-items:center;gap:6px;animation:ldrIn .35s ease-out}
@@ -1058,3 +1060,4 @@ body{min-height:0}
 @media (max-height:600px){.mg-top .bn-chips{display:none}.k3 .kpi:nth-child(1){display:none}.k3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.k3 .kpi:last-child{grid-column:auto}}
 /* très petits écrans : tuiles manager en 2 x 2 pour que les mots longs (de, ru, tr) tiennent */
 @media (max-width:340px){.mg-tiles.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mg-tiles .tile{min-height:30px!important;padding:3px 4px!important}.mg-tiles .tile b{font-size:.72rem}}
+@media (max-width:340px){.hA-tiles .tile{padding-left:2px!important;padding-right:2px!important}}
