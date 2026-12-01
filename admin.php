@@ -1040,7 +1040,7 @@ function admin_xfer_rows(): array {
 
 function admin_xfer_payload(array $req): array {
   $db = admin_local_db();
-  $cols = ['Date', 'De', 'À', 'Montant', 'État', 'Réf.'];
+  $cols = ['Date', 'Envoyé par', 'Reçu par', 'Montant', 'État', 'Référence'];
   $list = [];
   foreach (admin_xfer_rows() as $r) {
     $r['createdAt'] = $r['at'] ? date('c', (int) $r['at']) : '';
@@ -1069,7 +1069,6 @@ function admin_xfer_payload(array $req): array {
       ],
       // clic sur la ligne = fiche de celui qui a envoyé
       'userId' => (string) (is_array($fromU) && !empty($fromU['sbId']) ? $fromU['sbId'] : $r['fromUid']),
-      'wrap' => 1,
     ];
   }
   // 2026-11-30 (propriétaire : « savoir combien de personnes utilisent cette fonction ») : qui envoie, qui reçoit, aujourd'hui, ouverture
@@ -1082,6 +1081,7 @@ function admin_xfer_payload(array $req): array {
   }
   $open = function_exists('orolado_xfer_public') ? orolado_xfer_public() : false;
   return ['ok' => true, 'cols' => $cols, 'rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages,
+    'cards' => ['hi' => 3], // fiches : date en haut, montant en grand
     'summary' => $total . ' transfert(s) pour ' . admin_money($sum) . ' · ' . count($snd) . ' joueur(s) ont envoyé · ' . count($rcv) . ' joueur(s) ont reçu · aujourd’hui : '
       . $nT . ' transfert(s), ' . admin_money($sT) . ' · ' . ($open ? 'fonction ouverte à tous les joueurs' : '⚠ fonction visible seulement par le compte admin (réglage OROLADO_XFER_PUBLIC pas activé)')
       . ' — chez celui qui reçoit, c’est un bonus à miser ×2', 'actions' => false];
@@ -1119,12 +1119,12 @@ function admin_xfer_players_payload(array $req): array {
       (string) $x['sN'], admin_money($x['sA']), (string) count($x['to']), (string) $x['rN'], admin_money($x['rA']), (string) count($x['from']),
       $x['last'] ? admin_when_cell(date('c', $x['last'])) : '—'];
     if ($q !== '' && !str_contains(strtolower(implode(' ', $cells)), $q)) continue;
-    $rows[] = ['cells' => $cells, 'userId' => (string) (is_array($u) && !empty($u['sbId']) ? $u['sbId'] : $x['uid']), 'wrap' => 1];
+    $rows[] = ['cells' => $cells, 'userId' => (string) (is_array($u) && !empty($u['sbId']) ? $u['sbId'] : $x['uid'])];
   }
   [$slice, $total, $page, $pages] = admin_page($rows, $req);
   $open = function_exists('orolado_xfer_public') ? orolado_xfer_public() : false;
   return ['ok' => true, 'cols' => ['ID', 'Nom', 'E-mail', 'Envois', 'Envoyé', 'Amis servis', 'Reçus', 'Reçu', 'Envoyeurs', 'Dernier transfert'],
-    'rows' => $slice, 'total' => $total, 'page' => $page, 'pages' => $pages,
+    'rows' => $slice, 'total' => $total, 'page' => $page, 'pages' => $pages, 'cards' => ['hi' => -1],
     'summary' => count($list) . ' joueur(s) ont utilisé le transfert · ' . $nS . ' ont envoyé · ' . $nR . ' ont reçu · ' . $nBoth . ' ont fait les deux · '
       . ($open ? 'fonction ouverte à tous les joueurs' : '⚠ fonction visible seulement par le compte admin (réglage OROLADO_XFER_PUBLIC pas activé)'),
     'actions' => false];
@@ -3901,6 +3901,17 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     td.wrap{white-space:normal;max-width:440px;line-height:1.4;word-break:break-word}
     th{color:var(--muted);font-size:.62rem;text-transform:uppercase;position:sticky;top:0;background:#121A2B}
     tr.clickable{cursor:pointer} tr.clickable:hover{background:rgba(245,158,11,.08)}
+    .lcards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin:8px 0}
+    .lcard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;min-width:0}
+    .lcard.clickable-c{cursor:pointer} .lcard.clickable-c:hover{border-color:rgba(245,158,11,.5)}
+    .lc-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .lc-t{font-size:.86rem;opacity:.75;min-width:0}
+    .lc-v{font-size:1.15rem;font-weight:800;color:#F59E0B;white-space:nowrap}
+    .lc-tags{margin-top:8px}
+    .lc-f{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+    .lc-f:last-child{border-bottom:0;padding-bottom:0}
+    .lc-f span{flex:none;font-size:.78rem;opacity:.65;text-transform:uppercase;letter-spacing:.03em}
+    .lc-f b{min-width:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
     tr.flag-suspect td:nth-last-child(4), .pill-suspect{color:#FCA5A5;font-weight:800}
     .pill{display:inline-block;border-radius:999px;padding:2px 8px;font-weight:800;font-size:.68rem}
     .pill-ok{background:rgba(52,211,153,.18);color:#34D399}
@@ -5097,6 +5108,19 @@ function renderList(j) {
   });
   html += '</tbody></table>';
   if (!(j.rows||[]).length) html = '<p class="muted" style="padding:12px">Aucune ligne pour ces filtres.</p>';
+  // 2026-12-01 (propriétaire : « les noms sont superposés, il faut bien ranger ») : listes en FICHES (une fiche par ligne,
+  // chaque information sur sa ligne : libellé à gauche, valeur à droite qui passe à la ligne si elle est longue).
+  if (j.cards && (j.rows||[]).length) {
+    const cols = j.cols || [], hi = Number(j.cards.hi ?? -1);
+    html = '<div class="lcards">' + (j.rows||[]).map((r, i) => {
+      const c = r.cells || [];
+      return '<div class="lcard'+(r.userId?' clickable-c':'')+'" data-uid="'+esc(r.userId||'')+'" data-row="'+i+'">'+
+        '<div class="lc-top"><span class="lc-t">'+esc(String(c[0] ?? ''))+'</span>'+(hi >= 0 ? '<b class="lc-v">'+esc(String(c[hi] ?? ''))+'</b>' : '')+'</div>'+
+        (r.aff ? '<div class="lc-tags">'+affTags(r.aff)+'</div>' : '')+
+        c.map((v, ci) => ci === 0 || ci === hi ? '' : '<div class="lc-f"><span>'+esc(cols[ci] || '')+'</span><b>'+esc(String(v ?? ''))+'</b></div>').join('')+
+        '</div>';
+    }).join('') + '</div>';
+  }
   // 2026-11-20 (propriétaire) : dépôts échoués / abandonnés rangés dans un volet FERMÉ sous la liste.
   if (j.hidden && j.hidden.n > 0) {
     const hd = j.hidden;
@@ -5111,6 +5135,7 @@ function renderList(j) {
       '</tbody></table></div></details>';
   }
   panel.innerHTML = html;
+  panel.querySelectorAll('.lcard.clickable-c').forEach(cd => cd.addEventListener('click', () => openUser(cd.getAttribute('data-uid'))));
   panel.querySelectorAll('tr.clickable-h').forEach(tr => tr.addEventListener('click', ev => {
     if (ev.target.closest('button')) return;
     const uid = tr.getAttribute('data-uid');
