@@ -323,6 +323,7 @@ $OROLADO_RATE_RULES = [
   'proWithdraw'       => [['t', 20, 3600]],
   'proAuto'           => [['t', 20, 3600]],
   'proSubs'           => [['t', 30, 60]],
+  'proLinks'          => [['t', 60, 3600]],
   'affClick'          => [['i', 30, 3600]],
   'affCodeNew'        => [['t', 20, 3600]],
   'affCodeDel'        => [['t', 20, 3600]],
@@ -482,7 +483,7 @@ if ($action === 'affDaily') {
 }
 
 // 2026-11-29 — PARTENAIRE PRO (site partenaires, partners_lib.php) : compte à part, retraits vers un compte joueur choisi.
-if (in_array($action, ['proSetup', 'proInfo', 'proPayTo', 'proWithdraw', 'proAuto', 'proSubs'], true)) {
+if (in_array($action, ['proSetup', 'proInfo', 'proPayTo', 'proWithdraw', 'proAuto', 'proSubs', 'proLinks'], true)) {
   $me = session_user($db, $token);
   if (!$me || empty($me['id'])) { echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Session invalide']); exit; }
   $out = $action === 'proInfo' ? ['ok' => true] : ['ok' => false, 'reason' => 'Indisponible'];
@@ -493,7 +494,8 @@ if (in_array($action, ['proSetup', 'proInfo', 'proPayTo', 'proWithdraw', 'proAut
     elseif ($action === 'proAuto') $out = orolado_pro_set_auto($db, $me, !empty($req['on']));
     elseif ($action === 'proWithdraw') $out = orolado_pro_withdraw($db, (string) $me['id'], (float) ($req['amount'] ?? 0), false);
     elseif ($action === 'proSubs') $out = orolado_aff_is_pro((string) $me['id'], $db) ? ['ok' => true] + orolado_pro_subs_view($db, (string) $me['id']) : ['ok' => false, 'reason' => 'notpro'];
-    if ($action !== 'proSubs') {
+    elseif ($action === 'proLinks') $out = orolado_pro_links($db, (string) $me['id'], (string) ($req['op'] ?? 'list'), is_array($req['link'] ?? null) ? $req['link'] : [], (string) ($req['id'] ?? ''));
+    if ($action !== 'proSubs' && $action !== 'proLinks') {
       // état complet renvoyé après chaque action (le site partenaires se met à jour d'un coup)
       $isPro = orolado_aff_is_pro((string) $me['id'], $db);
       $out['pro'] = $isPro;

@@ -167,14 +167,14 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
  *     de passe). Bouton « Retirer » (10 $ minimum) → l'argent arrive AUSSITÔT sur ce compte, en argent libre (aucun dépôt,
  *     aucune mise demandés), puis il le retire comme d'habitude (Wave, Orange, MTN, USDT…). Option : retrait automatique
  *     toutes les 24 h.
- *   - MANAGER : un partenaire qui en invite d'autres touche 5 % de ce que SES partenaires retirent, payé par OROLADO en plus
+ *   - MANAGER : un partenaire qui en invite d'autres touche 10 % (2026-12-01 ; avant 5 %) de ce que SES partenaires retirent, payé par OROLADO en plus
  *     (rien n'est enlevé à ses partenaires).
  * ARGENT : chaque versement a une référence unique notée AVANT d'être envoyé (« en cours ») ; la caisse ne paie jamais deux
  * fois la même référence (orolado_trade_credit_once) ; un versement resté « en cours » est terminé au passage suivant avec la
  * MÊME référence, vers le MÊME compte. Un seul retrait à la fois par partenaire (même verrou que le calcul des gains).
  * ===================================================================================================================== */
 const OROLADO_PRO_MIN_WD = 10.0;   // retrait minimum (propriétaire : « 10 $, c'est déjà très bon »)
-const OROLADO_PRO_MGR_PCT = 0.05;  // part du manager sur ce que retirent les partenaires qu'il a invités
+const OROLADO_PRO_MGR_PCT = 0.10;  // part du manager sur ce que retirent les partenaires qu'il a invités (propriétaire, 2026-12-01 : 10 % ; avant 5 %)
 const OROLADO_PRO_AUTO_S = 86400;  // retrait automatique : au plus une fois toutes les 24 h
 
 function orolado_pro_mgr_name(string $uid): string { return 'mgr_' . hash('sha256', 'aff-mgr|' . $uid); }
@@ -443,4 +443,39 @@ function orolado_pro_subs_view(array $db, string $uid): array {
   }
   usort($rows, static fn($a, $b) => $b['at'] <=> $a['at']);
   return ['rows' => $rows, 'wallet' => $m, 'pct' => (int) round(OROLADO_PRO_MGR_PCT * 100)];
+}
+
+/*
+ * 2026-12-01 (propriétaire : « ils doivent pouvoir créer des liens vers la page qu'ils veulent, et tout doit rester à vie ») —
+ * LIENS ENREGISTRÉS du partenaire pro : nom, code (un de SES codes), page d'arrivée. Gardés dans sa fiche pro (dossier data/aff,
+ * jamais effacé par une mise en ligne). 50 liens au plus (pas de surcharge). Un lien supprimé est rangé (« off »), jamais effacé.
+ */
+const OROLADO_PRO_LINKS_MAX = 50;
+const OROLADO_PRO_LINK_DEST = ['home', 'reg', 'sport', 'casino', 'virt', 'trade'];
+function orolado_pro_links(array $db, string $uid, string $op, array $in, string $id): array {
+  $home = orolado_aff_home($db, $uid);
+  if (!orolado_aff_is_pro($home, $db)) return ['ok' => false, 'reason' => 'notpro'];
+  $err = '';
+  if ($op === 'add') {
+    $name = trim(preg_replace('/[\x00-\x1F<>]/u', '', mb_substr((string) ($in['name'] ?? ''), 0, 40)) ?? '');
+    $code = orolado_aff_norm_code((string) ($in['code'] ?? ''));
+    $dest = (string) ($in['dest'] ?? 'home');
+    $codes = orolado_aff_codes($uid, $db);
+    if (!in_array($dest, OROLADO_PRO_LINK_DEST, true)) $err = 'dest';
+    elseif ($code === '' || !in_array($code, array_merge([$codes['default']], $codes['custom']), true)) $err = 'code';
+    if ($err === '') {
+      orolado_aff_with(orolado_aff_pro_name($home), static function (&$st) use ($name, $code, $dest, &$err) {
+        $l = array_values(array_filter((array) ($st['links'] ?? []), static fn($x) => empty($x['off'])));
+        if (count($l) >= OROLADO_PRO_LINKS_MAX) { $err = 'max'; return; }
+        foreach ($l as $x) if (($x['code'] ?? '') === $code && ($x['dest'] ?? '') === $dest && ($x['name'] ?? '') === $name) { $err = 'dup'; return; }
+        $st['links'][] = ['id' => bin2hex(random_bytes(5)), 'name' => $name, 'code' => $code, 'dest' => $dest, 'at' => date('c')];
+      });
+    }
+  } elseif ($op === 'del' && preg_match('/^[a-f0-9]{10}$/', $id)) {
+    orolado_aff_with(orolado_aff_pro_name($home), static function (&$st) use ($id) {
+      foreach ((array) ($st['links'] ?? []) as $i => $x) if (($x['id'] ?? '') === $id) { $st['links'][$i]['off'] = 1; $st['links'][$i]['offAt'] = date('c'); }
+    });
+  }
+  $all = array_values(array_filter((array) (orolado_aff_pro_get($home)['links'] ?? []), static fn($x) => empty($x['off'])));
+  return ['ok' => $err === '', 'reason' => $err, 'links' => array_reverse($all), 'max' => OROLADO_PRO_LINKS_MAX];
 }

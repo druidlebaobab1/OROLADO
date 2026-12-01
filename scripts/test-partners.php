@@ -218,13 +218,13 @@ orolado_pro_set_payto(load_db(), load_db()['users']['sub'], 'pay2@g.com', 'secre
 $r = orolado_pro_withdraw(load_db(), 'sub', 0);
 check('le partenaire retire tout (120 $), rien ne lui est enlevé', !empty($r['ok']) && abs(paid_to($credits, 'pay2') - 120) < 0.001, json_encode($r));
 $wm = orolado_pro_wallet(load_db(), 'pro');
-check('manager : 5 % de 120 $ = 6 $ disponibles', abs($wm['mgr']['available'] - 6) < 0.01 && abs($wm['available'] - 6) < 0.01, json_encode($wm['mgr']));
-check('manager : sous le minimum de 10 $, pas encore retirable', orolado_pro_withdraw(load_db(), 'pro', 0)['reason'] === 'min');
+check('manager : 10 % de 120 $ = 12 $ disponibles', abs($wm['mgr']['available'] - 12) < 0.01 && abs($wm['available'] - 12) < 0.01, json_encode($wm['mgr']));
+check('manager : retrait sous le minimum de 10 $ refusé', orolado_pro_withdraw(load_db(), 'pro', 5)['reason'] === 'min');
 $sv = orolado_pro_subs_view(load_db(), 'pro');
-check('liste des partenaires du manager', count($sv['rows']) === 1 && abs($sv['rows'][0]['mine'] - 6) < 0.01, json_encode($sv['rows']));
-deposit('f3', 200, $OLD); bet('f3', 200, false, $OLD); orolado_pro_withdraw(load_db(), 'sub', 0); // +120 → manager 12 $
+check('liste des partenaires du manager', count($sv['rows']) === 1 && abs($sv['rows'][0]['mine'] - 12) < 0.01, json_encode($sv['rows']));
+deposit('f3', 200, $OLD); bet('f3', 200, false, $OLD); orolado_pro_withdraw(load_db(), 'sub', 0); // +120 → manager 24 $ en tout
 $r = orolado_pro_withdraw(load_db(), 'pro', 0);
-check('manager retire ses 12 $ sur SON compte joueur', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 132) < 0.001, json_encode([$r, paid_to($credits, 'pay')]));
+check('manager retire ses 24 $ (10 %) sur SON compte joueur', !empty($r['ok']) && abs(paid_to($credits, 'pay') - 144) < 0.001, json_encode([$r, paid_to($credits, 'pay')]));
 check('se donner soi-même comme manager : refusé', empty(orolado_aff_pro_get('pro')['mgr']));
 
 echo "7) ADMIN : page « Partenaires pro »\n";
@@ -246,6 +246,30 @@ check('un joueur inscrit avec le code court est au partenaire', orolado_aff_atta
 check('l\'ancien code de 8 caractères marche encore', orolado_aff_attach(load_db(), 'f10', orolado_aff_code('pro')));
 check('on ne peut pas recréer son code court comme code perso', (orolado_aff_code_create(load_db(), 'pro', $cc['default'])['reason'] ?? '') === 'default');
 check('un joueur simple garde son code de 8', strlen(orolado_aff_codes('f1', load_db())['default']) === 8);
+
+echo "9) CODES À VIE : un code supprimé reste au partenaire et se rétablit\n";
+check('création du code ENFER', !empty(orolado_aff_code_create(load_db(), 'pro', 'ENFER')['ok']));
+orolado_aff_code_delete('pro', 'ENFER', load_db());
+$cz = orolado_aff_codes('pro', load_db());
+check('supprimé : il n\'est plus dans la liste mais dans « codes supprimés »', !in_array('ENFER', $cz['custom'], true) && in_array('ENFER', $cz['off'], true), json_encode($cz));
+check('le code reste réservé au partenaire', (string) (orolado_aff_read('code_ENFER')['uid'] ?? '') === 'pro');
+check('un autre partenaire ne peut pas le prendre', (orolado_aff_code_create(load_db(), 'sub', 'ENFER')['reason'] ?? '') === 'taken');
+mkuser('f11', 'f11@g.com');
+check('code supprimé : n\'invite plus personne (comme avant)', !orolado_aff_attach(load_db(), 'f11', 'ENFER'));
+check('rétablir : le code revient dans la liste', !empty(orolado_aff_code_create(load_db(), 'pro', 'ENFER')['ok']) && in_array('ENFER', orolado_aff_codes('pro', load_db())['custom'], true) && !in_array('ENFER', orolado_aff_codes('pro', load_db())['off'], true));
+
+echo "10) LIENS ENREGISTRÉS du partenaire (à vie, 50 au plus)\n";
+$cz = orolado_aff_codes('pro', load_db());
+$r = orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'TikTok casino', 'code' => $cz['default'], 'dest' => 'casino'], '');
+check('lien créé', !empty($r['ok']) && count($r['links']) === 1 && $r['links'][0]['dest'] === 'casino', json_encode($r));
+check('code qui n\'est pas à lui : refusé', orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'x', 'code' => 'ZZZZ99', 'dest' => 'home'], '')['reason'] === 'code');
+check('page inconnue : refusée', orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'x', 'code' => $cz['default'], 'dest' => 'admin'], '')['reason'] === 'dest');
+$lid = $r['links'][0]['id'];
+$r2 = orolado_pro_links(load_db(), 'pro', 'del', [], $lid);
+check('supprimé de la liste mais gardé dans la fiche', count($r2['links']) === 0 && count(orolado_aff_pro_get('pro')['links']) === 1);
+for ($i = 0; $i < 50; $i++) orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'L' . $i, 'code' => $cz['default'], 'dest' => 'home'], '');
+check('limite de 50 liens', orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'trop', 'code' => $cz['default'], 'dest' => 'home'], '')['reason'] === 'max');
+check('un joueur simple ne peut pas', orolado_pro_links(load_db(), 'f1', 'list', [], '')['reason'] === 'notpro');
 
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
