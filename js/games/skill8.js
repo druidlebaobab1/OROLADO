@@ -2738,7 +2738,7 @@
   function withFArt(cfg) { // v3596 : jeux « vol » — décor + personnage illustrés (anciens dessins en secours)
     var V = '?v=3596', ob = cfg.bg, op = cfg.player, k = cfg.art;
     cfg.bg = function (c) { ob.apply(this, arguments); gCover(c.canvas, 'img/games/fb_' + k + '_bg.webp' + (k === 'girlpilot' ? '?v=3741' : V)); }; // 2026-11-16 : ciel net
-    cfg.player = function (d, sz) { var fb = op(d, sz); return gSprite(fb.w || sz, fb.h || sz, d, 'img/games/fb_' + k + '_pl.webp' + (k === 'girlpilot' ? '?v=3740' : (k === 'jetboard' || k === 'starfighter') ? '?v=3920' : FB_FLIP[k] ? '?v=3722' : V), function (c, cw, ch) { c.drawImage(fb, 0, 0, cw, ch); }); };
+    cfg.player = function (d, sz) { var fb = op(d, sz); return gSprite(fb.w || sz, fb.h || sz, d, 'img/games/fb_' + k + '_pl.webp' + (k === 'girlpilot' ? '?v=3740' : (k === 'airship' || k === 'sub') ? '?v=3925' : (k === 'jetboard' || k === 'starfighter') ? '?v=3920' : FB_FLIP[k] ? '?v=3722' : V), function (c, cw, ch) { c.drawImage(fb, 0, 0, cw, ch); }); };
     return cfg;
   }
   function dodger(cfg) {
@@ -2782,8 +2782,8 @@
           // bout du chemin, deux couches fondues) : on voit qu'il avance.
           if (cfg.persp && bg) { var Zf = 1.18, fp = flow % 1, vxx = W / 2, vyy = T + (H - T) * (cfg.vp || 0.42), zz = function (z, al) { c.globalAlpha = al; c.drawImage(bg, vxx * (1 - z), vyy * (1 - z), W * z, H * z); }; zz(Math.pow(Zf, 1 + fp), 1); zz(Math.pow(Zf, fp), fp); c.globalAlpha = 1; }
           if (cfg.fx) cfg.fx(c, W, H, T, t, dash, rx0, rx1);
-          if (cfg.lines !== false) { c.strokeStyle = cfg.lineCol || 'rgba(255,255,255,.3)'; c.lineWidth = Math.max(2, pw2 * 0.08); c.setLineDash([ph * 0.5, ph * 0.6]); c.lineDashOffset = -(dash % (ph * 1.1)); for (var ln = 1; ln < cfg.lanes; ln++) { var lx = rx0 + (rx1 - rx0) * ln / cfg.lanes; c.beginPath(); c.moveTo(lx, -ph); c.lineTo(lx, H + ph); c.stroke(); } c.setLineDash([]); }
-          for (var i = 0; i < obs.length; i++) { var e = obs[i], img = oS[e.k], ix = e.x, iy = e.y, sc = 1; if (cfg.persp) { var vpy = T + (H - T) * (cfg.vp || 0.42), fyr = (e.y - T) / Math.max(1, py - T), fy = fyr < 0 ? 0 : fyr, fc = fy < 1 ? fy : 1; sc = 0.24 + 0.76 * fc; ix = W / 2 + (e.x - W / 2) * (0.1 + 0.9 * fc); iy = vpy + (py - vpy) * fy; } var iw = img.w * sc, ih = img.h * sc; if (e.rot) { c.save(); c.translate(ix, iy); c.rotate(e.rot); c.drawImage(img, -iw / 2, -ih / 2, iw, ih); c.restore(); } else c.drawImage(img, ix - iw / 2, iy - ih / 2, iw, ih); }
+          if (cfg.lines !== false) { c.strokeStyle = cfg.lineCol || 'rgba(255,255,255,.3)'; c.lineWidth = Math.max(2, pw2 * 0.08); c.setLineDash([ph * 0.5, ph * 0.6]); c.lineDashOffset = -(dash % (ph * 1.1)); for (var ln = 1; ln < cfg.lanes; ln++) { var lx = rx0 + (rx1 - rx0) * ln / cfg.lanes; if (cfg.road) { var rkp = cfg.road[0] + cfg.road[1] * clamp(py / H, 0, 1.15), lt = W / 2 + (lx - W / 2) * cfg.road[0] / rkp, lb = W / 2 + (lx - W / 2) * (cfg.road[0] + cfg.road[1]) / rkp; c.beginPath(); c.moveTo(lt, 0); c.lineTo(lb, H); c.stroke(); } else { c.beginPath(); c.moveTo(lx, -ph); c.lineTo(lx, H + ph); c.stroke(); } } c.setLineDash([]); }
+          for (var i = 0; i < obs.length; i++) { var e = obs[i], img = oS[e.k], ix = e.x, iy = e.y, sc = 1; if (cfg.persp) { var vpy = T + (H - T) * (cfg.vp || 0.42), fyr = (e.y - T) / Math.max(1, py - T), fy = fyr < 0 ? 0 : fyr, fc = fy < 1 ? fy : 1; sc = 0.24 + 0.76 * fc; ix = W / 2 + (e.x - W / 2) * (0.1 + 0.9 * fc); iy = vpy + (py - vpy) * fy; } if (cfg.road) { var rk = function (yy) { return cfg.road[0] + cfg.road[1] * clamp(yy / H, 0, 1.15); }, rf = rk(iy) / rk(py); ix = W / 2 + (e.x - W / 2) * rf; sc = clamp(rf, 0.55, 1.05); } var iw = img.w * sc, ih = img.h * sc; if (e.rot) { c.save(); c.translate(ix, iy); c.rotate(e.rot); c.drawImage(img, -iw / 2, -ih / 2, iw, ih); c.restore(); } else c.drawImage(img, ix - iw / 2, iy - ih / 2, iw, ih); }
           if (!dead) {
             var rI = cfg.art ? dgRun(cfg.art) : null;
             if (rI) { var rh = pS.h * 1.08, rw = rh * 0.8, fi = Math.floor(flow * 10) % 4; c.drawImage(rI, fi * 320, 0, 320, 400, px - rw / 2, py + pS.h / 2 - rh, rw, rh); } // v3619 : vraie course vue de dos
@@ -2941,7 +2941,9 @@
     obs: [function (d, w, h) { return ghostS(d, w, h); }, function (d, w, h) { return batS(d, w, h); }]
   }), 'drag', 0.5);
 
-  boot('cityscoot', dodger({ art: 'city',
+  // 2026-12-01 (propriétaire : « les voitures montent sur les trottoirs ») : la route du décor se rétrécit vers le haut ; les voitures
+  // et les lignes suivent la route (road : largeur en haut / en plus en bas), les 4 voies tiennent sur le goudron (margin).
+  boot('cityscoot', dodger({ art: 'city', road: [0.16, 0.84], margin: 0.2,
     lanes: 4, lineCol: 'rgba(253,230,138,.7)', winCols: ['#FDE68A', '#FFFFFF'],
     bg: function (c, W, H, T, rx0, rx1) { c.fillStyle = lg(c, 0, 0, 0, H, ['#1F2937', '#374151', '#1F2937']); c.fillRect(0, 0, W, H); fieldLines(c, W, H, T, rx0, rx1, '#111827', '#F59E0B'); c.fillStyle = 'rgba(55,65,81,.6)'; for (var q = 0; q < 6; q++) { var bx = (q % 2 ? rx1 + 4 : 0), bw2 = (q % 2 ? W - rx1 - 4 : rx0 - 4); c.fillRect(bx, (q * 90) % H, bw2, 50); } },
     player: function (d, w, h) { return mkc(w + 8, h + 8, d, function (c, cw, ch) { c.translate(cw / 2, ch / 2); c.fillStyle = '#1F2937'; circ(c, 0, h * 0.34, w * 0.16, '#1F2937'); circ(c, 0, -h * 0.3, w * 0.13, '#1F2937'); c.strokeStyle = '#DC2626'; c.lineWidth = w * 0.12; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, h * 0.34); c.lineTo(0, -h * 0.2); c.stroke(); c.fillStyle = '#EF4444'; rr(c, -w * 0.18, -h * 0.05, w * 0.36, h * 0.22, w * 0.08); c.fill(); c.fillStyle = '#FBCFE8'; circ(c, 0, -h * 0.4, w * 0.15, '#FBCFE8'); c.fillStyle = '#1E3A8A'; c.beginPath(); c.arc(0, -h * 0.42, w * 0.16, Math.PI, 0); c.fill(); c.fillStyle = '#FDE68A'; circ(c, 0, -h * 0.34, w * 0.08, '#FDE68A'); }); },

@@ -796,6 +796,7 @@
     legs.forEach(function (L) { if (!L[4]) leg(L[0] * u, by + 0.05 * u, L[1], L[2], L[3], false); });
   }
   boot('horsejump', function (A) {
+    var HJI = { run: new Image(), jump: new Image() }; HJI.run.src = 'img/games/hj_run.webp?v=3925'; HJI.jump.src = 'img/games/hj_jump.webp?v=3925';
     var W, H, T, dpr, bg, G, u, hx, fr = [], jf, rf, cam = 0, v = 0, t = 0, ph = 0, z = 0, vz = 0, air = false, held = false, chg = 0, obs = [], nextX = 0, dead = null, won = 0, rear = 0, gk, hmax;
     function addObs(live) {
       var lv = live ? A.lv() : 0.2, x = nextX, k;
@@ -906,7 +907,12 @@
         if (rear) c.rotate(-0.45 * ease(rear / 0.4));
         if (dead && dead.k === 'f') c.rotate(0.2 * ease(dead.t / 0.4));
         if (dead && dead.k === 'w') c.translate(0, u * 0.25 * ease(dead.t / 0.5));
-        c.drawImage(img, -u * 0.95, -u * 1.65, u * 1.9, u * 1.75); c.restore();
+        // 2026-12-01 (propriétaire : « fais un vrai cheval et un bon cavalier bien assis ») : illustrations (galop / saut), tournées vers la
+        // droite ; le galop balance doucement. Ancien dessin en secours tant que l'image n'est pas chargée.
+        var HI = (air && !rear) ? HJI.jump : HJI.run;
+        if (HI.complete && HI.naturalWidth) { var hw = u * 2.05, hh = hw * HI.naturalHeight / HI.naturalWidth, gal = !air && !rear && !dead && !won, bob = gal ? Math.abs(Math.sin(ph)) * u * 0.05 : 0; if (gal) c.rotate(Math.sin(ph) * 0.025); c.drawImage(HI, -hw * 0.5, -hh - bob + u * 0.03, hw, hh); }
+        else c.drawImage(img, -u * 0.95, -u * 1.65, u * 1.9, u * 1.75);
+        c.restore();
         // charge gauge next to the horse
         if (false) {
           var gx = hx - u * 0.9, gh = u * 0.9, gy = G - u * 1.3;
@@ -933,7 +939,7 @@
       if (s <= q + F) return [cx1 + (s - q), Gf, 0];
       var f2 = Math.PI / 2 - (s - q - F) / R; return [cx2 + R * Math.cos(f2), cyc + R * Math.sin(f2), Math.atan2(-Math.cos(f2), Math.sin(f2))];
     }
-    function reset(live) { t = 0; ph = 'ride'; pt0 = live ? 0.9 : 0; dir = 1; popped = false; dead = null; won = 0; snap = null; trickN = 0; spin = 0; nTap = 0; Tc = 1.3; win = 0.17; }
+    function reset(live) { t = 0; ph = 'ride'; pt0 = live ? 0.9 : 0; dir = 1; popped = false; dead = null; won = 0; snap = null; trickN = 0; spin = 0; nTap = 0; Tc = 1.5; win = 0.24; } // 2026-12-01 (propriétaire : « on perd sans comprendre ») : départ plus lent, fenêtre plus large
     function rideK(u) { return u - 0.12 * Math.sin(TAU * u); }
     function lipT() { return ph === 'ride' ? pt0 + Tc : pt0; } // when the next edge is reached
     return {
@@ -979,7 +985,7 @@
           }
           if (t >= pt0 + Ta) {
             ph = 'ride'; pt0 += Ta; dir = -dir; popped = false; trickN++;
-            Tc = Math.max(0.78, 1.3 - lv * 0.42); win = Math.max(0.105, 0.17 - lv * 0.05);
+            Tc = Math.max(0.92, 1.5 - lv * 0.45); win = Math.max(0.15, 0.24 - lv * 0.06);
             A.burst(dir > 0 ? m + 6 : W - m - 6, cyc + 10, 6, ['#E0F2FE', '#FFFFFF'], 80, 0.4, 2.2);
           }
         }
@@ -1023,7 +1029,7 @@
         if (ph === 'air') { if (!popped && t - pt0 <= win) { popped = true; airH = R * rnd(0.5, 0.75); spin = Math.random() < 0.5 ? 1 : 2; Ta = 0.62 + airH / R * 0.25; A.sx('whoosh', { v: 0.5 }); } return; }
         var dtl = pt0 + Tc - t;
         if (dtl <= win) { popped = true; A.sx('whoosh', { v: 0.5 }); return; }
-        if (dtl < 0.5 && A.live()) { if (A.fail(A.l.fail2)) { dead = { t: 0, x: dir > 0 ? W - m : m }; t = pt0 + Tc; ph = 'air'; A.shake(0.25); } }
+        if (dtl < win + 0.22 && A.live()) { if (A.fail(A.l.fail2)) { dead = { t: 0, x: dir > 0 ? W - m : m }; t = pt0 + Tc; ph = 'air'; A.shake(0.25); } }
       },
       boom: function () { snap = { t: 0 }; A.shake(0.3); A.sx('crash'); },
       win: function () { won = 0.001; A.burst(W / 2, Gf - hs, 16, ['#FDE68A', '#F97316', '#FFFFFF'], 150, 0.6, 3); },

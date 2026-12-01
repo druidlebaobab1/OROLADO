@@ -1127,5 +1127,5 @@ html.ios-ov::before{background:#fff}
 html,body,*,*::before,*::after,input,button,textarea,select{font-variant-ligatures:no-common-ligatures!important;font-feature-settings:"liga" 0,"clig" 0!important}
 /* 2026-12-01 (propriétaire : « Créer mon compte partenaire en noir, c'est pas cool : un orange éclairé, stylé, pro ») : orange dégradé
    (différent du bouton plein « Devenir partenaire » en haut), texte foncé, petite ombre chaude. */
-.btn-dark[data-go="join"]{background:linear-gradient(135deg,#FBBF4A 0%,#F29A1F 55%,#E2780E 100%)!important;color:#1A0F00!important;border:1px solid rgba(226,120,14,.55)!important;box-shadow:0 6px 16px rgba(226,120,14,.28),inset 0 1px 0 rgba(255,255,255,.35)!important}
-.btn-dark[data-go="join"]:hover{filter:brightness(1.04)}
+.btn-dark[data-go="join"]{background:#F6B85C!important;color:#1A0F00!important;border:0!important;box-shadow:none!important;filter:none!important} /* 2026-12-01 (2e version, propriétaire : « plus calme, sans bordure ni relief ») : exemple A, orange doux uni */
+.btn-dark[data-go="join"]:hover{background:#F3AE4C!important}
