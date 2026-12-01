@@ -689,6 +689,7 @@ function admin_badges_compute(): array {
     'dep_method' => count($channels),
     'dep_bonus' => $bonusN,
     'xfer_list' => count($xferRows),
+    'xfer_players' => count(array_unique(array_filter(array_merge(array_column($xferRows, 'fromUid'), array_column($xferRows, 'toUid'))))),
     'wd_pending' => $wdOpen,
     'wd_health' => admin_wd_health(), // 2026-11-23 : bandeau « source des retraits en panne » (jamais un 0 muet)
     'wd_today' => $wdToday,
@@ -1086,10 +1087,54 @@ function admin_xfer_payload(array $req): array {
       . ' — chez celui qui reçoit, c’est un bonus à miser ×2', 'actions' => false];
 }
 
+/**
+ * 2026-12-01 (propriétaire : « savoir combien de personnes utilisent le transfert, est-ce qu'ils aiment ça ») — un joueur par ligne :
+ * combien de fois il a envoyé / reçu, combien d'argent, à combien d'amis, date du dernier transfert. Lecture seule.
+ */
+function admin_xfer_players_payload(array $req): array {
+  $db = admin_local_db();
+  $P = [];
+  $add = static function (string $uid, string $name, string $id) use (&$P): void {
+    if ($uid === '') return;
+    if (!isset($P[$uid])) $P[$uid] = ['uid' => $uid, 'name' => $name, 'pid' => $id, 'sN' => 0, 'sA' => 0.0, 'rN' => 0, 'rA' => 0.0, 'to' => [], 'from' => [], 'last' => 0];
+    if ($P[$uid]['name'] === '' && $name !== '') $P[$uid]['name'] = $name;
+    if ($P[$uid]['pid'] === '' && $id !== '') $P[$uid]['pid'] = $id;
+  };
+  foreach (admin_xfer_rows() as $r) {
+    $add((string) $r['fromUid'], (string) $r['fromName'], (string) $r['fromId']);
+    $add((string) $r['toUid'], (string) $r['toName'], (string) $r['toId']);
+    if ($r['fromUid'] !== '') { $x = &$P[$r['fromUid']]; $x['sN']++; $x['sA'] += (float) $r['amount']; $x['to'][$r['toUid']] = 1; $x['last'] = max($x['last'], (int) $r['at']); unset($x); }
+    if ($r['toUid'] !== '') { $x = &$P[$r['toUid']]; $x['rN']++; $x['rA'] += (float) $r['amount']; $x['from'][$r['fromUid']] = 1; $x['last'] = max($x['last'], (int) $r['at']); unset($x); }
+  }
+  $list = array_values($P);
+  usort($list, static fn($a, $b) => ($b['sN'] + $b['rN']) <=> ($a['sN'] + $a['rN']) ?: $b['last'] <=> $a['last']);
+  $q = strtolower(trim((string) ($req['q'] ?? '')));
+  $nS = 0; $nR = 0; $nBoth = 0;
+  foreach ($list as $x) { if ($x['sN']) $nS++; if ($x['rN']) $nR++; if ($x['sN'] && $x['rN']) $nBoth++; }
+  $rows = [];
+  foreach ($list as $x) {
+    $u = $db['users'][$x['uid']] ?? [];
+    $mail = is_array($u) ? (string) ($u['email'] ?? '') : '';
+    $cells = [$x['pid'] !== '' ? $x['pid'] : '—', $x['name'] !== '' ? $x['name'] : '—', $mail !== '' ? $mail : '—',
+      (string) $x['sN'], admin_money($x['sA']), (string) count($x['to']), (string) $x['rN'], admin_money($x['rA']), (string) count($x['from']),
+      $x['last'] ? admin_when_cell(date('c', $x['last'])) : '—'];
+    if ($q !== '' && !str_contains(strtolower(implode(' ', $cells)), $q)) continue;
+    $rows[] = ['cells' => $cells, 'userId' => (string) (is_array($u) && !empty($u['sbId']) ? $u['sbId'] : $x['uid']), 'wrap' => 1];
+  }
+  [$slice, $total, $page, $pages] = admin_page($rows, $req);
+  $open = function_exists('orolado_xfer_public') ? orolado_xfer_public() : false;
+  return ['ok' => true, 'cols' => ['ID', 'Nom', 'E-mail', 'Envois', 'Envoyé', 'Amis servis', 'Reçus', 'Reçu', 'Envoyeurs', 'Dernier transfert'],
+    'rows' => $slice, 'total' => $total, 'page' => $page, 'pages' => $pages,
+    'summary' => count($list) . ' joueur(s) ont utilisé le transfert · ' . $nS . ' ont envoyé · ' . $nR . ' ont reçu · ' . $nBoth . ' ont fait les deux · '
+      . ($open ? 'fonction ouverte à tous les joueurs' : '⚠ fonction visible seulement par le compte admin (réglage OROLADO_XFER_PUBLIC pas activé)'),
+    'actions' => false];
+}
+
 function admin_list_payload_raw(string $view, array $req): array {
   // v2426 — rubrique F · Cadeaux (lecture seule).
   if (str_starts_with($view, 'gift_')) return admin_gift_payload($view, $req, admin_profiles());
   if ($view === 'xfer_list') return admin_xfer_payload($req);
+  if ($view === 'xfer_players') return admin_xfer_players_payload($req);
   $needPeople = !in_array($view, ['alerts', 'otp_mails', 'payout_stats', 'games', 'trade_minutes', 'messages'], true);
   $needVaults = !in_array($view, ['alerts', 'otp_mails', 'dep_method', 'messages', 'traffic'], true); // 2026-11-28 : dépôts aussi (colonne « Solde actuel »)
   $needWds = str_starts_with($view, 'wd_') || str_starts_with($view, 'profit_');
@@ -3743,6 +3788,7 @@ $ADMIN_TABS = [
     ['dep_method', 'Dépôts par Méthode'],
     ['dep_bonus', 'Bonus Offerts'],
     ['xfer_list', '💸 Transferts entre joueurs'],
+    ['xfer_players', '👥 Qui utilise le transfert'],
   ],
   'gC' => [
     ['wd_pending', 'Retraits en Cours'],
@@ -4067,6 +4113,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     <div class="sec">B · Dépôts &amp; entrées d’argent</div>
     <div class="metrics" id="gB"><?php foreach ($ADMIN_TABS['gB'] as $t) { echo '<button type="button" class="metric-btn" data-view="'.admin_esc($t[0]).'"><div class="k">'.admin_esc($t[1]).' <span class="badge zero" data-badge="'.admin_esc($t[0]).'">—</span></div></button>'; } ?></div>
     <div class="sum-bar dep" id="sumDepBar">Total de tous les dépôts : <b id="sumDepVal">—</b></div>
+    <button type="button" class="wdx-link" onclick="var b=document.querySelector('.metric-btn[data-view=&quot;xfer_list&quot;]'); if (b) b.click();">💸 Transferts entre joueurs : l’historique, qui envoie, qui reçoit</button>
     <div class="sec">C · Retraits &amp; sorties d’argent</div>
     <div class="metrics" id="gC"><?php foreach ($ADMIN_TABS['gC'] as $t) { echo '<button type="button" class="metric-btn" data-view="'.admin_esc($t[0]).'"><div class="k">'.admin_esc($t[1]).' <span class="badge zero" data-badge="'.admin_esc($t[0]).'">—</span></div></button>'; } ?></div>
     <div class="sum-bar wd" id="sumWdBar">Total des retraits validés : <b id="sumWdVal">—</b></div>
