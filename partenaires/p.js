@@ -464,7 +464,7 @@
       '<div class="hA-uni">' + ph('trade', t('hA_trade'), trade, t('hA_gain')) + ph('casino', t('hA_casino'), casino, t('hA_casinoS')) + ph('sport', t('hA_sport'), sport, t('hA_sportS')) + ph('virt', t('hA_virt'), virt, t('hA_virtS'), 'v') + '</div>' +
       '<div class="hA-stats"><div><b class="o num">60 %</b><span>' + esc(t('hA_rev')) + '</span></div><div><b class="num">' + esc(dollar('10')) + '</b><span>' + esc(t('hA_min')) + '</span></div><div><b class="num">1 400+</b><span>' + esc(t('hA_jeux')) + '</span></div><div><b class="num">12</b><span>' + esc(t('hA_langs')) + '</span></div></div>' +
       '<div class="tiles t4 hA-tiles">' + tile('how', 'tools', t('lHowT')) + tile('calc', 'chart', t('tCalc')) + tile('why', 'gift', t('tWhy')) + tile('faq', 'faq', t('tFaq')) + '</div>' +
-      '<p class="home-foot"><span class="age">18+</span><span>' + esc(t('footResp')) + '</span><button class="lnk" data-sheet="terms">' + esc(t('nTerms')) + '</button></p></div>';
+      '</div>'; // 2026-12-01 (propriétaire) : plus de ligne « 18+ / risques / Conditions » en bas de l'accueil (site partenaires, place libérée)
     return pubShell(h, 'is-home is-hA');
   }
   /* Dans les 4 écrans : une carte qui ne tient pas en entier est cachée (jamais de carte coupée), les jeux remplissent le reste. */
