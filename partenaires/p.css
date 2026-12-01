@@ -1061,3 +1061,9 @@ body{min-height:0}
 /* très petits écrans : tuiles manager en 2 x 2 pour que les mots longs (de, ru, tr) tiennent */
 @media (max-width:340px){.mg-tiles.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mg-tiles .tile{min-height:30px!important;padding:3px 4px!important}.mg-tiles .tile b{font-size:.72rem}}
 @media (max-width:340px){.hA-tiles .tile{padding-left:2px!important;padding-right:2px!important}}
+/* 2026-12-01 (propriétaire) : « Installer l'application » en petit lien sous la langue (plus de trou dans la grille du menu) */
+.inst-l{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:6px;border:0;background:none;color:var(--muted,#7a7468);font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.inst-l svg{width:16px;height:16px}
+/* point « en ligne » : TOUJOURS vert, clignotement léger (même à 0) */
+.onl-card .pulse i,.onl-card:not(.live) .pulse i{background:#10B981!important;animation:onlBlink 1.2s ease-in-out infinite!important}
+.onl-card:not(.live) .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#10B981;animation:onlp 1.6s ease-out infinite}
