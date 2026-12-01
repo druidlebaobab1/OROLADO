@@ -1,17 +1,33 @@
 {
   "name": "OROLADO Partenaires",
   "short_name": "OROLADO Partners",
-  "description": "Programme partenaires OROLADO : vos liens, vos codes, vos statistiques et vos gains.",
-  "id": "/partenaires/",
-  "start_url": "/partenaires/?source=app",
-  "scope": "/partenaires/",
+  "description": "OROLADO Partners : vos liens, vos codes promo, vos statistiques et vos gains.",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F4F2EC",
   "theme_color": "#F4F2EC",
   "lang": "fr",
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

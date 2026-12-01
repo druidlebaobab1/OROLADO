@@ -12,7 +12,7 @@
   var I = window.PT_I18N || {};
   var app = document.getElementById('app');
   var S = {
-    token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'month', sDays: 30, pf: 'all', pq: '', pShow: 60,
+    token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'day', sDays: 1, pf: 'all', pq: '', pShow: 60,
     loading: false, err: '', at: 0, sheet: '', sv: 'day', lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, bn: { code: '', fmt: 'sq' },
     reg: { step: 'form', email: '', name: '', until: 0 }, fg: { step: 'mail', email: '' }, calc: { p: 50, l: 20 }
   };
@@ -123,22 +123,29 @@
 
   /* ---------- langue / thème ---------- */
   function pickLang() {
-    var q = /[?&]lang=([a-z]{2})/.exec(location.search); var l = q ? q[1] : ls('pt_lang');
-    if (!l) l = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-    if (LANGS.indexOf(l) < 0 || !I[l]) l = I.fr ? 'fr' : 'en';
-    setLang(l, true);
+    var q = /[?&]lang=([a-z]{2})/.exec(location.search); var l = q ? q[1] : ls('pt_lang'), chosen = !!l;
+    if (!l) { var nl = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }); for (var i = 0; i < nl.length; i++) if (LANGS.indexOf(nl[i]) >= 0 && I[nl[i]]) { l = nl[i]; break; } }
+    if (!l || LANGS.indexOf(l) < 0 || !I[l]) l = I.fr ? 'fr' : 'en';
+    S.lang = l; document.documentElement.lang = l; document.documentElement.dir = (I[l] && I[l].dir) || 'ltr';
+    // langue du téléphone pas parmi les 12 : celle du PAYS de la connexion (ex. Espagne → espagnol)
+    var nav0 = String(navigator.language || '').slice(0, 2).toLowerCase();
+    if (!chosen && LANGS.indexOf(nav0) < 0) { try { fetch('/geo.php', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { var g = CC_LANG[String((j && j.cc) || '').toUpperCase()]; if (g && g !== S.lang && I[g] && !ls('pt_lang')) { S.lang = g; document.documentElement.lang = g; document.documentElement.dir = (I[g] && I[g].dir) || 'ltr'; render(); } }).catch(function () {}); } catch (eG) { /* ignore */ } }
   }
   function setLang(l, silent) {
-    if (!I[l]) l = 'fr'; S.lang = l; ls('pt_lang', l);
+    if (!I[l]) l = 'fr'; S.lang = l; ls('pt_lang', l); if (S.sheet === 'langs') S.sheet = '';
     document.documentElement.lang = l; document.documentElement.dir = (I[l] && I[l].dir) || 'ltr';
     if (S.token) document.title = 'OROLADO ' + t('brandSub'); // 2026-12-01 : la page d'accueil garde le titre choisi par le propriétaire (Google)
     if (!silent) render();
   }
-  function langSelect() {
-    var h = '<select class="sel" data-act="lang" aria-label="' + esc(t('lang')) + '">';
-    LANGS.forEach(function (l) { if (I[l]) h += '<option value="' + l + '"' + (l === S.lang ? ' selected' : '') + '>' + esc(I[l].langName || l) + '</option>'; });
-    return h + '</select>';
+  // 2026-12-01 (propriétaire) : langue = drapeau + code court (jamais de débordement) ; la liste s'ouvre dans une fenêtre.
+  var FLAG = { fr: '🇫🇷', en: '🇬🇧', es: '🇪🇸', pt: '🇧🇷', ar: '🇸🇦', tr: '🇹🇷', vi: '🇻🇳', id: '🇮🇩', ru: '🇷🇺', de: '🇩🇪', hi: '🇮🇳', zh: '🇨🇳' };
+  function langSelect(full) {
+    return '<button type="button" class="lang-b' + (full ? ' full' : '') + '" data-sheet="langs" aria-label="' + esc(t('lang')) + '"><i class="flag">' + (FLAG[S.lang] || '🌐') + '</i><span>' + esc(full ? (I[S.lang] && I[S.lang].langName) || S.lang : S.lang.toUpperCase()) + '</span><svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>';
   }
+  var CC_LANG = { FR: 'fr', SN: 'fr', CI: 'fr', ML: 'fr', BF: 'fr', NE: 'fr', TG: 'fr', BJ: 'fr', GN: 'fr', CM: 'fr', GA: 'fr', CG: 'fr', CD: 'fr', MG: 'fr', BE: 'fr', CH: 'fr', CA: 'fr', HT: 'fr', TD: 'fr', CF: 'fr', BI: 'fr', RW: 'fr', DJ: 'fr', KM: 'fr', MU: 'fr', MA: 'fr', DZ: 'fr', TN: 'fr',
+    ES: 'es', MX: 'es', AR: 'es', CO: 'es', PE: 'es', CL: 'es', VE: 'es', EC: 'es', BO: 'es', GQ: 'es', BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt', CV: 'pt', GW: 'pt', ST: 'pt',
+    SA: 'ar', AE: 'ar', EG: 'ar', QA: 'ar', KW: 'ar', OM: 'ar', BH: 'ar', JO: 'ar', LB: 'ar', IQ: 'ar', SY: 'ar', YE: 'ar', LY: 'ar', SD: 'ar', MR: 'ar', TR: 'tr', VN: 'vi', ID: 'id', RU: 'ru', BY: 'ru', KZ: 'ru',
+    DE: 'de', AT: 'de', IN: 'hi', CN: 'zh', TW: 'zh', HK: 'zh', SG: 'zh' };
   function theme() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
   function themeBtn() { return '<button class="icon-btn" data-act="theme" aria-label="' + esc(t('theme')) + '">' + svg(theme() === 'dark' ? 'sun' : 'moon') + '</button>'; }
   function toggleTheme() { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); ls('pt_theme', n); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = n === 'dark' ? '#0B0A08' : '#F4F2EC'; render(); }
@@ -433,8 +440,8 @@
     var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
     return '<div class="shell">' +
       '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
-      (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div><b>' + esc(name) + '</b><small>' + esc(email) + (pid ? ' ' + esc(t('idLbl')) + ' ' + esc(pid) : '') + '</small></div></div>' : '') +
-      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect() + '</div></aside>' +
+      (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div><b>' + esc(name) + '</b><small>' + esc(email) + '</small>' + (pid ? '<small class="pid-l">' + esc(t('idLbl')) + ' <b>' + esc(pid) + '</b></small>' : '') + '</div></div>' : '') +
+      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect(true) + '</div></aside>' +
       '<div class="drawer-bg" data-act="close"></div>' +
       '<header class="top' + (S.page === 'dash' ? ' is-dash' : '') + '"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
       '<div class="top-title ell">' + esc(t(title)) + '</div>' +
@@ -460,7 +467,9 @@
     h += '<div class="grid kgrid">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + (i > 3 ? ' xk' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
     h += '<div class="dlink"><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-gold btn-sm" data-copy="' + esc(myLink()) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(myLink()) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>';
     var onl = ((st && st.list) || []).filter(function (p) { return p.on; }).length || st.online || 0;
-    h += '<div class="tiles t4">' + tile('online', 'players', t('tOnline'), '<i class="tb' + (onl ? ' on' : '') + '">' + int(onl) + '</i>') + tile('prod', 'chart', t('tProd')) + tile('charts', 'stats', t('tCharts')) + tile('guide', 'check', t('tGuide')) + '</div>';
+    // 2026-12-01 (propriétaire : « en ligne bien grand, avec un clignotement vert ») : case pleine largeur
+    h += '<button class="onl-card' + (onl ? ' live' : '') + '" data-sheet="online"><span class="pulse"><i></i></span><b class="num">' + int(onl) + '</b><span class="onl-t">' + esc(t('onlineT')) + '</span>' + svg('players') + '</button>';
+    h += '<div class="tiles t3 dt">' + tile('prod', 'chart', t('tProd')) + tile('charts', 'stats', t('tCharts')) + tile('guide', 'check', t('tGuide')) + '</div>';
     return h + '</div>';
   }
   function pageLinks() {
@@ -483,11 +492,11 @@
     var link = myLink();
     var h = '<div class="pg">' + pgH(esc(t('nTexts')), t('textsSub'));
     h += '<div class="tiles t2">' + tile('', 'promo', t('bnTitle'), '', 'data-go="banners"') + tile('adrules', 'terms', t('nRules')) + '</div>';
-    h += '<div class="card lst"><h3>' + esc(t('texts')) + '</h3><div class="scr"><div class="grid g2">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link; return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div></div>';
+    h += '<div class="card lst"><h3>' + esc(t('texts')) + '</h3><div class="scr"><div class="grid g2">' + [1, 2, 3, 4].map(function (i) { var full = t('tx' + i) + ' 👉 ' + link + '\n' + t('tCodeLine', { c: defCode() }); return '<div class="txt"><h4>' + esc(t('tx' + i + 't')) + '</h4><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('tx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('') + '</div></div></div>';
     return h + '</div>';
   }
   function pageStats() {
-    var segs = [[7, 'pWeek'], [30, 'pMonth'], [90, 'p90']], sv = S.sv || 'day';
+    var segs = [[1, 'pDay'], [7, 'pWeek'], [30, 'pMonth'], [90, 'p90']], sv = S.sv || 'day';
     var h = '<div class="pg">' + pgH(esc(t('statsTitle')), t('statsSub'));
     h += '<div class="stat-ctl"><div class="seg">' + [['day', 'tByDay'], ['code', 'tByCode']].map(function (x) { return '<button data-sv="' + x[0] + '" class="' + (sv === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>' +
       (sv === 'day' ? '<div class="seg">' + segs.map(function (x) { return '<button data-sd="' + x[0] + '" class="' + (S.sDays === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><button class="btn btn-ghost btn-sm sq" data-act="csv" aria-label="' + esc(t('csv')) + '">' + svg('dl') + '</button>' : '') + '</div>';
@@ -648,6 +657,7 @@
       return [t('langLinks'), '<p class="sub">' + esc(t('langLinksSub')) + '</p><div class="lang-links mt">' + LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div>'];
     },
     qr: function () { return [t('qrTitle'), '<p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-gold btn-block" data-act="qrdl">' + svg('dl') + '<span>' + esc(t('qrDl')) + '</span></button>']; },
+    langs: function () { return [t('lang'), '<div class="lang-l">' + LANGS.filter(function (l) { return I[l]; }).map(function (l) { return '<button class="lang-o' + (l === S.lang ? ' on' : '') + '" data-lang="' + l + '"><i class="flag">' + FLAG[l] + '</i><span>' + esc(I[l].langName || l) + '</span></button>'; }).join('') + '</div>']; },
     tip: function () { return [t('linkTip'), '<div class="tip"><div>' + esc(t('linkTipText')) + '</div></div>']; },
     adrules: function () { return [t('rules'), '<ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul><button class="btn btn-ghost btn-block mt" data-go="rules">' + svg('terms') + '<span>' + esc(t('nRules')) + '</span></button>']; },
     payacc: function () { return [t('payT'), payCard()]; },
@@ -690,6 +700,14 @@
     document.body.appendChild(w);
   }
   function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
+  /* 2026-12-01 (propriétaire : « pas un petit message de Google ») : fenêtre de confirmation aux couleurs du site. */
+  var askCb = null;
+  function ask(msg, okLabel, cb) {
+    closeModal(); askCb = cb;
+    var w = document.createElement('div'); w.id = 'modal';
+    w.innerHTML = '<div class="modal-bg" data-act="mclose"></div><div class="modal ask" role="alertdialog" aria-modal="true"><span class="ask-i">' + svg('trash') + '</span><p>' + esc(msg) + '</p><div class="ask-b"><button class="btn btn-ghost" data-act="mclose">' + esc(t('tCancel')) + '</button><button class="btn btn-danger" data-act="askok">' + esc(okLabel) + '</button></div></div>';
+    document.body.appendChild(w);
+  }
 
   /* ---------- RÈGLE DU PROPRIÉTAIRE (2026-11-29, comme l'admin) : chaque chiffre, bouton et onglet prend la PLUS GRANDE taille
      qui tient sur une ligne dans sa case, quel que soit le nombre de chiffres et le téléphone. Dans une même rangée (cases d'une
@@ -712,6 +730,7 @@
   function fitIn(root) {
     root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
+    root.querySelectorAll('.onl-t, .lang-o span').forEach(function (e) { fitGroup([e], 11); });
     root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) { fitGroup(g.querySelectorAll(':scope > .kpi > b'), 11); });
     root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
@@ -758,7 +777,8 @@
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
+    var el = e.target.closest('[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
+    if (el.hasAttribute('data-lang')) { closeSheet(); setLang(el.getAttribute('data-lang')); return; }
     if (el.hasAttribute('data-sheet')) { e.preventDefault(); openSheet(el.getAttribute('data-sheet')); return; }
     if (el.hasAttribute('data-sv')) { S.sv = el.getAttribute('data-sv'); render(); return; }
     if (el.hasAttribute('data-bnf')) { S.bn.fmt = el.getAttribute('data-bnf'); render(); return; }
@@ -769,7 +789,7 @@
     if (el.hasAttribute('data-per')) { S.per = el.getAttribute('data-per'); render(); return; }
     if (el.hasAttribute('data-sd')) { S.sDays = +el.getAttribute('data-sd'); render(); return; }
     if (el.hasAttribute('data-pf')) { S.pf = el.getAttribute('data-pf'); S.pShow = 60; render(); return; }
-    if (el.hasAttribute('data-del')) { var c = el.getAttribute('data-del'); if (confirm(t('codeDelQ', { c: c }))) codeAction('affCodeDel', c); return; }
+    if (el.hasAttribute('data-del')) { var c = el.getAttribute('data-del'); ask(t('codeDelQ', { c: c }), t('del'), function () { codeAction('affCodeDel', c); }); return; }
     if (el.hasAttribute('data-share')) { share(el.getAttribute('data-share-t') || '', el.getAttribute('data-share')); return; }
     if (el.hasAttribute('data-copy')) { copy(el.getAttribute('data-copy')); return; }
     var a = el.getAttribute('data-act');
@@ -791,6 +811,7 @@
     else if (a === 'wdAll') { var wa = document.getElementById('wdAmt'); if (wa && S.w) wa.value = (Math.floor((S.w.available || 0) * 100) / 100).toFixed(2); }
     else if (a === 'auto') doAuto();
     else if (a === 'mclose') closeModal();
+    else if (a === 'askok') { var cbA = askCb; askCb = null; closeModal(); if (cbA) cbA(); }
     else if (a === 'shclose') closeSheet();
     else if (a === 'doInstall') { if (installEv) { installEv.prompt(); installEv.userChoice.finally(function () { installEv = null; closeModal(); }); } }
     else if (a === 'qrdl') { var im = document.querySelector('#qrBox canvas') || document.querySelector('#qrBox img'); if (!im) return; var href = im.tagName === 'CANVAS' ? im.toDataURL('image/png') : im.src; var dl = document.createElement('a'); dl.href = href; dl.download = 'orolado-qr-' + (S.lc || defCode()) + '.png'; document.body.appendChild(dl); dl.click(); dl.remove(); }
