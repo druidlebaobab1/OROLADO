@@ -15123,7 +15123,7 @@ html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositMod
   html body #screenAuth#screenAuth .auth-wrap > .oro-pprog{grid-column:1!important;grid-row:4!important;align-self:end!important;margin:0 0 4px!important;height:30px;font-size:12px}
 }
 /* bouton partenaires : dernière ligne de « Invite tes amis » (2026-12-01) */
-.aff-main > .aff-pprog{margin:14px auto 0}.aff-main::after{content:"";display:block;height:24px;flex:none}
+/* (2026-12-01 : bouton partenaires retiré de « Invite tes amis ») */
 /* 2026-12-01 — bouton partenaires : place prise d'abord sur les MARGES (propriétaire : « les cases doivent rester à l'aise »).
    js/app.js ppFit pose, seulement si le bouton ne tient pas, et en même temps que le changement d'onglet (rien ne bouge ensuite) :
    pp-t0 = marges autour du bouton, pp-t1 = petites marges entre les cases (cases intactes), pp-t2 = le logo remonte dans le vide
