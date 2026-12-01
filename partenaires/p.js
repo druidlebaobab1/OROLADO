@@ -658,10 +658,12 @@
     return '<div class="pg center"><div class="card off"><img src="/icons/icon-192.png" alt="" width="72" height="72"><h2>' + esc(t(bl ? 'blockedT' : 'plT')) + '</h2><p class="sub mt">' + esc(t(bl ? 'blockedS' : 'plS')) + '</p>' +
       (bl ? '' : '<button class="btn btn-gold mt" data-act="toJoin">' + esc(t('plBtn')) + '</button>') + '<button class="btn btn-ghost mt" data-act="logout">' + esc(t('logout')) + '</button></div></div>';
   }
+  /* e-mail en 2 morceaux (nom / @domaine) : sur une ligne d'habitude ; sur 2 lignes seulement s'il ne tient vraiment pas */
+  function emParts(m) { var i = m.lastIndexOf('@'); return i > 0 ? '<span class="em-p">' + esc(m.slice(0, i)) + '</span><span class="em-p">' + esc(m.slice(i)) + '</span>' : esc(m); }
   function payCard() {
     var w = S.w || {}, p = w.pay;
     var h = '<p class="sub">' + esc(t('payS')) + '</p>';
-    if (p && !S.payForm) h += '<div class="pay-acc"><span class="av">' + svg('user') + '</span><div class="ell"><b class="ell">' + esc(p.email || '') + '</b><small class="ell">' + esc((p.name || '') + (p.pid ? ' ' + p.pid : '')) + '</small></div><button class="btn btn-ghost btn-sm" data-act="payForm">' + esc(t('payChange')) + '</button></div>';
+    if (p && !S.payForm) h += '<div class="pay-acc"><span class="av">' + svg('user') + '</span><div class="ell"><b class="ell">' + emParts(p.email || '') + '</b><small class="ell">' + esc((p.name || '') + (p.pid ? ' ' + p.pid : '')) + '</small></div><button class="btn btn-ghost btn-sm" data-act="payForm">' + esc(t('payChange')) + '</button></div>';
     else if (!S.payForm) h += '<p class="empty sm">' + esc(t('payNone')) + '</p><button class="btn btn-gold btn-block" data-act="payForm">' + esc(t('payAdd')) + '</button><p class="hint">' + esc(t('payNoAcc')) + ' <a href="' + SITE + '/?inscription=1" target="_blank" rel="noopener">' + esc(t('payCreate')) + '</a></p>';
     else h += '<form id="payForm" class="mt" novalidate>' + field('pyMail', t('payEmail'), 'email', 'off', ' inputmode="email" autocapitalize="off" spellcheck="false"') + field('pyPass', t('payPass'), 'password', 'current-password') +
       '<p class="hint">' + esc(t('payWhy')) + '</p><div class="msg" id="pyMsg" role="alert"></div><div class="row2"><button class="btn btn-gold" id="pyBtn" type="submit">' + esc(t('paySave')) + '</button><button class="btn btn-ghost" type="button" data-act="payCancel">' + esc(t('back')) + '</button></div>' +
@@ -856,6 +858,8 @@
     root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), g.classList.contains('hA-tiles') ? 8.5 : 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.onl-t, .lang-o span, .onl-n').forEach(function (e) { fitGroup([e], 11); });
+    // 2026-12-01 (propriétaire) : l'e-mail du compte de réception tient TOUJOURS sur une ligne, en entier (même très long)
+    root.querySelectorAll('.pay-acc b, .pay-acc small, .wd-acc b').forEach(function (e) { e.classList.remove('two'); fitGroup([e], 10); if (overW(e)) { var sp = e.querySelectorAll('.em-p'); if (sp.length === 2) { e.style.fontSize = ''; e.classList.add('two'); fitGroup(sp, 7); } else fitGroup([e], 7); } });
     root.querySelectorAll('.hA-stats').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.hA-cta').forEach(function (g) { fitGroup(g.querySelectorAll('.btn > span'), 10); });
     root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
