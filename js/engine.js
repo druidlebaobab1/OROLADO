@@ -798,12 +798,12 @@
       syncWatch();
       directConnect();
       // Ligne directe active et fraîche : pas besoin de relire le fichier.
-      if (!directFresh()) pollLive();
+      if (!directFresh()) { if (!window.__oroFeedSec) { window.__oroFeedSec = 1; window.__oroFeedSecN = (window.__oroFeedSecN | 0) + 1; } pollLive(); } else window.__oroFeedSec = 0; // 2026-12-01 : compté pour la boîte noire (rien d'autre ne change)
       if (wantedAsset && feeds[wantedAsset] && feeds[wantedAsset].loaded) loadHistory(wantedAsset);
       // v2850 (propriétaire : « la courbe dort puis saute ») : GARDE-FOU. Si les prix de l'indice affiché ont plus de
       // 2,5 s de retard (réseau mobile lent, coupure, retour de veille), on redemande tout de suite l'historique
       // complet (même requête qu'au démarrage) au lieu d'attendre : la courbe reprend sans trou ni saut.
-      if (wantedAsset && feedLagMs(canonAssetId(wantedAsset)) > 2000 && Date.now() - stallAt > 2000) { stallAt = Date.now(); allFailAt = 0; pollAll(); }
+      if (wantedAsset && feedLagMs(canonAssetId(wantedAsset)) > 2000 && Date.now() - stallAt > 2000) { stallAt = Date.now(); allFailAt = 0; window.__oroFeedStallN = (window.__oroFeedStallN | 0) + 1; pollAll(); }
     }, POLL_MS);
   }
 
