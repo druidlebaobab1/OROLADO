@@ -834,3 +834,18 @@ body{min-height:0}
   .pub-acts .lang-b{height:36px;padding:0 6px}
 }
 @media (max-height:600px){.onl-card{min-height:48px}.onl-card b{font-size:1.35rem}}
+/* ===== studio de bannières (2026-12-01) ===== */
+.bn-ctl{display:grid;gap:10px}
+.bn-lbl{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.bn-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bn-chip{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line2);background:var(--card);font-weight:800;letter-spacing:.04em;font-size:.95rem;color:var(--text);max-width:100%}
+.bn-chip span{min-width:0;overflow:hidden}
+.bn-chip .icon{width:16px;height:16px}
+.bn-chip.on{background:var(--text);color:#FDE68A;border-color:var(--text)}
+.bn-chip.add{border-style:dashed;color:var(--gold-d);letter-spacing:0;font-weight:700;font-size:.85rem}
+.bn-cats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.bn-cats button{height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:700;font-size:.86rem;color:var(--muted);white-space:nowrap;overflow:hidden;min-width:0;padding:0 4px}
+.bn-cats button.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-d)}
+.bn-bar .ell{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+@media (max-width:640px){.bn-cats{grid-template-columns:repeat(3,minmax(0,1fr))}.bn-ctl .fld{display:none}}
+.bn-ctl{grid-template-columns:minmax(0,1fr)!important}

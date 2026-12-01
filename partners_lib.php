@@ -46,7 +46,9 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
   $today = $dayOf(time());
   $keys = [];
   for ($i = 0; $i < $days; $i++) $keys[] = gmdate('Ymd', strtotime(substr($today, 0, 4) . '-' . substr($today, 4, 2) . '-' . substr($today, 6, 2) . ' 12:00:00 UTC') - $i * 86400);
-  $blank = ['clicks' => 0, 'reg' => 0, 'ftd' => 0, 'depN' => 0, 'dep' => 0.0, 'income' => 0.0];
+  // 2026-12-01 (propriétaire : « remplir les statistiques comme les grandes plateformes ») : + montant des premiers dépôts (ftdSum)
+  // et joueurs différents qui ont déposé ce jour-là (depU).
+  $blank = ['clicks' => 0, 'reg' => 0, 'ftd' => 0, 'ftdSum' => 0.0, 'depN' => 0, 'depU' => 0, 'dep' => 0.0, 'income' => 0.0];
   $rows = array_fill_keys($keys, $blank);
   $all = $blank;
 
@@ -102,15 +104,21 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
       }
       $all['ftd']++;
       $codes[$ck]['ftd']++; $codes[$ck]['depN'] += count($deps); foreach ($deps as $dpc) $codes[$ck]['dep'] += (float) $dpc['amount'];
-      $first = true;
+      $first = true; $seenD = [];
       foreach ($deps as $dp) {
         $all['depN']++; $all['dep'] += (float) $dp['amount'];
+        if ($first) { $all['ftdSum'] += (float) $dp['amount']; $codes[$ck]['ftdSum'] = ($codes[$ck]['ftdSum'] ?? 0.0) + (float) $dp['amount']; }
         if ($dp['ts'] > 0) {
           $d = $dayOf((int) $dp['ts']);
-          if (isset($rows[$d])) { $rows[$d]['depN']++; $rows[$d]['dep'] += (float) $dp['amount']; if ($first) $rows[$d]['ftd']++; }
+          if (isset($rows[$d])) {
+            $rows[$d]['depN']++; $rows[$d]['dep'] += (float) $dp['amount'];
+            if ($first) { $rows[$d]['ftd']++; $rows[$d]['ftdSum'] += (float) $dp['amount']; }
+            if (!isset($seenD[$d])) { $seenD[$d] = true; $rows[$d]['depU']++; }
+          }
         }
         $first = false;
       }
+      $all['depU']++;
     }
   } finally {
     orolado_aff_clear_indexes();
@@ -132,22 +140,23 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
   $outRows = [];
   foreach ($rows as $d => $r) {
     foreach ($blank as $k => $_) $period[$k] += $r[$k];
-    $r['dep'] = orolado_money($r['dep']); $r['income'] = orolado_money($r['income']);
+    $r['dep'] = orolado_money($r['dep']); $r['income'] = orolado_money($r['income']); $r['ftdSum'] = orolado_money($r['ftdSum']);
     $d = (string) $d; // clés « 20261129 » lues comme des nombres par PHP
     $outRows[] = ['d' => substr($d, 0, 4) . '-' . substr($d, 4, 2) . '-' . substr($d, 6, 2)] + $r;
   }
-  $period['dep'] = orolado_money($period['dep']); $period['income'] = orolado_money($period['income']);
-  $all['dep'] = orolado_money($all['dep']); $all['income'] = orolado_money($all['income']);
+  $period['dep'] = orolado_money($period['dep']); $period['income'] = orolado_money($period['income']); $period['ftdSum'] = orolado_money($period['ftdSum']);
+  $all['dep'] = orolado_money($all['dep']); $all['income'] = orolado_money($all['income']); $all['ftdSum'] = orolado_money($all['ftdSum']);
   if ($defCode !== '' && !isset($codes[$defCode])) $codes[$defCode] = $cBlank;
   $codeRows = [];
   foreach ($codes as $c => $r) {
-    $codeRows[] = ['code' => (string) $c, 'def' => (string) $c === $defCode, 'clicks' => $r['clicks'], 'reg' => $r['reg'], 'ftd' => $r['ftd'], 'depN' => $r['depN'],
+    $codeRows[] = ['code' => (string) $c, 'def' => (string) $c === $defCode, 'clicks' => $r['clicks'], 'reg' => $r['reg'], 'ftd' => $r['ftd'], 'ftdSum' => orolado_money($r['ftdSum'] ?? 0), 'depN' => $r['depN'],
       'dep' => orolado_money($r['dep']), 'gen' => $genBy === null ? null : orolado_money($r['gen'])];
   }
   usort($codeRows, static fn($a, $b) => [$b['def'] ? 1 : 0, $b['reg'], $b['clicks']] <=> [$a['def'] ? 1 : 0, $a['reg'], $a['clicks']]);
   $products = null;
-  if ($genBy !== null) { $products = []; foreach ($prod as $pk => $pv) $products[$pk] = ['staked' => orolado_money($pv['staked']), 'kept' => orolado_money($pv['kept']), 'players' => $pv['players']]; }
-  return ['ok' => true, 'days' => $days, 'rows' => $outRows, 'period' => $period, 'all' => $all, 'codes' => $codeRows, 'products' => $products];
+  $tot = null;
+  if ($genBy !== null) { $products = []; $tot = ['staked' => 0.0, 'ngr' => 0.0]; foreach ($prod as $pk => $pv) { $products[$pk] = ['staked' => orolado_money($pv['staked']), 'kept' => orolado_money($pv['kept']), 'players' => $pv['players']]; $tot['staked'] += $pv['staked']; $tot['ngr'] += $pv['kept']; } $tot = ['staked' => orolado_money($tot['staked']), 'ngr' => orolado_money($tot['ngr'])]; }
+  return ['ok' => true, 'days' => $days, 'rows' => $outRows, 'period' => $period, 'all' => $all, 'codes' => $codeRows, 'products' => $products, 'tot' => $tot];
 }
 
 /* =====================================================================================================================

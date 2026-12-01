@@ -280,7 +280,7 @@
 
   /* ---------- chiffres ---------- */
   function sumRows(n) {
-    var o = { clicks: 0, reg: 0, ftd: 0, depN: 0, dep: 0, income: 0 };
+    var o = { clicks: 0, reg: 0, ftd: 0, ftdSum: 0, depN: 0, depU: 0, dep: 0, income: 0 };
     if (!S.dy) return o;
     if (n === 'all') return S.dy.all;
     S.dy.rows.slice(0, n).forEach(function (r) { for (var k in o) o[k] += Number(r[k]) || 0; });
@@ -325,8 +325,9 @@
   }
   function csv() {
     if (!S.dy) return;
-    var L = [[t('date'), t('clicks'), t('regs'), t('ftd'), t('depN'), t('depSum'), t('nWd')].join(';')];
-    S.dy.rows.slice(0, S.sDays).forEach(function (r) { L.push([r.d, r.clicks, r.reg, r.ftd, r.depN, String(r.dep).replace('.', ','), String(r.income).replace('.', ',')].join(';')); });
+    var n2 = function (v) { return String(Math.round((Number(v) || 0) * 100) / 100).replace('.', ','); };
+    var L = [[t('date'), t('clicks'), t('regs'), t('ftd'), t('ftdSumT'), t('depUT'), t('depN'), t('depSum'), t('colGain')].join(';')];
+    S.dy.rows.slice(0, S.sDays).forEach(function (r) { L.push([r.d, r.clicks, r.reg, r.ftd, n2(r.ftdSum), r.depU || 0, r.depN, n2(r.dep), n2(r.income)].join(';')); });
     var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = 'orolado-partenaires-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
@@ -368,10 +369,10 @@
   async function loadSubs() { var j = await api('proSubs', {}, 30000); S.subs = j && j.ok ? j : { rows: [], wallet: {} }; if (S.page === 'team') render(); }
   function siteUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
   var bnT = 0;
-  function bnCode() { return (S.bn.code || ls('pt_bncode') || defCode() || 'OROLADO').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); }
-  function bnTexts(it) {
-    return { title: it.name || t(it.t === 'trade' ? 'bnTrade' : 'bnSport'), sub: t(it.t === 'trade' ? 'bnTradeS' : it.t === 'sport' ? 'bnSportS' : 'bnPlay'), code: t('bnCode'), cta: t('bnCta'), age: '18+' };
-  }
+  // 2026-12-01 (propriétaire) : le code des bannières est TOUJOURS un des codes du partenaire (jamais un mot inventé)
+  function bnCode() { var cs = allCodes(), c = String(S.bn.code || ls('pt_bncode') || '').toUpperCase(); return cs.indexOf(c) >= 0 ? c : (cs[0] || 'OROLADO'); }
+  function bnTexts(it) { return { title: it.t ? t(it.t) : it.name, sub: t(it.s || 'bnGameS'), code: t('bnCode'), cta: t('bnCta'), age: '18+' }; }
+  function bnList() { var B = window.PTBanners; var cat = S.bn.cat || 'reg'; return B.list.map(function (it, i) { return [it, i]; }).filter(function (x) { return x[0].c === cat; }); }
   function afterBanners() {
     var B = window.PTBanners; if (!B) return;
     var f = S.bn.fmt, code = bnCode(), sc = f === 'fb' ? 0.3 : f === 'st' ? 0.2 : 0.3, list = document.querySelectorAll('[data-bn]'), i = 0;
@@ -503,9 +504,10 @@
     if (!S.dy) return h + '<div class="err-box">' + esc(t('errLoad')) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div></div>';
     if (sv === 'day') {
       var rows = S.dy.rows.slice(0, S.sDays), p = sumRows(S.sDays), a = S.dy.all;
-      var cols = ['clicks', 'regs', 'ftd', 'depN', 'depSum', 'nWd'];
-      var cell = function (r) { return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [int(r.ftd), r.ftd], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(r.income), r.income]]; };
-      var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 5 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
+      // 2026-12-01 (propriétaire) : colonnes des grandes plateformes — conversion, 1ers dépôts (nombre et montant), déposants, dépôt moyen
+      var cols = ['clicks', 'regs', 'click2reg', 'ftd', 'ftdSumT', 'reg2dep', 'depUT', 'depN', 'depSum', 'avgDep', 'colGain'];
+      var cell = function (r) { var av = r.depN > 0 ? r.dep / r.depN : 0; return [[int(r.clicks), r.clicks], [int(r.reg), r.reg], [pct(r.reg, r.clicks), r.clicks ? r.reg : 0], [int(r.ftd), r.ftd], [money(r.ftdSum || 0), r.ftdSum], [pct(r.ftd, r.reg), r.reg ? r.ftd : 0], [int(r.depU || 0), r.depU], [int(r.depN), r.depN], [money(r.dep), r.dep], [money(av), av], [money(r.income), r.income]]; };
+      var tr = function (lbl, r, cls) { return '<tr class="' + (cls || '') + '"><td>' + esc(lbl) + '</td>' + cell(r).map(function (v, i) { return '<td class="' + (!(Number(v[1]) > 0) ? 'z' : i === 10 ? 'gd' : '') + '">' + v[0] + '</td>'; }).join('') + '</tr>'; };
       h += '<div class="tbl-wrap scr"><table class="tbl"><thead><tr><th>' + esc(t('date')) + '</th>' + cols.map(function (c) { return '<th>' + esc(t(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         tr(t('allTime'), a, 'sum') + tr(t('periodRow'), p, 'sum') + rows.map(function (r, i) { return tr(i === 0 ? t('today') : i === 1 ? t('yesterday') : dayLabel(r.d), r); }).join('') + '</tbody></table><p class="note tnote">' + esc(t('statsNote')) + ' ' + esc(t('clicksNote')) + '</p></div>';
       return h + '</div>';
@@ -601,11 +603,14 @@
   }
   function pageBanners() {
     var B = window.PTBanners; if (!B) return '<div class="spin"></div>';
-    var f = S.bn.fmt, fs = [['sq', 'bnFmtSq', '1080×1080'], ['fb', 'bnFmtFb', '1200×628'], ['st', 'bnFmtSt', '1080×1920']];
+    var f = S.bn.fmt, fs = [['sq', 'bnFmtSq'], ['fb', 'bnFmtFb'], ['st', 'bnFmtSt']], cur = bnCode(), cat = S.bn.cat || 'reg';
     var h = '<div class="pg">' + pgH(esc(t('bnTitle')) + ' <span class="badge">' + esc(t('bnCount', { n: B.list.length * 3 })) + '</span>', t('bnSub'));
-    h += '<div class="card bn-ctl"><label class="fld"><span>' + esc(t('bnCodeLbl')) + '</span><input class="inp bn-in" id="bnCode" maxlength="16" value="' + esc(bnCode()) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>' +
-      '<div class="seg">' + fs.map(function (x) { return '<button data-bnf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + ' <small>' + x[2] + '</small></button>'; }).join('') + '</div></div>';
-    h += '<div class="scr"><div class="bn-grid ' + f + '">' + B.list.map(function (it, i) { return '<div class="bn-item"><canvas data-bn="' + i + '"></canvas><div class="bn-bar"><span class="ell">' + esc(bnTexts(it).title) + '</span><button class="btn btn-gold btn-sm" data-bndl="' + i + '">' + svg('dl') + '<span>' + esc(t('bnDl')) + '</span></button></div></div>'; }).join('') + '</div><p class="hint">' + esc(t('bnTip')) + '</p></div>';
+    // 1) choisir SON code (puce) — 2) catégorie — 3) format
+    h += '<div class="card bn-ctl"><div class="bn-codes"><span class="bn-lbl">' + esc(t('bnPick')) + '</span><div class="bn-chips">' + allCodes().map(function (c) { return '<button class="bn-chip' + (c === cur ? ' on' : '') + '" data-bnc="' + esc(c) + '">' + (c === cur ? svg('check') : '') + '<span>' + esc(c) + '</span></button>'; }).join('') +
+      '<button class="bn-chip add" data-go="codes">+ ' + esc(t('bnNewCode')) + '</button></div></div>' +
+      '<div class="bn-cats">' + B.cats.map(function (x) { return '<button data-bncat="' + x[0] + '" class="' + (cat === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>' +
+      '<div class="seg">' + fs.map(function (x) { return '<button data-bnf="' + x[0] + '" class="' + (f === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div></div>';
+    h += '<div class="scr"><div class="bn-grid ' + f + '">' + bnList().map(function (x) { var it = x[0], i = x[1]; return '<div class="bn-item"><canvas data-bn="' + i + '"></canvas><div class="bn-bar"><span class="ell">' + esc(bnTexts(it).title) + '</span><button class="btn btn-gold btn-sm" data-bndl="' + i + '">' + svg('dl') + '<span>' + esc(t('bnDl')) + '</span></button></div></div>'; }).join('') + '</div><p class="hint">' + esc(t('bnTip')) + '</p></div>';
     return h + '</div>';
   }
 
@@ -638,7 +643,9 @@
     },
     charts: function () {
       var s = sumRows(perN()), r = rev(), st = S.st || {};
-      var k = [['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]];
+      var tt = (S.dy && S.dy.tot) || null;
+      var k = [['depN', int(s.depN)], ['ftdSumT', money(s.ftdSum || 0)], ['depUT', int(s.depU || 0)], ['avgDep', money(s.depN ? s.dep / s.depN : 0)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)], ['colGain', money(s.income || 0)]]
+        .concat(tt ? [['totStaked', money(tt.staked)], ['totNgr', money(tt.ngr)]] : []);
       var h = '<div class="grid g4 k4">' + k.map(function (x) { return '<div class="kpi"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
       if (S.dy) {
         var rows30 = S.dy.rows.slice(0, 30).reverse();
@@ -646,7 +653,7 @@
           '<h3 class="mt2">' + esc(t('chartRegs')) + '</h3>' + chartBars(rows30, ['reg', 'ftd'], ['bar', 'bar2'], false) +
           '<div class="legend"><span><i style="background:var(--gold)"></i>' + esc(t('regs')) + '</span><span><i style="background:var(--blue)"></i>' + esc(t('ftd')) + '</span></div>';
       }
-      return [t('tCharts'), h + '<p class="note">' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</p><button class="btn btn-ghost btn-block mt" data-go="stats">' + svg('stats') + '<span>' + esc(t('nStats')) + '</span></button>'];
+      return [t('statsMore'), h + '<p class="note">' + esc(t('clicksNote')) + (S.at ? ' ' + esc(t('updated', { t: new Date(S.at).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })) : '') + '</p><button class="btn btn-ghost btn-block mt" data-go="stats">' + svg('stats') + '<span>' + esc(t('nStats')) + '</span></button>'];
     },
     deep: function () {
       var code = S.lc || defCode(), D = [['reg', 'dReg', 'dRegS', true], ['home', 'dHome', 'dHomeS'], ['sport', 'dSport', 'dSportS'], ['games', 'dGames', 'dGamesS']];
@@ -731,6 +738,7 @@
     root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.onl-t, .lang-o span').forEach(function (e) { fitGroup([e], 11); });
+    root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
     root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) { fitGroup(g.querySelectorAll(':scope > .kpi > b'), 11); });
     root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
@@ -777,11 +785,13 @@
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
+    var el = e.target.closest('[data-bnc],[data-bncat],[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
     if (el.hasAttribute('data-lang')) { closeSheet(); setLang(el.getAttribute('data-lang')); return; }
     if (el.hasAttribute('data-sheet')) { e.preventDefault(); openSheet(el.getAttribute('data-sheet')); return; }
     if (el.hasAttribute('data-sv')) { S.sv = el.getAttribute('data-sv'); render(); return; }
     if (el.hasAttribute('data-bnf')) { S.bn.fmt = el.getAttribute('data-bnf'); render(); return; }
+    if (el.hasAttribute('data-bnc')) { S.bn.code = el.getAttribute('data-bnc'); ls('pt_bncode', S.bn.code); render(); return; }
+    if (el.hasAttribute('data-bncat')) { S.bn.cat = el.getAttribute('data-bncat'); render(); var sc0 = document.querySelector('.pg .scr'); if (sc0) sc0.scrollTop = 0; return; }
     if (el.hasAttribute('data-bndl')) { bnDownload(+el.getAttribute('data-bndl'), el); return; }
     if (el.tagName === 'SELECT') return;
     if (el.hasAttribute('data-go')) { e.preventDefault(); go(el.getAttribute('data-go')); return; }
