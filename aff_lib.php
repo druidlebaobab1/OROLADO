@@ -852,7 +852,7 @@ function orolado_aff_status(array $db, array $user, array $opts = []): array {
   $depCount = 0;
   // Part de revenu (NGR) : gain par ami = pct × ce qu'OROLADO a gardé sur lui. Calculé une fois ici.
   $revOn2 = function_exists('orolado_aff_rev_enabled') && orolado_aff_rev_enabled();
-  $revPct2 = $revOn2 && function_exists('orolado_aff_rev_pct') ? orolado_aff_rev_pct() : 0.0;
+  $revPct2 = $revOn2 && function_exists('orolado_aff_rev_pct_for') ? orolado_aff_rev_pct_for(function_exists('orolado_aff_home') ? orolado_aff_home($db, $uid) : $uid) : 0.0;
   $ngrByUid = []; $extByUid = [];
   // 2026-11-11 (grande échelle) : très gros affilié → derniers chiffres calculés affichés TOUT DE SUITE ;
   // le recalcul complet (et le versement) se fait après la réponse, en arrière-plan (orolado_aff_bg_refresh).

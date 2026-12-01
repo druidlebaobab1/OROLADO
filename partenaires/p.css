@@ -417,7 +417,6 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:.88rem;
   .linkbox code{flex-basis:100%;font-size:.95rem;padding:2px 2px 4px;white-space:normal;word-break:break-all;overflow:visible} /* le lien entier reste lisible */
   .lb-acts{flex:1}
   .lb-acts .btn-gold{flex:1}
-  .top-kpi .kp1{display:none}
   .page-h{align-items:stretch}
   .page-h .seg{width:100%}
   .pick .sel{max-width:none;width:100%}
@@ -1067,3 +1066,13 @@ body{min-height:0}
 /* point « en ligne » : TOUJOURS vert, clignotement léger (même à 0) */
 .onl-card .pulse i,.onl-card:not(.live) .pulse i{background:#10B981!important;animation:onlBlink 1.2s ease-in-out infinite!important}
 .onl-card:not(.live) .pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:#10B981;animation:onlp 1.6s ease-out infinite}
+/* 2026-12-01 (propriétaire, comme 1win « RevShare 50 % ») : le taux du partenaire TOUJOURS visible en haut, à côté de Disponible,
+   aussi sur téléphone ; libellés plus nets (avant : gris pâle, « flou ») ; plus de reflet blanc flou sur les cartes orange. */
+.top-kpi small,.tk-av small{color:#5E5648;font-weight:700}
+.top-kpi .kp1 b{color:var(--text)}
+@media (max-width:640px){.top-kpi{max-width:68%}.top-kpi div,.tk-av{padding-left:10px;padding-right:0}.top-kpi .kp1{padding-right:10px}}
+.income::after,.wd-hero::after{display:none!important}
+@media (max-width:420px){.top-kpi div,.tk-av{padding-left:8px}.top-kpi .kp1{padding-right:8px}.top .top-title{min-width:0}}
+@media (max-width:340px){.top.is-dash .top-brand .brand{display:none}}
+/* titre de page en haut (texte secondaire) : passe sur 2 lignes au lieu d'être coupé quand le RevShare prend sa place */
+@media (max-width:640px){.top:not(.is-dash) .top-title.ell{white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.12;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:normal;word-break:normal}}

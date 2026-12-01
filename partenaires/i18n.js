@@ -20,7 +20,7 @@ window.PT_I18N.fr = {
   nDash: 'Tableau de bord', nLinks: 'Liens', nCodes: 'Codes promo', nPromo: 'Matériel promo', nStats: 'Statistiques',
   nPlayers: 'Mes joueurs', nPay: 'Gains et versements', nFaq: 'Questions fréquentes', nContact: 'Contact', nTerms: 'Conditions',
   nMenu: 'Menu', nDashS: 'Accueil', nPayS: 'Gains', logout: 'Se déconnecter', theme: 'Thème', lang: 'Langue',
-  revShare: 'Part de revenu', balance: 'Versé au total',
+  revShare: 'RevShare', balance: 'Versé au total',
   // périodes
   pDay: 'Aujourd’hui', pWeek: '7 jours', pMonth: '30 jours', pAll: 'Tout', p90: '90 jours',
   // tableau de bord
@@ -117,7 +117,7 @@ window.PT_I18N.en = {
   nDash: 'Dashboard', nLinks: 'Links', nCodes: 'Promo codes', nPromo: 'Promo materials', nStats: 'Statistics',
   nPlayers: 'My players', nPay: 'Earnings and payouts', nFaq: 'FAQ', nContact: 'Contact', nTerms: 'Terms',
   nMenu: 'Menu', nDashS: 'Home', nPayS: 'Earnings', logout: 'Log out', theme: 'Theme', lang: 'Language',
-  revShare: 'Revenue share', balance: 'Total paid',
+  revShare: 'RevShare', balance: 'Total paid',
   pDay: 'Today', pWeek: '7 days', pMonth: '30 days', pAll: 'All time', p90: '90 days',
   hello: 'Hello {name}', dashSub: 'Here are the results of your links and promo codes.',
   income: 'Income', incomeSub: 'What was paid to you over the period',

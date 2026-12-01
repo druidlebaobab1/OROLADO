@@ -879,6 +879,7 @@ function admin_ptx_payload(array $req): array {
       'staked' => (float) ($st['tot']['staked'] ?? 0), 'ngr' => (float) ($st['tot']['ngr'] ?? 0),
       'earned' => orolado_money($earned), 'withdrawn' => orolado_money($wdn), 'available' => (float) $w['available'], 'pending' => (float) $w['pending'],
       'payTo' => $pt !== '' ? (admin_gift_who($db, $pt)['id'] ?? '') : '', 'auto' => !empty($pro['auto']),
+      'pct' => (int) ($w['pct'] ?? 60), 'uid' => $home,
       'subs' => (int) ($w['mgr']['subs'] ?? 0), 'mgrEarned' => (float) ($w['mgr']['earned'] ?? 0), 'by' => $mgW ? $mgW['id'] . ($mgW['name'] !== '' ? ' ' . $mgW['name'] : '') : '',
     ];
     if ((int) ($w['mgr']['subs'] ?? 0) > 0) {
