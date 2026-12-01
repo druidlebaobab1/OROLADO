@@ -444,7 +444,10 @@ function orolado_aff_code_create(array $db, string $uid, string $raw): array {
   $mine = $grp['ids'] ?: [$uid];
   orolado_aff_with('code_' . $code, static function (&$st) use ($home, $mine, &$taken) {
     $owner = (string) ($st['uid'] ?? '');
-    if ($owner === '') { $st = ['uid' => $home, 'custom' => true, 'at' => date('c')]; }
+    // 2026-12-01 (propriétaire : « un code déjà utilisé, côté invitation ou côté partenaires, personne d'autre ne doit pouvoir le
+    // recréer ») : un code libéré par l'ancienne suppression (« removed ») reste pris pour toujours.
+    if ($owner === '' && !empty($st['removed'])) { $taken = true; }
+    else if ($owner === '') { $st = ['uid' => $home, 'custom' => true, 'at' => date('c')]; }
     else if (!in_array($owner, $mine, true)) { $taken = true; }
   });
   if ($taken) return ['ok' => false, 'reason' => 'taken'];
@@ -553,6 +556,10 @@ function orolado_aff_attach(array $db, string $newUid, string $code): bool {
   if (!is_array($iu) || !orolado_aff_allowed($iu + ['id' => $inviter])) return false;
   if (function_exists('orolado_user_block_kind') && (orolado_user_block_kind($db, $inviter) !== '' || orolado_user_block_kind($db, $codeOwner) !== '')) return false;
   if (orolado_aff_same_person($db, $codeOwner, $newUid) || ($inviter !== $codeOwner && orolado_aff_same_person($db, $inviter, $newUid))) return false; // s'inviter soi-même avec un 2e compte : refusé
+  // 2026-12-01 (propriétaire : « que ça ne mélange pas ») : un PARTENAIRE PRO ne s'amène pas lui-même par le compte joueur où il reçoit
+  // ses gains (même personne : même e-mail de base, même téléphone, comptes liés).
+  $proI = orolado_aff_pro_get($inviter);
+  if (!empty($proI['pro']) && (string) ($proI['payTo'] ?? '') !== '' && orolado_aff_same_person($db, (string) $proI['payTo'], $newUid)) return false;
   // Relié UNE fois à vie pour la PERSONNE : si une autre fiche du nouveau joueur est déjà reliée, on ne relie pas une 2e fois.
   foreach (orolado_aff_live_ids($db, $newUid) as $nid) {
     if ($nid !== $newUid && !empty(orolado_aff_read(orolado_aff_inv_name($nid))['inviter'])) return false;

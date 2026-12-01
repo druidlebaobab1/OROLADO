@@ -15126,3 +15126,5 @@ html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositMod
 /* la place du bouton partenaires vient du vide sous la page (aucun défilement en plus) */
 @media (max-height:700px) and (orientation:portrait){html body #screenAuth#screenAuth#screenAuth#screenAuth:not(#z1) .auth-wrap{padding-bottom:12px!important}}
 @media (max-width:340px) and (orientation:portrait){html body #screenAuth .auth-wrap > .oro-pprog{margin-top:3px;height:29px}}
+/* bouton partenaires : dernière ligne de « Invite tes amis » (2026-12-01) */
+.aff-main > .aff-pprog{margin:14px auto 0}.aff-main::after{content:"";display:block;height:24px;flex:none}

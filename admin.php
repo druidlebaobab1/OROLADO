@@ -2500,6 +2500,13 @@ function admin_manual_credit(array &$db, string $uid, float $delta, string $moti
   $jsonReal = orolado_money($db['vault'][$uid]['real'] ?? 0);
   $got = null;
   $ref = 'adm_' . bin2hex(random_bytes(6));
+  // 2026-12-01 : paiement du tournoi = référence FIXE (semaine + joueur) → la caisse ne crédite qu'une fois cette référence,
+  // même si le paiement est relancé après une coupure. Déjà notée ici → rien de plus.
+  $fixedRef = (string) ($hint['ref'] ?? '');
+  if (preg_match('/^top_[a-f0-9]{24}$/', $fixedRef)) {
+    $ref = $fixedRef;
+    foreach ((array) ($db['deposits'] ?? []) as $dx) if (is_array($dx) && ($dx['id'] ?? '') === $ref) return ['ok' => true, 'real' => $jsonReal, 'delta' => $delta, 'ref' => $ref, 'duplicate' => true];
+  }
   if (admin_is_uuid($uid)) {
     admin_ensure_sb_vault($uid, 0);
     // Crédit atomique, une seule fois par référence (même fonction que les gains de trade) :
@@ -2588,7 +2595,7 @@ function admin_credit_player(string $uid, float $delta, string $motif, array $hi
     'id' => $uid,
     'email' => strtolower(trim((string) ($hint['email'] ?? ''))),
     'publicId' => strtoupper(trim((string) ($hint['publicId'] ?? ''))),
-  ];
+  ] + (preg_match('/^top_[a-f0-9]{24}$/', (string) ($hint['ref'] ?? '')) ? ['ref' => (string) $hint['ref']] : []);
   $found = admin_user_lookup($uid, admin_profile_map());
   if ((string) ($found['email'] ?? '') === '' && $hint['email'] !== '') $found['email'] = $hint['email'];
   if ((string) ($found['publicId'] ?? '') === '' && $hint['publicId'] !== '') $found['publicId'] = $hint['publicId'];
@@ -2746,15 +2753,15 @@ if ($isAjax) {
     $tok = (string) ($req['token'] ?? '');
     if ($tok === '' || !hash_equals(orolado_top_auto_token(), $tok)) admin_json(['ok' => false], 403);
     ignore_user_abort(true);
-    @set_time_limit(120);
+    @set_time_limit(300); // 2026-12-01 : plus de temps et paquets de 5 (une coupure au milieu d'un crédit laissait un joueur « en attente »)
     header('Content-Type: application/json; charset=utf-8');
     echo '{"ok":true}';
     if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     $_SESSION['admin_email'] = 'tournoi-auto';
-    $p = ['confirm' => 'PAYER', 'week' => 'prev', 'fromRank' => 1, 'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN];
+    $p = ['confirm' => 'PAYER', 'week' => 'prev', 'fromRank' => 1, 'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN, 'skipFail' => true];
     $res = admin_top_pay_run($p, static fn(string $id, float $amt, string $motif, array $hint): array
-      => admin_credit_player($id, $amt, $motif, $hint, 'tournoi-auto'), 10);
+      => admin_credit_player($id, $amt, $motif, $hint, 'tournoi-auto'), 5);
     $key = preg_replace('/[^0-9W-]/', '', (string) ($res['week'] ?? ''));
     $d = rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR;
     if ($key !== '') {
@@ -2764,7 +2771,13 @@ if ($isAjax) {
       @file_put_contents($sum, json_encode($acc), LOCK_EX);
       if (!empty($res['ok']) && empty($res['more'])) {
         @file_put_contents($d . 'top_auto_' . $key . '.done', date('c'), LOCK_EX);
-        admin_alert_push('Tournoi démo', 'Semaine ' . $key . ' payée automatiquement : ' . $acc['paid'] . ' joueur(s), ' . number_format($acc['total'], 2, ',', ' ') . ' $ (1er 0,35 $ → 50e 0,10 $).', 'info');
+        // 2026-12-01 (propriétaire) : le message dit clairement combien sont payés sur combien de places, et pourquoi s'il en manque.
+        $pa = (int) ($res['paidAll'] ?? $acc['paid']); $q = (int) ($res['qualified'] ?? 0); $gu = (array) ($res['gaveUp'] ?? []);
+        $msg = 'Semaine ' . $key . ' payée automatiquement : ' . $pa . ' joueur(s) sur ' . OROLADO_TOP_SHOW . ' places, ' . number_format($acc['total'], 2, ',', ' ') . ' $ (1er 0,35 $ → 50e 0,10 $).';
+        if ($q < OROLADO_TOP_SHOW) $msg .= ' Seulement ' . $q . ' joueur(s) ont fait les ' . OROLADO_TOP_MIN_TRADES . ' trades démo obligatoires cette semaine : il n’y avait donc que ' . $q . ' place(s) à payer.';
+        if ($gu) $msg .= ' À PAYER À LA MAIN (la caisse a refusé 3 fois) : ' . implode(', ', array_map(static fn($g) => 'rang ' . $g['rank'] . ' ' . $g['id'] . ' (' . $g['reason'] . ')', $gu)) . '.';
+        admin_alert_push('Tournoi démo', $msg, $gu ? 'error' : 'info');
+        @file_put_contents($d . 'top_auto_' . $key . '.sum', json_encode($acc + ['paidAll' => $pa, 'qualified' => $q, 'gaveUp' => $gu]), LOCK_EX);
       } elseif (!empty($res['ok'])) {
         orolado_top_auto_kick(); // paquet suivant
       } elseif (!empty($res['errors'])) {

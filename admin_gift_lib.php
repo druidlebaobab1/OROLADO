@@ -367,7 +367,8 @@ function admin_top_pay_plan(array $db, array $p, ?int $now = null): array {
   $st = orolado_top_scan($db, $wk);
   // 2026-10-26 (propriétaire) — Top 50 : on ne paie QUE les 50 premiers (rang 1 → 50), jamais au-delà, même si plus de
   // joueurs sont qualifiés. On garde d'abord le Top 50, puis on applique le rang de départ choisi.
-  $top = array_slice(orolado_top_rank($db, $st), 0, OROLADO_TOP_SHOW);
+  $rankAll = orolado_top_rank($db, $st);
+  $top = array_slice($rankAll, 0, OROLADO_TOP_SHOW);
   $rank = array_values(array_filter($top, static fn($r) => (int) $r['rank'] >= $p['fromRank']));
   $amounts = admin_top_pay_amounts(count($rank), $p['max'], $p['min']);
   $led = admin_top_paid_read($wk['key']);
@@ -397,9 +398,13 @@ function admin_top_pay_plan(array $db, array $p, ?int $now = null): array {
     'ok' => true, 'week' => $wk['key'], 'weekStart' => $wk['start'], 'weekEnd' => $wk['end'], 'running' => time() <= $wk['end'],
     'fromRank' => $p['fromRank'], 'max' => $p['max'], 'min' => $p['min'],
     'rows' => $rows, 'count' => $count, 'total' => round($total, 2), 'already' => $already, 'check' => $check,
+    'qualified' => count($rankAll), 'places' => count($top),
     'sig' => substr(hash('sha256', implode('|', $sig)), 0, 16),
   ];
 }
+
+/** Référence fixe d'un paiement du tournoi (semaine + joueur) : la caisse ne la crédite qu'une fois. */
+function admin_top_ref(string $week, string $uid): string { return 'top_' . substr(hash('sha256', 'top|' . $week . '|' . $uid), 0, 24); }
 
 /** Aperçu (rien n'est payé). */
 function admin_top_pay_preview(array $req, ?array $db = null): array {
@@ -429,25 +434,44 @@ function admin_top_pay_run(array $req, callable $pay, int $limit = 0, ?array $db
     if ($lk) fclose($lk);
     return ['ok' => false, 'reason' => 'Un paiement du tournoi est déjà en cours (autre onglet ?). Attendez qu’il finisse.'];
   }
-  $paid = 0; $sum = 0.0; $skipped = 0; $errors = []; $done = []; $mailFailed = [];
+  // 2026-12-01 (propriétaire : « le tournoi a payé 48 personnes seulement, ça doit payer les 50 ») — mode « skipFail » (paiement
+  // automatique) : un joueur refusé par la caisse ne bloque plus les suivants. Il est noté (essais), réessayé aux paquets
+  // suivants, et après 3 refus il est laissé de côté et signalé à l'admin (à payer à la main).
+  $skipFail = !empty($req['skipFail']);
+  if ($skipFail) {
+    // Coupure pendant un crédit (paquet trop long, serveur relancé) : la ligne restait « en attente » et n'était JAMAIS payée.
+    // Avec la référence fixe (top_…), la caisse ne crédite qu'une fois : après 15 min, on la remet « à payer » sans risque.
+    admin_top_paid_with($key, static function (array &$led): void {
+      foreach ($led as $u => $e) {
+        if (!is_array($e) || empty($e['pending']) || empty($e['ref'])) continue;
+        if ((int) strtotime((string) ($e['at'] ?? '')) > time() - 900) continue;
+        $led[$u] = ['rank' => $e['rank'] ?? 0, 'amount' => $e['amount'] ?? 0, 'at' => date('c'), 'ok' => false, 'error' => 'coupure pendant le paiement, nouvel essai', 'tries' => (int) ($e['tries'] ?? 0) + 1];
+      }
+    });
+    $plan = admin_top_pay_plan($db ?? load_db(), $p);
+  }
+  $led0 = $skipFail ? admin_top_paid_read($key) : [];
+  $paid = 0; $sum = 0.0; $skipped = 0; $errors = []; $done = []; $mailFailed = []; $gaveUp = [];
   try {
     foreach ($plan['rows'] as $r) {
       if ($r['state'] !== 'todo') { $skipped++; continue; }
       if ($limit > 0 && $paid >= $limit) break;
       $uid = $r['uid'];
+      $tries = (int) (($led0[$uid]['tries'] ?? 0));
+      if ($skipFail && $tries >= 3) { $gaveUp[] = ['rank' => $r['rank'], 'id' => $r['id'], 'email' => $r['email'], 'amount' => (float) $r['amount'], 'reason' => (string) ($led0[$uid]['error'] ?? '')]; continue; }
       $amt = (float) $r['amount'];
       // Réservation dans le registre AVANT de payer (relu sous verrou : déjà payé entre-temps → on saute).
-      $go = admin_top_paid_with($key, static function (array &$led) use ($uid, $r, $amt): bool {
+      $go = admin_top_paid_with($key, static function (array &$led) use ($uid, $r, $amt, $key): bool {
         $e = $led[$uid] ?? null;
         if (is_array($e) && (!empty($e['ok']) || !empty($e['pending']))) return false;
-        $led[$uid] = ['rank' => $r['rank'], 'amount' => $amt, 'at' => date('c'), 'ok' => false, 'pending' => true];
+        $led[$uid] = ['rank' => $r['rank'], 'amount' => $amt, 'at' => date('c'), 'ok' => false, 'pending' => true, 'ref' => admin_top_ref($key, $uid), 'tries' => (int) ($e['tries'] ?? 0)];
         return true;
       });
       if (!$go) { $skipped++; continue; }
       $motif = 'Bonus tournoi démo — semaine ' . $key . ' — rang ' . $r['rank'];
       $GLOBALS['OROLADO_NOTIFY_LAST'] = null;
       try {
-        $res = $pay($r['payId'], $amt, $motif, ['email' => $r['email'], 'publicId' => $r['publicId']]);
+        $res = $pay($r['payId'], $amt, $motif, ['email' => $r['email'], 'publicId' => $r['publicId'], 'ref' => admin_top_ref($key, $uid)]);
       } catch (Throwable $e) {
         // Plantage pendant le crédit : on ne sait pas s'il est passé → la ligne reste « à vérifier » (jamais repayée seule).
         $errors[] = ['rank' => $r['rank'], 'id' => $r['id'], 'email' => $r['email'], 'amount' => $amt,
@@ -459,13 +483,14 @@ function admin_top_pay_run(array $req, callable $pay, int $limit = 0, ?array $db
       // E-mail au joueur (le même que pour un crédit à la main, envoyé par admin_credit_player) : noté, jamais bloquant.
       $nl = $GLOBALS['OROLADO_NOTIFY_LAST'] ?? null;
       $mail = $ok ? (is_array($nl) ? (string) ($nl['mail'] ?? 'none') : 'none') : '';
-      admin_top_paid_with($key, static function (array &$led) use ($uid, $r, $amt, $ok, $reason, $mail): void {
-        $led[$uid] = ['rank' => $r['rank'], 'amount' => $amt, 'at' => date('c'), 'ok' => $ok] + ($ok ? ['mail' => $mail] : ['error' => $reason]);
+      admin_top_paid_with($key, static function (array &$led) use ($uid, $r, $amt, $ok, $reason, $mail, $tries): void {
+        $led[$uid] = ['rank' => $r['rank'], 'amount' => $amt, 'at' => date('c'), 'ok' => $ok] + ($ok ? ['mail' => $mail] : ['error' => $reason, 'tries' => $tries + 1]);
       });
       if ($ok && $mail === 'failed') $mailFailed[] = $r['rank'];
       if (!$ok) {
         $errors[] = ['rank' => $r['rank'], 'id' => $r['id'], 'email' => $r['email'], 'amount' => $amt, 'reason' => $reason];
-        break; // on s'arrête au premier refus
+        if ($skipFail) continue; // automatique : on passe au suivant
+        break; // à la main : on s'arrête au premier refus
       }
       $paid++; $sum += $amt;
       $done[] = ['rank' => $r['rank'], 'id' => $r['id'], 'amount' => $amt];
@@ -476,6 +501,20 @@ function admin_top_pay_run(array $req, callable $pay, int $limit = 0, ?array $db
   }
   if (function_exists('admin_bust_cache')) admin_bust_cache();
   $left = admin_top_pay_plan($db ?? load_db(), $p);
+  if ($skipFail) {
+    $ledN = admin_top_paid_read($key); $todo = 0; $gaveUp = [];
+    foreach ((array) ($left['rows'] ?? []) as $lr) {
+      if ($lr['state'] !== 'todo') continue;
+      if ((int) ($ledN[$lr['uid']]['tries'] ?? 0) >= 3) $gaveUp[] = ['rank' => $lr['rank'], 'id' => $lr['id'], 'email' => $lr['email'], 'amount' => (float) $lr['amount'], 'reason' => (string) ($ledN[$lr['uid']]['error'] ?? '')];
+      else $todo++;
+    }
+    return [
+      'ok' => true, 'week' => $key, 'paid' => $paid, 'total' => round($sum, 2), 'skipped' => $skipped, 'errors' => $errors, 'gaveUp' => $gaveUp,
+      'done' => $done, 'remaining' => $todo, 'more' => $todo > 0, 'mailFailed' => $mailFailed,
+      'qualified' => (int) ($left['qualified'] ?? 0), 'places' => (int) ($left['places'] ?? 0),
+      'paidAll' => count(array_filter($left['rows'] ?? [], static fn($x) => $x['state'] === 'paid')), 'reason' => '',
+    ];
+  }
   return [
     'ok' => !$errors, 'week' => $key, 'paid' => $paid, 'total' => round($sum, 2), 'skipped' => $skipped, 'errors' => $errors,
     'done' => $done, 'remaining' => (int) ($left['count'] ?? 0), 'remainingTotal' => (float) ($left['total'] ?? 0),

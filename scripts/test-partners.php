@@ -278,5 +278,21 @@ check('le manager et son partenaire sont listés', (int) $px['nMgr'] === 1 && co
 check('joueurs amenés et inscrits comptés', count($px['recent']) > 0 && (int) $px['periods']['all']['reg'] >= count($px['recent']) && (int) $px['periods']['all']['ftd'] > 0, json_encode($px['periods']['all'] ?? []));
 check('gains, retraits, codes, liens', (float) $px['money']['earned'] > 0 && (float) $px['money']['withdrawn'] > 0 && $px['codes'] >= 2 && $px['links'] >= 1 && (int) $px['mgrPct'] === 10, json_encode([$px['money'], $px['codes'], $px['links']]));
 
+echo "12) INVITATION D'AMIS et PARTENAIRES séparés (2026-12-01)\n";
+$cP = orolado_aff_codes('pro', load_db())['default'];
+mkuser('dbl1', 'pay+deux@g.com');
+check('le partenaire ne s’amène pas lui-même par son compte de réception (même e-mail de base)', !orolado_aff_attach(load_db(), 'dbl1', $cP) && empty(orolado_aff_read(orolado_aff_inv_name('dbl1'))['inviter']));
+mkuser('amiX', 'amix@g.com'); mkuser('newY', 'newy@g.com');
+$na = orolado_aff_code_create(load_db(), 'f1', 'DEUXCOTE');
+$np = orolado_aff_code_create(load_db(), 'pro', 'DEUXCOTE');
+check('un code pris côté invitation ne peut pas être créé côté partenaires', !empty($na['ok']) && ($np['reason'] ?? '') === 'taken', json_encode([$na, $np]));
+$np2 = orolado_aff_code_create(load_db(), 'pro', 'COTEPRO1'); $na2 = orolado_aff_code_create(load_db(), 'f1', 'COTEPRO1');
+check('un code pris côté partenaires ne peut pas être créé côté invitation', !empty($np2['ok']) && ($na2['reason'] ?? '') === 'taken', json_encode([$np2, $na2]));
+check('le code court du partenaire (4 caractères) ne peut être pris par personne', (orolado_aff_code_create(load_db(), 'f1', $cP)['reason'] ?? '') === 'taken');
+orolado_aff_with('code_ANCIEN9', static function (&$st) { $st = ['uid' => '', 'removed' => true, 'at' => date('c')]; });
+check('un code libéré par l’ancienne suppression reste pris pour toujours', (orolado_aff_code_create(load_db(), 'f1', 'ANCIEN9')['reason'] ?? '') === 'taken');
+check('joueur relié côté invitation', orolado_aff_attach(load_db(), 'newY', 'DEUXCOTE'));
+check('… ne peut plus être relié côté partenaires (une seule fois à vie : jamais payé deux fois)', !orolado_aff_attach(load_db(), 'newY', $cP) && (orolado_aff_read(orolado_aff_inv_name('newY'))['inviter'] ?? '') !== 'pro');
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
