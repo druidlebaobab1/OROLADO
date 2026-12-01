@@ -4391,6 +4391,16 @@
   function myPhKey(u) { return 'oro_my_ph_' + ((u && u.id) || ''); }
   function myPhGet(u) { try { return localStorage.getItem(myPhKey(u)) || ''; } catch (e) { return ''; } }
   function myPhSet(u, ph) { try { if (ph) localStorage.setItem(myPhKey(u), ph); else localStorage.removeItem(myPhKey(u)); } catch (e) { /* ignore */ } }
+  function myPhThumbGet(u, ph) { try { var o = JSON.parse(localStorage.getItem('oro_my_pht_' + ((u && u.id) || '')) || 'null'); return o && o.ph === ph && /^data:image\//.test(o.d || '') ? o.d : ''; } catch (e) { return ''; } }
+  function myPhThumbSet(u, ph, d) { try { var k = 'oro_my_pht_' + ((u && u.id) || ''); if (d) localStorage.setItem(k, JSON.stringify({ ph: ph, d: d })); else localStorage.removeItem(k); } catch (e) { /* plein : on garde la photo en ligne */ } }
+  function myPhThumbMake(u, ph, im) {
+    try {
+      var n = 240, w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) return;
+      var s0 = Math.min(w, h), cv = document.createElement('canvas'); cv.width = n; cv.height = n;
+      cv.getContext('2d').drawImage(im, (w - s0) / 2, (h - s0) / 2, s0, s0, 0, 0, n, n);
+      var d = cv.toDataURL('image/jpeg', 0.86); if (d.length < 150000) myPhThumbSet(u, ph, d);
+    } catch (e) { /* image d'un autre site : on garde la photo en ligne */ }
+  }
   function paintMyAvatar(u) {
     var av = $('profAvatar'); if (!av || !u) return;
     var guest = isGuest(u), ph = guest ? '' : myPhGet(u), ini = (u.displayName || 'OR').slice(0, 2).toUpperCase();
@@ -4399,10 +4409,21 @@
     av._sig = sig;
     av.classList.toggle('has-ph', !!ph);
     av.classList.toggle('can-ph', !guest);
-    av.innerHTML = (ph ? '<img src="' + String(ph).replace(/"/g, '&quot;') + '" alt="" decoding="async">' : '<span class="pav-ini">' + ini.replace(/</g, '&lt;') + '</span>') +
-      (guest ? '' : '<i class="pav-cam">' + CAM_SVG + '</i>');
-    var im = av.querySelector('img');
-    if (im) im.addEventListener('error', function () { myPhSet(u, ''); av._sig = ''; paintMyAvatar(u); });
+    // 2026-12-01 (propriétaire : « la photo du profil se charge devant le client, noire ou vide ») : la photo n'est refaite que si ELLE
+    // change (avant : refaite aussi au changement de langue / chargement de Social → image vide le temps de la recharger), et une petite
+    // copie gardée sur le téléphone s'affiche AUSSITÔT (sans attendre le réseau).
+    var imgSig = (guest ? 'g' : 'm') + '|' + ph + '|' + ini;
+    if (av._imgSig !== imgSig) {
+      av._imgSig = imgSig;
+      var thumb = ph ? myPhThumbGet(u, ph) : '';
+      av.innerHTML = (ph ? '<img src="' + String(thumb || ph).replace(/"/g, '&quot;') + '" alt="">' : '<span class="pav-ini">' + ini.replace(/</g, '&lt;') + '</span>') +
+        (guest ? '' : '<i class="pav-cam">' + CAM_SVG + '</i>');
+      var im = av.querySelector('img');
+      if (im) {
+        im.addEventListener('error', function () { if (thumb) { myPhThumbSet(u, '', ''); av._imgSig = ''; av._sig = ''; paintMyAvatar(u); return; } myPhSet(u, ''); av._imgSig = ''; av._sig = ''; paintMyAvatar(u); });
+        if (!thumb) im.addEventListener('load', function () { myPhThumbMake(u, ph, im); });
+      }
+    }
     if (!guest) { av.setAttribute('role', 'button'); av.setAttribute('tabindex', '0'); av.setAttribute('aria-label', D6.Social2 && D6.Social2.t ? D6.Social2.t('myPhoto') : 'Photo'); }
     else { av.removeAttribute('role'); av.removeAttribute('tabindex'); }
     // petit lien doré sous le nom : « Ajouter une photo » / « Changer la photo » (12 langues, textes de Social)
