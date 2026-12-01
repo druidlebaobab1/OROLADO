@@ -1129,3 +1129,20 @@ html,body,*,*::before,*::after,input,button,textarea,select{font-variant-ligatur
    (différent du bouton plein « Devenir partenaire » en haut), texte foncé, petite ombre chaude. */
 .btn-dark[data-go="join"]{background:#F6B85C!important;color:#1A0F00!important;border:0!important;box-shadow:none!important;filter:none!important} /* 2026-12-01 (2e version, propriétaire : « plus calme, sans bordure ni relief ») : exemple A, orange doux uni */
 .btn-dark[data-go="join"]:hover{background:#F3AE4C!important}
+/* 2026-12-01 (propriétaire) : Managers — un seul lien + bouton « Mes liens » (feuille, 5 liens au plus) ; calculateur jour / mois / 12 mois */
+.mg-lh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mg-lh>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-lb{flex:none;gap:6px;padding:0 10px;min-height:32px}
+.mg-lb .icon{width:16px;height:16px}
+.mg-lks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mg-lk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:8px 8px 8px 12px;min-width:0}
+.mg-lk>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.mg-lk b{font-weight:800;font-size:.92rem}.mg-lk small{color:var(--muted);font-size:.76rem}
+.mg-lk .btn{flex:none}
+.mg-r3g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;width:100%}
+.mg-r3g>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.mg-r3g span{font-size:.78rem;opacity:.85;font-weight:700}
+.mg-r3g b{font-size:1.25rem;font-weight:800;white-space:nowrap;overflow:hidden;max-width:100%}
+.mg-top .lk-lbl.mg-lh{display:flex!important}
+@media (max-height:700px){.mg-top .lk-lbl.mg-lh{margin-top:0}.mg-lb{min-height:30px}}
+.form-row #mgLkName{text-transform:none}

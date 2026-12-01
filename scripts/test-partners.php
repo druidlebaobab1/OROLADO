@@ -213,12 +213,14 @@ $dbP = orolado_aff_pro_name('pro'); orolado_aff_with($dbP, static function (&$st
 orolado_aff_rev_run(load_db(), 'pro');
 check('24 h après : versé tout seul (30 $)', abs(paid_to($credits, 'pay') - 120) < 0.001, (string) paid_to($credits, 'pay'));
 
-echo "6) MANAGER : 5 % de ce que retirent les partenaires qu'il a invités (payé en plus)\n";
+echo "6) MANAGER : 10 % de ce que GAGNENT les partenaires qu'il a invités (payé en plus, même sans retrait)\n";
 mkuser('sub', 'sub@g.com'); mkuser('pay2', 'pay2@g.com'); mkuser('f3', 'f3@g.com');
 $dbx = load_db(); $dbx['users']['sub']['passwordHash'] = orolado_hash_password('secret2'); $dbx['users']['sub']['createdAt'] = date('c'); save_db(orolado_data_file(), $dbx);
 check('le partenaire s\'inscrit avec le code du manager', !empty(orolado_pro_setup(load_db(), load_db()['users']['sub'], $codePro)['ok']) && orolado_aff_pro_get('sub')['mgr'] === 'pro');
 $codeSub = (string) orolado_aff_status(load_db(), load_db()['users']['sub'])['code'];
 orolado_aff_attach(load_db(), 'f3', $codeSub); deposit('f3', 200, $OLD); bet('f3', 200, false, $OLD); // 120 $ pour sub
+$wm0 = orolado_pro_wallet(load_db(), 'pro');
+check('2026-12-01 : le partenaire a GAGNÉ 120 $ sans rien retirer → le manager a déjà ses 12 $ (10 %)', abs($wm0['mgr']['available'] - 12) < 0.01, json_encode($wm0['mgr']));
 orolado_pro_set_payto(load_db(), load_db()['users']['sub'], 'pay2@g.com', 'secret2');
 $r = orolado_pro_withdraw(load_db(), 'sub', 0);
 check('le partenaire retire tout (120 $), rien ne lui est enlevé', !empty($r['ok']) && abs(paid_to($credits, 'pay2') - 120) < 0.001, json_encode($r));
