@@ -109,6 +109,7 @@ $d3 = gmdate('Y-m-d', time() - 3 * 86400); $d2 = gmdate('Y-m-d', time() - 2 * 86
 check('il y a 3 jours : 1 premier dépôt, 10 $', $byD[$d3]['ftd'] === 1 && abs($byD[$d3]['dep'] - 10) < 0.001, json_encode($byD[$d3]));
 check('il y a 2 jours : 1 premier dépôt (f2), 2 dépôts, 25 $', $byD[$d2]['ftd'] === 1 && $byD[$d2]['depN'] === 2 && abs($byD[$d2]['dep'] - 25) < 0.001, json_encode($byD[$d2]));
 check('aujourd\'hui : 3 inscriptions, 1 clic', $byD[$d0]['reg'] === 3 && $byD[$d0]['clicks'] === 1, json_encode($byD[$d0]));
+check('montant des premiers dépôts et joueurs qui ont déposé ce jour-là', $all['ftdSum'] > 0 && $all['ftdSum'] <= $all['dep'] && $all['depU'] === 2 && $byD[$d2]['depU'] === 2, json_encode([$all['ftdSum'], $all['depU'], $byD[$d2]]));
 check('30 lignes, la plus récente d\'abord', count($r['rows']) === 30 && $r['rows'][0]['d'] === $d0);
 $sumInc = 0.0; foreach ($r['rows'] as $row) $sumInc += $row['income'];
 check('gains : tout le temps = somme des versements (versés aujourd\'hui)', abs($all['income'] - $sumInc) < 0.01 && $all['income'] > 0, json_encode([$all['income'], $sumInc]));
