@@ -936,7 +936,7 @@
     if (el.hasAttribute('data-copy')) { copy(el.getAttribute('data-copy')); return; }
     var a = el.getAttribute('data-act');
     if (a === 'theme') toggleTheme();
-    else if (a === 'logout') { closeDrawer(); ask(t('logoutQ'), t('logout'), function () { logout(); }, 'out'); }
+    else if (a === 'logout') { ask(t('logoutQ'), t('logout'), function () { closeDrawer(); logout(); }, 'out'); } // 2026-12-01 (propriétaire) : la question s'affiche SUR le menu, « Annuler » y reste
     else if (a === 'refresh') load(true);
     else if (a === 'csv') csv();
     else if (a === 'more') { S.pShow += 120; render(); }

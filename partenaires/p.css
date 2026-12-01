@@ -1092,3 +1092,11 @@ html.ios-ov::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--
 /* croix de fermeture : grande zone à toucher, toujours au-dessus, réagit tout de suite au doigt */
 .sh-h .x,.modal .x{z-index:5;width:44px;height:44px;top:6px;right:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .sh-bg{touch-action:manipulation}
+
+/* 2026-12-01 (propriétaire, capture 00:11) : appli iPhone : la zone de l'heure et le haut en BLANC (plus de beige), pas d'espace en trop ;
+   en haut « Solde disponible » a une case large (place pour 100 000 $ et plus) ; « PARTENAIRES » sous OROLADO aussi avant connexion. */
+html.ios-sa,html.ios-sa .pub-top,html.ios-sa .top{background:#fff!important}
+html.ios-ov::before{background:#fff}
+@media (max-width:640px){.top-kpi{min-width:54%;max-width:62%;flex:0 0 auto}.top-kpi .tk-av{flex:1 1 auto;padding-left:12px}}
+@media (max-width:640px) and (min-width:381px){.pub-top .brand small{display:block;font-size:.56rem;letter-spacing:.18em;line-height:1.1}}
+@media (max-width:380px) and (min-width:341px){.pub-top .brand{display:block;font-size:.9rem;min-width:0}.pub-top .brand small{display:block;font-size:.5rem;letter-spacing:.14em;line-height:1.1}.pub-brand{gap:7px;min-width:0;flex:0 1 auto}}
