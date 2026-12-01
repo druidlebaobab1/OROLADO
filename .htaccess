@@ -13,6 +13,17 @@ RewriteRule ^r/([A-Za-z0-9]{3,16})/?$ /?ref=$1 [R=302,L]
   RewriteRule ^img/.*\.(webp|png|jpg|jpeg|svg)$ - [E=ORO_IMGV:1]
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # 2026-12-01 (propriétaire) : SITE PARTENAIRES sur son propre nom de domaine oroladopartners.com (même serveur).
+  # www → sans www ; la page d'accueil et les fichiers du dossier partenaires/ sont servis à la racine de ce domaine ;
+  # tout le reste (api.php, icônes, images des jeux) reste le même que sur orolado.com.
+  RewriteCond %{HTTP_HOST} ^www\.oroladopartners\.com(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://oroladopartners.com%{REQUEST_URI} [L,R=301]
+  RewriteCond %{HTTP_HOST} ^oroladopartners\.com(:[0-9]+)?$ [NC]
+  RewriteRule ^(index\.html)?$ partenaires/index.html [L]
+  RewriteCond %{HTTP_HOST} ^oroladopartners\.com(:[0-9]+)?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/partenaires/
+  RewriteCond %{DOCUMENT_ROOT}/partenaires/$1 -f
+  RewriteRule ^(.+)$ partenaires/$1 [L]
   # 2026-11-23 : pages publiques « Pronostic » (Google) et leur plan
   RewriteRule ^pronostic/?$ pronostic.php [L,QSA]
   RewriteRule ^pronostic/[a-z0-9-]*-([0-9]{3,12})/?$ pronostic.php?id=$1 [L,QSA]
