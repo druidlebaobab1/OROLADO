@@ -1,0 +1,4 @@
+# 2026-12-01 : oroladopartners.com (site partenaires) ouvert à Google
+User-agent: *
+Allow: /
+Sitemap: https://oroladopartners.com/sitemap.xml
