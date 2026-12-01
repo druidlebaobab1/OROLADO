@@ -12,10 +12,10 @@
 <meta property="og:title" content="OROLADO Partners | Programme d’affiliation 60 % de RevShare à vie">
 <meta property="og:description" content="Rejoignez OROLADO Partners, le programme d’affiliation officiel d’OROLADO (casino, paris sportifs, trading). 60 % de RevShare à vie, gains chaque jour, retrait dès 10 $.">
 <meta property="og:image" content="https://orolado.com/icons/og-card.png">
-<meta name="theme-color" content="#F4F2EC">
-<!-- 2026-12-01 (propriétaire : « le haut est flou dans l'appli iPhone ») : comme orolado.com, barre d'état NOIRE pleine dans l'appli installée
-     (iOS 26 floute le haut quand la page se dessine sous l'heure). Navigateur : couleur claire inchangée. -->
-<meta name="theme-color" content="#0E0C09" media="(display-mode: standalone)">
+<!-- 2026-12-01 (propriétaire : « le flou est toujours là ») : EXACTEMENT comme orolado.com (où le flou a disparu) : couleur de thème
+     SOMBRE pour tous + barre d'état « black » + manifest sombre → l'appli iPhone commence SOUS l'heure, iOS 26 ne floute plus le haut.
+     Il faut supprimer l'appli de l'écran d'accueil et la réinstaller (iOS lit ce réglage à l'installation). -->
+<meta name="theme-color" content="#0E0C09">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="OROLADO Partners">
 <meta name="application-name" content="OROLADO Partners">
 <meta property="og:site_name" content="OROLADO Partners">
-<link rel="manifest" href="manifest.json?v=17">
+<link rel="manifest" href="manifest.json?v=18">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icons/favicon-blanc-48.png?v=2790" type="image/png" sizes="48x48">
 <link rel="icon" href="/icons/favicon-blanc-96.png?v=2790" type="image/png" sizes="96x96">
@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="p.css?v=25">
+<link rel="stylesheet" href="p.css?v=26">
 </head>
 <body>
 <div id="app" class="boot"><div class="ldr"><img src="/icons/icon-192.png" alt="" width="84" height="84"><div class="ldr-n">ORO<span>LADO</span></div><div class="ldr-s">PARTNERS</div><div class="ldr-b"><i></i></div></div></div>
@@ -58,6 +58,6 @@
 <script src="i18n-13.js?v=16"></script>
 <script src="banners.js?v=16"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="p.js?v=20"></script>
+<script src="p.js?v=21"></script>
 </body>
 </html>
