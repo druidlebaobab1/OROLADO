@@ -172,7 +172,13 @@
       '<div class="msg" id="fgMsg" role="alert"></div><button class="btn btn-gold btn-block btn-lg" id="fgBtn" type="submit">' + esc(t('fgBtn')) + '</button>' +
       '<div class="auth-links"><button type="button" class="lnk" data-go="login">' + esc(t('back')) + '</button></div></form>');
   }
-  function setMsg(id, txt, ok) { var m = document.getElementById(id); if (m) { m.className = 'msg' + (ok ? ' ok' : ''); m.textContent = txt || ''; } }
+  var msgT = {};
+  function setMsg(id, txt, ok) {
+    var m = document.getElementById(id); if (!m) return;
+    m.className = 'msg' + (ok ? ' ok' : ''); m.textContent = txt || '';
+    // 2026-12-01 (propriétaire : « le message rouge reste trop ») : les messages des codes s'effacent tout seuls
+    clearTimeout(msgT[id]); if (txt && id === 'codeMsg') msgT[id] = setTimeout(function () { var x = document.getElementById(id); if (x) x.textContent = ''; }, ok ? 3500 : 5000);
+  }
   function busy(id, on, label) { var b = document.getElementById(id); if (b) { b.disabled = on; if (label) b.textContent = label; } }
   function srvMsg(j, fallback) { return (j && j.reason && S.lang === 'fr') ? j.reason : fallback; }
   function val(id) { var e = document.getElementById(id); return e ? String(e.value || '').trim() : ''; }
@@ -371,7 +377,7 @@
   var bnT = 0;
   // 2026-12-01 (propriétaire) : le code des bannières est TOUJOURS un des codes du partenaire (jamais un mot inventé)
   function bnCode() { var cs = allCodes(), c = String(S.bn.code || ls('pt_bncode') || '').toUpperCase(); return cs.indexOf(c) >= 0 ? c : (cs[0] || 'OROLADO'); }
-  function bnTexts(it) { return { title: it.t ? t(it.t) : it.name, sub: t(it.s || 'bnGameS'), code: t('bnCode'), cta: t('bnCta'), age: '18+' }; }
+  function bnTexts(it) { var gn = I[S.lang] && I[S.lang]['gn_' + it.k]; return { title: it.t ? t(it.t) : (gn || it.name), sub: t(it.s || 'bnGameS'), code: t('bnCode'), cta: t('bnCta'), age: '18+' }; }
   function bnList() { var B = window.PTBanners; var cat = S.bn.cat || 'reg'; return B.list.map(function (it, i) { return [it, i]; }).filter(function (x) { return x[0].c === cat; }); }
   function afterBanners() {
     var B = window.PTBanners; if (!B) return;
@@ -461,12 +467,15 @@
     h += '<div class="dash-top"><div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><button class="btn btn-ghost btn-sm sq" data-act="refresh" aria-label="' + esc(t('retry')) + '">' + svg('refresh') + '</button></div>';
     h += '<div class="income dinc"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b></div><button class="btn btn-dark btn-sm" data-go="wd"><span>' + esc(t('walletGo')) + '</span></button>' +
       '<div class="inc-row"><span><small>' + esc(t('pending')) + '</small><b class="num">' + money(w.pending || 0) + '</b></span><span><small>' + esc(t('earnedTot')) + '</small><b class="num">' + money(w.earned) + '</b></span></div></div>';
+    // 2026-12-01 (propriétaire : « les carreaux sont trop gros, divise et ajoute ce dont les partenaires ont besoin ;
+    // retire le code ») : 9 petites cases comme les grandes plateformes (clics, inscriptions, 1ers dépôts et leur montant,
+    // déposants, dépôts, montant, dépôt moyen, vos gains), avec le taux de conversion sous les inscriptions et les 1ers dépôts.
     var k = [
-      ['clicks', int(s.clicks)], ['regs', int(s.reg)], ['ftd', int(s.ftd)], ['depSum', money(s.dep)],
-      ['depN', int(s.depN)], ['click2reg', pct(s.reg, s.clicks)], ['reg2dep', pct(s.ftd, s.reg)], ['active', int(r.active || st.played || 0)]
+      ['clicks', int(s.clicks), ''], ['regs', int(s.reg), pct(s.reg, s.clicks)], ['ftd', int(s.ftd), pct(s.ftd, s.reg)],
+      ['ftdSumT', money(s.ftdSum || 0), ''], ['depUT', int(s.depU || 0), ''], ['depN', int(s.depN), ''],
+      ['depSum', money(s.dep), ''], ['avgDep', money(s.depN ? s.dep / s.depN : 0), ''], ['colGain', money(s.income || 0), '']
     ];
-    h += '<div class="grid kgrid">' + k.map(function (x, i) { return '<div class="kpi' + (i === 3 ? ' gold' : '') + (i > 3 ? ' xk' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
-    h += '<div class="dlink"><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-gold btn-sm" data-copy="' + esc(myLink()) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(myLink()) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>';
+    h += '<div class="grid kgrid k9">' + k.map(function (x, i) { return '<div class="kpi' + (i === 8 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b>' + (x[2] ? '<em class="num">' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     var onl = ((st && st.list) || []).filter(function (p) { return p.on; }).length || st.online || 0;
     // 2026-12-01 (propriétaire : « en ligne bien grand, avec un clignotement vert ») : case pleine largeur
     h += '<button class="onl-card' + (onl ? ' live' : '') + '" data-sheet="online"><span class="pulse"><i></i></span><b class="num">' + int(onl) + '</b><span class="onl-t">' + esc(t('onlineT')) + '</span>' + svg('players') + '</button>';
@@ -740,7 +749,11 @@
     root.querySelectorAll('.onl-t, .lang-o span').forEach(function (e) { fitGroup([e], 11); });
     root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
     root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
-    root.querySelectorAll('.grid').forEach(function (g) { fitGroup(g.querySelectorAll(':scope > .kpi > b'), 11); });
+    root.querySelectorAll('.grid').forEach(function (g) {
+      var bs = g.querySelectorAll(':scope > .kpi > b');
+      if (!g.classList.contains('k9')) { fitGroup(bs, 11); return; }
+      for (var ri = 0; ri < bs.length; ri += 3) fitGroup(Array.prototype.slice.call(bs, ri, ri + 3), 7.5); // tableau de bord : même taille par rangée
+    });
     root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
     root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
     root.querySelectorAll('.pay-log b, .prod-t span, .code-tag, .onl-i, .chart-max').forEach(function (e) { fitGroup([e], 10); });
@@ -839,7 +852,7 @@
     else if (id === 'fgCodeForm') doForgotSet();
     else if (id === 'payForm') doPayTo();
     else if (id === 'wdForm') doWithdraw();
-    else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } codeAction('affCodeNew', v); }
+    else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } setMsg('codeMsg', ''); codeAction('affCodeNew', v); }
   });
   var qT = 0;
   document.addEventListener('input', function (e) {
@@ -851,7 +864,7 @@
       set('cP', int(S.calc.p)); set('cL', money0(S.calc.l)); set('cM', money0(c.m)); set('cY', money0(c.y)); fitSoon();
     }
     else if (tg.id === 'bnCode') { var bc = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16); if (bc !== tg.value) tg.value = bc; S.bn.code = bc; ls('pt_bncode', bc); clearTimeout(bnT); bnT = setTimeout(bnRedraw, 250); }
-    else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; }
+    else if (tg.id === 'codeIn') { var cv = tg.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (cv !== tg.value) tg.value = cv; var cm = document.getElementById('codeMsg'); if (cm && cm.textContent && !cm.classList.contains('ok')) cm.textContent = ''; }
     else if (tg.classList.contains('otp')) { tg.value = tg.value.replace(/\D/g, '').slice(0, 6); if (tg.value.length === 6 && tg.id === 'rgCode') doRegVerify(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); closeSheet(); } });
