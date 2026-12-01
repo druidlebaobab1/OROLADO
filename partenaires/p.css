@@ -1056,3 +1056,5 @@ body{min-height:0}
   .lk-tiles.tiles .tile,.mg-tiles .tile{min-height:36px!important}
 }
 @media (max-height:600px){.mg-top .bn-chips{display:none}.k3 .kpi:nth-child(1){display:none}.k3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.k3 .kpi:last-child{grid-column:auto}}
+/* très petits écrans : tuiles manager en 2 x 2 pour que les mots longs (de, ru, tr) tiennent */
+@media (max-width:340px){.mg-tiles.tiles.t4{grid-template-columns:repeat(2,minmax(0,1fr))!important}.mg-tiles .tile{min-height:30px!important;padding:3px 4px!important}.mg-tiles .tile b{font-size:.72rem}}
