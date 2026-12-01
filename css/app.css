@@ -15113,8 +15113,8 @@ html body #depositModal#depositModal.gp-on #payMomoBox{display:block!important}
 html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositModal#depositModal.gp-on #btnCardOnly{display:flex!important}
 /* 2026-12-01 (propriétaire, exemple A) — bouton « Programme partenaires OROLADO » : dernière ligne de connexion / inscription
    et de la page Apprendre. Contour doré, toute la ligne cliquable, petit signe « ouvre un site » bien séparé du texte. */
-.oro-pprog{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;box-sizing:border-box;height:34px;margin:8px auto 0;padding:0 12px;border:1px solid rgba(212,175,55,.6);border-radius:10px;background:rgba(212,175,55,.04);color:#E8C766!important;text-decoration:none!important;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
-.oro-pprog span{min-width:0;overflow:hidden}
+.oro-pprog{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;box-sizing:border-box;height:34px;margin:8px auto 0;padding:0 12px;border:1px solid rgba(212,175,55,.6);border-radius:10px;background:rgba(212,175,55,.04);color:#E8C766!important;text-decoration:none!important;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.35;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
+.oro-pprog span{min-width:0;line-height:1.35;padding:1px 0}
 .oro-pprog svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
 .oro-pprog:active{background:rgba(212,175,55,.14)}
 @media (hover:hover){.oro-pprog:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.85)}}
@@ -15122,9 +15122,22 @@ html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositMod
 @media (orientation:landscape) and (max-height:500px){
   html body #screenAuth#screenAuth .auth-wrap > .oro-pprog{grid-column:1!important;grid-row:4!important;align-self:end!important;margin:0 0 4px!important;height:30px;font-size:12px}
 }
-@media (max-height:700px) and (orientation:portrait){html body #screenAuth .auth-wrap > .oro-pprog{height:30px;margin-top:5px}}
-/* la place du bouton partenaires vient du vide sous la page (aucun défilement en plus) */
-@media (max-height:700px) and (orientation:portrait){html body #screenAuth#screenAuth#screenAuth#screenAuth:not(#z1) .auth-wrap{padding-bottom:12px!important}}
-@media (max-width:340px) and (orientation:portrait){html body #screenAuth .auth-wrap > .oro-pprog{margin-top:3px;height:29px}}
 /* bouton partenaires : dernière ligne de « Invite tes amis » (2026-12-01) */
 .aff-main > .aff-pprog{margin:14px auto 0}.aff-main::after{content:"";display:block;height:24px;flex:none}
+/* 2026-12-01 — bouton partenaires : place prise en resserrant un peu l'inscription quand il ne tient pas (js/app.js ppFit, classe
+   pp-t1, posée en même temps que le changement d'onglet : rien ne bouge ensuite). pp-hide : il ne tient toujours pas → caché. */
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field{margin-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > input{margin-bottom:9px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > div{margin-bottom:-3px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister > .btn-gold{margin-top:8px!important}
+html body #screenAuth.pp-hide .auth-wrap > .oro-pprog{visibility:hidden!important}
+html body #screenAuth .auth-wrap > .oro-pprog{height:28px;font-size:12px;margin-top:6px}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field input{height:36px!important;min-height:36px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .check-row{margin-top:3px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .btn-gold{margin-top:6px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .auth-or{margin-top:2px!important;margin-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field > input{margin-bottom:4px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field > div{margin-bottom:-7px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1):not(#z2) #formRegister > .btn-gold[type="submit"]{min-height:50px!important;height:50px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field{margin-bottom:1px!important}
+html body #screenAuth.pp-t2 .auth-wrap > .oro-pprog{margin-top:3px}

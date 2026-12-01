@@ -1098,6 +1098,7 @@
     }
     if ($('formLogin')) setHidden($('formLogin'), tab !== 'login');
     if ($('formRegister')) setHidden($('formRegister'), tab !== 'register');
+    if (D6.ppFit) D6.ppFit(false);
     var pitch = $('authRealPitch');
     if (pitch) {
       pitch.classList.add('hidden');
@@ -1524,6 +1525,9 @@
       var kids = wrap.children, top = Infinity, bot = -Infinity, i;
       for (i = 0; i < kids.length; i++) {
         if (!kids[i].offsetParent) continue;
+        // 2026-12-01 (propriétaire : « depuis le bouton partenaires, tout vibre ») : le bouton partenaires ne compte JAMAIS ici
+        // (sinon il faisait rapetisser tout le bloc à chaque clic). Sa place est réglée à part (ppFit, ci-dessous).
+        if (kids[i].classList && kids[i].classList.contains('oro-pprog')) continue;
         var r = kids[i].getBoundingClientRect();
         if (r.height <= 0) continue;
         if (r.top < top) top = r.top;
@@ -1539,7 +1543,42 @@
       var room = portrait ? ((under ? ih - safeBottomPx() - 70 : ih) - 14) : (ih - 56);
       if (need > 0 && room > 200 && need > room) wrap.style.zoom = String(Math.max(0.6, Math.floor(room / need * 100) / 100));
     } catch (ePa) { /* ignore */ }
+    ppFit(true);
   }
+  // 2026-12-01 (propriétaire) — bouton « Programme partenaires » = dernière ligne de Connexion / Inscription, TOUJOURS dans la
+  // partie visible (jamais sous la planète du bas de l'appli iPhone ni sous la barre de Safari), sans rien faire bouger :
+  //  1) s'il ne tient pas, l'espace entre les cases est resserré un peu (pp-t1, puis pp-t2 : cases un peu moins hautes), d'un seul coup, au moment du changement
+  //     d'onglet (même image que le changement de formulaire) ;
+  //  2) s'il ne tient toujours pas, il est simplement caché (pp-hide : il est le dernier, rien d'autre ne bouge).
+  // hideOnly : appelé après l'ajustement général (zoom) → on ne resserre plus rien, on peut seulement cacher / montrer.
+  function ppFit(hideOnly) {
+    try {
+      var scr = $('screenAuth');
+      var wrap = document.querySelector('#screenAuth .auth-wrap');
+      var pp = wrap && wrap.querySelector(':scope > .oro-pprog');
+      if (!scr || !pp || scr.classList.contains('hidden') || !wrap.offsetHeight) return;
+      var limit = function () {
+        var ih = window.innerHeight || 0;
+        var html = document.documentElement;
+        if (html.classList.contains('saf-under')) ih = ih - safeBottomPx() - 70;
+        if (html.classList.contains('ios-app')) { // appli iPhone : la planète du bas occupe le bas de la fenêtre (marge basse du bloc)
+          var wr = wrap.getBoundingClientRect(), pb = parseFloat(getComputedStyle(wrap).paddingBottom) || 0;
+          var z = parseFloat(wrap.style.zoom || '1') || 1;
+          ih = Math.min(ih, wr.bottom - pb * z);
+        }
+        return ih - 1;
+      };
+      var fits = function () { return pp.getBoundingClientRect().bottom <= limit(); };
+      scr.classList.remove('pp-hide');
+      if (!hideOnly) {
+        scr.classList.remove('pp-t1', 'pp-t2');
+        if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add('pp-t1');
+        if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add('pp-t2');
+      }
+      if (!fits()) scr.classList.add('pp-hide');
+    } catch (ePp) { /* ignore */ }
+  }
+  D6.ppFit = ppFit;
   setTimeout(pcAuthFit, 400);
   window.addEventListener('resize', function () { setTimeout(pcAuthFit, 120); });
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#screenAuth, #btnGoLogin, #btnGoRegister, [data-auth-tab]')) setTimeout(pcAuthFit, 120); }, true);
@@ -8486,6 +8525,7 @@
         // puis on réajuste pour que tout tienne sans défiler avec la place rendue.
         var scr = $('screenAuth');
         if (scr) { scr.classList.toggle('auth-tab-register', isReg); scr.classList.toggle('auth-tab-login', !isReg); }
+        if (D6.ppFit) D6.ppFit(false); // même image que le changement de formulaire : rien ne bouge ensuite
         clearErrors();
         if (typeof pcAuthFit === 'function') { setTimeout(pcAuthFit, 20); setTimeout(pcAuthFit, 260); }
         if (isReg) metaTrack('Lead');
