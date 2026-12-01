@@ -1084,7 +1084,11 @@ body{min-height:0}
 .wd-rs i{font-style:normal;font-size:.7rem;font-weight:700;opacity:.8;white-space:nowrap}
 @media (max-width:380px){.wd-rs{min-width:76px;padding:8px 10px}.wd-rs b{font-size:1.4rem}}
 /* appli installée : la zone de l'heure est toujours un fond noir plein (jamais le site flouté dessous) */
-@media (display-mode:standalone){html::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0E0C09;z-index:2147483000;pointer-events:none}}
+@media (display-mode:standalone){html::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--st);background:var(--bg2,#F4F2EC);z-index:2147483000;pointer-events:none}}
+/* appli installée : barres du haut OPAQUES (plus de transparence floutée) */
+@media (display-mode:standalone){.pub-top,.top{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+html.ios-ov .pub-top,html.ios-ov .top{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.ios-ov::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--st);background:var(--bg);z-index:2147483000;pointer-events:none}
 /* croix de fermeture : grande zone à toucher, toujours au-dessus, réagit tout de suite au doigt */
 .sh-h .x,.modal .x{z-index:5;width:44px;height:44px;top:6px;right:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .sh-bg{touch-action:manipulation}
