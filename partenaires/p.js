@@ -656,7 +656,9 @@
     var w = S.w || { available: 0, min: 10, mgr: {} }, mn = money(w.min || 10);
     var h = '<div class="pg">' + pgH(esc(t('wdTitle')), t('wdSub'));
     h += '<div class="income one wd-card"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b>' +
-      (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div></div>';
+      (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div>' +
+      // 2026-12-01 (propriétaire) : le RevShare du partenaire, dans la carte orange (réglé par l'admin pour lui : 60, 65, 70 %…)
+      '<div class="wd-rs"><small>' + esc(t('revShare')) + '</small><b class="num">' + esc(String(w.pct || 60)) + ' %</b></div></div>';
     // 2026-12-01 (propriétaire : « comme 1win, le bouton Retirer doit toujours être là ») : compte de réception en haut,
     // puis montant + Retirer TOUJOURS visibles ; sans compte de réception, Retirer ouvre l'ajout du compte.
     h += '<div class="card wd-box"><button type="button" class="wd-acc' + (w.pay ? '' : ' none') + '" data-sheet="payacc"><small>' + esc(t('tPayAcc')) + '</small><b>' + esc(w.pay ? (w.pay.email || '') : t('payAdd')) + '</b>' + svg(w.pay ? 'user' : 'ext') + '</button>' +
@@ -849,7 +851,7 @@
       if (!g.classList.contains('k9')) { fitGroup(bs, 11); return; }
       for (var ri = 0; ri < bs.length; ri += 3) fitGroup(Array.prototype.slice.call(bs, ri, ri + 3), 7.5); // tableau de bord : même taille par rangée
     });
-    root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card .inc-main b, .wd-rs b, .rng output').forEach(function (e) { fitGroup([e], 10); });
     // 2026-12-01 : haut de l'écran (RevShare + Disponible) : même taille pour les deux chiffres, jusqu'à 7,5 px pour des montants énormes
     root.querySelectorAll('.top-kpi').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 7.5); fitGroup(g.querySelectorAll('small'), 7.5); });
     root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
