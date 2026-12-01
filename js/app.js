@@ -1573,6 +1573,8 @@
         scr.classList.remove('pp-t0', 'pp-t1a', 'pp-t1', 'pp-t2');
         ['pp-t0', 'pp-t1a', 'pp-t1', 'pp-t2'].forEach(function (c) { if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add(c); });
       }
+      // Mesure faite trop tôt (page pas encore finie au moment du clic) : on refait le calcul complet une fois, au lieu de cacher.
+      if (!fits() && hideOnly && scr.classList.contains('auth-tab-register') && !scr.classList.contains('pp-t2')) { ppFit(false); return; }
       if (!fits()) scr.classList.add('pp-hide');
     } catch (ePp) { /* ignore */ }
   }
