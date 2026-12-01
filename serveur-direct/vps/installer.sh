@@ -39,7 +39,7 @@ sysctl --system >/dev/null
 
 # 5) PHP : assez de travailleurs pour les connexions, trades et dépôts.
 POOL=/etc/php/8.3/fpm/pool.d/www.conf
-sed -i 's/^pm = .*/pm = dynamic/; s/^pm.max_children = .*/pm.max_children = 60/; s/^pm.start_servers = .*/pm.start_servers = 10/; s/^pm.min_spare_servers = .*/pm.min_spare_servers = 6/; s/^pm.max_spare_servers = .*/pm.max_spare_servers = 20/' "$POOL"
+sed -i 's/^pm = .*/pm = dynamic/; s/^pm.max_children = .*/pm.max_children = 150/; s/^pm.start_servers = .*/pm.start_servers = 18/; s/^pm.min_spare_servers = .*/pm.min_spare_servers = 10/; s/^pm.max_spare_servers = .*/pm.max_spare_servers = 37/' "$POOL"
 grep -q '^pm.max_requests' "$POOL" || echo 'pm.max_requests = 2000' >> "$POOL"
 # 2026-10-20 (tenue de charge, test 1000 joueurs) : file d'attente de connexions plus longue (défaut 511 → refus « 502 »)
 # et une demande bloquée ne garde jamais un travailleur plus de 30 s.
