@@ -2716,7 +2716,9 @@
   var DGRUN = { ghost: 1, tox: 1, rain: 1 }, DGRI = {};
   function dgRun(k) { if (!DGRUN[k]) return null; var o = DGRI[k]; if (!o) { o = DGRI[k] = new Image(); o.decoding = 'async'; o.src = 'img/games/dg_' + k + '_run.webp?v=3619'; } return o.complete && o.naturalWidth ? o : null; }
   function withArt(k, cfg) {
-    var P = 'img/games/dg_' + k + '_', V = '?v=3596', ob = cfg.bg, op = cfg.player, oo = cfg.obs;
+    // 2026-12-01 (propriétaire) : City Scoot refait, tout vu d'en haut comme la route : pilote de dos bien droit, voitures vues
+    // d'en haut (l'avant vers le joueur), route SANS voitures dessinées (avant : on confondait le décor et les obstacles).
+    var P = 'img/games/dg_' + k + '_', V = k === 'city' ? '?v=3920' : '?v=3596', ob = cfg.bg, op = cfg.player, oo = cfg.obs;
     var VP = (k === 'kayak' || k === 'dune') ? '?v=3740' : (k === 'lava' || k === 'snow') ? '?v=3619' : V; dgRun(k); // 2026-11-16 : kayak vu de dos, buggy droit
     cfg.bg = function (c) { ob.apply(this, arguments); gCover(c.canvas, P + 'bg.webp' + V); };
     cfg.player = function (d, w, h) { var fb = op(d, w, h); return gSprite(fb.w || w + 8, fb.h || h + 8, d, P + 'pl.webp' + VP, function (c, cw, ch) { c.drawImage(fb, 0, 0, cw, ch); }); };
@@ -2731,11 +2733,12 @@
   }
   // 2026-11-14 (propriétaire : « l'hélicoptère vole en arrière ») : 20 personnages volants regardaient vers la gauche alors que le
   // jeu avance vers la droite → images retournées (nouvelle version 3722).
+  // 2026-12-01 (propriétaire) : Hover Surfer (jetboard) et Star Fighter regardaient vers la gauche → images retournées (?v=3920).
   var FB_FLIP = {copter: 1, gull: 1, hedgehogfly: 1, lionhero: 1, pegasus: 1, robokid: 1, superhero: 1, unicornfly: 1, ladybug: 1, duckpilot: 1, beetlejet: 1, jetboard: 1, astronautkid: 1, fairyflight: 1, airship: 1, butterflyfly: 1, frogballoon: 1, spacebee: 1, bee: 1, beeprincess: 1};
   function withFArt(cfg) { // v3596 : jeux « vol » — décor + personnage illustrés (anciens dessins en secours)
     var V = '?v=3596', ob = cfg.bg, op = cfg.player, k = cfg.art;
     cfg.bg = function (c) { ob.apply(this, arguments); gCover(c.canvas, 'img/games/fb_' + k + '_bg.webp' + (k === 'girlpilot' ? '?v=3741' : V)); }; // 2026-11-16 : ciel net
-    cfg.player = function (d, sz) { var fb = op(d, sz); return gSprite(fb.w || sz, fb.h || sz, d, 'img/games/fb_' + k + '_pl.webp' + (k === 'girlpilot' ? '?v=3740' : FB_FLIP[k] ? '?v=3722' : V), function (c, cw, ch) { c.drawImage(fb, 0, 0, cw, ch); }); };
+    cfg.player = function (d, sz) { var fb = op(d, sz); return gSprite(fb.w || sz, fb.h || sz, d, 'img/games/fb_' + k + '_pl.webp' + (k === 'girlpilot' ? '?v=3740' : (k === 'jetboard' || k === 'starfighter') ? '?v=3920' : FB_FLIP[k] ? '?v=3722' : V), function (c, cw, ch) { c.drawImage(fb, 0, 0, cw, ch); }); };
     return cfg;
   }
   function dodger(cfg) {
