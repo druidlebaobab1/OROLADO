@@ -38,7 +38,9 @@
   Ne pas changer sans demande explicite du propriétaire.
 
 - SITE PARTENAIRES (oroladopartners.com, dossier `partenaires/`, nginx « sites annexes ») — propriétaire, 2026-12-01 :
-  partenaire 60 % RevShare à vie, MANAGER **10 %** de ce que retirent ses partenaires (`OROLADO_PRO_MGR_PCT`), retrait dès 10 $.
+  partenaire 60 % RevShare à vie, MANAGER **10 %** de ce que GAGNENT ses partenaires, au même moment, qu'ils retirent ou non (propriétaire,
+  2026-12-01 ; avant : sur leurs retraits) (`OROLADO_PRO_MGR_PCT`, `orolado_pro_mgr_wallet`), payé en plus, jamais repris ; liens manager : 5 au plus
+  (dest « mgr »), pas de choix de code ; retrait dès 10 $.
   TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
   statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
   Sur orolado.com : bouton fin « Programme partenaires OROLADO » (exemple A validé, `.oro-pprog`, signe « ouvre un site »), DERNIÈRE ligne

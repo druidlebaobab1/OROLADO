@@ -173,6 +173,10 @@
   // 2026-12-01 (propriétaire : « le calculateur ne doit pas s'arrêter à 500, il doit aller jusqu'à 1 million de joueurs ») :
   // curseur progressif (précis au début, de 1 à 1 000 000 au bout) ; chiffres ronds selon la taille.
   var CALC_MAXP = 1000000;
+  // calculateur manager : ce que chaque partenaire gagne PAR JOUR, de 1 $ à 10 000 $ (curseur progressif)
+  function mgE(v) { var x = Math.pow(10, (+v / 1000) * 4); var st = x < 20 ? 1 : x < 100 ? 5 : x < 1000 ? 10 : 100; return Math.max(1, Math.min(10000, Math.round(x / st) * st)); }
+  function mgEV(e) { return Math.round(Math.log10(Math.max(1, e)) / 4 * 1000); }
+  function mgCalcState() { if (!S.mgc || S.mgc.v !== 2) S.mgc = { v: 2, n: 10, e: 100 }; return S.mgc; }
   function calcP(v) { var x = Math.round(Math.pow(10, (+v / 1000) * Math.log10(CALC_MAXP))); var st = x < 100 ? 1 : x < 1000 ? 10 : x < 10000 ? 50 : x < 100000 ? 500 : 5000; return Math.max(1, Math.min(CALC_MAXP, Math.round(x / st) * st)); }
   function calcV(p) { return Math.round(Math.log10(Math.max(1, p)) / Math.log10(CALC_MAXP) * 1000); }
   function viewLogin() {
@@ -562,7 +566,7 @@
       '<div class="lk-lbl">' + esc(t('lkCode')) + '</div><div class="bn-chips">' + allCodes().map(function (c) { return '<button class="bn-chip' + (c === code ? ' on' : '') + '" data-lkc="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '<button class="bn-chip add" data-go="codes">+ ' + esc(t('bnNewCode')) + '</button></div>' +
       '<div class="lk-prev"><code>' + esc(url.replace('https://', '')) + '</code><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(url) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(url) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>' +
       '<form class="form-row" id="lkForm" novalidate><input class="inp" id="lkName" maxlength="40" placeholder="' + esc(t('lkName')) + '" autocomplete="off"><button class="btn btn-gold" type="submit"><span>' + esc(t('lkSave')) + '</span></button></form><div class="msg" id="lkMsg" role="alert"></div></div>';
-    var L = S.lk.list;
+    var L = S.lk.list ? S.lk.list.filter(function (x) { return x.dest !== 'mgr'; }) : null; // les liens manager sont dans la page Managers
     h += '<div class="card lst"><h3>' + esc(t('lkMine')) + ' <span class="badge">' + (L ? L.length : 0) + ' / 50</span></h3><div class="scr">' +
       (!L ? '<div class="spin"></div>' : !L.length ? '<p class="empty">' + esc(t('lkNone')) + '</p>' : L.map(function (x) {
         var u = linkFor(x.dest, x.code), dl = (DEST.filter(function (d) { return d[0] === x.dest; })[0] || DEST[0]);
@@ -575,6 +579,9 @@
   async function loadLinks(op, body) {
     var j = await api('proLinks', Object.assign({ op: op || 'list' }, body || {}), 25000);
     if (j && j.links) S.lk.list = j.links; else if (!S.lk.list) S.lk.list = [];
+    S.lk.loading = 0;
+    if (S.sheet === 'mgLinks') { drawSheet(false); if (j && j.ok === false && j.reason) setMsg('mgLkMsg', t('lkErr_' + j.reason) !== 'lkErr_' + j.reason ? t('lkErr_' + j.reason) : t('errLoad')); else if (op === 'add' && j && j.ok) setMsg('mgLkMsg', '✓ ' + t('lkOk'), true); }
+    else if (S.page === 'team') render();
     if (S.page === 'links') { render(); if (j && j.ok === false && j.reason) setMsg('lkMsg', t('lkErr_' + j.reason) !== 'lkErr_' + j.reason ? t('lkErr_' + j.reason) : t('errLoad')); else if (op === 'add' && j && j.ok) setMsg('lkMsg', '✓ ' + t('lkOk'), true); }
     if (!j) setMsg('lkMsg', t('netErr'));
   }
@@ -693,10 +700,12 @@
   function mgrPct() { return ((S.w && S.w.mgr && S.w.mgr.pct) || 10); }
   function pageTeam() {
     var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = mgrPct() + ' %';
-    var mc = S.mg && allCodes().indexOf(S.mg) >= 0 ? S.mg : defCode(), link = siteUrl() + '?m=' + mc;
+    // 2026-12-01 (propriétaire : « pas de choix de code pour un manager ; il peut créer ses liens, 5 au plus ») : un seul lien manager,
+    // et le bouton « Mes liens » (feuille) pour en créer jusqu'à 5 par thème, sans encombrer la page.
+    var link = siteUrl() + '?m=' + defCode(); if (!S.lk.list && !S.lk.loading) { S.lk.loading = 1; loadLinks('list'); }
     var h = '<div class="pg">' + pgH(esc(t('teamTitle')), t('teamSub', { p: pc }));
     h += '<div class="card mg-top"><div class="mg-pct"><b class="num">' + esc(pc) + '</b><span>' + esc(t('mgPctS')) + '</span></div>' +
-      '<div class="lk-lbl">' + esc(t('teamLink')) + '</div><div class="bn-chips">' + allCodes().map(function (c) { return '<button class="bn-chip' + (c === mc ? ' on' : '') + '" data-mgc="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="lk-prev"><code>' + esc(link.replace(/^https?:\/\//, '')) + '</code><button class="btn btn-gold btn-sm sq" data-copy="' + esc(link) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(link) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div></div>';
+      '<div class="lk-lbl mg-lh"><span>' + esc(t('teamLink')) + '</span><button class="btn btn-ghost btn-sm mg-lb" data-sheet="mgLinks">' + svg('links') + '<span>' + esc(t('mgLinks')) + ' ' + mgLinks().length + '/5</span></button></div><div class="lk-prev"><code>' + esc(link.replace(/^https?:\/\//, '')) + '</code><button class="btn btn-gold btn-sm sq" data-copy="' + esc(link) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(link) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div></div>';
     h += '<div class="grid g3 k3">' + [['teamN', int(m.subs || 0)], ['teamEarn', money(m.earned || 0)], ['teamAvail', money(m.available || 0)]].map(function (x, i) { return '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
     h += '<div class="tiles t4 mg-tiles">' + tile('mgHow', 'tools', t('mgHowT')) + tile('mgCalc', 'chart', t('tCalc')) + tile('mgTexts', 'texts', t('mgTextsT')) + tile('mgRules', 'terms', t('nRules')) + '</div>';
     var rows = (S.subs && S.subs.rows) || null;
@@ -708,6 +717,7 @@
       '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div>';
     return h + '</div></div></div>';
   }
+  function mgLinks() { return (S.lk.list || []).filter(function (x) { return x.dest === 'mgr'; }); }
   function pageRules() {
     var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: mgrPct() + ' %' };
     return '<div class="pg">' + pgH(esc(t('rulesTitle')), t('rulesSub')) + '<div class="scr"><div class="rules-l">' +
@@ -779,12 +789,18 @@
     mgHow: function () { var p = mgrPct(), ex = function (a) { return money(a * p / 100); };
       return [t('mgHowT'), '<ol class="steps">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('mgS' + i, { p: p + ' %' })) + '</li>'; }).join('') + '</ol>' +
         '<div class="mg-ex"><b>' + esc(t('mgExT')) + '</b>' + [[1000, 'mgEx1'], [5000, 'mgEx2'], [20000, 'mgEx3']].map(function (x) { return '<div><span>' + esc(t(x[1], { a: money(x[0]) })) + '</span><b class="num">+' + ex(x[0]) + '</b></div>'; }).join('') + '</div><p class="note">' + esc(t('mgNote')) + '</p>']; },
-    mgCalc: function () { var c = S.mgc || { n: 5, e: 300 }, tot = c.n * c.e * mgrPct() / 100;
+    // 2026-12-01 (propriétaire) : jusqu'à 1 000 000 de partenaires, ce que chacun GAGNE par jour, résultat par jour / par mois / sur 12 mois
+    mgCalc: function () { var c = mgCalcState(), day = c.n * c.e * mgrPct() / 100;
       return [t('tCalc'), '<p class="sub">' + esc(t('mgCalcS')) + '</p>' +
-        '<label class="rng"><span><b>' + esc(t('mgCalcN')) + '</b><output id="mgN" class="num">' + int(c.n) + '</output></span><input type="range" min="1" max="100" step="1" value="' + c.n + '" data-mgcalc="n"></label>' +
-        '<label class="rng"><span><b>' + esc(t('mgCalcE')) + '</b><output id="mgE" class="num">' + money0(c.e) + '</output></span><input type="range" min="50" max="5000" step="50" value="' + c.e + '" data-mgcalc="e"></label>' +
-        '<div class="calc-r"><small>' + esc(t('mgCalcR')) + '</small><b id="mgR" class="num">' + money0(tot) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="mgY" class="num">' + money0(tot * 12) + '</strong></span></div>']; },
-    mgTexts: function () { var mc = S.mg && allCodes().indexOf(S.mg) >= 0 ? S.mg : defCode(), link = siteUrl() + '?m=' + mc;
+        '<label class="rng"><span><b>' + esc(t('mgCalcN')) + '</b><output id="mgN" class="num">' + int(c.n) + '</output></span><input type="range" min="0" max="1000" step="1" value="' + calcV(c.n) + '" data-mgcalc="n"></label>' +
+        '<label class="rng"><span><b>' + esc(t('mgCalcE')) + '</b><output id="mgE" class="num">' + money0(c.e) + '</output></span><input type="range" min="0" max="1000" step="1" value="' + mgEV(c.e) + '" data-mgcalc="e"></label>' +
+        '<div class="calc-r mg-r3"><small>' + esc(t('mgCalcR')) + '</small><div class="mg-r3g"><div><span>' + esc(t('mgCalcD')) + '</span><b id="mgD" class="num">' + money0(day) + '</b></div><div><span>' + esc(t('mgCalcM')) + '</span><b id="mgR" class="num">' + money0(day * 30) + '</b></div><div><span>' + esc(t('mgCalcY')) + '</span><b id="mgY" class="num">' + money0(day * 365) + '</b></div></div></div>']; },
+    mgLinks: function () { var L = mgLinks(), base = siteUrl() + '?m=' + defCode();
+      var row = function (name, u, id) { return '<div class="mg-lk"><div class="ell"><b class="ell">' + esc(name) + '</b><small class="ell">' + esc(u.replace(/^https?:\/\//, '')) + '</small></div><button class="btn btn-gold btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(u) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button>' + (id ? '<button class="btn btn-ghost btn-sm sq" data-lkdel="' + esc(id) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button>' : '') + '</div>'; };
+      return [t('mgLinks'), '<p class="sub">' + esc(t('mgLinksS')) + '</p><div class="mg-lks">' + row(t('teamLink'), base, '') + L.map(function (x) { return row(x.name || t('mgLinks'), base + '&t=' + x.id, x.id); }).join('') + '</div>' +
+        (L.length < 5 ? '<form class="form-row mt" id="mgLkForm" novalidate><input class="inp" id="mgLkName" maxlength="40" placeholder="' + esc(t('mgLinkName')) + '" autocomplete="off"><button class="btn btn-gold" type="submit"><span>' + esc(t('create')) + '</span></button></form>' : '<p class="note">' + esc(t('mgLinkMax')) + '</p>') +
+        '<div class="msg" id="mgLkMsg" role="alert"></div>']; },
+    mgTexts: function () { var link = siteUrl() + '?m=' + defCode();
       return [t('mgTextsT'), [1, 2, 3].map(function (i) { var full = t('mgTx' + i) + ' 👉 ' + link; return '<div class="txt mt"><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('mgTx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('')]; },
     mgRules: function () { return [t('nRules'), '<ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('mgR' + i, { p: mgrPct() + ' %' })) + '</li>'; }).join('') + '</ul>']; },
     langs: function () {
@@ -880,6 +896,7 @@
       for (var ri = 0; ri < bs.length; ri += 3) fitGroup(Array.prototype.slice.call(bs, ri, ri + 3), 7.5); // tableau de bord : même taille par rangée
     });
     root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card .inc-main b, .wd-rs b, .rng output').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.mg-r3g').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 8); }); // jour / mois / 12 mois : même taille, tout tient
     // 2026-12-01 : haut de l'écran (RevShare + Disponible) : même taille pour les deux chiffres, jusqu'à 7,5 px pour des montants énormes
     root.querySelectorAll('.top-kpi').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 7.5); fitGroup(g.querySelectorAll('small'), 7.5); });
     root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
@@ -994,6 +1011,7 @@
     else if (id === 'fgCodeForm') doForgotSet();
     else if (id === 'payForm') doPayTo();
     else if (id === 'lkForm') { var code0 = S.lk.code && allCodes().indexOf(S.lk.code) >= 0 ? S.lk.code : defCode(); loadLinks('add', { link: { name: val('lkName'), code: code0, dest: S.lk.dest || 'home' } }); }
+    else if (id === 'mgLkForm') { var nm = val('mgLkName'); if (!nm) { setMsg('mgLkMsg', t('mgLinkName')); return; } loadLinks('add', { link: { name: nm, code: defCode(), dest: 'mgr' } }); }
     else if (id === 'wdForm') doWithdraw();
     else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } setMsg('codeMsg', ''); codeAction('affCodeNew', v); }
   });
@@ -1002,9 +1020,9 @@
     var tg = e.target;
     if (tg.id === 'plQ') { clearTimeout(qT); var v = tg.value; qT = setTimeout(function () { S.pq = v; S.pShow = 60; render(); var i = document.getElementById('plQ'); if (i) { i.focus(); try { i.setSelectionRange(v.length, v.length); } catch (eS) { /* ignore */ } } }, 250); }
     else if (tg.hasAttribute('data-mgcalc')) {
-      S.mgc = S.mgc || { n: 5, e: 300 }; S.mgc[tg.getAttribute('data-mgcalc')] = +tg.value; var tt = S.mgc.n * S.mgc.e * mgrPct() / 100;
+      var mcs = mgCalcState(), mk = tg.getAttribute('data-mgcalc'); if (mk === 'n') mcs.n = calcP(tg.value); else mcs.e = mgE(tg.value); var tt = mcs.n * mcs.e * mgrPct() / 100;
       var st2 = function (id, x) { var q = document.getElementById(id); if (q) q.textContent = x; };
-      st2('mgN', int(S.mgc.n)); st2('mgE', money0(S.mgc.e)); st2('mgR', money0(tt)); st2('mgY', money0(tt * 12)); fitSoon();
+      st2('mgN', int(mcs.n)); st2('mgE', money0(mcs.e)); st2('mgD', money0(tt)); st2('mgR', money0(tt * 30)); st2('mgY', money0(tt * 365)); fitSoon();
     }
     else if (tg.hasAttribute('data-calc')) {
       var ck = tg.getAttribute('data-calc'); S.calc[ck] = ck === 'p' ? calcP(tg.value) : +tg.value; var c = calcOut();

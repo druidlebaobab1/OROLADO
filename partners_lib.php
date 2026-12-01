@@ -174,7 +174,7 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
  * MÊME référence, vers le MÊME compte. Un seul retrait à la fois par partenaire (même verrou que le calcul des gains).
  * ===================================================================================================================== */
 const OROLADO_PRO_MIN_WD = 10.0;   // retrait minimum (propriétaire : « 10 $, c'est déjà très bon »)
-const OROLADO_PRO_MGR_PCT = 0.10;  // part du manager sur ce que retirent les partenaires qu'il a invités (propriétaire, 2026-12-01 : 10 % ; avant 5 %)
+const OROLADO_PRO_MGR_PCT = 0.10;  // part du manager sur ce que GAGNENT les partenaires qu'il a invités, au fur et à mesure (propriétaire, 2026-12-01 : 10 % ; avant : sur leurs retraits)
 const OROLADO_PRO_AUTO_S = 86400;  // retrait automatique : au plus une fois toutes les 24 h
 
 function orolado_pro_mgr_name(string $uid): string { return 'mgr_' . hash('sha256', 'aff-mgr|' . $uid); }
@@ -335,15 +335,19 @@ function orolado_pro_set_auto(array $db, array $me, bool $on): array {
   return ['ok' => true, 'auto' => $on];
 }
 
-/** Part du manager : 5 % de tout ce que ses partenaires ont déjà retiré (total qui ne fait que monter), moins ce qui lui est déjà versé. */
+/** Part du manager (propriétaire, 2026-12-01 : « le manager gagne en même temps que ses partenaires, pas quand ils retirent ») :
+ *  10 % de ce que GAGNENT ses partenaires (leur part déjà acquise, après le délai de 24 h), qu'ils retirent ou non, payé EN PLUS par
+ *  OROLADO (rien n'est enlevé aux partenaires), moins ce qui lui est déjà versé. Ce qui est encore dans le délai compte « en attente ».
+ *  Jamais repris : si un partenaire redescend, le manager attend simplement que ça remonte (disponible jamais négatif). */
 function orolado_pro_mgr_wallet(array $db, string $home): array {
   $m = orolado_aff_read(orolado_pro_mgr_name($home));
   $subs = array_values(array_filter((array) ($m['subs'] ?? []), 'is_string'));
-  $base = 0.0;
-  foreach ($subs as $s) $base += orolado_aff_rev_paid_all($s, $db);
+  $base = 0.0; $pend = 0.0;
+  foreach ($subs as $s) { $ws = orolado_aff_rev_wallet($db, $s); $base += max(0.0, (float) $ws['entitled']); $pend += max(0.0, (float) ($ws['pending'] ?? 0)); }
   $earned = orolado_money(floor(OROLADO_PRO_MGR_PCT * $base * 100) / 100);
   $paid = orolado_money($m['paid'] ?? 0);
-  return ['subs' => $subs, 'base' => orolado_money($base), 'earned' => $earned, 'paid' => $paid, 'available' => orolado_money(max(0.0, floor(($earned - $paid) * 100) / 100))];
+  return ['subs' => $subs, 'base' => orolado_money($base), 'earned' => $earned, 'paid' => $paid, 'pending' => orolado_money(floor(OROLADO_PRO_MGR_PCT * $pend * 100) / 100),
+    'available' => orolado_money(max(0.0, floor(($earned - $paid) * 100) / 100))];
 }
 
 /** Note un versement reçu sur le compte joueur (pour : retrait sans dépôt ni mise, pas de signal « suspect »). */
@@ -492,9 +496,9 @@ function orolado_pro_subs_view(array $db, string $uid): array {
   $rows = [];
   foreach ($m['subs'] as $s) {
     $u = $db['users'][$s] ?? [];
-    $paid = orolado_aff_rev_paid_all($s, $db);
+    $paid = max(0.0, (float) orolado_aff_rev_wallet($db, $s)['entitled']); // 2026-12-01 : ce que le partenaire a GAGNÉ (pas retiré)
     $rows[] = ['id' => (string) ($u['publicId'] ?? 'ORO-??????'), 'name' => (string) ($u['displayName'] ?? ''), 'at' => (int) strtotime((string) (orolado_aff_pro_get($s)['at'] ?? '')),
-      'players' => count(orolado_aff_group_fr_lines($s, $db)), 'paid' => orolado_money($paid), 'mine' => orolado_money(floor(OROLADO_PRO_MGR_PCT * $paid * 100) / 100)];
+      'players' => count(orolado_aff_group_fr_lines($s, $db)), 'paid' => orolado_money($paid), 'earned' => orolado_money($paid), 'mine' => orolado_money(floor(OROLADO_PRO_MGR_PCT * $paid * 100) / 100)];
   }
   usort($rows, static fn($a, $b) => $b['at'] <=> $a['at']);
   return ['rows' => $rows, 'wallet' => $m, 'pct' => (int) round(OROLADO_PRO_MGR_PCT * 100)];
@@ -506,7 +510,8 @@ function orolado_pro_subs_view(array $db, string $uid): array {
  * jamais effacé par une mise en ligne). 50 liens au plus (pas de surcharge). Un lien supprimé est rangé (« off »), jamais effacé.
  */
 const OROLADO_PRO_LINKS_MAX = 50;
-const OROLADO_PRO_LINK_DEST = ['home', 'reg', 'sport', 'casino', 'virt', 'trade'];
+const OROLADO_PRO_LINK_DEST = ['home', 'reg', 'sport', 'casino', 'virt', 'trade', 'mgr']; // 'mgr' = lien MANAGER (oroladopartners.com/?m=CODE), 5 au plus
+const OROLADO_PRO_MGR_LINKS_MAX = 5;
 function orolado_pro_links(array $db, string $uid, string $op, array $in, string $id): array {
   $home = orolado_aff_home($db, $uid);
   if (!orolado_aff_is_pro($home, $db)) return ['ok' => false, 'reason' => 'notpro'];
@@ -516,12 +521,14 @@ function orolado_pro_links(array $db, string $uid, string $op, array $in, string
     $code = orolado_aff_norm_code((string) ($in['code'] ?? ''));
     $dest = (string) ($in['dest'] ?? 'home');
     $codes = orolado_aff_codes($uid, $db);
+    if ($dest === 'mgr') $code = (string) $codes['default']; // 2026-12-01 (propriétaire) : un lien manager n'a pas à choisir de code
     if (!in_array($dest, OROLADO_PRO_LINK_DEST, true)) $err = 'dest';
     elseif ($code === '' || !in_array($code, array_merge([$codes['default']], $codes['custom']), true)) $err = 'code';
     if ($err === '') {
       orolado_aff_with(orolado_aff_pro_name($home), static function (&$st) use ($name, $code, $dest, &$err) {
         $l = array_values(array_filter((array) ($st['links'] ?? []), static fn($x) => empty($x['off'])));
         if (count($l) >= OROLADO_PRO_LINKS_MAX) { $err = 'max'; return; }
+        if ($dest === 'mgr' && count(array_filter($l, static fn($x) => ($x['dest'] ?? '') === 'mgr')) >= OROLADO_PRO_MGR_LINKS_MAX) { $err = 'mgrmax'; return; }
         foreach ($l as $x) if (($x['code'] ?? '') === $code && ($x['dest'] ?? '') === $dest && ($x['name'] ?? '') === $name) { $err = 'dup'; return; }
         $st['links'][] = ['id' => bin2hex(random_bytes(5)), 'name' => $name, 'code' => $code, 'dest' => $dest, 'at' => date('c')];
       });
