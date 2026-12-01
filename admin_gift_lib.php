@@ -906,3 +906,58 @@ function admin_ptx_payload(array $req): array {
     'noPay' => $noPay, 'auto' => $auto, 'periods' => $T, 'money' => $money, 'partners' => $partners, 'managers' => $managers, 'recent' => $recent,
     'pct' => 60, 'mgrPct' => (int) round(OROLADO_PRO_MGR_PCT * 100)];
 }
+
+/*
+ * 2026-12-01 (propriétaire : « quand je clique sur un partenaire, je veux voir toute sa fiche : tous ses codes, ses liens, ses
+ * joueurs… pour le suivre de près et éviter les triches ») — fiche complète d'UN partenaire pro (lecture seule).
+ */
+function admin_ptx_one(array $req): array {
+  if (!function_exists('orolado_pro_wallet') || !function_exists('orolado_partner_daily')) return ['ok' => false, 'reason' => 'Site partenaires absent'];
+  $db = load_db();
+  $uid = (string) ($req['uid'] ?? '');
+  if ($uid === '' || !is_array($db['users'][$uid] ?? null)) return ['ok' => false, 'reason' => 'Partenaire introuvable'];
+  $home = orolado_aff_home($db, $uid);
+  $pro = orolado_aff_pro_get($home);
+  if (empty($pro['pro'])) return ['ok' => false, 'reason' => 'Ce compte n’est pas partenaire'];
+  if (function_exists('orolado_aff_build_indexes')) orolado_aff_build_indexes($db);
+  try {
+    $user = $db['users'][$home] ?? $db['users'][$uid]; $user['id'] = $home;
+    $st = orolado_partner_daily($db, $user, 0, 30);
+    $w = orolado_pro_wallet($db, $home);
+    $codes = orolado_aff_codes($home, $db);
+    $who = admin_gift_who($db, $home);
+    $off = array_flip((array) $codes['off']);
+    $cRows = [];
+    foreach ((array) ($st['codes'] ?? []) as $c) $cRows[] = $c + ['off' => isset($off[$c['code']])];
+    // tous ses codes, même sans activité (code par défaut, codes perso, codes supprimés)
+    foreach (array_merge([(string) $codes['default']], (array) $codes['custom'], (array) $codes['off']) as $c) {
+      $seen = false; foreach ($cRows as $r) if ($r['code'] === $c) $seen = true;
+      if (!$seen && $c !== '') $cRows[] = ['code' => $c, 'def' => $c === (string) $codes['default'], 'clicks' => 0, 'reg' => 0, 'ftd' => 0, 'dep' => 0, 'off' => isset($off[$c])];
+    }
+    $links = [];
+    foreach ((array) ($pro['links'] ?? []) as $l) if (is_array($l)) $links[] = ['name' => (string) ($l['name'] ?? ''), 'code' => (string) ($l['code'] ?? ''), 'dest' => (string) ($l['dest'] ?? ''), 'at' => admin_gift_date($l['at'] ?? ''), 'off' => !empty($l['off'])];
+    $players = [];
+    foreach (array_reverse(orolado_aff_friends($home, $db)) as $f) {
+      $fw = admin_gift_who($db, (string) $f['uid']);
+      $fu = $db['users'][(string) $f['uid']] ?? [];
+      $seenT = (int) strtotime((string) ($fu['lastSeen'] ?? ''));
+      $players[] = ['id' => $fw['id'], 'name' => $fw['name'] !== '' ? $fw['name'] : (string) ($f['name'] ?? ''), 'userId' => $fw['sb'] !== '' ? $fw['sb'] : $fw['id'],
+        'at' => admin_gift_date($f['at'] ?? ''), 'code' => (string) ($f['code'] ?? ''), 'ip' => (string) ($f['ip'] ?? ''), 'dep' => (float) ($f['deposit'] ?? 0),
+        'paid' => !empty($f['paid']), 'on' => $seenT > 0 && time() - $seenT < 180, 'seen' => $seenT > 0 ? date('d/m/Y H:i', $seenT) : '—'];
+      if (count($players) >= 300) break;
+    }
+    // même adresse IP pour plusieurs joueurs amenés : signal à vérifier (pas une preuve)
+    $ipN = []; foreach ($players as $p) if ($p['ip'] !== '') $ipN[$p['ip']] = ($ipN[$p['ip']] ?? 0) + 1;
+    foreach ($players as &$p) $p['sameIp'] = $p['ip'] !== '' && ($ipN[$p['ip']] ?? 0) > 1; unset($p);
+    $payHist = []; foreach (array_reverse((array) ($pro['hist'] ?? [])) as $h) { $tw = (string) ($h['to'] ?? '') !== '' ? admin_gift_who($db, (string) $h['to']) : null; $payHist[] = ['at' => admin_gift_date($h['at'] ?? ''), 'to' => $tw ? $tw['id'] . ' ' . $tw['email'] : '—']; }
+    $rateHist = []; foreach (array_reverse((array) ($pro['rateHist'] ?? [])) as $h) $rateHist[] = ['at' => admin_gift_date($h['at'] ?? ''), 'from' => (int) ($h['from'] ?? 60), 'to' => (int) ($h['to'] ?? 60), 'by' => (string) ($h['by'] ?? '')];
+    $wd = []; foreach ((array) ($w['wd'] ?? []) as $x) $wd[] = ['at' => !empty($x['at']) ? date('d/m/Y H:i', (int) $x['at']) : '—', 'a' => (float) ($x['a'] ?? 0), 'auto' => !empty($x['auto']), 'to' => (string) ($x['pid'] ?? '') . ' ' . (string) ($x['to'] ?? '')];
+    return ['ok' => true, 'id' => $who['id'], 'name' => $who['name'], 'email' => $who['email'], 'userId' => $who['sb'] !== '' ? $who['sb'] : $who['id'],
+      'since' => admin_gift_date($pro['at'] ?? ''), 'pct' => (int) $w['pct'], 'all' => $st['all'] ?? [], 'tot' => $st['tot'] ?? null,
+      'codes' => $cRows, 'maxCodes' => (int) ($codes['max'] ?? 0), 'links' => $links, 'players' => $players, 'nPlayers' => count(orolado_aff_friends($home, $db)),
+      'payHist' => $payHist, 'rateHist' => $rateHist, 'wd' => $wd,
+      'money' => ['earned' => (float) $w['earned'], 'withdrawn' => (float) $w['withdrawn'], 'available' => (float) $w['available'], 'pending' => (float) $w['pending']]];
+  } finally {
+    if (function_exists('orolado_aff_clear_indexes')) orolado_aff_clear_indexes();
+  }
+}

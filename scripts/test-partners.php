@@ -327,5 +327,13 @@ check('puis 70 % : le passé garde 65 %, les 100 $ suivants → +70 $', abs((flo
 check('l’espace partenaire affiche le nouveau taux', (int) orolado_aff_rev_wallet(load_db(), 'pro')['pct'] === 70);
 check('les autres affiliés restent à 60 %', (int) orolado_aff_rev_wallet(load_db(), 'inv')['pct'] === 60);
 
+echo "15) ADMIN : fiche complète d'un partenaire\n";
+$one = admin_ptx_one(['uid' => 'pro']);
+$cNames = array_column($one['codes'] ?? [], 'code');
+check('fiche : ok, ses codes (dont un supprimé marqué), ses liens, ses joueurs', !empty($one['ok']) && in_array('COTEPRO1', $cNames, true) && count($one['links']) >= 1 && count($one['players']) >= 1 && $one['nPlayers'] >= 1, json_encode(['ok' => $one['ok'] ?? null, 'codes' => $cNames, 'links' => count($one['links'] ?? []), 'pl' => count($one['players'] ?? [])]));
+check('fiche : historique du RevShare (60→65→70) et RevShare actuel 70 %', (int) $one['pct'] === 70 && count($one['rateHist']) === 2 && $one['rateHist'][0]['to'] === 70 && $one['rateHist'][1]['to'] === 65, json_encode($one['rateHist'] ?? []));
+check('fiche : retraits et changements du compte de réception', count($one['wd']) >= 1 && count($one['payHist']) >= 1);
+check('fiche : un joueur simple refusé', empty(admin_ptx_one(['uid' => 'f2'])['ok']));
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

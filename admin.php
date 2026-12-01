@@ -2803,6 +2803,9 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'ptxOne') { // 2026-12-01 : fiche complète d'un partenaire (codes, liens, joueurs, historiques)
+    admin_json(admin_ptx_one($req));
+  }
   if ($action === 'ptxPct') { // 2026-12-01 (propriétaire) : RevShare propre à un partenaire (30 à 85 %), jamais rétroactif
     if (!function_exists('orolado_pro_set_rate')) admin_json(['ok' => false, 'reason' => 'Site partenaires absent']);
     $meP = admin_me();
@@ -4797,6 +4800,13 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .ptx-g span{font-size:.76rem;color:#94A3B8;min-width:0}.ptx-g span b{display:block;color:#E2E8F0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ptx-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:800;background:rgba(34,197,94,.18);color:#86EFAC}
     .ptx-tag.no{background:rgba(249,115,22,.18);color:#FDBA74}
+    .ptx-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .ptx-one{width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#162033;color:#E2E8F0;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer}
+    .ptx-tw{overflow-x:auto;margin:0 0 6px;border:1px solid rgba(255,255,255,.08);border-radius:10px}
+    .ptx-t{width:100%;border-collapse:collapse;font-size:.8rem}
+    .ptx-t th,.ptx-t td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;white-space:nowrap}
+    .ptx-t th{color:#94A3B8;font-weight:700;background:#0E1420}
+    .ptx-mini{padding:3px 8px;border-radius:7px;border:1px solid rgba(245,158,11,.5);background:transparent;color:#FBBF24;font:inherit;font-size:.74rem;font-weight:800;cursor:pointer}
     .ptx-pct{width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:#FBBF24;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer}
     .ptx-row{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;cursor:pointer}
     .ptx-row div{flex:1;min-width:0}.ptx-row div b{color:#E2E8F0}.ptx-row div small{display:block;color:#94A3B8;overflow-wrap:anywhere}
@@ -7653,7 +7663,33 @@ function gmPlayerInit(u) {
 (function () {
   const $p = id => document.getElementById(id);
   if (!$p('ptxModal')) return;
-  let tab = 'sum', per = 'd30', data = null, q = '';
+  let tab = 'sum', per = 'd30', data = null, q = '', oneData = null;
+  const DEST = {home: 'Accueil', reg: 'Inscription', sport: 'Paris', casino: 'Casino', virt: 'Virtuels', trade: 'Trading'};
+  async function one(uid) {
+    $p('ptxBody').innerHTML = '<p class="muted">Chargement de la fiche…</p>';
+    let j = null; try { j = await ajax({action: 'ptxOne', uid: uid}); } catch (x) { j = null; }
+    if (!j || !j.ok) { $p('ptxBody').innerHTML = '<p class="muted">' + e((j && j.reason) || 'Impossible de charger.') + '</p><button type="button" class="ptx-one" data-pback="1">← Retour</button>'; return; }
+    oneData = j; paint(); $p('ptxModal').scrollTop = 0;
+  }
+  function tbl(cols, rows) { return rows.length ? '<div class="ptx-tw"><table class="ptx-t"><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>' : '<p class="muted">Rien pour l’instant.</p>'; }
+  function oneHtml(d) {
+    const a = d.all || {}, M = d.money || {};
+    let h = '<button type="button" class="ptx-one" data-pback="1">← Retour à la liste</button>';
+    h += '<div class="ptx-card"><div class="t"><b>' + e(d.id) + '</b><span>' + e(d.name) + ' ' + e(d.email) + '</span><button type="button" data-u="' + e(d.userId) + '">Fiche joueur</button></div>' +
+      '<div class="ptx-g">' + G('Partenaire depuis', d.since) + G('RevShare', d.pct + ' %') + G('Joueurs amenés', n0(d.nPlayers)) + G('Clics', n0(a.clicks)) + G('Inscrits', n0(a.reg)) + G('Déposants', n0(a.ftd)) +
+      G('1ers dépôts', m2(a.ftdSum)) + G('Déposé', m2(a.dep)) + G('Gagné', m2(M.earned)) + G('Retiré', m2(M.withdrawn)) + G('Disponible', m2(M.available)) + G('En attente', m2(M.pending)) + '</div></div>';
+    h += '<div class="ptx-h">Codes promo (' + d.codes.length + ', ' + d.maxCodes + ' au plus)</div>' + tbl(['Code', 'Clics', 'Inscrits', 'Déposants', 'Déposé', 'État'],
+      d.codes.map(c => '<tr><td><b>' + e(c.code) + '</b>' + (c.def ? ' <small class="muted">défaut</small>' : '') + '</td><td>' + n0(c.clicks) + '</td><td>' + n0(c.reg) + '</td><td>' + n0(c.ftd) + '</td><td>' + m2(c.dep) + '</td><td>' + (c.off ? '<span class="ptx-tag no">supprimé</span>' : '<span class="ptx-tag">actif</span>') + '</td></tr>'));
+    h += '<div class="ptx-h">Liens enregistrés (' + d.links.length + ')</div>' + tbl(['Nom', 'Code', 'Page', 'Créé le', 'État'],
+      d.links.map(l => '<tr><td>' + e(l.name) + '</td><td>' + e(l.code) + '</td><td>' + e(DEST[l.dest] || l.dest) + '</td><td>' + e(l.at) + '</td><td>' + (l.off ? '<span class="ptx-tag no">supprimé</span>' : '<span class="ptx-tag">actif</span>') + '</td></tr>'));
+    h += '<div class="ptx-h">Joueurs amenés (' + n0(d.nPlayers) + (d.players.length < d.nPlayers ? ', les ' + d.players.length + ' derniers' : '') + ')</div>' +
+      '<p class="muted" style="margin:0 0 6px">« Même IP » : plusieurs joueurs inscrits depuis la même adresse. À vérifier, ce n’est pas une preuve (une même IP est partagée par beaucoup de gens chez les opérateurs mobiles).</p>' +
+      tbl(['Joueur', 'Inscrit le', 'Code', 'Déposé', 'Vu', ''], d.players.map(p => '<tr><td>' + (p.on ? '<i class="arr-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22C55E;margin-right:5px"></i>' : '') + '<b>' + e(p.id) + '</b> ' + e(p.name) + (p.sameIp ? ' <span class="ptx-tag no">même IP</span>' : '') + '</td><td>' + e(p.at) + '</td><td>' + e(p.code) + '</td><td>' + (p.paid ? m2(p.dep) : '—') + '</td><td>' + (p.on ? 'en ligne' : e(p.seen)) + '</td><td><button type="button" class="ptx-mini" data-u="' + e(p.userId) + '">Fiche</button></td></tr>'));
+    h += '<div class="ptx-h">Historique du RevShare</div>' + tbl(['Date', 'Avant', 'Après', 'Par'], d.rateHist.map(r => '<tr><td>' + e(r.at) + '</td><td>' + r.from + ' %</td><td><b>' + r.to + ' %</b></td><td>' + e(r.by) + '</td></tr>'));
+    h += '<div class="ptx-h">Retraits du partenaire</div>' + tbl(['Date', 'Montant', 'Vers', 'Auto'], d.wd.map(w => '<tr><td>' + e(w.at) + '</td><td><b>' + m2(w.a) + '</b></td><td>' + e(w.to) + '</td><td>' + (w.auto ? 'oui' : 'non') + '</td></tr>'));
+    h += '<div class="ptx-h">Changements du compte de réception</div>' + tbl(['Date', 'Nouveau compte'], d.payHist.map(x => '<tr><td>' + e(x.at) + '</td><td>' + e(x.to) + '</td></tr>'));
+    return h + '<button type="button" class="ptx-one" data-pback="1" style="margin-top:12px">← Retour à la liste</button>';
+  }
   const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const m2 = v => (Number(v) || 0).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).replace(/ | /g, ' ') + ' $';
   const n0 = v => (Number(v) || 0).toLocaleString('fr-FR').replace(/ | /g, ' ');
@@ -7679,7 +7715,7 @@ function gmPlayerInit(u) {
       G('Déposants', n0(p.ftd)) + G('Déposants 30 jours', n0(p.ftd30)) + G('1ers dépôts', m2(p.ftdSum)) + G('Déposé', m2(p.dep)) + G('Misé', m2(p.staked)) + G('Revenu maison', m2(p.ngr)) +
       G('Gagné', m2(p.earned)) + G('Retiré', m2(p.withdrawn)) + G('Disponible', m2(p.available)) + G('En attente', m2(p.pending)) +
       G('Partenaires invités', n0(p.subs) + (p.subs ? ' (' + m2(p.mgrEarned) + ')' : '')) + G('Invité par', p.by || '—') + G('RevShare', (p.pct || 60) + ' %') + '</div>' +
-      '<div style="margin-top:8px"><button type="button" class="ptx-pct" data-pu="' + e(p.uid) + '" data-pp="' + e(p.pct || 60) + '" data-pn="' + e(p.id + ' ' + (p.name || '')) + '">Changer le RevShare (' + (p.pct || 60) + ' %)</button></div>' +
+      '<div class="ptx-acts"><button type="button" class="ptx-one" data-po="' + e(p.uid) + '">📋 Fiche complète</button><button type="button" class="ptx-pct" data-pu="' + e(p.uid) + '" data-pp="' + e(p.pct || 60) + '" data-pn="' + e(p.id + ' ' + (p.name || '')) + '">Changer le RevShare (' + (p.pct || 60) + ' %)</button></div>' +
       '<div style="margin-top:6px">' + (p.payTo ? '<span class="ptx-tag">Reçoit sur ' + e(p.payTo) + '</span>' : '<span class="ptx-tag no">Compte de réception pas choisi</span>') +
       ' <span class="ptx-tag' + (p.auto ? '' : ' no') + '">Retrait auto ' + (p.auto ? 'oui' : 'non') + '</span></div></div>';
   }
@@ -7701,7 +7737,7 @@ function gmPlayerInit(u) {
   }
   function paint() {
     if (!data) return;
-    $p('ptxBody').innerHTML = tab === 'sum' ? sum() : tab === 'list' ? list() : tab === 'mgr' ? mgr() : pl();
+    $p('ptxBody').innerHTML = oneData ? oneHtml(oneData) : tab === 'sum' ? sum() : tab === 'list' ? list() : tab === 'mgr' ? mgr() : pl();
     const qi = $p('ptxQ'); if (qi) { qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; paint(); const n = $p('ptxQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }; }
   }
   async function load() {
@@ -7714,6 +7750,9 @@ function gmPlayerInit(u) {
   }
   $p('ptxBody').addEventListener('click', ev => {
     const pb = ev.target.closest('[data-per]'); if (pb) { per = pb.dataset.per; paint(); return; }
+    const po = ev.target.closest('[data-po]');
+    if (po) { one(po.dataset.po); return; }
+    if (ev.target.closest('[data-pback]')) { oneData = null; paint(); $p('ptxModal').scrollTop = 0; return; }
     const pc = ev.target.closest('[data-pu]');
     if (pc) {
       const v = prompt('Nouveau RevShare pour ' + pc.dataset.pn + ' (30 à 85, actuellement ' + pc.dataset.pp + ' %). Il ne s’applique qu’à partir de maintenant (le passé reste à l’ancien taux).', pc.dataset.pp);
@@ -7725,7 +7764,7 @@ function gmPlayerInit(u) {
     }
     const u = ev.target.closest('[data-u]'); if (u && u.dataset.u && typeof openUser === 'function') { $p('ptxModal').style.zIndex = '40'; openUser(u.dataset.u); }
   });
-  document.querySelectorAll('#ptxTabs [data-pt]').forEach(b => b.onclick = () => { tab = b.dataset.pt; document.querySelectorAll('#ptxTabs [data-pt]').forEach(x => x.classList.toggle('on', x === b)); paint(); $p('ptxModal').scrollTop = 0; });
+  document.querySelectorAll('#ptxTabs [data-pt]').forEach(b => b.onclick = () => { oneData = null; tab = b.dataset.pt; document.querySelectorAll('#ptxTabs [data-pt]').forEach(x => x.classList.toggle('on', x === b)); paint(); $p('ptxModal').scrollTop = 0; });
   $p('btnPtx').onclick = () => { $p('ptxModal').style.zIndex = ''; $p('ptxModal').classList.add('on'); load(); };
   $p('closePtx').onclick = () => { $p('ptxModal').classList.remove('on'); $p('ptxModal').style.zIndex = ''; };
   setTimeout(async () => { try { const j = await ajax({action: 'ptx'}); if (j && j.ok) $p('ptxTopN').textContent = n0(j.n); } catch (x) {} }, 2500);
