@@ -15124,20 +15124,24 @@ html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositMod
 }
 /* bouton partenaires : dernière ligne de « Invite tes amis » (2026-12-01) */
 .aff-main > .aff-pprog{margin:14px auto 0}.aff-main::after{content:"";display:block;height:24px;flex:none}
-/* 2026-12-01 — bouton partenaires : place prise en resserrant un peu l'inscription quand il ne tient pas (js/app.js ppFit, classe
-   pp-t1, posée en même temps que le changement d'onglet : rien ne bouge ensuite). pp-hide : il ne tient toujours pas → caché. */
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field{margin-bottom:2px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > input{margin-bottom:9px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > div{margin-bottom:-3px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister > .btn-gold{margin-top:8px!important}
-html body #screenAuth.pp-hide .auth-wrap > .oro-pprog{visibility:hidden!important}
+/* 2026-12-01 — bouton partenaires : place prise d'abord sur les MARGES (propriétaire : « les cases doivent rester à l'aise »).
+   js/app.js ppFit pose, seulement si le bouton ne tient pas, et en même temps que le changement d'onglet (rien ne bouge ensuite) :
+   pp-t0 = marges autour du bouton, pp-t1 = petites marges entre les cases (cases intactes), pp-t2 = le logo remonte dans le vide
+   entre la flèche et la langue ; les cases gardent toujours leur taille ;
+   pp-hide : il ne tient toujours pas → caché. */
 html body #screenAuth .auth-wrap > .oro-pprog{height:28px;font-size:12px;margin-top:6px}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field input{height:36px!important;min-height:36px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .check-row{margin-top:3px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .btn-gold{margin-top:6px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister > .auth-or{margin-top:2px!important;margin-bottom:2px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field > input{margin-bottom:4px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field > div{margin-bottom:-7px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1):not(#z2) #formRegister > .btn-gold[type="submit"]{min-height:50px!important;height:50px!important}
-html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .field{margin-bottom:1px!important}
-html body #screenAuth.pp-t2 .auth-wrap > .oro-pprog{margin-top:3px}
+html body #screenAuth.pp-t0 .auth-wrap > .oro-pprog{margin-top:2px}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t0:not(#z1) .auth-wrap > .legal{margin-top:0!important;padding-top:0!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field{margin-bottom:1px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > input{margin-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister .field > div{margin-bottom:0!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister > .check-row{margin-top:2px!important;margin-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister > .btn-gold{margin-top:4px!important;margin-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1:not(#z1) #formRegister > .auth-or{margin-top:1px!important;margin-bottom:1px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) .auth-wrap > .brand-lockup{margin-top:-14px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) .auth-wrap > .auth-card{padding-bottom:2px!important}
+html body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t2:not(#z1) #formRegister .auth-crypto-line{margin-top:0!important}
+html body #screenAuth.pp-hide .auth-wrap > .oro-pprog{visibility:hidden!important}
+/* appli iPhone : un cran plus doux d'abord (les cases y ont de grandes marges : on n'en prend qu'un peu) */
+html.ios-app body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1a:not(#z1) #formRegister .field > input{margin-bottom:12px!important}
+html.ios-app body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1a:not(#z1) #formRegister .field{margin-bottom:4px!important}
