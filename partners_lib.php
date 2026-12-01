@@ -55,7 +55,7 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
   $all['clicks'] = (int) (orolado_aff_own_all($uid, $db)['clicks'] ?? 0);
 
   // Par code promo (comme les « sub-ID » des grandes plateformes) : quel réseau rapporte le plus.
-  $defCode = function_exists('orolado_aff_code') ? orolado_aff_code(orolado_aff_home($db, $uid)) : '';
+  $defCode = function_exists('orolado_aff_codes') ? (string) orolado_aff_codes($uid, $db)['default'] : ''; // 2026-12-01 : code court du partenaire pro
   $cBlank = ['clicks' => 0, 'reg' => 0, 'ftd' => 0, 'depN' => 0, 'dep' => 0.0, 'gen' => 0.0];
   $codes = [];
   foreach (orolado_partner_click_codes($uid, $db) as $c => $n) { $codes[$c] = $codes[$c] ?? $cBlank; $codes[$c]['clicks'] += $n; }
@@ -226,6 +226,7 @@ function orolado_pro_setup(array $db, array $user, string $mgrCode = ''): array 
     });
   }
   orolado_aff_register_code($uid);
+  orolado_pro_short_code($uid); // 2026-12-01 : code par défaut de 4 caractères
   return ['ok' => true, 'new' => $new];
 }
 

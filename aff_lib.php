@@ -365,6 +365,34 @@ function orolado_aff_is_pro(string $uid, ?array $db = null): bool {
 /** Compte joueur qui a REÇU des gains de partenaire pro : total reçu (argent libre, retirable sans dépôt ni mise). */
 function orolado_aff_rcv_name(string $uid): string { return 'rcv_' . hash('sha256', 'aff-rcv|' . $uid); }
 function orolado_aff_received(string $uid): float { return $uid === '' ? 0.0 : orolado_money(orolado_aff_read(orolado_aff_rcv_name($uid))['total'] ?? 0); }
+/**
+ * 2026-12-01 (propriétaire : « le code par défaut est trop long, 4 suffit ») — CODE COURT du partenaire pro : 4 caractères
+ * (lettres et chiffres sans 0/O/1/I/L pour ne pas confondre), tiré au hasard une seule fois, inscrit dans le registre des codes
+ * comme tout code (liens /r/CODE et ?ref=CODE, code tapé à l'inscription). L'ancien code de 8 caractères continue de marcher.
+ */
+const OROLADO_PRO_CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function orolado_pro_short_code(string $home): string {
+  $pro = orolado_aff_pro_get($home);
+  if (empty($pro['pro'])) return '';
+  if ((string) ($pro['code'] ?? '') !== '') return (string) $pro['code'];
+  $n = strlen(OROLADO_PRO_CODE_ABC);
+  for ($i = 0; $i < 80; $i++) {
+    $cand = ''; for ($k = 0; $k < 4; $k++) $cand .= OROLADO_PRO_CODE_ABC[random_int(0, $n - 1)];
+    if (orolado_aff_code_reserved($cand)) continue;
+    $got = false;
+    orolado_aff_with('code_' . $cand, static function (&$st) use ($home, &$got) {
+      if ((string) ($st['uid'] ?? '') === '' && empty($st['removed'])) { $st = ['uid' => $home, 'at' => date('c'), 'pro' => 1]; $got = true; }
+    });
+    if (!$got) continue;
+    $final = $cand;
+    orolado_aff_with(orolado_aff_pro_name($home), static function (&$st) use ($cand, &$final) {
+      if ((string) ($st['code'] ?? '') !== '') { $final = (string) $st['code']; return; }
+      $st['code'] = $cand;
+    });
+    return $final;
+  }
+  return '';
+}
 function orolado_aff_max_codes(string $uid, ?array $db = null): int { return orolado_aff_is_pro($uid, $db) ? OROLADO_AFF_MAX_CODES_PRO : OROLADO_AFF_MAX_CODES; }
 
 /**
@@ -378,7 +406,10 @@ function orolado_aff_codes(string $uid, ?array $db = null): array {
     $own = orolado_aff_read(orolado_aff_owner_name($id));
     foreach ((array) ($own['codes'] ?? []) as $c) { $c = orolado_aff_norm_code((string) $c); if ($c !== '') $custom[$c] = true; }
   }
-  return ['default' => orolado_aff_code($home), 'custom' => array_keys($custom), 'max' => orolado_aff_max_codes($home, $db)];
+  $def = orolado_aff_code($home);
+  if (!empty(orolado_aff_pro_get($home)['pro'])) { $sc = orolado_pro_short_code($home); if ($sc !== '') $def = $sc; } // 2026-12-01 : partenaire pro = code court
+  unset($custom[$def]);
+  return ['default' => $def, 'custom' => array_keys($custom), 'max' => orolado_aff_max_codes($home, $db)];
 }
 
 /** Code réservé : mots officiels, ou toute imitation du nom OROLADO (chiffres pris pour des lettres compris). */
@@ -401,7 +432,7 @@ function orolado_aff_code_create(array $db, string $uid, string $raw): array {
   // 2026-11-21 : le code est rangé sur la fiche maison de la personne (là où sont ses amis), quelle que soit la fiche connectée.
   $grp = orolado_aff_group($db, $uid);
   $home = $grp['home'] !== '' ? $grp['home'] : $uid;
-  if ($code === orolado_aff_code($home) || $code === orolado_aff_code($uid)) return ['ok' => false, 'reason' => 'default'];
+  if ($code === orolado_aff_code($home) || $code === orolado_aff_code($uid) || $code === (string) (orolado_aff_pro_get($home)['code'] ?? '')) return ['ok' => false, 'reason' => 'default'];
   // 2026-11-13 (propriétaire) : le nom OROLADO (et ses imitations : 0ROLAD0, ROLADO, OROLAD…) est réservé à l'admin.
   if (($u['role'] ?? '') !== 'admin' && orolado_aff_code_reserved($code)) return ['ok' => false, 'reason' => 'reserved'];
   $cur = orolado_aff_codes($uid, $db);

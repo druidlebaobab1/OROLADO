@@ -235,5 +235,16 @@ $ids = array_map(static fn($r) => $r['cells'][0], $gp['rows'] ?? []);
 check('les 2 partenaires pro sont listés (pas les joueurs)', count($gp['rows'] ?? []) === 2 && count($gp['cols']) === count($gp['rows'][0]['cells']), json_encode($ids));
 check('compte de réception et « invité par » affichés', str_contains(json_encode($gp['rows'], JSON_UNESCAPED_UNICODE), 'pay2@g.com'), $gp['summary'] ?? '');
 
+echo "8) CODE COURT du partenaire pro (4 caractères)\n";
+$cc = orolado_aff_codes('pro', load_db());
+check('code par défaut du partenaire pro : 4 caractères', strlen($cc['default']) === 4 && preg_match('/^[A-HJKMNP-Z2-9]{4}$/', $cc['default']) === 1, $cc['default']);
+check('toujours le même code', orolado_aff_codes('pro', load_db())['default'] === $cc['default']);
+check('le code court est dans le registre (lien /r/CODE)', (string) (orolado_aff_read('code_' . $cc['default'])['uid'] ?? '') === 'pro');
+mkuser('f9', 'f9@g.com'); mkuser('f10', 'f10@g.com');
+check('un joueur inscrit avec le code court est au partenaire', orolado_aff_attach(load_db(), 'f9', strtolower($cc['default'])) && (orolado_aff_read(orolado_aff_inv_name('f9'))['inviter'] ?? '') === 'pro');
+check('l\'ancien code de 8 caractères marche encore', orolado_aff_attach(load_db(), 'f10', orolado_aff_code('pro')));
+check('on ne peut pas recréer son code court comme code perso', (orolado_aff_code_create(load_db(), 'pro', $cc['default'])['reason'] ?? '') === 'default');
+check('un joueur simple garde son code de 8', strlen(orolado_aff_codes('f1', load_db())['default']) === 8);
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
