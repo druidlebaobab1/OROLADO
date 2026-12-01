@@ -15164,3 +15164,8 @@ html body #otpModal#otpModal .btn-gold,html body #forgotModal#forgotModal .btn-g
 html body #otpModal#otpModal .btn-gold::after,html body #forgotModal#forgotModal .btn-gold::after{content:none!important;animation:none!important}
 html body #otpModal .otp-resend-link,html body #forgotModal .otp-resend-link{text-shadow:none!important}
 html body #otpModal .otp-lead strong,html body #forgotModal .otp-lead strong{word-break:normal!important;overflow-wrap:anywhere}
+
+/* 2026-12-01 (propriétaire : « sur Démo, on doit SENTIR qu'on a cliqué dessus ») : historique des trades, l'onglet choisi
+   (Réel ou Démo) est orange vif comme les boutons de validation ; l'autre reste sombre. */
+html:root body #historySheet#historySheet#historySheet#historySheet#historySheet .hist-tab{background:#1E1810!important;border:1px solid rgba(242,193,78,.28)!important;color:#CFC3A8!important;box-shadow:none!important}
+html:root body #historySheet#historySheet#historySheet#historySheet#historySheet .hist-tab.on{background:linear-gradient(180deg,#F7B33E 0%,#E8901A 100%)!important;border-color:#F7B33E!important;color:#1A0F00!important;box-shadow:0 0 0 1px rgba(247,179,62,.35),0 4px 16px rgba(232,144,26,.45)!important}

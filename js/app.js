@@ -8319,13 +8319,26 @@
     withdraw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V8m0 0-4.5 4.5M12 8l4.5 4.5M5 4h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     bonus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
   };
+  // 2026-12-01 (propriétaire : « je ne veux pas qu'on voie mes agrégateurs, je les change souvent ; pas de "admin" chez les joueurs ») :
+  // dans l'historique financier du JOUEUR, on montre seulement un moyen GÉNÉRAL (Wave, Orange Money, Crypto…), « OROLADO » pour ce que
+  // l'équipe a crédité, et rien pour un prestataire (GeniusPay, Maketou…). L'admin garde les vrais noms.
+  function publicGateway(g) {
+    var raw = String(g || '').trim(), k = raw.toLowerCase();
+    if (!k || k === '—' || k === '-') return '';
+    if (/admin|orolado|team|équipe|bonus|defi|défi/.test(k)) return 'OROLADO';
+    if (/genius|maketou|cinet|feda|paydunya|kkiapay|pawapay|hub2|bizao|lygos|notch|campay|monetbil|intouch|touchpay|stripe|paystack|flutter|flw/.test(k)) return '';
+    if (/oxa|usdt|crypto|btc|eth|trx|sol|bnb|ton|ltc|binance|nowpay|coinpay/.test(k)) return 'Crypto';
+    var L = gatewayLabel(raw);
+    if (L === raw && raw === k) return ''; // nom inconnu en minuscules (= nom technique d'un prestataire) : on ne l'affiche pas
+    return L === '—' ? '' : L;
+  }
   function financeRowHtml(r, st, idx) {
     var kind = r.kind === 'withdraw' ? 'withdraw' : (r.kind === 'bonus' ? 'bonus' : 'deposit');
     var amt = Number(r.amount) || 0;
     return '<div class="hc fx rc-open" data-rcf="' + idx + '">' +
       '<div class="hc-ico"><span class="fx-ico fx-' + kind + '">' + FX_ICO[kind] + '</span></div>' +
       '<div class="hc-main"><div class="hc-name">' + r.label + '</div>' +
-      '<div class="hc-meta">' + fmtWhen(r.at) + ' · ' + adminEsc(r.gateway || '—') + '</div>' +
+      '<div class="hc-meta">' + fmtWhen(r.at) + (publicGateway(r.gateway) ? ' · ' + adminEsc(publicGateway(r.gateway)) : '') + '</div>' +
       (st.hint && st.hint !== 'txWdRejectedHint' ? '<div class="tx-hint">' + st.hint + '</div>' : '') + '</div>' +
       '<div class="hc-res"><div class="hc-pnl ' + (amt >= 0 ? 'w' : 'l') + '">' + (amt >= 0 ? '+' : '') + D6.fmtFCFA(amt) + '</div>' +
       '<div class="hc-st"><span class="tx-st ' + st.cls + '">' + st.label + '</span></div></div>' +
