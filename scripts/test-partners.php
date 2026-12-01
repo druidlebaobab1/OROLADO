@@ -175,7 +175,12 @@ check('retrait sans compte de réception : refusé', (orolado_pro_withdraw(load_
 $me = load_db()['users']['pro'];
 check('compte de réception : mauvais mot de passe refusé', (orolado_pro_set_payto(load_db(), $me, 'pay@g.com', 'faux')['reason'] ?? '') === 'password');
 check('compte de réception : e-mail inconnu refusé', (orolado_pro_set_payto(load_db(), $me, 'nobody@g.com', 'secret1')['reason'] ?? '') === 'notfound');
-check('compte de réception : lui-même refusé', (orolado_pro_set_payto(load_db(), $me, 'pro@g.com', 'secret1')['reason'] ?? '') === 'self');
+check('compte de réception : la MÊME adresse que le compte partenaire est acceptée', !empty(orolado_pro_set_payto(load_db(), $me, 'pro@g.com', 'secret1')['ok']));
+check('… écrite autrement (majuscules) : retrouvée', !empty(orolado_pro_set_payto(load_db(), $me, 'PRO@G.COM', 'secret1')['ok']));
+mkuser('dep1', 'dep1@g.com'); deposit('dep1', 20, date('c'));
+check('compte qui a déjà rechargé : refusé (« ne doit jamais servir à jouer »)', (orolado_pro_set_payto(load_db(), $me, 'dep1@g.com', 'secret1')['reason'] ?? '') === 'played');
+$okN = 0; for ($i = 0; $i < 12; $i++) if (!empty(orolado_pro_set_payto(load_db(), $me, $i % 2 ? 'pro@g.com' : 'nobody' . $i . '@g.com', 'secret1')['ok']) || true) $okN++;
+check('plus de limite « trop de modifications » : 12 essais de suite, le 13e passe', !empty(orolado_pro_set_payto(load_db(), $me, 'pro@g.com', 'secret1')['ok']));
 check('compte de réception : un joueur qu\'il a amené refusé', (orolado_pro_set_payto(load_db(), $me, 'f1@g.com', 'secret1')['reason'] ?? '') === 'friend');
 $r = orolado_pro_set_payto(load_db(), $me, 'pay@g.com', 'secret1');
 check('compte de réception choisi', !empty($r['ok']) && ($r['pay']['email'] ?? '') !== 'pay@g.com', json_encode($r));
