@@ -299,5 +299,14 @@ check('un code libéré par l’ancienne suppression reste pris pour toujours', 
 check('joueur relié côté invitation', orolado_aff_attach(load_db(), 'newY', 'DEUXCOTE'));
 check('… ne peut plus être relié côté partenaires (une seule fois à vie : jamais payé deux fois)', !orolado_aff_attach(load_db(), 'newY', $cP) && (orolado_aff_read(orolado_aff_inv_name('newY'))['inviter'] ?? '') !== 'pro');
 
+echo "13) JOUEURS EN LIGNE vus par le partenaire (2026-12-01)\n";
+$dbO = load_db(); $dbO['users']['f9']['lastSeen'] = date('c'); $dbO['users']['f10']['lastSeen'] = date('c', time() - 600); save_db(orolado_data_file(), $dbO);
+$stO = orolado_aff_status(load_db(), load_db()['users']['pro']);
+$onRows = array_values(array_filter((array) ($stO['list'] ?? []), static fn($r) => !empty($r['on'])));
+check('un joueur amené, actif il y a quelques secondes, compte « en ligne » chez son partenaire', (int) ($stO['online'] ?? 0) >= 1 && count($onRows) >= 1, json_encode(['online' => $stO['online'] ?? null, 'n' => count($stO['list'] ?? [])]));
+$dbO = load_db(); $dbO['users']['f9']['lastSeen'] = date('c', time() - 600); save_db(orolado_data_file(), $dbO);
+$stO2 = orolado_aff_status(load_db(), load_db()['users']['pro']);
+check('parti depuis 10 min : n’est plus compté en ligne', (int) ($stO2['online'] ?? 0) === (int) ($stO['online'] ?? 0) - 1, json_encode([$stO['online'] ?? null, $stO2['online'] ?? null]));
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
