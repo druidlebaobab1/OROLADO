@@ -15145,3 +15145,6 @@ html body #screenAuth.pp-hide .auth-wrap > .oro-pprog{visibility:hidden!importan
 /* appli iPhone : un cran plus doux d'abord (les cases y ont de grandes marges : on n'en prend qu'un peu) */
 html.ios-app body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1a:not(#z1) #formRegister .field > input{margin-bottom:12px!important}
 html.ios-app body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1a:not(#z1) #formRegister .field{margin-bottom:4px!important}
+/* 2026-12-01 — tablette / grand écran : la case mot de passe remontait de 8 px sous son libellé (marge basse de la case
+   comptée dans le centrage) → case alignée en haut, comme les autres. Téléphones inchangés. */
+@media (min-width:700px){html body #screenAuth .pass-wrap{align-items:flex-start!important}}
