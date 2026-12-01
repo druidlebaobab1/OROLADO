@@ -12,11 +12,11 @@
     ['baccarat', 'Baccara'], ['dragon', 'Dragon Tigre'], ['wheel', 'Roue de la fortune'], ['slots', 'Machine à sous'], ['coin', 'Pile ou face'], ['tower', 'La Tour'],
     ['scarab', 'Scarab Sun'], ['kraken', 'Kraken Deep'], ['koi', 'Koi Fortune'], ['viking', 'Viking Raid'], ['rubymine', 'Ruby Mine'], ['medusa', 'Medusa'],
     ['samurai', 'Samurai'], ['mermaid', 'Mermaid Lagoon'], ['holdem', 'Casino Hold’em'], ['craps', 'Craps'], ['moneywheel', 'Money Wheel'], ['baccaratlive', 'Baccara Live'],
-    ['dtlive', 'Dragon Tigre Live'], ['hilo', 'Hi-Lo'], ['balloon', 'Ballon'], ['apple', 'Verger'], ['scratch', 'Grattage'], ['andar', 'Andar Bahar']];
+    ['dtlive', 'Dragon Tigre Live'], ['hilo', 'Hi-Lo'], ['balloon', 'Ballon'], ['apple', 'Verger'], ['scratch', 'Grattage'], ['lotto', 'Loto'], ['andar', 'Andar Bahar']];
   var ACTION = [['chicken', 'Chicken Road'], ['trenchdef', 'Trench Defense'], ['zombiesiege', 'Zombie Siege'], ['subwaydash', 'Subway Dash'], ['tokyodash', 'Tokyo Dash'],
     ['jetpack', 'Jet Pack'], ['cashrain', 'Cash Rain'], ['diamondrain', 'Diamond Rain'], ['goldrush2', 'Gold Rush West'], ['hamster', 'Hamster Run'], ['spacerun', 'Space Runner'],
     ['knifehit', 'Star Blades'], ['basket', 'Basket Shot'], ['archer', 'Star Archer'], ['slicer', 'Fruit Slicer'], ['highway', 'Highway Rush'], ['jungledash', 'Jungle Dash'],
-    ['metrodash', 'Metro Dash'], ['airstrike', 'Air Strike'], ['sniper', 'Sniper'], ['tankbattle', 'Tank Battle'], ['dogfight', 'Dogfight']];
+    ['metrodash', 'Metro Dash'], ['airstrike', 'Air Strike'], ['sniper', 'Sniper'], ['tankbattle', 'Tank Battle'], ['dogfight', 'Dogfight'], ['commando', 'Commando Run'], ['gunship', 'Gunship']];
   var LIST = [
     // inscription : textes tournés vers l'inscription avec le code
     { k: 'reg1', c: 'reg', t: 'bnR1', s: 'bnR1s', grid: ['champagne', 'crash', 'roulette', 'mines'] },
@@ -25,13 +25,20 @@
     { k: 'reg4', c: 'reg', t: 'bnR4', s: 'bnR4s', shot: SHOT('trading') },
     { k: 'reg5', c: 'reg', t: 'bnR1', s: 'bnR2s', shot: SHOT('sport') },
     { k: 'reg6', c: 'reg', t: 'bnR1', s: 'bnR1s', grid: ['zombiesiege', 'goldrush2', 'medusa', 'viking'] },
+    { k: 'reg7', c: 'reg', t: 'bnR2', s: 'bnR3s', grid: ['trenchdef', 'chicken', 'moneywheel', 'lotto'] },
+    { k: 'reg8', c: 'reg', t: 'bnR4', s: 'bnR1s', grid: ['penalty', 'football', 'roulette', 'crash'] },
     { k: 'trading', c: 'trade', t: 'bnTrade', s: 'bnTradeS', shot: SHOT('trading') },
     { k: 'trading2', c: 'trade', t: 'bnTrade', s: 'bnR4s', shot: SHOT('trading') },
+    { k: 'trading3', c: 'trade', t: 'bnR1', s: 'bnTradeS', shot: SHOT('trading') },
+    { k: 'trading4', c: 'trade', t: 'bnR3', s: 'bnR3s', shot: SHOT('trading') },
     { k: 'sport', c: 'sport', t: 'bnSport', s: 'bnSportS', shot: SHOT('sport') },
     { k: 'penalty', c: 'sport', name: 'Penalty', s: 'bnGameS', img: IMG('penalty') },
     { k: 'football', c: 'sport', name: 'Football', s: 'bnGameS', img: IMG('football') },
+    { k: 'sport2', c: 'sport', t: 'bnR1', s: 'bnSportS', shot: SHOT('sport') },
     { k: 'virtual', c: 'virt', t: 'bnVirt', s: 'bnVirtS', shot: SHOT('virtual') },
     { k: 'footmatch', c: 'virt', t: 'bnVirt', s: 'bnVirtS', img: IMG('footmatchlive') },
+    { k: 'virtual2', c: 'virt', t: 'bnR1', s: 'bnVirtS', shot: SHOT('virtual') },
+    { k: 'virtual3', c: 'virt', t: 'bnVirt', s: 'bnR3s', shot: SHOT('virtual') },
     { k: 'casino', c: 'casino', t: 'bnCasinoT', s: 'bnCasinoTs', shot: SHOT('casino') }
   ].concat(CASINO.map(function (g) { return { k: g[0], c: 'casino', name: g[1], s: 'bnGameS', img: IMG(g[0]) }; }))
    .concat(ACTION.map(function (g) { return { k: g[0], c: 'action', name: g[1], s: 'bnActionS', img: IMG(g[0]) }; }));

@@ -409,7 +409,9 @@ function orolado_aff_codes(string $uid, ?array $db = null): array {
   $def = orolado_aff_code($home);
   if (!empty(orolado_aff_pro_get($home)['pro'])) { $sc = orolado_pro_short_code($home); if ($sc !== '') $def = $sc; } // 2026-12-01 : partenaire pro = code court
   unset($custom[$def]);
-  return ['default' => $def, 'custom' => array_keys($custom), 'max' => orolado_aff_max_codes($home, $db)];
+  $off = [];
+  foreach (orolado_aff_group_ids($uid, $db) ?: [$uid] as $id) foreach ((array) (orolado_aff_read(orolado_aff_owner_name($id))['codesOff'] ?? []) as $c) { $c = orolado_aff_norm_code((string) $c); if ($c !== '' && !isset($custom[$c])) $off[$c] = true; }
+  return ['default' => $def, 'custom' => array_keys($custom), 'off' => array_keys($off), 'max' => orolado_aff_max_codes($home, $db)];
 }
 
 /** Code réservé : mots officiels, ou toute imitation du nom OROLADO (chiffres pris pour des lettres compris). */
@@ -451,7 +453,9 @@ function orolado_aff_code_create(array $db, string $uid, string $raw): array {
     if (!isset($st['codes']) || !is_array($st['codes'])) $st['codes'] = [];
     if (!in_array($code, $st['codes'], true)) $st['codes'][] = $code;
     $st['codes'] = array_slice($st['codes'], 0, $maxC);
+    if (isset($st['codesOff']) && is_array($st['codesOff'])) $st['codesOff'] = array_values(array_diff($st['codesOff'], [$code])); // rétabli
   });
+  orolado_aff_with('code_' . $code, static function (&$st) { unset($st['off'], $st['offAt']); });
   return ['ok' => true, 'code' => $code];
 }
 
@@ -466,8 +470,16 @@ function orolado_aff_code_delete(string $uid, string $raw, ?array $db = null): a
       if (isset($st['codes']) && is_array($st['codes'])) $st['codes'] = array_values(array_filter($st['codes'], static fn($c) => orolado_aff_norm_code((string) $c) !== $code));
     });
   }
+  // 2026-12-01 (propriétaire : « tout doit rester à vie ») : un code supprimé reste À LUI pour toujours (jamais repris par un
+  // autre, les joueurs qui le tapent encore lui reviennent) ; il est seulement rangé dans « codes supprimés » et peut être rétabli.
+  $home = $db !== null && function_exists('orolado_aff_home') ? orolado_aff_home($db, $uid) : $uid;
   orolado_aff_with('code_' . $code, static function (&$st) use ($mine) {
-    if (in_array((string) ($st['uid'] ?? ''), $mine, true)) $st = ['uid' => '', 'removed' => true, 'at' => date('c')];
+    if (in_array((string) ($st['uid'] ?? ''), $mine, true)) { $st['off'] = 1; $st['offAt'] = date('c'); }
+  });
+  orolado_aff_with(orolado_aff_owner_name($home), static function (&$st) use ($code) {
+    if (!isset($st['codesOff']) || !is_array($st['codesOff'])) $st['codesOff'] = [];
+    if (!in_array($code, $st['codesOff'], true)) $st['codesOff'][] = $code;
+    $st['codesOff'] = array_slice($st['codesOff'], -200);
   });
   return ['ok' => true];
 }
@@ -529,7 +541,8 @@ function orolado_aff_same_person(array $db, string $a, string $b): bool {
 function orolado_aff_attach(array $db, string $newUid, string $code): bool {
   $code = orolado_aff_norm_code($code); // accepte le code par défaut (8) ET les codes promo personnalisés
   if ($code === '' || $newUid === '') return false;
-  $codeOwner = (string) (orolado_aff_read('code_' . $code)['uid'] ?? '');
+  $cf = orolado_aff_read('code_' . $code);
+  $codeOwner = empty($cf['off']) ? (string) ($cf['uid'] ?? '') : ''; // code supprimé (rangé, toujours réservé) : n'invite plus
   if ($codeOwner === '' || $codeOwner === $newUid) return false;
   // 2026-11-21 : l'ami est rangé sur la fiche MAISON de celui qui invite (là où sont déjà ses autres amis), même si le code
   // a été créé depuis une autre de ses fiches. Jamais chez soi-même, quelle que soit la fiche.
@@ -1074,7 +1087,8 @@ function orolado_aff_clear_indexes(): void {
 function orolado_aff_click(string $code, string $device): bool {
   $code = orolado_aff_norm_code($code);
   if ($code === '') return false;
-  $inviter = (string) (orolado_aff_read('code_' . $code)['uid'] ?? '');
+  $cf2 = orolado_aff_read('code_' . $code);
+  $inviter = empty($cf2['off']) ? (string) ($cf2['uid'] ?? '') : '';
   if ($inviter === '') return false;
   $device = substr(preg_replace('/[^A-Za-z0-9]/', '', $device) ?? '', 0, 40);
   $day = date('Ymd');

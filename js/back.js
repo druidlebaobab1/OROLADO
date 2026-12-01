@@ -318,10 +318,14 @@
     // lien avec une intention précise (notification, retour de paiement, casino=1…) : il passe avant
     var q = location.search || '';
     // 2026-10-23 — notifications automatiques (notif_daily_lib.php) : ?paris=1 ouvre Paris, ?trade=1 reste sur le trading
-    if (/[?&](paris|trade)=1(&|$)/.test(q)) {
-      try { history.replaceState(history.state, '', location.pathname + (q.replace(/([?&])(paris|trade)=1(&|$)/, '$1').replace(/[?&]$/, '')) + location.hash); } catch (eP) { /* ignore */ }
+    // 2026-12-01 (site partenaires : liens vers une page précise) : ?virt=1 ouvre les matchs virtuels
+    if (/[?&](paris|trade|virt)=1(&|$)/.test(q)) {
+      try { history.replaceState(history.state, '', location.pathname + (q.replace(/([?&])(paris|trade|virt)=1(&|$)/, '$1').replace(/[?&]$/, '')) + location.hash); } catch (eP) { /* ignore */ }
       unveil();
-      if (/[?&]paris=1/.test(q) && (await wait(function () { return ready() && D6.Casino && D6.Casino.home; }, 9000)) && !authShown()) D6.Casino.home('sports');
+      if (/[?&](paris|virt)=1/.test(q) && (await wait(function () { return ready() && D6.Casino && D6.Casino.home; }, 9000)) && !authShown()) {
+        D6.Casino.home('sports');
+        if (/[?&]virt=1/.test(q) && (await wait(function () { return D6.Sports && D6.Sports.go; }, 6000))) setTimeout(function () { try { D6.Sports.go('virt'); } catch (eV) { /* ignore */ } }, 300);
+      }
       return;
     }
     if (/[?&](live|casino|deposit|payment|tx_ref|transaction_id|status|reset|verify|r|ref|g)=/i.test(q) || D6.SxJoinWait) return unveil();

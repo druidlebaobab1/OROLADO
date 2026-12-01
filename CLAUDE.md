@@ -37,6 +37,12 @@
   L'ancien système « perdu compté gagné » reste éteint. Contrôle : `php scripts/test-demo-line.php` (« 0 échec(s) »).
   Ne pas changer sans demande explicite du propriétaire.
 
+- SITE PARTENAIRES (oroladopartners.com, dossier `partenaires/`, nginx « sites annexes ») — propriétaire, 2026-12-01 :
+  partenaire 60 % RevShare à vie, MANAGER **10 %** de ce que retirent ses partenaires (`OROLADO_PRO_MGR_PCT`), retrait dès 10 $.
+  TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
+  statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
+  Ne pas changer ces règles sans demande explicite du propriétaire.
+
 ## Téléphones du propriétaire (mesures réelles, relevées le 2026-10-20 par le diagnostic « 5 touches sur OROLADO .com »)
 - Heure du propriétaire : Népal, UTC+5:45. Ses captures sont à l'heure locale : comparer avec l'heure de mise en ligne
   avant de conclure qu'un correctif « ne marche pas » (souvent son téléphone garde l'ancienne version : vérifier `version=` dans le diagnostic).

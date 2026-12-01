@@ -13,7 +13,7 @@
   var app = document.getElementById('app');
   var S = {
     token: '', user: null, lang: 'fr', st: null, dy: null, page: 'home', per: 'day', sDays: 1, pf: 'all', pq: '', pShow: 60,
-    loading: false, err: '', at: 0, sheet: '', sv: 'day', lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, bn: { code: '', fmt: 'sq' },
+    loading: false, err: '', at: 0, sheet: '', sv: 'day', lc: '', welcome: false, pro: null, can: '', w: null, subs: null, payForm: false, lk: { list: null, code: '', dest: 'home' }, bn: { code: '', fmt: 'sq' },
     reg: { step: 'form', email: '', name: '', until: 0 }, fg: { step: 'mail', email: '' }, calc: { p: 50, l: 20 }
   };
   var installEv = null;
@@ -101,21 +101,28 @@
     if (force || !S.st) render();
     var tz = -new Date().getTimezoneOffset();
     // compte partenaire pro (compte à part) : un compte NEUF devient pro tout seul ; un compte joueur est refusé (pas de mélange)
+    // 2026-12-01 (propriétaire : « accélérer le chargement ») : les 3 demandes partent EN MÊME TEMPS (avant : l'une après l'autre)
+    var pStat = api('affStatus', { tz: tz }, 30000), pDay = api('affDaily', { tz: tz, days: 90 }, 30000);
     var pi = await api('proInfo', {}, 30000);
     if (pi && pi.ok && !pi.pro && pi.can === '') { var mg = ls('pt_mgr') || ''; pi = await api('proSetup', { mgr: mg }, 30000); if (pi && pi.ok) ls('pt_mgr', null); }
     if (!S.token) { S.loading = false; return; }
     if (!pi || !('pro' in pi)) { S.loading = false; S.err = t('errLoad'); render(); return; }
     S.pro = !!pi.pro; S.can = pi.can || ''; S.w = pi.wallet || null;
     if (!S.pro) { S.loading = false; S.st = { enabled: true }; render(); return; }
-    var res = await Promise.all([api('affStatus', { tz: tz }, 30000), api('affDaily', { tz: tz, days: 90 }, 30000)]);
+    var res = await Promise.all([pStat, pDay]);
     S.loading = false;
     if (!S.token) return;
     if (!res[0] || res[0].ok === false) { S.err = t('errLoad'); render(); return; }
     S.st = res[0]; S.dy = res[1] && res[1].ok ? res[1] : null; S.at = Date.now();
     if (S.dy && S.dy.me) { S.user = Object.assign({}, S.user || {}, S.dy.me); ls('pt_user', JSON.stringify(S.user)); }
     if (!S.lc || allCodes().indexOf(S.lc) < 0) S.lc = defCode();
+    cacheSave();
     render();
   }
+  /* Dernières données gardées sur le téléphone : à la réouverture, le tableau de bord s'affiche AUSSITÔT, puis se met à jour. */
+  function cacheKey() { return 'pt_cache_' + String(S.token || '').slice(-12); }
+  function cacheSave() { try { var j = JSON.stringify({ at: S.at, st: S.st, dy: S.dy, w: S.w, pro: S.pro }); if (j.length < 1500000) ls(cacheKey(), j); } catch (eC) { /* ignore */ } }
+  function cacheLoad() { try { var c = JSON.parse(ls(cacheKey()) || 'null'); if (c && c.st && c.pro && Date.now() - (c.at || 0) < 7 * 86400000) { S.st = c.st; S.dy = c.dy; S.w = c.w; S.pro = true; S.at = c.at; if (!S.lc) S.lc = defCode(); } } catch (eC) { /* ignore */ } }
   function signedIn(tok, user) {
     S.token = tok; S.user = user || null; ls('pt_token', tok); ls('pt_user', JSON.stringify(S.user || {})); ls('pt_out', null);
     S.st = null; S.dy = null; S.pro = null; S.w = null; S.subs = null; S.page = 'dash'; history.replaceState(null, '', '#dash'); window.scrollTo(0, 0); load(true);
@@ -132,7 +139,7 @@
     if (!chosen && LANGS.indexOf(nav0) < 0) { try { fetch('/geo.php', { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) { var g = CC_LANG[String((j && j.cc) || '').toUpperCase()]; if (g && g !== S.lang && I[g] && !ls('pt_lang')) { S.lang = g; document.documentElement.lang = g; document.documentElement.dir = (I[g] && I[g].dir) || 'ltr'; render(); } }).catch(function () {}); } catch (eG) { /* ignore */ } }
   }
   function setLang(l, silent) {
-    if (!I[l]) l = 'fr'; S.lang = l; ls('pt_lang', l); if (S.sheet === 'langs') S.sheet = '';
+    if (!I[l]) l = 'fr'; S.lang = l; ls('pt_lang', l); if (S.sheet === 'lang') S.sheet = '';
     document.documentElement.lang = l; document.documentElement.dir = (I[l] && I[l].dir) || 'ltr';
     if (S.token) document.title = 'OROLADO ' + t('brandSub'); // 2026-12-01 : la page d'accueil garde le titre choisi par le propriétaire (Google)
     if (!silent) render();
@@ -140,7 +147,7 @@
   // 2026-12-01 (propriétaire) : langue = drapeau + code court (jamais de débordement) ; la liste s'ouvre dans une fenêtre.
   var FLAG = { fr: '🇫🇷', en: '🇬🇧', es: '🇪🇸', pt: '🇧🇷', ar: '🇸🇦', tr: '🇹🇷', vi: '🇻🇳', id: '🇮🇩', ru: '🇷🇺', de: '🇩🇪', hi: '🇮🇳', zh: '🇨🇳' };
   function langSelect(full) {
-    return '<button type="button" class="lang-b' + (full ? ' full' : '') + '" data-sheet="langs" aria-label="' + esc(t('lang')) + '"><i class="flag">' + (FLAG[S.lang] || '🌐') + '</i><span>' + esc(full ? (I[S.lang] && I[S.lang].langName) || S.lang : S.lang.toUpperCase()) + '</span><svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>';
+    return '<button type="button" class="lang-b' + (full ? ' full' : '') + '" data-sheet="lang" aria-label="' + esc(t('lang')) + '"><i class="flag">' + (FLAG[S.lang] || '🌐') + '</i><span>' + esc(full ? (I[S.lang] && I[S.lang].langName) || S.lang : S.lang.toUpperCase()) + '</span><svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>';
   }
   var CC_LANG = { FR: 'fr', SN: 'fr', CI: 'fr', ML: 'fr', BF: 'fr', NE: 'fr', TG: 'fr', BJ: 'fr', GN: 'fr', CM: 'fr', GA: 'fr', CG: 'fr', CD: 'fr', MG: 'fr', BE: 'fr', CH: 'fr', CA: 'fr', HT: 'fr', TD: 'fr', CF: 'fr', BI: 'fr', RW: 'fr', DJ: 'fr', KM: 'fr', MU: 'fr', MA: 'fr', DZ: 'fr', TN: 'fr',
     ES: 'es', MX: 'es', AR: 'es', CO: 'es', PE: 'es', CL: 'es', VE: 'es', EC: 'es', BO: 'es', GQ: 'es', BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt', CV: 'pt', GW: 'pt', ST: 'pt',
@@ -261,6 +268,8 @@
     if (j && j.ok && j.token) signedIn(j.token, j.user); else go('login');
   }
   function logout(expired) {
+    try { ls(cacheKey(), null); } catch (eC) { /* ignore */ }
+    S.lk = { list: null, code: '', dest: 'home' };
     S.token = ''; S.user = null; S.st = null; S.dy = null; S.pro = null; S.w = null; S.subs = null; ls('pt_token', null); ls('pt_user', null); if (!expired) ls('pt_out', '1');
     S.page = 'login'; history.replaceState(null, '', '#login'); closeDrawer(); closeSheet(); render();
     if (expired) setTimeout(function () { setMsg('lgMsg', t('sessionOut')); }, 30);
@@ -278,7 +287,7 @@
     code = code || S.lc || defCode();
     if (!code) return SITE;
     if (kind === 'home') return SITE + '/r/' + code;
-    var q = { reg: '&inscription=1', sport: '&paris=1', games: '&casino=1' }[kind] || '';
+    var q = { reg: '&inscription=1', sport: '&paris=1', games: '&casino=1', casino: '&casino=1', virt: '&virt=1', trade: '&trade=1' }[kind] || '';
     return SITE + '/?ref=' + code + q;
   }
   function myLink() { return linkFor('home', defCode()); }
@@ -357,6 +366,7 @@
   }
   async function doWithdraw() {
     var a = parseFloat(String(val('wdAmt')).replace(',', '.')) || 0, w = S.w || {};
+    if (!w.pay) { setMsg('wdMsg', t('wdErr_nopay')); openSheet('payacc'); return; }
     if (a < (w.min || 10)) return setMsg('wdMsg', t('wdErr_min', { m: money(w.min || 10) }));
     if (a > (w.available || 0) + 0.001) return setMsg('wdMsg', t('wdErr_max', { a: money(w.available || 0) }));
     busy('wdBtn', true, t('wdGo'));
@@ -516,16 +526,36 @@
     h += '<div class="grid kgrid k9">' + k.map(function (x, i) { return '<div class="kpi' + (i === 8 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b>' + (x[2] ? '<em class="num">' + esc(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>';
     var onl = ((st && st.list) || []).filter(function (p) { return p.on; }).length || st.online || 0;
     // 2026-12-01 (propriétaire : « en ligne bien grand, avec un clignotement vert ») : case pleine largeur
-    h += '<button class="onl-card' + (onl ? ' live' : '') + '" data-sheet="online"><span class="pulse"><i></i></span><b class="num">' + int(onl) + '</b><span class="onl-t">' + esc(t('onlineT')) + '</span>' + svg('players') + '</button>';
+    h += '<button class="onl-card' + (onl ? ' live' : '') + '" data-sheet="online"><span class="pulse"><i></i></span><span class="onl-tx"><span class="onl-t">' + esc(t('onlineT')) + '</span><small>' + esc(t('hA_live')) + '</small></span><b class="onl-n num">' + int(onl) + '</b><span class="onl-go">' + svg('players') + '</span></button>';
     h += '<div class="tiles t3 dt">' + tile('prod', 'chart', t('tProd')) + tile('charts', 'stats', t('tCharts')) + tile('guide', 'check', t('tGuide')) + '</div>';
     return h + '</div>';
   }
+  /* 2026-12-01 (propriétaire : « ils doivent pouvoir créer des liens, vers la page qu'ils veulent ») : créateur de liens
+     (nom, un de SES codes, page d'arrivée) ; liste enregistrée sur le serveur, à vie, 50 au plus. */
+  var DEST = [['home', 'dHome', 'dash'], ['reg', 'lkReg', 'user'], ['sport', 'dSport', 'globe'], ['casino', 'lkCasino', 'gift'], ['virt', 'lkVirt', 'app'], ['trade', 'lkTrade', 'chart']];
   function pageLinks() {
-    var code = S.lc || defCode();
-    var h = '<div class="pg">' + pgH(esc(t('linksTitle')), t('linksSub'), codePicker());
-    h += '<div class="card"><h3>' + esc(t('mainLink')) + '</h3>' + linkBox(linkFor('home', code), true) + '</div>';
-    h += '<div class="tiles t2 fill">' + tile('deep', 'links', t('deepT')) + tile('langs', 'globe', t('tLangs')) + tile('qr', 'app', t('qrTitle')) + tile('tip', 'bolt', t('linkTip')) + '</div>';
+    var code = S.lk.code && allCodes().indexOf(S.lk.code) >= 0 ? S.lk.code : defCode(), dest = S.lk.dest || 'home', url = linkFor(dest, code);
+    var h = '<div class="pg">' + pgH(esc(t('linksTitle')), t('linksSub'));
+    h += '<div class="card lk-new"><h3>' + esc(t('lkNew')) + '</h3>' +
+      '<div class="lk-lbl">' + esc(t('lkDest')) + '</div><div class="lk-dest">' + DEST.map(function (d) { return '<button class="' + (dest === d[0] ? 'on' : '') + '" data-lkd="' + d[0] + '">' + svg(d[2]) + '<span>' + esc(t(d[1])) + '</span></button>'; }).join('') + '</div>' +
+      '<div class="lk-lbl">' + esc(t('lkCode')) + '</div><div class="bn-chips">' + allCodes().map(function (c) { return '<button class="bn-chip' + (c === code ? ' on' : '') + '" data-lkc="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '<button class="bn-chip add" data-go="codes">+ ' + esc(t('bnNewCode')) + '</button></div>' +
+      '<div class="lk-prev"><code>' + esc(url.replace('https://', '')) + '</code><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(url) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(url) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div>' +
+      '<form class="form-row" id="lkForm" novalidate><input class="inp" id="lkName" maxlength="40" placeholder="' + esc(t('lkName')) + '" autocomplete="off"><button class="btn btn-gold" type="submit"><span>' + esc(t('lkSave')) + '</span></button></form><div class="msg" id="lkMsg" role="alert"></div></div>';
+    var L = S.lk.list;
+    h += '<div class="card lst"><h3>' + esc(t('lkMine')) + ' <span class="badge">' + (L ? L.length : 0) + ' / 50</span></h3><div class="scr">' +
+      (!L ? '<div class="spin"></div>' : !L.length ? '<p class="empty">' + esc(t('lkNone')) + '</p>' : L.map(function (x) {
+        var u = linkFor(x.dest, x.code), dl = (DEST.filter(function (d) { return d[0] === x.dest; })[0] || DEST[0]);
+        return '<div class="lk-row"><div class="lk-t"><b>' + esc(x.name || t(dl[1])) + '</b><small><span class="code-tag sm">' + esc(x.code) + '</span> ' + esc(t(dl[1])) + '</small><span class="lk-u">' + esc(u.replace('https://', '')) + '</span></div>' +
+          '<button class="btn btn-gold btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-lkdel="' + esc(x.id) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>';
+      }).join('')) + '</div></div>';
+    h += '<div class="tiles t3 lk-tiles">' + tile('langs', 'globe', t('tLangs')) + tile('qr', 'app', t('qrTitle')) + tile('tip', 'bolt', t('linkTip')) + '</div>';
     return h + '</div>';
+  }
+  async function loadLinks(op, body) {
+    var j = await api('proLinks', Object.assign({ op: op || 'list' }, body || {}), 25000);
+    if (j && j.links) S.lk.list = j.links; else if (!S.lk.list) S.lk.list = [];
+    if (S.page === 'links') { render(); if (j && j.ok === false && j.reason) setMsg('lkMsg', t('lkErr_' + j.reason) !== 'lkErr_' + j.reason ? t('lkErr_' + j.reason) : t('errLoad')); else if (op === 'add' && j && j.ok) setMsg('lkMsg', '✓ ' + t('lkOk'), true); }
+    if (!j) setMsg('lkMsg', t('netErr'));
   }
   function pageCodes() {
     var c = (S.st && S.st.codes) || {}, def = defCode(), list = c.custom || [], max = c.max || 5;
@@ -533,7 +563,9 @@
     h += '<div class="card"><div class="code-row first"><span class="code-tag">' + esc(def) + '</span><span class="ell">' + esc(t('defCode')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(def) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>' +
       '<form class="form-row" id="codeForm" novalidate><input class="inp" id="codeIn" maxlength="16" placeholder="' + esc(t('codePh')) + '" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn btn-gold" type="submit"><span>' + esc(t('create')) + '</span></button></form><div class="msg" id="codeMsg" role="alert"></div><p class="hint">' + esc(t('codeRules', { max: max })) + '</p></div>';
     h += '<div class="card lst"><h3>' + esc(t('myCodes')) + ' <span class="badge">' + esc(t('codesUsed', { a: list.length, b: max })) + '</span></h3><div class="scr">' +
-      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p><p class="note">' + esc(t('campS')) + '</p>') + '</div></div>';
+      (list.length ? list.map(function (x) { var u = SITE + '/r/' + x; return '<div class="code-row"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-del="' + esc(x) + '" aria-label="' + esc(t('del')) + '">' + svg('trash') + '</button></div>'; }).join('') : '<p class="empty">' + esc(t('noCodes')) + '</p><p class="note">' + esc(t('campS')) + '</p>') +
+      // 2026-12-01 (propriétaire : « tout à vie ») : codes supprimés gardés, réservés au partenaire, rétablissables
+      ((c.off || []).length ? '<h4 class="off-t">' + esc(t('codesOffT')) + '</h4>' + c.off.map(function (x) { return '<div class="code-row off"><span class="code-tag">' + esc(x) + '</span><span class="ell">' + esc(t('codesOffS')) + '</span><button class="btn btn-ghost btn-sm" data-restore="' + esc(x) + '">' + esc(t('restore')) + '</button></div>'; }).join('') : '') + '</div></div>';
     return h + '</div>';
   }
   function pageProm() {
@@ -623,28 +655,36 @@
     var h = '<div class="pg">' + pgH(esc(t('wdTitle')), t('wdSub'));
     h += '<div class="income one wd-card"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b>' +
       (w.mgr && w.mgr.available > 0 ? '<span>' + esc(t('mgrPart', { a: money(w.mgr.available) })) + '</span>' : '') + '<span class="pill">' + esc(t('minWd', { m: mn })) + '</span></div></div>';
-    h += '<div class="card">' + (w.pay ? '<form id="wdForm" novalidate><div class="wd-row"><span class="inp-w"><input class="inp num" id="wdAmt" type="number" inputmode="decimal" min="' + (w.min || 10) + '" step="0.01" placeholder="' + esc(t('amountLbl')) + '" aria-label="' + esc(t('amountLbl')) + '"><button type="button" class="eye all" data-act="wdAll">' + esc(t('allBtn')) + '</button></span>' +
-        '<button class="btn btn-gold" id="wdBtn" type="submit"' + (w.available + 0.001 < (w.min || 10) ? ' disabled' : '') + '><span>' + esc(t('wdBtn')) + '</span></button></div><div class="msg" id="wdMsg" role="alert"></div><p class="hint">' + esc(t('toLbl')) + ' ' + esc(w.pay.email || '') + '</p></form>'
-        : '<p class="sub">' + esc(t('wdErr_nopay')) + '</p><button class="btn btn-gold btn-block mt" data-sheet="payacc">' + esc(t('payAdd')) + '</button>') + '</div>';
+    // 2026-12-01 (propriétaire : « comme 1win, le bouton Retirer doit toujours être là ») : compte de réception en haut,
+    // puis montant + Retirer TOUJOURS visibles ; sans compte de réception, Retirer ouvre l'ajout du compte.
+    h += '<div class="card wd-box"><button type="button" class="wd-acc' + (w.pay ? '' : ' none') + '" data-sheet="payacc"><small>' + esc(t('tPayAcc')) + '</small><b>' + esc(w.pay ? (w.pay.email || '') : t('payAdd')) + '</b>' + svg(w.pay ? 'user' : 'ext') + '</button>' +
+      '<form id="wdForm" novalidate><div class="wd-row"><span class="inp-w"><input class="inp num" id="wdAmt" type="number" inputmode="decimal" min="' + (w.min || 10) + '" step="0.01" placeholder="' + esc(t('amountLbl')) + '" aria-label="' + esc(t('amountLbl')) + '"><button type="button" class="eye all" data-act="wdAll">' + esc(t('allBtn')) + '</button></span>' +
+      '<button class="btn btn-gold" id="wdBtn" type="submit"><span>' + esc(t('wdBtn')) + '</span>' + svg('pay') + '</button></div><div class="msg" id="wdMsg" role="alert"></div></form></div>';
     h += '<div class="card sw-card"><div class="sw-row"><div><h3>' + esc(t('autoT')) + '</h3><p class="sub">' + esc(w.pay ? t(w.auto ? 'autoOn' : 'autoOff') : t('autoNeedPay')) + '</p></div><button class="sw' + (w.auto ? ' on' : '') + '" role="switch" aria-checked="' + (w.auto ? 'true' : 'false') + '" data-act="auto" aria-label="' + esc(t('autoT')) + '"' + (w.pay ? '' : ' disabled') + '><i></i></button></div><div class="msg" id="auMsg"></div></div>';
     h += '<div class="tiles t3 wdt">' + tile('payacc', 'user', t('tPayAcc'), '<small class="' + (w.pay ? '' : 'warn') + '">' + esc(w.pay ? (w.pay.email || '') : '!') + '</small>') + tile('hist', 'refresh', t('tHist'), '<i class="tb">' + int((w.wd || []).length) + '</i>') + tile('totals', 'wallet', t('tTotals')) + '</div>';
     return h + '</div>';
   }
+  /* 2026-12-01 (propriétaire : « la page manager est trop simple ; 10 % ; des boutons qui ouvrent des pages ») */
+  function mgrPct() { return ((S.w && S.w.mgr && S.w.mgr.pct) || 10); }
   function pageTeam() {
-    var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = (m.pct || 5) + ' %', link = siteUrl() + '?m=' + defCode();
+    var w = S.w || { mgr: {} }, m = w.mgr || {}, pc = mgrPct() + ' %';
+    var mc = S.mg && allCodes().indexOf(S.mg) >= 0 ? S.mg : defCode(), link = siteUrl() + '?m=' + mc;
     var h = '<div class="pg">' + pgH(esc(t('teamTitle')), t('teamSub', { p: pc }));
-    h += '<div class="card"><h3>' + esc(t('teamLink')) + '</h3>' + linkBox(link, true) + '<p class="note">' + esc(t('teamEx')) + '</p></div>';
+    h += '<div class="card mg-top"><div class="mg-pct"><b class="num">' + esc(pc) + '</b><span>' + esc(t('mgPctS')) + '</span></div>' +
+      '<div class="lk-lbl">' + esc(t('teamLink')) + '</div><div class="bn-chips">' + allCodes().map(function (c) { return '<button class="bn-chip' + (c === mc ? ' on' : '') + '" data-mgc="' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div><div class="lk-prev"><code>' + esc(link.replace(/^https?:\/\//, '')) + '</code><button class="btn btn-gold btn-sm sq" data-copy="' + esc(link) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button><button class="btn btn-ghost btn-sm sq" data-share="' + esc(link) + '" aria-label="' + esc(t('share')) + '">' + svg('share') + '</button></div></div>';
     h += '<div class="grid g3 k3">' + [['teamN', int(m.subs || 0)], ['teamEarn', money(m.earned || 0)], ['teamAvail', money(m.available || 0)]].map(function (x, i) { return '<div class="kpi' + (i === 2 ? ' gold' : '') + '"><small>' + esc(t(x[0])) + '</small><b class="num">' + x[1] + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="tiles t4 mg-tiles">' + tile('mgHow', 'tools', t('mgHowT')) + tile('mgCalc', 'chart', t('tCalc')) + tile('mgTexts', 'texts', t('mgTextsT')) + tile('mgRules', 'terms', t('nRules')) + '</div>';
     var rows = (S.subs && S.subs.rows) || null;
-    if (!rows) return h + '<div class="spin"></div></div>';
-    if (!rows.length) return h + '<div class="card empty">' + esc(t('teamNone')) + '</div></div>';
-    h += '<div class="scr"><div class="pl-list">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm hide-m">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="nm">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
+    h += '<div class="card lst"><h3>' + esc(t('mgList')) + ' <span class="badge">' + int(m.subs || 0) + '</span></h3><div class="scr">';
+    if (!rows) h += '<div class="spin"></div>';
+    else if (!rows.length) h += '<p class="empty">' + esc(t('teamNone')) + '</p>';
+    else h += '<div class="pl-list">' + rows.map(function (r) { return '<div class="pl"><div class="pid"><span class="av sm hide-m">' + esc((r.name || r.id || '?').charAt(0).toUpperCase()) + '</span><div class="ell"><span class="nm">' + esc(r.name || r.id) + '</span><small>' + esc(r.id) + ' ' + esc(dstr(r.at)) + '</small></div></div>' +
       '<div class="cell hide-m"><small>' + esc(t('teamPlayers')) + '</small><span class="v num">' + int(r.players) + '</span></div><div class="cell"><small>' + esc(t('teamPaid')) + '</small><span class="v num">' + money(r.paid) + '</span></div>' +
-      '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div></div>';
-    return h + '</div>';
+      '<div class="cell"><small>' + esc(t('teamMine')) + '</small><span class="v g num">' + money(r.mine) + '</span></div><div class="cell hide-m"></div></div>'; }).join('') + '</div>';
+    return h + '</div></div></div>';
   }
   function pageRules() {
-    var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: (((S.w && S.w.mgr && S.w.mgr.pct) || 5)) + ' %' };
+    var o = { p: ((S.w && S.w.pct) || 60) + ' %', m: money((S.w && S.w.min) || 10), n: String(((S.st && S.st.codes && S.st.codes.max) || 25)), q: mgrPct() + ' %' };
     return '<div class="pg">' + pgH(esc(t('rulesTitle')), t('rulesSub')) + '<div class="scr"><div class="rules-l">' +
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return '<div class="card rule"><span class="rn">' + i + '</span><div><h3>' + esc(t('r' + i + 't')) + '</h3><p class="sub">' + esc(t('r' + i, o)) + '</p></div></div>'; }).join('') + '</div></div></div>';
   }
@@ -706,12 +746,23 @@
       var code = S.lc || defCode(), D = [['reg', 'dReg', 'dRegS', true], ['home', 'dHome', 'dHomeS'], ['sport', 'dSport', 'dSportS'], ['games', 'dGames', 'dGamesS']];
       return [t('deepT'), '<p class="sub">' + esc(t('deepS')) + '</p><div class="deep mt">' + D.map(function (d) { return '<div class="deep-i"><div class="deep-t"><b>' + esc(t(d[1])) + (d[3] ? ' <span class="badge act">' + esc(t('best')) + '</span>' : '') + '</b><small>' + esc(t(d[2])) + '</small></div>' + linkBox(linkFor(d[0], code)) + '</div>'; }).join('') + '</div>'];
     },
+    mgHow: function () { var p = mgrPct(), ex = function (a) { return money(a * p / 100); };
+      return [t('mgHowT'), '<ol class="steps">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('mgS' + i, { p: p + ' %' })) + '</li>'; }).join('') + '</ol>' +
+        '<div class="mg-ex"><b>' + esc(t('mgExT')) + '</b>' + [[1000, 'mgEx1'], [5000, 'mgEx2'], [20000, 'mgEx3']].map(function (x) { return '<div><span>' + esc(t(x[1], { a: money(x[0]) })) + '</span><b class="num">+' + ex(x[0]) + '</b></div>'; }).join('') + '</div><p class="note">' + esc(t('mgNote')) + '</p>']; },
+    mgCalc: function () { var c = S.mgc || { n: 5, e: 300 }, tot = c.n * c.e * mgrPct() / 100;
+      return [t('tCalc'), '<p class="sub">' + esc(t('mgCalcS')) + '</p>' +
+        '<label class="rng"><span><b>' + esc(t('mgCalcN')) + '</b><output id="mgN" class="num">' + int(c.n) + '</output></span><input type="range" min="1" max="100" step="1" value="' + c.n + '" data-mgcalc="n"></label>' +
+        '<label class="rng"><span><b>' + esc(t('mgCalcE')) + '</b><output id="mgE" class="num">' + money0(c.e) + '</output></span><input type="range" min="50" max="5000" step="50" value="' + c.e + '" data-mgcalc="e"></label>' +
+        '<div class="calc-r"><small>' + esc(t('mgCalcR')) + '</small><b id="mgR" class="num">' + money0(tot) + '</b><span>' + esc(t('lCalcY')) + ' <strong id="mgY" class="num">' + money0(tot * 12) + '</strong></span></div>']; },
+    mgTexts: function () { var mc = S.mg && allCodes().indexOf(S.mg) >= 0 ? S.mg : defCode(), link = siteUrl() + '?m=' + mc;
+      return [t('mgTextsT'), [1, 2, 3].map(function (i) { var full = t('mgTx' + i) + ' 👉 ' + link; return '<div class="txt mt"><p>' + esc(full) + '</p><div class="acts"><button class="btn btn-gold btn-sm" data-copy="' + esc(full) + '">' + svg('copy') + '<span>' + esc(t('copy')) + '</span></button><button class="btn btn-ghost btn-sm" data-share-t="' + esc(t('mgTx' + i)) + '" data-share="' + esc(link) + '">' + svg('share') + '<span>' + esc(t('share')) + '</span></button></div></div>'; }).join('')]; },
+    mgRules: function () { return [t('nRules'), '<ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('mgR' + i, { p: mgrPct() + ' %' })) + '</li>'; }).join('') + '</ul>']; },
     langs: function () {
       var code = S.lc || defCode();
       return [t('langLinks'), '<p class="sub">' + esc(t('langLinksSub')) + '</p><div class="lang-links mt">' + LANGS.map(function (l) { var u = SITE + (l === 'fr' ? '/' : '/' + l + '/') + '?ref=' + code; return '<div class="ll"><b>' + l + '</b><span>' + esc(u.replace('https://', '')) + '</span><button class="btn btn-ghost btn-sm sq" data-copy="' + esc(u) + '" aria-label="' + esc(t('copy')) + '">' + svg('copy') + '</button></div>'; }).join('') + '</div>'];
     },
     qr: function () { return [t('qrTitle'), '<p class="sub">' + esc(t('qrSub')) + '</p><div class="qr" id="qrBox"></div><button class="btn btn-gold btn-block" data-act="qrdl">' + svg('dl') + '<span>' + esc(t('qrDl')) + '</span></button>']; },
-    langs: function () { return [t('lang'), '<div class="lang-l">' + LANGS.filter(function (l) { return I[l]; }).map(function (l) { return '<button class="lang-o' + (l === S.lang ? ' on' : '') + '" data-lang="' + l + '"><i class="flag">' + FLAG[l] + '</i><span>' + esc(I[l].langName || l) + '</span></button>'; }).join('') + '</div>']; },
+    lang: function () { return [t('lang'), '<div class="lang-l">' + LANGS.filter(function (l) { return I[l]; }).map(function (l) { return '<button class="lang-o' + (l === S.lang ? ' on' : '') + '" data-lang="' + l + '"><i class="flag">' + FLAG[l] + '</i><span>' + esc(I[l].langName || l) + '</span></button>'; }).join('') + '</div>']; },
     tip: function () { return [t('linkTip'), '<div class="tip"><div>' + esc(t('linkTipText')) + '</div></div>']; },
     adrules: function () { return [t('rules'), '<ul class="rules">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('rule' + i)) + '</li>'; }).join('') + '</ul><button class="btn btn-ghost btn-block mt" data-go="rules">' + svg('terms') + '<span>' + esc(t('nRules')) + '</span></button>']; },
     payacc: function () { return [t('payT'), payCard()]; },
@@ -756,10 +807,10 @@
   function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
   /* 2026-12-01 (propriétaire : « pas un petit message de Google ») : fenêtre de confirmation aux couleurs du site. */
   var askCb = null;
-  function ask(msg, okLabel, cb) {
+  function ask(msg, okLabel, cb, ico) {
     closeModal(); askCb = cb;
     var w = document.createElement('div'); w.id = 'modal';
-    w.innerHTML = '<div class="modal-bg" data-act="mclose"></div><div class="modal ask" role="alertdialog" aria-modal="true"><span class="ask-i">' + svg('trash') + '</span><p>' + esc(msg) + '</p><div class="ask-b"><button class="btn btn-ghost" data-act="mclose">' + esc(t('tCancel')) + '</button><button class="btn btn-danger" data-act="askok">' + esc(okLabel) + '</button></div></div>';
+    w.innerHTML = '<div class="modal-bg" data-act="mclose"></div><div class="modal ask" role="alertdialog" aria-modal="true"><span class="ask-i">' + svg(ico || 'trash') + '</span><p>' + esc(msg) + '</p><div class="ask-b"><button class="btn btn-ghost" data-act="mclose">' + esc(t('tCancel')) + '</button><button class="btn btn-danger" data-act="askok">' + esc(okLabel) + '</button></div></div>';
     document.body.appendChild(w);
   }
 
@@ -784,10 +835,11 @@
   function fitIn(root) {
     root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), g.classList.contains('hA-tiles') ? 8.5 : 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
-    root.querySelectorAll('.onl-t, .lang-o span').forEach(function (e) { fitGroup([e], 11); });
+    root.querySelectorAll('.onl-t, .lang-o span, .onl-n').forEach(function (e) { fitGroup([e], 11); });
     root.querySelectorAll('.hA-stats').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.hA-cta').forEach(function (g) { fitGroup(g.querySelectorAll('.btn > span'), 10); });
     root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
+    root.querySelectorAll('.lk-dest').forEach(function (g) { fitGroup(g.querySelectorAll('span'), 9); });
     root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) {
       var bs = g.querySelectorAll(':scope > .kpi > b');
@@ -826,20 +878,21 @@
     }
     if (PRIVATE.indexOf(S.page) < 0) S.page = 'dash';
     var inner;
-    if (!S.st) inner = S.err ? '<div class="err-box">' + esc(S.err) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>' : '<div class="spin" role="progressbar" aria-label="' + esc(t('loading')) + '"></div>';
+    if (!S.st) inner = S.err ? '<div class="err-box">' + esc(S.err) + '<br><button class="btn btn-ghost" data-act="refresh">' + esc(t('retry')) + '</button></div>' : '<div class="pg center"><div class="ldr in" role="progressbar" aria-label="' + esc(t('loading')) + '"><img src="/icons/icon-192.png" alt="" width="72" height="72"><div class="ldr-n">ORO<span>LADO</span></div><div class="ldr-s">PARTNERS</div><div class="ldr-b"><i></i></div></div></div>';
     else if (S.st.enabled === false) inner = pageOff();
     else if (S.pro === false) inner = pagePlayerAcc();
     else inner = ({ dash: pageDash, wd: pageWd, team: pageTeam, rules: pageRules, banners: pageBanners, links: pageLinks, codes: pageCodes, promo: pageProm, stats: pageStats, players: pagePlayers, faq: pageFaq, contact: pageContact, terms: pageTerms }[S.page] || pageDash)();
     app.innerHTML = shell(inner);
     if (S.page === 'banners' && S.pro) afterBanners();
     if (S.page === 'team' && S.pro && !S.subs) loadSubs();
+    if (S.page === 'links' && S.pro && !S.lk.list && !S.lk.busy) { S.lk.busy = 1; loadLinks('list').then(function () { S.lk.busy = 0; }); }
     if (S.welcome && S.pro && S.st && !S.sheet) { S.welcome = false; S.sheet = 'welcome'; }
     if (S.sheet) drawSheet(); fitSoon();
   }
 
   /* ---------- événements ---------- */
   document.addEventListener('click', function (e) {
-    var el = e.target.closest('[data-bnc],[data-bncat],[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
+    var el = e.target.closest('[data-mgc],[data-lkd],[data-lkc],[data-lkdel],[data-restore],[data-bnc],[data-bncat],[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
     if (el.hasAttribute('data-lang')) { closeSheet(); setLang(el.getAttribute('data-lang')); return; }
     if (el.hasAttribute('data-sheet')) { e.preventDefault(); openSheet(el.getAttribute('data-sheet')); return; }
     if (el.hasAttribute('data-sv')) { S.sv = el.getAttribute('data-sv'); render(); return; }
@@ -853,12 +906,17 @@
     if (el.hasAttribute('data-per')) { S.per = el.getAttribute('data-per'); render(); return; }
     if (el.hasAttribute('data-sd')) { S.sDays = +el.getAttribute('data-sd'); render(); return; }
     if (el.hasAttribute('data-pf')) { S.pf = el.getAttribute('data-pf'); S.pShow = 60; render(); return; }
+    if (el.hasAttribute('data-mgc')) { S.mg = el.getAttribute('data-mgc'); render(); return; }
+    if (el.hasAttribute('data-lkd')) { S.lk.dest = el.getAttribute('data-lkd'); render(); return; }
+    if (el.hasAttribute('data-lkc')) { S.lk.code = el.getAttribute('data-lkc'); render(); return; }
+    if (el.hasAttribute('data-lkdel')) { var lid = el.getAttribute('data-lkdel'); ask(t('lkDelQ'), t('del'), function () { loadLinks('del', { id: lid }); }); return; }
+    if (el.hasAttribute('data-restore')) { codeAction('affCodeNew', el.getAttribute('data-restore')); return; }
     if (el.hasAttribute('data-del')) { var c = el.getAttribute('data-del'); ask(t('codeDelQ', { c: c }), t('del'), function () { codeAction('affCodeDel', c); }); return; }
     if (el.hasAttribute('data-share')) { share(el.getAttribute('data-share-t') || '', el.getAttribute('data-share')); return; }
     if (el.hasAttribute('data-copy')) { copy(el.getAttribute('data-copy')); return; }
     var a = el.getAttribute('data-act');
     if (a === 'theme') toggleTheme();
-    else if (a === 'logout') logout();
+    else if (a === 'logout') { closeDrawer(); ask(t('logoutQ'), t('logout'), function () { logout(); }, 'out'); }
     else if (a === 'refresh') load(true);
     else if (a === 'csv') csv();
     else if (a === 'more') { S.pShow += 120; render(); }
@@ -892,6 +950,7 @@
     else if (id === 'fgForm') doForgot();
     else if (id === 'fgCodeForm') doForgotSet();
     else if (id === 'payForm') doPayTo();
+    else if (id === 'lkForm') { var code0 = S.lk.code && allCodes().indexOf(S.lk.code) >= 0 ? S.lk.code : defCode(); loadLinks('add', { link: { name: val('lkName'), code: code0, dest: S.lk.dest || 'home' } }); }
     else if (id === 'wdForm') doWithdraw();
     else if (id === 'codeForm') { var v = document.getElementById('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v.length < 4 || v.length > 16) { setMsg('codeMsg', t('codeBad')); return; } setMsg('codeMsg', ''); codeAction('affCodeNew', v); }
   });
@@ -899,6 +958,11 @@
   document.addEventListener('input', function (e) {
     var tg = e.target;
     if (tg.id === 'plQ') { clearTimeout(qT); var v = tg.value; qT = setTimeout(function () { S.pq = v; S.pShow = 60; render(); var i = document.getElementById('plQ'); if (i) { i.focus(); try { i.setSelectionRange(v.length, v.length); } catch (eS) { /* ignore */ } } }, 250); }
+    else if (tg.hasAttribute('data-mgcalc')) {
+      S.mgc = S.mgc || { n: 5, e: 300 }; S.mgc[tg.getAttribute('data-mgcalc')] = +tg.value; var tt = S.mgc.n * S.mgc.e * mgrPct() / 100;
+      var st2 = function (id, x) { var q = document.getElementById(id); if (q) q.textContent = x; };
+      st2('mgN', int(S.mgc.n)); st2('mgE', money0(S.mgc.e)); st2('mgR', money0(tt)); st2('mgY', money0(tt * 12)); fitSoon();
+    }
     else if (tg.hasAttribute('data-calc')) {
       S.calc[tg.getAttribute('data-calc')] = +tg.value; var c = calcOut();
       var set = function (id, txt) { var x = document.getElementById(id); if (x) x.textContent = txt; };
@@ -924,6 +988,7 @@
   var h0 = location.hash.slice(1); if (h0 === 'pay') h0 = 'wd'; S.page = h0 || (S.token ? 'dash' : 'home');
   if (ls('pt_mgr') && !S.token && !h0) S.page = 'join';
   if (/[?&](inscription|join)=1\b/.test(location.search) && !S.token) S.page = 'join';
+  if (S.token) cacheLoad();
   render();
-  if (S.token) load(true);
+  if (S.token) load(!S.st);
 })();
