@@ -15169,3 +15169,6 @@ html body #otpModal .otp-lead strong,html body #forgotModal .otp-lead strong{wor
    (Réel ou Démo) est orange vif comme les boutons de validation ; l'autre reste sombre. */
 html:root body #historySheet#historySheet#historySheet#historySheet#historySheet .hist-tab{background:#1E1810!important;border:1px solid rgba(242,193,78,.28)!important;color:#CFC3A8!important;box-shadow:none!important}
 html:root body #historySheet#historySheet#historySheet#historySheet#historySheet .hist-tab.on{background:linear-gradient(180deg,#F7B33E 0%,#E8901A 100%)!important;border-color:#F7B33E!important;color:#1A0F00!important;box-shadow:0 0 0 1px rgba(247,179,62,.35),0 4px 16px rgba(232,144,26,.45)!important}
+/* 2026-12-01 (propriétaire : « le bouton retour de la page Retrait est trop gros, gonflé ») : même taille et même forme que la croix (34 px). */
+html:root body #withdrawModal#withdrawModal#withdrawModal#withdrawModal .wd-modal-head #btnWdBack#btnWdBack{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;font-size:19px!important;padding:0 0 2px!important}
+html:root body #withdrawModal#withdrawModal#withdrawModal#withdrawModal .wd-modal-head #btnWdBack#btnWdBack::before,html:root body #withdrawModal#withdrawModal#withdrawModal#withdrawModal .wd-modal-head #btnWdBack#btnWdBack::after{display:none!important}
