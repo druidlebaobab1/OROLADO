@@ -1547,7 +1547,7 @@
   }
   // 2026-12-01 (propriétaire) — bouton « Programme partenaires » = dernière ligne de Connexion / Inscription, TOUJOURS dans la
   // partie visible (jamais sous la planète du bas de l'appli iPhone ni sous la barre de Safari), sans rien faire bouger :
-  //  1) s'il ne tient pas, l'espace entre les cases est resserré un peu (pp-t1, puis pp-t2 : cases un peu moins hautes), d'un seul coup, au moment du changement
+  //  1) s'il ne tient pas, on prend d'abord les petites marges (pp-t0, pp-t1, pp-t2 : jamais la taille des cases), d'un seul coup, au moment du changement
   //     d'onglet (même image que le changement de formulaire) ;
   //  2) s'il ne tient toujours pas, il est simplement caché (pp-hide : il est le dernier, rien d'autre ne bouge).
   // hideOnly : appelé après l'ajustement général (zoom) → on ne resserre plus rien, on peut seulement cacher / montrer.
@@ -1561,19 +1561,17 @@
         var ih = window.innerHeight || 0;
         var html = document.documentElement;
         if (html.classList.contains('saf-under')) ih = ih - safeBottomPx() - 70;
-        if (html.classList.contains('ios-app')) { // appli iPhone : la planète du bas occupe le bas de la fenêtre (marge basse du bloc)
-          var wr = wrap.getBoundingClientRect(), pb = parseFloat(getComputedStyle(wrap).paddingBottom) || 0;
-          var z = parseFloat(wrap.style.zoom || '1') || 1;
-          ih = Math.min(ih, wr.bottom - pb * z);
-        }
-        return ih - 1;
+        // appli iPhone : on garde juste la place du mot « OROLADO » de la planète du bas (2026-12-01 : avant, toute la marge basse
+        // du bloc était gardée : trop de vide sous le bouton).
+        return ih - (html.classList.contains('ios-app') ? 42 : 1); // appli : au-dessus du mot « OROLADO » de la planète
       };
       var fits = function () { return pp.getBoundingClientRect().bottom <= limit(); };
       scr.classList.remove('pp-hide');
       if (!hideOnly) {
-        scr.classList.remove('pp-t1', 'pp-t2');
-        if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add('pp-t1');
-        if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add('pp-t2');
+        // D'abord les petites marges autour du bouton (pp-t0), puis les marges entre les cases (pp-t1), puis le logo remonte dans le vide
+        // entre la flèche et la langue (pp-t2). Les cases gardent leur taille tant que possible (propriétaire : « les cases doivent rester à l'aise »).
+        scr.classList.remove('pp-t0', 'pp-t1a', 'pp-t1', 'pp-t2');
+        ['pp-t0', 'pp-t1a', 'pp-t1', 'pp-t2'].forEach(function (c) { if (!fits() && scr.classList.contains('auth-tab-register')) scr.classList.add(c); });
       }
       if (!fits()) scr.classList.add('pp-hide');
     } catch (ePp) { /* ignore */ }
