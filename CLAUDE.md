@@ -41,6 +41,8 @@
   partenaire 60 % RevShare à vie, MANAGER **10 %** de ce que retirent ses partenaires (`OROLADO_PRO_MGR_PCT`), retrait dès 10 $.
   TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
   statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
+  Sur orolado.com : bouton fin « Programme partenaires OROLADO » (exemple A validé, `.oro-pprog`, signe « ouvre un site »), DERNIÈRE ligne
+  de connexion / inscription et de la page Apprendre. Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
   Ne pas changer ces règles sans demande explicite du propriétaire.
 
 ## Téléphones du propriétaire (mesures réelles, relevées le 2026-10-20 par le diagnostic « 5 touches sur OROLADO .com »)

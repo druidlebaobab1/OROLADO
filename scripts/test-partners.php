@@ -271,5 +271,12 @@ for ($i = 0; $i < 50; $i++) orolado_pro_links(load_db(), 'pro', 'add', ['name' =
 check('limite de 50 liens', orolado_pro_links(load_db(), 'pro', 'add', ['name' => 'trop', 'code' => $cz['default'], 'dest' => 'home'], '')['reason'] === 'max');
 check('un joueur simple ne peut pas', orolado_pro_links(load_db(), 'f1', 'list', [], '')['reason'] === 'notpro');
 
+echo "11) ADMIN : page « 🏆 Partenaires » (statistiques complètes)\n";
+$px = admin_ptx_payload([]); if (getenv("PTX_DUMP")) file_put_contents(getenv("PTX_DUMP"), json_encode($px, JSON_UNESCAPED_UNICODE));
+check('page Partenaires : les 2 partenaires pro', !empty($px['ok']) && (int) $px['n'] === 2 && count($px['partners']) === 2, json_encode($px['reason'] ?? $px['n'] ?? null));
+check('le manager et son partenaire sont listés', (int) $px['nMgr'] === 1 && count($px['managers'][0]['subs']) === 1 && abs((float) $px['managers'][0]['earned'] - 24) < 0.01, json_encode($px['managers'] ?? []));
+check('joueurs amenés et inscrits comptés', count($px['recent']) > 0 && (int) $px['periods']['all']['reg'] >= count($px['recent']) && (int) $px['periods']['all']['ftd'] > 0, json_encode($px['periods']['all'] ?? []));
+check('gains, retraits, codes, liens', (float) $px['money']['earned'] > 0 && (float) $px['money']['withdrawn'] > 0 && $px['codes'] >= 2 && $px['links'] >= 1 && (int) $px['mgrPct'] === 10, json_encode([$px['money'], $px['codes'], $px['links']]));
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

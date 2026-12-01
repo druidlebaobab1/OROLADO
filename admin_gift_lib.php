@@ -779,3 +779,90 @@ function admin_aff_tag(array $marks, string $id, string $email = ''): ?array {
   }
   return $t ?: null;
 }
+
+/*
+ * 2026-12-01 (propriétaire : « un gros bouton sérieux dans mon admin pour suivre tous mes partenaires, les managers, un peu de tout ») —
+ * page « 🏆 Partenaires » : chiffres de tout le programme (aujourd'hui, 7 jours, 30 jours, depuis le début), chaque partenaire
+ * (codes, liens, clics, inscrits, déposants, 1ers dépôts, dépôts, mises, revenu maison, gagné, retiré, disponible), les managers
+ * et leurs partenaires, et les derniers joueurs amenés. Lecture seule.
+ */
+function admin_ptx_payload(array $req): array {
+  if (!function_exists('orolado_pro_wallet') || !function_exists('orolado_partner_daily')) return ['ok' => false, 'reason' => 'Site partenaires absent'];
+  $db = load_db();
+  $users = $db['users'] ?? [];
+  if (!is_iterable($users)) $users = [];
+  $Z = ['clicks' => 0, 'reg' => 0, 'ftd' => 0, 'ftdSum' => 0.0, 'depN' => 0, 'dep' => 0.0];
+  $T = ['today' => $Z, 'd7' => $Z, 'd30' => $Z, 'all' => $Z + ['staked' => 0.0, 'ngr' => 0.0]];
+  $money = ['earned' => 0.0, 'withdrawn' => 0.0, 'available' => 0.0, 'pending' => 0.0, 'mgrEarned' => 0.0];
+  $partners = []; $managers = []; $recent = []; $seen = []; $nCodes = 0; $nLinks = 0; $noPay = 0; $auto = 0;
+  if (function_exists('orolado_aff_build_indexes')) orolado_aff_build_indexes($db);
+  foreach ($users as $uid => $u) {
+    $uid = (string) $uid;
+    if (!is_file(orolado_aff_dir() . DIRECTORY_SEPARATOR . orolado_aff_pro_name($uid) . '.json')) continue;
+    $home = function_exists('orolado_aff_home') ? orolado_aff_home($db, $uid) : $uid;
+    if (isset($seen[$home])) continue; $seen[$home] = true;
+    $pro = orolado_aff_pro_get($home);
+    if (empty($pro['pro'])) continue;
+    $user = is_array($db['users'][$home] ?? null) ? $db['users'][$home] : (is_array($u) ? $u : []);
+    $user['id'] = $home;
+    try { $w = orolado_pro_wallet($db, $home); $st = orolado_partner_daily($db, $user, 0, 30); } catch (Throwable $e) { continue; }
+    if (empty($st['ok'])) continue;
+    $p = ['today' => $Z, 'd7' => $Z, 'd30' => $Z];
+    foreach ((array) $st['rows'] as $i => $r) {
+      foreach ($Z as $k => $_) {
+        $v = $r[$k] ?? 0;
+        if ($i === 0) $p['today'][$k] += $v;
+        if ($i < 7) $p['d7'][$k] += $v;
+        $p['d30'][$k] += $v;
+      }
+    }
+    $all = (array) $st['all'];
+    foreach (['today', 'd7', 'd30'] as $k) foreach ($Z as $kk => $_) $T[$k][$kk] += $p[$k][$kk];
+    foreach ($Z as $kk => $_) $T['all'][$kk] += $all[$kk] ?? 0;
+    $T['all']['staked'] += (float) ($st['tot']['staked'] ?? 0); $T['all']['ngr'] += (float) ($st['tot']['ngr'] ?? 0);
+    $codes = orolado_aff_codes($home, $db);
+    $nc = 1 + count($codes['custom']); $nCodes += $nc;
+    $nl = count(array_filter((array) ($pro['links'] ?? []), static fn($x) => is_array($x) && empty($x['off']))); $nLinks += $nl;
+    $earned = (float) $w['earned'] + (float) ($w['mgr']['earned'] ?? 0);
+    $wdn = (float) $w['withdrawn'] + (float) ($w['mgr']['paid'] ?? 0);
+    $money['earned'] += $earned; $money['withdrawn'] += $wdn; $money['available'] += (float) $w['available'];
+    $money['pending'] += (float) $w['pending']; $money['mgrEarned'] += (float) ($w['mgr']['earned'] ?? 0);
+    $who = admin_gift_who($db, $home);
+    $pt = (string) ($pro['payTo'] ?? ''); if ($pt === '') $noPay++;
+    if (!empty($pro['auto'])) $auto++;
+    $mg = (string) ($pro['mgr'] ?? ''); $mgW = $mg !== '' ? admin_gift_who($db, $mg) : null;
+    $partners[] = [
+      'userId' => $who['sb'] !== '' ? $who['sb'] : $who['id'], 'id' => $who['id'], 'name' => $who['name'], 'email' => $who['email'],
+      'since' => admin_gift_date($pro['at'] ?? ''), 'sinceTs' => (int) strtotime((string) ($pro['at'] ?? '')),
+      'code' => (string) $codes['default'], 'codes' => $nc, 'codesOff' => count($codes['off']), 'links' => $nl,
+      'clicks' => (int) ($all['clicks'] ?? 0), 'reg' => (int) ($all['reg'] ?? 0), 'ftd' => (int) ($all['ftd'] ?? 0),
+      'ftdSum' => (float) ($all['ftdSum'] ?? 0), 'dep' => (float) ($all['dep'] ?? 0), 'reg30' => $p['d30']['reg'], 'ftd30' => $p['d30']['ftd'], 'dep30' => orolado_money($p['d30']['dep']),
+      'staked' => (float) ($st['tot']['staked'] ?? 0), 'ngr' => (float) ($st['tot']['ngr'] ?? 0),
+      'earned' => orolado_money($earned), 'withdrawn' => orolado_money($wdn), 'available' => (float) $w['available'], 'pending' => (float) $w['pending'],
+      'payTo' => $pt !== '' ? (admin_gift_who($db, $pt)['id'] ?? '') : '', 'auto' => !empty($pro['auto']),
+      'subs' => (int) ($w['mgr']['subs'] ?? 0), 'mgrEarned' => (float) ($w['mgr']['earned'] ?? 0), 'by' => $mgW ? $mgW['id'] . ($mgW['name'] !== '' ? ' ' . $mgW['name'] : '') : '',
+    ];
+    if ((int) ($w['mgr']['subs'] ?? 0) > 0) {
+      $sv = orolado_pro_subs_view($db, $home);
+      $managers[] = ['id' => $who['id'], 'name' => $who['name'], 'userId' => $who['sb'] !== '' ? $who['sb'] : $who['id'], 'pct' => (int) $sv['pct'],
+        'earned' => (float) $sv['wallet']['earned'], 'paid' => (float) $sv['wallet']['paid'], 'available' => (float) $sv['wallet']['available'], 'subs' => $sv['rows']];
+    }
+    foreach (array_slice(orolado_aff_friends($home, $db), -60) as $f) {
+      $fw = admin_gift_who($db, (string) $f['uid']);
+      $recent[] = ['t' => (int) strtotime((string) $f['at']), 'at' => admin_gift_date($f['at']), 'player' => $fw['id'], 'pname' => $fw['name'] !== '' ? $fw['name'] : (string) $f['name'],
+        'userId' => $fw['sb'] !== '' ? $fw['sb'] : $fw['id'], 'partner' => $who['id'] . ($who['name'] !== '' ? ' ' . $who['name'] : ''), 'code' => (string) $f['code'],
+        'paid' => !empty($f['paid']), 'dep' => (float) $f['deposit']];
+    }
+  }
+  if (function_exists('orolado_aff_clear_indexes')) orolado_aff_clear_indexes();
+  usort($partners, static fn($a, $b) => [$b['earned'], $b['reg']] <=> [$a['earned'], $a['reg']]);
+  usort($managers, static fn($a, $b) => $b['earned'] <=> $a['earned']);
+  usort($recent, static fn($a, $b) => $b['t'] <=> $a['t']);
+  $recent = array_slice($recent, 0, 100);
+  foreach ($T as $k => $v) { foreach (['ftdSum', 'dep', 'staked', 'ngr'] as $mk) if (isset($T[$k][$mk])) $T[$k][$mk] = orolado_money($T[$k][$mk]); }
+  foreach ($money as $k => $v) $money[$k] = orolado_money($v);
+  $new7 = 0; foreach ($partners as $p) if ($p['sinceTs'] > time() - 7 * 86400) $new7++;
+  return ['ok' => true, 'at' => date('d/m/Y H:i'), 'n' => count($partners), 'new7' => $new7, 'nMgr' => count($managers), 'codes' => $nCodes, 'links' => $nLinks,
+    'noPay' => $noPay, 'auto' => $auto, 'periods' => $T, 'money' => $money, 'partners' => $partners, 'managers' => $managers, 'recent' => $recent,
+    'pct' => 60, 'mgrPct' => (int) round(OROLADO_PRO_MGR_PCT * 100)];
+}

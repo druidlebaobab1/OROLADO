@@ -309,8 +309,12 @@
       '<button type="button" class="lg-cta" data-learn-close>' + esc(T('endBtn')) + '</button>' +
       '<p class="lg-sign">© 2026 OROLADO.COM</p></div>';
     h += '<div class="oro-inst-slot lg-inst" hidden></div>';
+    // 2026-12-01 (propriétaire) — dernière ligne : bouton « Programme partenaires OROLADO » (ouvre oroladopartners.com).
+    h += '<a class="oro-pprog lg-pprog" href="https://oroladopartners.com/" target="_blank" rel="noopener"><span>' + esc(S('partnerProg', 'OROLADO Partner Program')) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>';
+    h += '<div class="lg-pprog-sp" aria-hidden="true"></div>';
     box.innerHTML = h;
     if (window.oroInstSlots) window.oroInstSlots();
+    setTimeout(function () { if (D6.fitPprog) D6.fitPprog(); }, 30);
     var ttl = document.getElementById('learnTitle');
     if (ttl) ttl.textContent = T('title');
   }
@@ -380,5 +384,22 @@
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.documentElement.classList.contains('learn-on')) close(); });
   document.addEventListener('oro:lang', function () { if (document.documentElement.classList.contains('learn-on')) render(); });
+  // 2026-12-01 — « tout tient » : le texte du bouton partenaires prend la plus grande taille (≤ 13 px) qui tient sur une ligne.
+  function fitPprog() {
+    try {
+      var els = document.querySelectorAll('.oro-pprog'), i;
+      for (i = 0; i < els.length; i++) {
+        var a = els[i], sp = a.querySelector('span');
+        if (!sp || !a.offsetWidth) continue;
+        a.style.fontSize = '';
+        var fs = parseFloat(getComputedStyle(a).fontSize) || 13;
+        while (fs > 9 && sp.scrollWidth > sp.clientWidth + 1) { fs -= 0.5; a.style.fontSize = fs + 'px'; }
+      }
+    } catch (eFp) { /* ignore */ }
+  }
+  D6.fitPprog = fitPprog;
+  ['load', 'resize', 'orientationchange'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(fitPprog, 60); }); });
+  document.addEventListener('oro:lang', function () { setTimeout(fitPprog, 60); });
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('.auth-tab,[data-learn-open]')) setTimeout(fitPprog, 80); }, true);
   D6.Learn = { open: open, close: close };
 })(window.D6 = window.D6 || {});
