@@ -294,6 +294,44 @@ server.listen({ port: PORT, host: HOST, backlog: 4096 }, () => {
   else startMoteur();
 });
 
+/* ---------- Veille de vitesse (2026-12-01, propriétaire : « être prévenu quand le site devient très lent ») ----------
+ * Toutes les 20 s : demande la page minuscule /sante.php au site, sur ce serveur (nginx → PHP). Si elle met 3 s ou plus
+ * (ou ne répond pas) 2 fois de suite, c'est que toutes les places de PHP sont prises : alerte admin (scripts/alerte-lenteur.php,
+ * au plus une fois par 30 min). Revenu sous 1 s 3 fois de suite : message « de nouveau rapide ». Ne touche jamais aux prix. */
+const veille = { lent: 0, bon: 0, alerte: false, enCours: false };
+function veilleAlerte(mode, ms) {
+  try {
+    const p = spawn(PHP, [path.join(ROOT, 'scripts', 'alerte-lenteur.php'), mode, String(Math.round(ms))], { cwd: ROOT, stdio: 'ignore' });
+    p.on('error', () => {});
+  } catch (e) { /* jamais bloquant */ }
+}
+function veilleTest() {
+  if (veille.enCours || process.env.DIRECT_FAKE === '1') return;
+  veille.enCours = true;
+  const t0 = Date.now();
+  let fini = false;
+  const fin = (okRep) => {
+    if (fini) return;
+    fini = true;
+    veille.enCours = false;
+    const ms = Date.now() - t0;
+    if (!okRep || ms >= 3000) { veille.lent++; veille.bon = 0; } else if (ms < 1000) { veille.bon++; veille.lent = 0; } else { veille.lent = 0; veille.bon = 0; }
+    if (!veille.alerte && veille.lent >= 2) { veille.alerte = true; veilleAlerte('lent', okRep ? ms : 15000); }
+    else if (veille.alerte && veille.lent >= 2) veilleAlerte('lent', okRep ? ms : 15000); // rappel (le script n'en envoie qu'un par 30 min)
+    if (veille.alerte && veille.bon >= 3) { veille.alerte = false; veilleAlerte('ok', ms); }
+  };
+  try {
+    const req = http.get({ host: '127.0.0.1', port: Number(process.env.VEILLE_PORT || 80), path: '/sante.php', headers: { Host: 'orolado.com' }, timeout: 15000 }, (res) => {
+      res.resume();
+      res.on('end', () => fin(res.statusCode === 200));
+      res.on('error', () => fin(false));
+    });
+    req.on('timeout', () => { req.destroy(); fin(false); });
+    req.on('error', () => fin(false));
+  } catch (e) { fin(false); }
+}
+setTimeout(() => { veilleTest(); setInterval(veilleTest, 20000); }, 30000);
+
 // Ping toutes les 25 s : garde les connexions ouvertes à travers Cloudflare / les box.
 setInterval(() => {
   const ping = Buffer.from([0x89, 0x00]);
