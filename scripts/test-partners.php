@@ -308,5 +308,24 @@ $dbO = load_db(); $dbO['users']['f9']['lastSeen'] = date('c', time() - 600); sav
 $stO2 = orolado_aff_status(load_db(), load_db()['users']['pro']);
 check('parti depuis 10 min : n’est plus compté en ligne', (int) ($stO2['online'] ?? 0) === (int) ($stO['online'] ?? 0) - 1, json_encode([$stO['online'] ?? null, $stO2['online'] ?? null]));
 
+echo "14) REVSHARE PROPRE À UN PARTENAIRE (admin, jamais rétroactif)\n";
+$w0 = orolado_pro_wallet(load_db(), 'pro');
+check('par défaut : 60 %', (int) $w0['pct'] === 60, (string) $w0['pct']);
+check('hors limites refusé (90 %)', (orolado_pro_set_rate(load_db(), 'pro', 90)['reason'] ?? '') === 'range');
+check('joueur simple refusé', (orolado_pro_set_rate(load_db(), 'f2', 65)['reason'] ?? '') === 'notpro');
+$rS = orolado_pro_set_rate(load_db(), 'pro', 65, 'admin@test');
+$w1 = orolado_pro_wallet(load_db(), 'pro');
+check('passé à 65 % : affiché 65, ce qui était gagné ne change pas', !empty($rS['ok']) && (int) $w1['pct'] === 65 && abs((float) $w1['earned'] - (float) $w0['earned']) < 0.01, json_encode([$rS, $w0['earned'], $w1['earned']]));
+deposit('f9', 100, $OLD); bet('f9', 100, false, $OLD);
+$w2 = orolado_pro_wallet(load_db(), 'pro');
+check('ensuite : 100 $ gardés par la maison → +65 $ (pas 60)', abs(((float) $w2['earned'] - (float) $w1['earned']) - 65) < 0.02, json_encode([$w1['earned'], $w2['earned']]));
+orolado_pro_set_rate(load_db(), 'pro', 70);
+$w3 = orolado_pro_wallet(load_db(), 'pro');
+deposit('f9', 100, $OLD); bet('f9', 100, false, $OLD);
+$w4 = orolado_pro_wallet(load_db(), 'pro');
+check('puis 70 % : le passé garde 65 %, les 100 $ suivants → +70 $', abs((float) $w3['earned'] - (float) $w2['earned']) < 0.01 && abs(((float) $w4['earned'] - (float) $w3['earned']) - 70) < 0.02, json_encode([$w2['earned'], $w3['earned'], $w4['earned']]));
+check('l’espace partenaire affiche le nouveau taux', (int) orolado_aff_rev_wallet(load_db(), 'pro')['pct'] === 70);
+check('les autres affiliés restent à 60 %', (int) orolado_aff_rev_wallet(load_db(), 'inv')['pct'] === 60);
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

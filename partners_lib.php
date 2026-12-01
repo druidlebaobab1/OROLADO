@@ -72,7 +72,7 @@ function orolado_partner_daily(array $db, array $user, int $tz = 0, int $days = 
     $prod = ['t' => ['staked' => 0.0, 'kept' => 0.0, 'players' => 0], 'c' => ['staked' => 0.0, 'kept' => 0.0, 'players' => 0], 's' => ['staked' => 0.0, 'kept' => 0.0, 'players' => 0]];
     $friendsAll = orolado_aff_friends($uid, $db);
     if (function_exists('orolado_aff_rev_aggregate') && count($friendsAll) <= (defined('OROLADO_AFF_BIG') ? OROLADO_AFF_BIG : 1500)) {
-      $pctG = function_exists('orolado_aff_rev_pct') ? orolado_aff_rev_pct() : 0.6;
+      $pctG = function_exists('orolado_aff_rev_pct_for') ? orolado_aff_rev_pct_for($uid) : (function_exists('orolado_aff_rev_pct') ? orolado_aff_rev_pct() : 0.6);
       $genBy = [];
       foreach ((array) (orolado_aff_rev_aggregate($db, $uid)['friends'] ?? []) as $fr) {
         $genBy[(string) ($fr['uid'] ?? '')] = $pctG * (float) ($fr['ngr'] ?? 0);
@@ -237,6 +237,34 @@ function orolado_pro_setup(array $db, array $user, string $mgrCode = ''): array 
   orolado_aff_register_code($uid);
   orolado_pro_short_code($uid); // 2026-12-01 : code par défaut de 4 caractères
   return ['ok' => true, 'new' => $new];
+}
+
+/**
+ * 2026-12-01 (propriétaire) — ADMIN : règle le taux (RevShare) d'un partenaire pro, de 30 à 85 %. Jamais rétroactif : ce qui est déjà
+ * gagné reste au taux d'avant (base notée sous verrou), le nouveau taux s'applique à la marge à partir de maintenant.
+ */
+function orolado_pro_set_rate(array $db, string $uid, float $pctIn, string $by = ''): array {
+  $home = orolado_aff_home($db, $uid);
+  if (!orolado_aff_is_pro($home, $db)) return ['ok' => false, 'reason' => 'notpro'];
+  $pct = round($pctIn > 1 ? $pctIn / 100 : $pctIn, 4);
+  if ($pct < 0.30 || $pct > 0.85) return ['ok' => false, 'reason' => 'range'];
+  $lk = orolado_pro_lock($home);
+  if (!$lk) return ['ok' => false, 'reason' => 'busy'];
+  try {
+    $w = orolado_aff_rev_wallet($db, $home); // gagné jusqu'ici, au taux en vigueur
+    $agg = orolado_aff_rev_aggregate($db, $home);
+    $base = (float) $w['entitled']; $baseAll = $base + (float) $w['pending'];
+    $old = (int) $w['pct'];
+    orolado_aff_with(orolado_aff_pro_name($home), static function (&$st) use ($pct, $base, $baseAll, $agg, $by, $old) {
+      $st['rate'] = ['pct' => $pct, 'base' => $base, 'ngrBase' => (float) $agg['ngr'], 'baseAll' => $baseAll, 'ngrAllBase' => (float) $agg['ngrAll'], 'at' => date('c')];
+      if (!isset($st['rateHist']) || !is_array($st['rateHist'])) $st['rateHist'] = [];
+      $st['rateHist'][] = ['at' => date('c'), 'from' => $old, 'to' => (int) round($pct * 100), 'by' => $by];
+      $st['rateHist'] = array_slice($st['rateHist'], -50);
+    });
+    return ['ok' => true, 'pct' => (int) round($pct * 100), 'from' => $old];
+  } finally {
+    orolado_pro_unlock($lk);
+  }
 }
 
 /** Choisit (ou change) le compte joueur qui reçoit les retraits. Mot de passe du compte partenaire demandé (sécurité). */

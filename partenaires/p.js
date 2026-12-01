@@ -842,13 +842,16 @@
     root.querySelectorAll('.hA-cta').forEach(function (g) { fitGroup(g.querySelectorAll('.btn > span'), 10); });
     root.querySelectorAll('.bn-cats').forEach(function (g) { fitGroup(g.querySelectorAll('button'), 9.5); });
     root.querySelectorAll('.lk-dest').forEach(function (g) { fitGroup(g.querySelectorAll('span'), 9); });
-    root.querySelectorAll('.top-title, .sh-h h2').forEach(function (e) { fitGroup([e], 12); });
+    root.querySelectorAll('.top-title').forEach(function (e) { fitGroup([e], 8.5); });
+    root.querySelectorAll('.sh-h h2').forEach(function (e) { fitGroup([e], 12); });
     root.querySelectorAll('.grid').forEach(function (g) {
       var bs = g.querySelectorAll(':scope > .kpi > b');
       if (!g.classList.contains('k9')) { fitGroup(bs, 11); return; }
       for (var ri = 0; ri < bs.length; ri += 3) fitGroup(Array.prototype.slice.call(bs, ri, ri + 3), 7.5); // tableau de bord : même taille par rangée
     });
-    root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output, .top-kpi b, .tk-av b, .tk-av small, .top-kpi small').forEach(function (e) { fitGroup([e], 10); });
+    root.querySelectorAll('.inc-main b, .inc-side b, .calc-r b, .big60 b, .wd-card b, .rng output').forEach(function (e) { fitGroup([e], 10); });
+    // 2026-12-01 : haut de l'écran (RevShare + Disponible) : même taille pour les deux chiffres, jusqu'à 7,5 px pour des montants énormes
+    root.querySelectorAll('.top-kpi').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 7.5); fitGroup(g.querySelectorAll('small'), 7.5); });
     root.querySelectorAll('.pl').forEach(function (row) { fitGroup(row.querySelectorAll('.cell .v'), 10); });
     root.querySelectorAll('.pay-log b, .prod-t span, .code-tag, .onl-i, .chart-max').forEach(function (e) { fitGroup([e], 10); });
     root.querySelectorAll('.pid .b').forEach(function (e) { fitGroup([e], 10); });

@@ -2803,6 +2803,13 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'ptxPct') { // 2026-12-01 (propriétaire) : RevShare propre à un partenaire (30 à 85 %), jamais rétroactif
+    if (!function_exists('orolado_pro_set_rate')) admin_json(['ok' => false, 'reason' => 'Site partenaires absent']);
+    $meP = admin_me();
+    $r = orolado_pro_set_rate(load_db(), (string) ($req['uid'] ?? ''), (float) ($req['pct'] ?? 0), (string) ($meP['email'] ?? 'admin'));
+    if (empty($r['ok'])) $r['reason'] = ['range' => 'Choisir entre 30 et 85 %', 'notpro' => 'Ce compte n’est pas partenaire', 'busy' => 'Réessayez dans un instant'][$r['reason'] ?? ''] ?? 'Échec';
+    admin_json($r);
+  }
   if ($action === 'badges') {
     admin_json(['ok' => true, 'badges' => admin_badges(), 'board' => admin_board_watch()]);
   }
@@ -4790,6 +4797,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .ptx-g span{font-size:.76rem;color:#94A3B8;min-width:0}.ptx-g span b{display:block;color:#E2E8F0;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ptx-tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:800;background:rgba(34,197,94,.18);color:#86EFAC}
     .ptx-tag.no{background:rgba(249,115,22,.18);color:#FDBA74}
+    .ptx-pct{width:100%;padding:9px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.6);background:rgba(245,158,11,.12);color:#FBBF24;font:inherit;font-weight:800;font-size:.86rem;cursor:pointer}
     .ptx-row{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:.82rem;cursor:pointer}
     .ptx-row div{flex:1;min-width:0}.ptx-row div b{color:#E2E8F0}.ptx-row div small{display:block;color:#94A3B8;overflow-wrap:anywhere}
     .ptx-row em{font-style:normal;font-weight:800;white-space:nowrap}
@@ -7670,7 +7678,8 @@ function gmPlayerInit(u) {
       '<div class="ptx-g">' + G('Code', p.code) + G('Depuis', p.since) + G('Codes / liens', p.codes + ' / ' + p.links) + G('Clics', n0(p.clicks)) + G('Inscrits', n0(p.reg)) + G('Inscrits 30 jours', n0(p.reg30)) +
       G('Déposants', n0(p.ftd)) + G('Déposants 30 jours', n0(p.ftd30)) + G('1ers dépôts', m2(p.ftdSum)) + G('Déposé', m2(p.dep)) + G('Misé', m2(p.staked)) + G('Revenu maison', m2(p.ngr)) +
       G('Gagné', m2(p.earned)) + G('Retiré', m2(p.withdrawn)) + G('Disponible', m2(p.available)) + G('En attente', m2(p.pending)) +
-      G('Partenaires invités', n0(p.subs) + (p.subs ? ' (' + m2(p.mgrEarned) + ')' : '')) + G('Invité par', p.by || '—') + '</div>' +
+      G('Partenaires invités', n0(p.subs) + (p.subs ? ' (' + m2(p.mgrEarned) + ')' : '')) + G('Invité par', p.by || '—') + G('RevShare', (p.pct || 60) + ' %') + '</div>' +
+      '<div style="margin-top:8px"><button type="button" class="ptx-pct" data-pu="' + e(p.uid) + '" data-pp="' + e(p.pct || 60) + '" data-pn="' + e(p.id + ' ' + (p.name || '')) + '">Changer le RevShare (' + (p.pct || 60) + ' %)</button></div>' +
       '<div style="margin-top:6px">' + (p.payTo ? '<span class="ptx-tag">Reçoit sur ' + e(p.payTo) + '</span>' : '<span class="ptx-tag no">Compte de réception pas choisi</span>') +
       ' <span class="ptx-tag' + (p.auto ? '' : ' no') + '">Retrait auto ' + (p.auto ? 'oui' : 'non') + '</span></div></div>';
   }
@@ -7705,6 +7714,15 @@ function gmPlayerInit(u) {
   }
   $p('ptxBody').addEventListener('click', ev => {
     const pb = ev.target.closest('[data-per]'); if (pb) { per = pb.dataset.per; paint(); return; }
+    const pc = ev.target.closest('[data-pu]');
+    if (pc) {
+      const v = prompt('Nouveau RevShare pour ' + pc.dataset.pn + ' (30 à 85, actuellement ' + pc.dataset.pp + ' %). Il ne s’applique qu’à partir de maintenant (le passé reste à l’ancien taux).', pc.dataset.pp);
+      if (v === null) return;
+      const n = Number(String(v).replace(',', '.').replace('%', '').trim());
+      if (!(n >= 30 && n <= 85)) { alert('Choisir un nombre entre 30 et 85.'); return; }
+      ajax({action: 'ptxPct', uid: pc.dataset.pu, pct: n}).then(j => { if (j && j.ok) { alert('RevShare de ' + pc.dataset.pn + ' : ' + j.pct + ' % (avant ' + j.from + ' %). Il le voit tout de suite sur son espace partenaire.'); load(); } else alert((j && j.reason) || 'Échec'); });
+      return;
+    }
     const u = ev.target.closest('[data-u]'); if (u && u.dataset.u && typeof openUser === 'function') { $p('ptxModal').style.zIndex = '40'; openUser(u.dataset.u); }
   });
   document.querySelectorAll('#ptxTabs [data-pt]').forEach(b => b.onclick = () => { tab = b.dataset.pt; document.querySelectorAll('#ptxTabs [data-pt]').forEach(x => x.classList.toggle('on', x === b)); paint(); $p('ptxModal').scrollTop = 0; });

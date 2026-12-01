@@ -53,6 +53,21 @@ function orolado_aff_rev_pct(): float {
   return $p / 100.0;
 }
 
+/**
+ * 2026-12-01 (propriétaire : « pouvoir donner 65 %, 70 %… à certains partenaires depuis mon admin ») — TAUX PROPRE à un partenaire pro.
+ * Jamais rétroactif : au changement, on note ce qui était déjà gagné (base) et la marge à ce moment (ngrBase) ; ensuite
+ * gagné = base + nouveau taux × (marge − ngrBase). Sans réglage : le taux de tout le monde (orolado_aff_rev_pct, 60 %).
+ */
+function orolado_aff_rev_rate(string $uid): array {
+  $g = orolado_aff_rev_pct();
+  $pro = ($uid !== '' && function_exists('orolado_aff_pro_get')) ? orolado_aff_pro_get($uid) : [];
+  $r = (!empty($pro['pro']) && is_array($pro['rate'] ?? null)) ? $pro['rate'] : null;
+  if (!$r || !isset($r['pct'])) return ['pct' => $g, 'base' => 0.0, 'ngrBase' => 0.0, 'baseAll' => 0.0, 'ngrAllBase' => 0.0, 'own' => false];
+  return ['pct' => max(0.0, min(0.9, (float) $r['pct'])), 'base' => (float) ($r['base'] ?? 0), 'ngrBase' => (float) ($r['ngrBase'] ?? 0),
+    'baseAll' => (float) ($r['baseAll'] ?? 0), 'ngrAllBase' => (float) ($r['ngrAllBase'] ?? 0), 'own' => true];
+}
+function orolado_aff_rev_pct_for(string $uid): float { return orolado_aff_rev_rate($uid)['pct']; }
+
 /** Délai (heures) avant qu'un dépôt ou un pari soit pris en compte. Réglable : OROLADO_AFF_REV_HOLD_H=48. */
 function orolado_aff_rev_hold_h(): int {
   $v = getenv('OROLADO_AFF_REV_HOLD_H');
@@ -380,14 +395,17 @@ function orolado_aff_rev_aggregate_calc(array $db, string $inviterUid): array {
  */
 function orolado_aff_rev_wallet(array $db, string $inviterUid): array {
   $inviterUid = orolado_aff_home($db, $inviterUid); // 2026-11-21 : fiche maison de la personne
-  $pct = orolado_aff_rev_pct();
+  $rate = orolado_aff_rev_rate($inviterUid); // 2026-12-01 : taux propre au partenaire (sinon 60 %), jamais rétroactif
+  $pct = $rate['pct'];
   $agg = orolado_aff_rev_aggregate($db, $inviterUid);
-  $entitled = orolado_money(floor($pct * $agg['ngr'] * 100) / 100); // arrondi vers le bas
+  $entitled = orolado_money(floor(($rate['base'] + $pct * ($agg['ngr'] - $rate['ngrBase'])) * 100) / 100); // arrondi vers le bas
+  $entitledAll = orolado_money(floor(($rate['baseAll'] + $pct * ($agg['ngrAll'] - $rate['ngrAllBase'])) * 100) / 100);
   $withdrawn = orolado_aff_rev_paid_all($inviterUid, $db); // tout ce qui a déjà été versé à la personne (toutes ses fiches)
   $balance = orolado_money($entitled - $withdrawn);
   $minW = function_exists('orolado_min_withdraw') ? orolado_min_withdraw() : 1.0;
   return [
     'pct' => (int) round($pct * 100),
+    'pctOwn' => $rate['own'],
     'holdH' => orolado_aff_rev_hold_h(),
     'ngr' => $agg['ngr'],
     'entitled' => $entitled,
@@ -398,7 +416,7 @@ function orolado_aff_rev_wallet(array $db, string $inviterUid): array {
     'friendsCount' => $agg['count'],
     'friends' => $agg['friends'],
     // 2026-11-08 (tableau de bord) : en attente (comptera après le délai), volume misé par les amis, amis qui jouent
-    'pending' => orolado_money(max(0.0, floor($pct * $agg['ngrAll'] * 100) / 100 - $entitled)),
+    'pending' => orolado_money(max(0.0, $entitledAll - $entitled)),
     'staked' => $agg['staked'],
     'active' => (int) $agg['active'],
     'log' => array_slice(array_reverse(orolado_aff_rev_log_all($inviterUid, $db)), 0, 10),
