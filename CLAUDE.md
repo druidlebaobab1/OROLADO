@@ -42,7 +42,13 @@
   TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
   statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
   Sur orolado.com : bouton fin « Programme partenaires OROLADO » (exemple A validé, `.oro-pprog`, signe « ouvre un site »), DERNIÈRE ligne
-  de connexion / inscription et de la page Apprendre. Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
+  de connexion / inscription, de la page Apprendre et de « Invite tes amis ». Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
+  INVITATION D'AMIS ≠ PARTENAIRES (2026-12-01) : un seul registre de codes (un code pris d'un côté ne se crée jamais de l'autre, même
+  supprimé), un joueur relié UNE fois à vie, un partenaire ne s'amène pas par son compte de réception. Contrôle : test-partners « 12) ».
+  Ne pas changer ces règles sans demande explicite du propriétaire.
+- TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
+  « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,
+  le message admin le dit. Contrôle : `php scripts/test-top-pay.php` (« 0 échec(s) »).
   Ne pas changer ces règles sans demande explicite du propriétaire.
 
 ## Téléphones du propriétaire (mesures réelles, relevées le 2026-10-20 par le diagnostic « 5 touches sur OROLADO .com »)

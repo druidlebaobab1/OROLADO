@@ -419,6 +419,38 @@ if (!$gitOk || !$hasRefactor) {
   check('chaque classé (2–12) payé et prévenu UNE fois par le tournoi (5, 6, 7 ont aussi eu un « adjust » avant), le rang 1 jamais', $once && !isset($per[$U(1)]), json_encode([$per, $mc]));
 }
 
+echo "9) Paiement AUTOMATIQUE (skipFail, 2026-12-01) : un refus ne bloque plus les suivants\n";
+@unlink(admin_top_paid_file($wk));
+foreach (glob(orolado_cash_ops_dir() . '/*.lock') ?: [] as $lf) @unlink($lf); // anti-doublon 2 min des essais précédents
+$s = fk_load(); $s['fail'] = [$U(5)]; fk_save($s);
+$sf = ['week' => 'cur', 'confirm' => 'PAYER', 'max' => 0.97, 'min' => 0.13, 'skipFail' => true];
+$r = admin_top_pay_run($sf, $pay, 0);
+check('auto : le rang 5 refusé, les 11 autres payés quand même', $r['ok'] && $r['paid'] === 11 && count($r['errors']) === 1 && $r['errors'][0]['rank'] === 5 && $r['remaining'] === 1 && $r['more'], json_encode(['paid' => $r['paid'], 'rem' => $r['remaining'], 'e' => $r['errors']]));
+check('auto : places et qualifiés annoncés', $r['qualified'] === 12 && $r['places'] === 12 && $r['paidAll'] === 11, json_encode([$r['qualified'], $r['places'], $r['paidAll']]));
+$r2 = admin_top_pay_run($sf, $pay, 0); $r3 = admin_top_pay_run($sf, $pay, 0);
+check('auto : après 3 refus, le rang 5 est laissé de côté et signalé (plus de boucle)', $r3['ok'] && !$r3['more'] && $r3['remaining'] === 0 && ($r3['gaveUp'][0]['rank'] ?? 0) === 5, json_encode($r3));
+check('auto : personne payé deux fois', count(array_filter($credits(), static fn($m) => abs($m[2] - 0.97) < 0.001)) === 1);
+$s = fk_load(); $s['fail'] = []; fk_save($s);
+echo "10) Coupure pendant un crédit (automatique) : repris après 15 min, JAMAIS crédité deux fois\n";
+@unlink(admin_top_paid_file($wk));
+foreach (glob(orolado_cash_ops_dir() . '/*.lock') ?: [] as $lf) @unlink($lf);
+$s = fk_load(); $s['orders'] = []; fk_save($s); // nouvelle caisse (les références des essais précédents oubliées)
+$db = load_db(); $db['deposits'] = array_values(array_filter($db['deposits'] ?? [], static fn($d) => !str_starts_with((string) ($d['id'] ?? ''), 'top_'))); save_db(orolado_data_file(), $db);
+$sf2 = ['week' => 'cur', 'confirm' => 'PAYER', 'max' => 0.93, 'min' => 0.11, 'skipFail' => true];
+$nb = count($credits());
+$r = admin_top_pay_run($sf2, static function (string $id, float $amt, string $motif, array $hint) use ($pay) { $pay($id, $amt, $motif, $hint); throw new RuntimeException('coupure'); }, 1);
+$L = $ledger($wk); $pu = ''; foreach ($L as $u => $e) if (!empty($e['pending'])) $pu = $u;
+check('coupure : 1 crédit passé, ligne « en attente » avec référence fixe', count($credits()) === $nb + 1 && $pu !== '' && str_starts_with((string) $L[$pu]['ref'], 'top_'), json_encode($L));
+$r = admin_top_pay_run($sf2, $pay, 0);
+check('moins de 15 min : la ligne en attente n’est pas touchée', $r['ok'] && !empty($ledger($wk)[$pu]['pending']));
+admin_top_paid_with($wk, static function (array &$led) use ($pu): void { $led[$pu]['at'] = date('c', time() - 1000); });
+foreach (glob(orolado_cash_ops_dir() . '/*.lock') ?: [] as $lf) @unlink($lf);
+$r = admin_top_pay_run($sf2, $pay, 0);
+$Lf = $ledger($wk);
+check('après 15 min : repris et marqué payé', $r['ok'] && !empty($Lf[$pu]['ok']) && !$r['more'], json_encode($Lf[$pu] ?? null));
+$per = []; foreach (array_slice($credits(), $nb) as $m) $per[$m[1]] = ($per[$m[1]] ?? 0) + 1;
+check('la caisse n’a crédité chaque joueur qu’UNE fois (référence fixe)', $per && max($per) === 1 && count($per) >= 11, json_encode([$per, $Lf])); // (rang 4 : même montant que la section 5 la même minute → anti-doublon)
+
 if (str_starts_with($tmp, sys_get_temp_dir() . '/orolado_toppay_')) exec('rm -rf ' . escapeshellarg($tmp));
 echo "\n— Paiement AUTOMATIQUE du tournoi (2026-11-16) —\n";
 $au = admin_top_pay_amounts(50, 0.35, 0.10);
