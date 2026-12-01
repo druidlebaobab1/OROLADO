@@ -1135,8 +1135,8 @@ function admin_list_payload_raw(string $view, array $req): array {
   if (str_starts_with($view, 'gift_')) return admin_gift_payload($view, $req, admin_profiles());
   if ($view === 'xfer_list') return admin_xfer_payload($req);
   if ($view === 'xfer_players') return admin_xfer_players_payload($req);
-  $needPeople = !in_array($view, ['alerts', 'otp_mails', 'payout_stats', 'games', 'trade_minutes', 'messages'], true);
-  $needVaults = !in_array($view, ['alerts', 'otp_mails', 'dep_method', 'messages', 'traffic'], true); // 2026-11-28 : dépôts aussi (colonne « Solde actuel »)
+  $needPeople = !in_array($view, ['alerts', 'otp_mails', 'payout_stats', 'games', 'trade_minutes', 'messages', 'bb'], true);
+  $needVaults = !in_array($view, ['alerts', 'otp_mails', 'dep_method', 'messages', 'traffic', 'bb'], true); // 2026-11-28 : dépôts aussi (colonne « Solde actuel »)
   $needWds = str_starts_with($view, 'wd_') || str_starts_with($view, 'profit_');
   $needDeps = str_starts_with($view, 'dep_') || str_starts_with($view, 'profit_');
   $needOrders = in_array($view, ['open_positions', 'payout_stats', 'games', 'top_winners', 'trade_minutes', 'wd_suspect'], true);
@@ -1877,6 +1877,39 @@ function admin_list_payload_raw(string $view, array $req): array {
     }
     $sum = (int) ($ov['count'] ?? 0) . ' affilié(s) · ' . admin_money($ov['totalPaid'] ?? 0) . ' versés au total · 🚩 = à regarder (jamais bloqué auto)';
     return ['ok' => true, 'cols' => $cols, 'rows' => $rows, 'total' => (int) ($ov['count'] ?? 0), 'page' => 1, 'pages' => 1, 'summary' => $sum, 'actions' => false];
+  }
+
+  // 2026-12-01 (propriétaire) — BOÎTE NOIRE : ce que vivent les vrais joueurs ces dernières 24 h (rapports de bb.php), regroupé par
+  // problème, écran, téléphone et pays. Le plus fréquent en haut : c'est ce qu'il faut réparer en premier.
+  if ($view === 'bb') {
+    $cols = ['Problème', 'Écran', 'Téléphone', 'Pays', 'Fois', 'Exemple'];
+    $K = ['shift' => 'Écran qui bouge', 'long' => 'Téléphone bloqué un instant', 'load' => 'Page lente (plus de 6 s)', 'err' => 'Erreur du site', 'feed' => 'Prix en mode secours (connexion faible)', 'stall' => 'Prix en retard, repris'];
+    $SC = ['screenAuth' => 'Connexion / Inscription', 'screenTrade' => 'Trading', 'drawerProfile' => 'Profil', 'withdrawModal' => 'Retrait', 'depositModal' => 'Dépôt', 'otpModal' => 'Code e-mail', 'historySheet' => 'Historique'];
+    $DV = ['a' => 'Android', 'as' => 'Android (appli)', 'i' => 'iPhone Safari', 'is' => 'iPhone (appli)', 'o' => 'Ordinateur'];
+    $since = time() - 86400; $g = []; $views = 0; $byDev = [];
+    foreach ([gmdate('Y-m-d', time() - 86400), gmdate('Y-m-d')] as $day) {
+      $fp = @fopen(orolado_data_dir() . '/bb/' . $day . '.jsonl', 'r'); if (!$fp) continue;
+      while (($l = fgets($fp)) !== false) {
+        $r = json_decode($l, true); if (!is_array($r) || (int) ($r['t'] ?? 0) < $since) continue;
+        $d = (string) ($r['d'] ?? 'o'); $c = (string) ($r['c'] ?? '');
+        foreach ((array) ($r['e'] ?? []) as $e) {
+          $k = (string) ($e['k'] ?? '');
+          if ($k === 'view') { $views++; $byDev[$d] = ($byDev[$d] ?? 0) + 1; continue; }
+          if (!isset($K[$k])) continue;
+          $sc = (string) ($e['s'] ?? ''); $key = $k . '|' . $sc . '|' . $d . '|' . $c;
+          if (!isset($g[$key])) $g[$key] = ['k' => $k, 's' => $sc, 'd' => $d, 'c' => $c, 'n' => 0, 'm' => ''];
+          $g[$key]['n'] += ($k === 'feed' || $k === 'stall') ? max(1, (int) ($e['v'] ?? 1)) : 1;
+          if ($g[$key]['m'] === '') $g[$key]['m'] = (string) ($e['m'] ?? '') !== '' ? (string) $e['m'] : ($k === 'shift' ? 'saut ' . round((float) ($e['v'] ?? 0), 2) : ($k === 'long' || $k === 'load' ? round((float) ($e['v'] ?? 0) / 1000, 1) . ' s' : ''));
+        }
+      }
+      fclose($fp);
+    }
+    $list = array_values($g); usort($list, static fn($a, $b) => $b['n'] <=> $a['n']);
+    [$slice, $total, $page, $pages] = admin_page($list, $req);
+    foreach ($slice as $r) $rows[] = ['cells' => [$K[$r['k']], $SC[$r['s']] ?? ($r['s'] !== '' ? $r['s'] : '—'), $DV[$r['d']] ?? $r['d'], $r['c'] !== '' ? $r['c'] : '—', (string) $r['n'], $r['m']], 'userId' => '', 'wrap' => 5];
+    $dv = []; foreach ($byDev as $d => $n) $dv[] = ($DV[$d] ?? $d) . ' ' . $n; arsort($byDev);
+    $summary = 'Dernières 24 h : ' . $views . ' visite(s) suivie(s)' . ($dv ? ' (' . implode(', ', $dv) . ')' : '') . ($list ? '. Le plus fréquent en haut : à réparer en premier.' : '. Aucun problème signalé.') . ' Sur iPhone, Safari ne sait pas mesurer « écran qui bouge » : il compte seulement les autres problèmes.';
+    return ['ok' => true, 'cols' => $cols, 'rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages, 'summary' => $summary, 'actions' => false];
   }
 
   if ($view === 'otp_mails') {
@@ -3847,6 +3880,7 @@ $ADMIN_TABS = [
   'gE' => [
     ['traffic', 'Sources de Trafic'],
     ['otp_mails', 'Mails & Codes OTP Envoyés'],
+    ['bb', '🧭 Boîte noire (écrans, lenteurs)'],
     ['messages', 'Messages'],
     ['alerts', 'Santé du Site'],
     ['watch', 'À surveiller'],
