@@ -52,6 +52,10 @@
   Contrôle : `php scripts/test-top-pay.php` (« 0 échec(s) »).
   Ne pas changer ces règles sans demande explicite du propriétaire.
 
+- SERVEUR (2026-12-01) : 150 places PHP (`bash /var/www/orolado/mp.sh [N]`, 20 à 200 ; mesure : `bash /var/www/orolado/mm.sh`).
+  VEILLE DE VITESSE : serveur-direct/direct.js teste /sante.php toutes les 20 s ; ≥ 3 s deux fois → `scripts/alerte-lenteur.php`
+  (téléphones admin, Telegram, Pushover, « Santé du site » ; au plus 1 fois / 30 min ; message « de nouveau rapide » ensuite).
+
 ## Téléphones du propriétaire (mesures réelles, relevées le 2026-10-20 par le diagnostic « 5 touches sur OROLADO .com »)
 - Heure du propriétaire : Népal, UTC+5:45. Ses captures sont à l'heure locale : comparer avec l'heure de mise en ligne
   avant de conclure qu'un correctif « ne marche pas » (souvent son téléphone garde l'ancienne version : vérifier `version=` dans le diagnostic).
