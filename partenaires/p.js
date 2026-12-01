@@ -489,14 +489,16 @@
     var SH = { wd: 'nWdS', banners: 'nBanners', promo: 'nTexts', stats: 'nStats', players: 'nPlayers', dash: 'nDashS' };
     var item = function (n) { return '<button class="nav-i' + (S.page === n[0] ? ' on' : '') + '" data-go="' + n[0] + '">' + svg(ICO[n[0]] || n[0]) + '<span>' + esc(t(n[0] === 'faq' ? 'tFaq' : n[1])) + '</span></button>'; };
     var navH = NAV.map(item).join('') + '<div class="nav-sep"></div>' + NAV2.map(item).join('') + '<div class="nav-sep"></div>' +
-      (standalone() ? '' : '<button class="nav-i" data-act="install">' + svg('app') + '<span>' + esc(t('install')) + '</span></button>') +
+      // 2026-12-01 (propriétaire) : « Installer l'application » disparaissait une fois l'appli installée → un trou dans la grille.
+      // À sa place, toujours là : « Vos joueurs en ligne ». L'installation passe en petit lien sous la langue (si pas installée).
+      '<button class="nav-i" data-sheet="online">' + svg('players') + '<span>' + esc(t('onlineT')) + '</span></button>' +
       '<button class="nav-i" data-act="logout">' + svg('out') + '<span>' + esc(t('logout')) + '</span></button>';
     var title = (NAV.concat(NAV2).filter(function (n) { return n[0] === S.page; })[0] || ['', 'nDash'])[1];
     var bn = [['menu', 'nMenu', 'menu'], ['dash', 'nDashS', 'dash'], ['links', 'nLinks', 'links'], ['stats', 'nStats', 'stats'], ['wd', 'nWdS', 'pay']];
     return '<div class="shell">' +
       '<aside class="side" aria-label="' + esc(t('nMenu')) + '"><div class="side-head"><img src="/icons/icon-192.png" alt="" width="38" height="38"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span><button class="x side-x" data-act="close" aria-label="' + esc(t('close')) + '">×</button></div>' +
       (name || email ? '<div class="acct"><span class="av">' + esc((name || email).charAt(0).toUpperCase()) + '</span><div><b>' + esc(name) + '</b><small>' + esc(email) + '</small>' + (pid ? '<small class="pid-l">' + esc(t('idLbl')) + ' <b>' + esc(pid) + '</b></small>' : '') + '</div></div>' : '') +
-      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect(true) + '</div></aside>' +
+      '<nav class="side-nav">' + navH + '</nav><div class="side-foot">' + langSelect(true) + (standalone() ? '' : '<button type="button" class="inst-l" data-act="install">' + svg('app') + '<span>' + esc(t('install')) + '</span></button>') + '</div></aside>' +
       '<div class="drawer-bg" data-act="close"></div>' +
       '<header class="top' + (S.page === 'dash' ? ' is-dash' : '') + '"><div class="top-brand"><img src="/icons/icon-192.png" alt="" width="34" height="34"><span class="brand">ORO<span>LADO</span><small>' + esc(t('brandSub')) + '</small></span></div>' +
       '<div class="top-title ell">' + esc(t(title)) + '</div>' +
