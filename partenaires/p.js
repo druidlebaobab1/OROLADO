@@ -131,7 +131,7 @@
   function setLang(l, silent) {
     if (!I[l]) l = 'fr'; S.lang = l; ls('pt_lang', l);
     document.documentElement.lang = l; document.documentElement.dir = (I[l] && I[l].dir) || 'ltr';
-    document.title = 'OROLADO ' + t('brandSub');
+    if (S.token) document.title = 'OROLADO ' + t('brandSub'); // 2026-12-01 : la page d'accueil garde le titre choisi par le propriétaire (Google)
     if (!silent) render();
   }
   function langSelect() {
