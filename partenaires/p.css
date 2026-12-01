@@ -1100,3 +1100,10 @@ html.ios-ov::before{background:#fff}
 @media (max-width:640px){.top-kpi{min-width:54%;max-width:62%;flex:0 0 auto}.top-kpi .tk-av{flex:1 1 auto;padding-left:12px}}
 @media (max-width:640px) and (min-width:381px){.pub-top .brand small{display:block;font-size:.56rem;letter-spacing:.18em;line-height:1.1}}
 @media (max-width:380px) and (min-width:341px){.pub-top .brand{display:block;font-size:.9rem;min-width:0}.pub-top .brand small{display:block;font-size:.5rem;letter-spacing:.14em;line-height:1.1}.pub-brand{gap:7px;min-width:0;flex:0 1 auto}}
+
+/* 2026-12-01 (propriétaire) : flèche d'actualisation qui tourne ; case « joueurs en ligne » large (place pour 10 000 et plus) */
+.btn.sq.busy{pointer-events:none;border-color:var(--gold)}
+.btn.sq.busy .icon{animation:rot .8s linear infinite;color:var(--gold)}
+.onl-card b.onl-n{min-width:118px;max-width:48%;padding:6px 16px}
+@media (max-width:380px){.onl-card b.onl-n{min-width:96px;padding:5px 12px}}
+@media (max-width:340px){.onl-card b.onl-n{min-width:84px;padding:5px 9px}}
