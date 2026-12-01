@@ -903,6 +903,14 @@
   }
 
   /* ---------- événements ---------- */
+  // 2026-12-01 (propriétaire : « la croix ne ferme pas » sur iPhone) : la croix et le fond sombre ferment aussi au TOUCHER
+  // (sans attendre le « clic » que l'iPhone ne déclenche pas toujours), et la touche Échap ferme sur ordinateur.
+  function closeTop(e) {
+    var x = e.target && e.target.closest && e.target.closest('[data-act="shclose"],[data-act="mclose"]'); if (!x) return;
+    e.preventDefault(); if (x.getAttribute('data-act') === 'mclose') closeModal(); else closeSheet();
+  }
+  document.addEventListener('touchend', closeTop, { passive: false });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (document.getElementById('sheet')) closeSheet(); else if (typeof closeModal === 'function') closeModal(); } });
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-mgc],[data-lkd],[data-lkc],[data-lkdel],[data-restore],[data-bnc],[data-bncat],[data-lang],[data-go],[data-act],[data-copy],[data-share],[data-per],[data-sd],[data-sv],[data-pf],[data-del],[data-eye],[data-bnf],[data-bndl],[data-sheet]'); if (!el) return;
     if (el.hasAttribute('data-lang')) { closeSheet(); setLang(el.getAttribute('data-lang')); return; }
