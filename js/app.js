@@ -4469,6 +4469,9 @@
       if (S.myPhoto) S.myPhoto(j.ph || '');
     });
   }
+  // 2026-12-01 (propriétaire : « la photo ne doit jamais se charger devant le joueur ») : dès l'arrivée sur le site, la photo du
+  // joueur est préparée en arrière-plan (profil encore fermé) ; quand il ouvre son profil, elle est déjà là.
+  window.addEventListener('load', function () { setTimeout(function () { try { var u = user(); if (u && !isGuest(u)) paintMyAvatar(u); } catch (eP) { /* ignore */ } }, 1200); });
   document.addEventListener('oro:myphoto', function (e) { var u = user(); if (!u || isGuest(u)) return; myPhSet(u, (e.detail && e.detail.ph) || ''); var av = $('profAvatar'); if (av) av._sig = ''; paintMyAvatar(u); });
 
   function showMyRid(u) {

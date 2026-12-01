@@ -666,13 +666,30 @@
       var fr = new FileReader();
       fr.onload = function () {
         var im = new Image();
+        // 2026-12-01 (propriétaire : « la photo doit se mettre bien dans la boule, sans couper la tête ») : cadrage carré intelligent.
+        // Visage trouvé (téléphones qui savent le faire) → centré sur le visage ; sinon photo en hauteur → on garde le HAUT (là où est
+        // la tête), photo en largeur → le milieu. Plus net : 360 px (avant 256).
         im.onload = function () {
-          var s = Math.min(im.width, im.height), sx = (im.width - s) / 2, sy = (im.height - s) / 2, out = 256;
-          var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
-          var cx = cv.getContext('2d'); cx.fillStyle = '#1a1240'; cx.fillRect(0, 0, out, out); cx.drawImage(im, sx, sy, s, s, 0, 0, out, out);
-          var qq = 0.86, d = cv.toDataURL('image/jpeg', qq);
-          while (d.length > 380000 && qq > 0.4) { qq -= 0.1; d = cv.toDataURL('image/jpeg', qq); }
-          res(d);
+          var W0 = im.width, H0 = im.height, s = Math.min(W0, H0), sx = (W0 - s) / 2, sy = H0 > W0 ? (H0 - s) * 0.18 : (H0 - s) / 2, out = 360;
+          var draw = function () {
+            sx = Math.max(0, Math.min(W0 - s, sx)); sy = Math.max(0, Math.min(H0 - s, sy));
+            var cv = document.createElement('canvas'); cv.width = out; cv.height = out;
+            var cx = cv.getContext('2d'); cx.fillStyle = '#1a1240'; cx.fillRect(0, 0, out, out); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, sx, sy, s, s, 0, 0, out, out);
+            var qq = 0.88, d = cv.toDataURL('image/jpeg', qq);
+            while (d.length > 380000 && qq > 0.4) { qq -= 0.1; d = cv.toDataURL('image/jpeg', qq); }
+            res(d);
+          };
+          try {
+            if (window.FaceDetector) {
+              new window.FaceDetector({ fastMode: true, maxDetectedFaces: 1 }).detect(im).then(function (fs) {
+                var b = fs && fs[0] && fs[0].boundingBox;
+                if (b && b.width > 0) { var fx = b.x + b.width / 2, fy = b.y + b.height / 2; s = Math.min(W0, H0, Math.max(b.width, b.height) * 2.6); sx = fx - s / 2; sy = fy - s * 0.45; }
+                draw();
+              }).catch(draw);
+              return;
+            }
+          } catch (eF) { /* pas de détection : cadrage simple */ }
+          draw();
         };
         im.onerror = rej; im.src = fr.result;
       };
