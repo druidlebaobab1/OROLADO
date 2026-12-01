@@ -335,5 +335,27 @@ check('fiche : historique du RevShare (60→65→70) et RevShare actuel 70 %', (
 check('fiche : retraits et changements du compte de réception', count($one['wd']) >= 1 && count($one['payHist']) >= 1);
 check('fiche : un joueur simple refusé', empty(admin_ptx_one(['uid' => 'f2'])['ok']));
 
+echo "16) INSCRIPTION NON COMPTÉE : raison notée (2026-12-01, « je me suis inscrit avec mon code, rien dans mon tableau »)\n";
+$cP16 = orolado_aff_codes('pro', load_db())['default'];
+$db16 = load_db(); $db16['users']['pro']['devices'] = ['devPRO1']; save_db(orolado_data_file(), $db16);
+mkuser('tel1', 'autre.personne@g.com');
+$db16 = load_db(); $db16['users']['tel1']['devices'] = ['devPRO1']; save_db(orolado_data_file(), $db16);
+check('même téléphone que le partenaire : pas relié', !orolado_aff_attach(load_db(), 'tel1', $cP16) && empty(orolado_aff_read(orolado_aff_inv_name('tel1'))['inviter']));
+$rf = orolado_aff_refused_list(load_db(), 'pro');
+$rT = array_values(array_filter($rf, static fn($v) => ($v['u'] ?? '') === 'tel1'))[0] ?? [];
+check('… et la raison est notée : « device » (même téléphone)', ($rT['w'] ?? '') === 'device', json_encode($rf));
+check('le partenaire la voit dans son tableau (affStatus refused)', ($rT['c'] ?? '') === $cP16);
+check('compte de réception (même e-mail) : raison « same »', in_array('same', array_column(orolado_aff_refused_list(load_db(), 'pro'), 'w'), true) || (function () use ($cP16) { orolado_aff_attach(load_db(), 'dbl1', $cP16); return in_array('same', array_column(orolado_aff_refused_list(load_db(), 'pro'), 'w'), true); })());
+$one16 = admin_ptx_one(['uid' => 'pro']);
+check('fiche admin : liste des inscriptions non comptées', !empty($one16['ok']) && count($one16['refused'] ?? []) >= 1 && ($one16['uid'] ?? '') === 'pro', json_encode($one16['refused'] ?? null));
+mkuser('ok16', 'vrai.joueur@g.com');
+$why = admin_ptx_why(['uid' => 'pro', 'email' => 'vrai.joueur@g.com']);
+check('admin « Vérifier » : joueur libre → ACCEPTÉ avec le code, et rien n’est écrit', str_contains((string) ($why['msg'] ?? ''), 'ACCEPTÉ') && empty(orolado_aff_read(orolado_aff_inv_name('ok16'))['inviter']), json_encode($why));
+$why2 = admin_ptx_why(['uid' => 'pro', 'email' => 'autre.personne@g.com']);
+check('admin « Vérifier » : même téléphone → raison « MÊME TÉLÉPHONE »', str_contains((string) ($why2['msg'] ?? ''), 'MÊME TÉLÉPHONE'), json_encode($why2));
+check('après la vérification, un vrai joueur se relie normalement', orolado_aff_attach(load_db(), 'ok16', $cP16) && (orolado_aff_read(orolado_aff_inv_name('ok16'))['inviter'] ?? '') === 'pro');
+$why3 = admin_ptx_why(['uid' => 'pro', 'email' => 'vrai.joueur@g.com']);
+check('admin « Vérifier » : joueur relié → « EST relié à ce partenaire »', str_contains((string) ($why3['msg'] ?? ''), 'EST relié'), json_encode($why3));
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

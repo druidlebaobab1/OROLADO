@@ -17,14 +17,14 @@
      Il faut supprimer l'appli de l'écran d'accueil et la réinstaller (iOS lit ce réglage à l'installation). -->
 <meta name="theme-color" content="#0E0C09">
 <script>/* 2026-12-01 (propriétaire : « dans l'appli iPhone, le haut est sous l'heure et tout est flou ») — appli installée : si l'iPhone
-   dessine le site SOUS l'heure (fenêtre = tout l'écran ; capture du propriétaire 00:11 : une fenêtre de 873 px commence déjà SOUS l'heure, donc rien à ajouter) sans donner la hauteur de la barre de l'heure (0), on la met nous-mêmes :
+   dessine le site SOUS l'heure (fenêtre = tout l'écran ; capture du propriétaire 00:11 : une fenêtre de 873 px commence déjà SOUS l'heure ; capture 00:49 : iOS floute encore ~20 px sous l'heure → 24 px blancs en haut, pas plus) sans donner la hauteur de la barre de l'heure (0), on la met nous-mêmes :
    le haut du site descend sous l'heure, la zone de l'heure devient un fond plein (plus rien de flou dessous). */
 (function(){try{var ua=navigator.userAgent||'';if(!/iphone|ipod|ipad/i.test(ua))return;
 if(!(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))return;
 var h=document.documentElement;function fix(){try{var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';h.appendChild(p);var env=p.offsetHeight||0;p.remove();
 var W=window.innerWidth,H=window.innerHeight,s=window.screen||{},land=W>H,sh=land?Math.min(s.width||0,s.height||0):Math.max(s.width||0,s.height||0);
 h.classList.add('ios-sa');var g=0;if(!land&&sh>0&&env<1&&H>=sh-2){g=sh>=926?59:sh>=852?54:sh>=812?47:20;}
-if(g){h.style.setProperty('--st',g+'px');h.classList.add('ios-ov');}else{h.style.removeProperty('--st');h.classList.remove('ios-ov');}}catch(e){}}
+if(g){h.style.setProperty('--st',g+'px');h.classList.add('ios-ov');}else if(!land&&env<1){h.style.setProperty('--st','24px');h.classList.remove('ios-ov');}else{h.style.removeProperty('--st');h.classList.remove('ios-ov');}}catch(e){}}
 fix();window.addEventListener('resize',fix);window.addEventListener('orientationchange',function(){setTimeout(fix,300);});}catch(e){}})();</script>
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
@@ -44,7 +44,7 @@ fix();window.addEventListener('resize',fix);window.addEventListener('orientation
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="p.css?v=33">
+<link rel="stylesheet" href="p.css?v=34">
 </head>
 <body>
 <div id="app" class="boot"><div class="ldr"><img src="/icons/icon-192.png" alt="" width="84" height="84"><div class="ldr-n">ORO<span>LADO</span></div><div class="ldr-s">PARTNERS</div><div class="ldr-b"><i></i></div></div></div>
@@ -66,8 +66,9 @@ fix();window.addEventListener('resize',fix);window.addEventListener('orientation
 <script src="i18n-11.js?v=16"></script>
 <script src="i18n-12.js?v=16"></script>
 <script src="i18n-13.js?v=16"></script>
+<script src="i18n-14.js?v=1"></script>
 <script src="banners.js?v=16"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="p.js?v=27"></script>
+<script src="p.js?v=28"></script>
 </body>
 </html>

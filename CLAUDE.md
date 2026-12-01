@@ -45,6 +45,9 @@
   de la page Apprendre SEULEMENT (2026-12-01 : retiré de connexion / inscription et d'« Invite tes amis » à la demande du propriétaire). Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
   INVITATION D'AMIS ≠ PARTENAIRES (2026-12-01) : un seul registre de codes (un code pris d'un côté ne se crée jamais de l'autre, même
   supprimé), un joueur relié UNE fois à vie, un partenaire ne s'amène pas par son compte de réception. Contrôle : test-partners « 12) ».
+  INSCRIPTION NON COMPTÉE (2026-12-01) : code valide mais refusé (même téléphone / même personne / déjà relié) → raison notée à vie
+  (`orolado_aff_refused`, data/aff/refused_<uid>.jsonl), fine ligne dans le tableau du partenaire, liste + bouton « Vérifier » dans la
+  fiche admin (`admin_ptx_why`). Rien n'est payé dans ces cas. Contrôle : test-partners « 16) ».
   Ne pas changer ces règles sans demande explicite du propriétaire.
 - TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
   « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,

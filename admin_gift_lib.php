@@ -911,6 +911,30 @@ function admin_ptx_payload(array $req): array {
  * 2026-12-01 (propriétaire : « quand je clique sur un partenaire, je veux voir toute sa fiche : tous ses codes, ses liens, ses
  * joueurs… pour le suivre de près et éviter les triches ») — fiche complète d'UN partenaire pro (lecture seule).
  */
+/* 2026-12-01 (propriétaire) : « Pourquoi ce joueur n'est pas relié ? » — l'admin tape l'e-mail du joueur : on dit à qui il est relié,
+   ou, pour chaque code actif du partenaire, la raison exacte du refus (vérification seulement, rien n'est écrit). */
+function admin_ptx_why(array $req): array {
+  if (!function_exists('orolado_aff_attach')) return ['ok' => false, 'reason' => 'Site partenaires absent'];
+  $db = load_db();
+  $uid = (string) ($req['uid'] ?? '');
+  $em = strtolower(trim((string) ($req['email'] ?? '')));
+  $pl = $em !== '' ? find_user_any($db, $em) : null;
+  if (!is_array($pl)) return ['ok' => true, 'msg' => 'Aucun compte joueur avec cet e-mail.'];
+  $pid = (string) ($pl['id'] ?? '');
+  foreach (orolado_aff_live_ids($db, $pid) as $nid) {
+    $inv = (string) (orolado_aff_read(orolado_aff_inv_name($nid))['inviter'] ?? '');
+    if ($inv !== '') { $w = admin_gift_who($db, $inv); $mine = in_array($inv, orolado_aff_group($db, $uid, false)['ids'] ?: [$uid], true);
+      return ['ok' => true, 'msg' => $mine ? 'Ce joueur EST relié à ce partenaire (code ' . (string) (orolado_aff_read(orolado_aff_inv_name($nid))['code'] ?? '?') . ').' : 'Ce joueur est déjà relié à un AUTRE parrain : ' . ($w ? $w['name'] . ' ' . $w['email'] : $inv) . '.']; }
+  }
+  $cs = orolado_aff_codes($uid, $db); $codes = array_values(array_filter(array_merge([(string) ($cs['default'] ?? '')], (array) ($cs['custom'] ?? [])), static fn($c) => $c !== ''));
+  $txt = ['device' => 'refusé : créé sur le MÊME TÉLÉPHONE que le partenaire ou que son compte de réception (protection : un partenaire ne peut pas s’amener lui-même)', 'same' => 'refusé : MÊME PERSONNE que le partenaire (même e-mail, comptes liés)', 'already' => 'refusé : ce joueur (une autre de ses fiches) est déjà relié', 'other' => 'refusé : compte du partenaire bloqué ou non autorisé', 'off' => 'code supprimé', 'nocode' => 'code inconnu', 'ok' => 'ACCEPTÉ : avec ce code, ce joueur serait relié'];
+  $out = [];
+  $GLOBALS['OROLADO_AFF_DRY'] = true;
+  try { foreach ($codes as $c) { orolado_aff_attach($db, $pid, (string) $c); $out[] = $c . ' → ' . ($txt[$GLOBALS['OROLADO_AFF_WHY'] ?? ''] ?? (string) ($GLOBALS['OROLADO_AFF_WHY'] ?? '?')); } }
+  finally { unset($GLOBALS['OROLADO_AFF_DRY']); }
+  return ['ok' => true, 'msg' => 'Ce joueur n’est relié à personne.' . ($out ? "\n" . implode("\n", $out) : "\nCe partenaire n’a aucun code actif.")];
+}
+
 function admin_ptx_one(array $req): array {
   if (!function_exists('orolado_pro_wallet') || !function_exists('orolado_partner_daily')) return ['ok' => false, 'reason' => 'Site partenaires absent'];
   $db = load_db();
@@ -952,10 +976,11 @@ function admin_ptx_one(array $req): array {
     $payHist = []; foreach (array_reverse((array) ($pro['hist'] ?? [])) as $h) { $tw = (string) ($h['to'] ?? '') !== '' ? admin_gift_who($db, (string) $h['to']) : null; $payHist[] = ['at' => admin_gift_date($h['at'] ?? ''), 'to' => $tw ? $tw['id'] . ' ' . $tw['email'] : '—']; }
     $rateHist = []; foreach (array_reverse((array) ($pro['rateHist'] ?? [])) as $h) $rateHist[] = ['at' => admin_gift_date($h['at'] ?? ''), 'from' => (int) ($h['from'] ?? 60), 'to' => (int) ($h['to'] ?? 60), 'by' => (string) ($h['by'] ?? '')];
     $wd = []; foreach ((array) ($w['wd'] ?? []) as $x) $wd[] = ['at' => !empty($x['at']) ? date('d/m/Y H:i', (int) $x['at']) : '—', 'a' => (float) ($x['a'] ?? 0), 'auto' => !empty($x['auto']), 'to' => (string) ($x['pid'] ?? '') . ' ' . (string) ($x['to'] ?? '')];
-    return ['ok' => true, 'id' => $who['id'], 'name' => $who['name'], 'email' => $who['email'], 'userId' => $who['sb'] !== '' ? $who['sb'] : $who['id'],
+    return ['ok' => true, 'uid' => $uid, 'id' => $who['id'], 'name' => $who['name'], 'email' => $who['email'], 'userId' => $who['sb'] !== '' ? $who['sb'] : $who['id'],
       'since' => admin_gift_date($pro['at'] ?? ''), 'pct' => (int) $w['pct'], 'all' => $st['all'] ?? [], 'tot' => $st['tot'] ?? null,
       'codes' => $cRows, 'maxCodes' => (int) ($codes['max'] ?? 0), 'links' => $links, 'players' => $players, 'nPlayers' => count(orolado_aff_friends($home, $db)),
       'payHist' => $payHist, 'rateHist' => $rateHist, 'wd' => $wd,
+      'refused' => array_map(static function ($v) use ($db) { $u = (string) ($v['u'] ?? ''); $wh = admin_gift_who($db, $u); return ['at' => admin_gift_date($v['a'] ?? ''), 'w' => (string) ($v['w'] ?? ''), 'c' => (string) ($v['c'] ?? ''), 'who' => $wh ? trim($wh['name'] . ' ' . $wh['email']) : $u]; }, function_exists('orolado_aff_refused_list') ? orolado_aff_refused_list($db, $uid, 50) : []),
       'money' => ['earned' => (float) $w['earned'], 'withdrawn' => (float) $w['withdrawn'], 'available' => (float) $w['available'], 'pending' => (float) $w['pending']]];
   } finally {
     if (function_exists('orolado_aff_clear_indexes')) orolado_aff_clear_indexes();
