@@ -1,5 +1,6 @@
 #!/bin/bash
-# Branche orolado.org, orolado.net et orolad0.com sur leurs dossiers (sites/outils, sites/academie, sites/quiz)
+# Branche orolado.org, orolado.net et orolad0.com sur leurs dossiers (sites/outils, sites/academie, sites/quiz),
+# oroladopartners.com sur partenaires/ (2026-12-01)
 # et redirige orolado.app vers orolado.com.
 # À lancer : sudo bash /var/www/orolado/serveur-direct/vps/sites-annexes.sh (on peut le relancer sans risque).
 # Sécurité : si nginx refuse la nouvelle configuration, l'ancienne est remise telle quelle et rien ne change.
@@ -15,7 +16,7 @@ cp "$SRC" "$DST"
 ln -sf "$DST" "$LNK"
 if nginx -t 2>/tmp/annexes-test.txt; then
   systemctl reload nginx
-  echo "OK : orolado.org, orolado.net et orolad0.com sont branchés ; orolado.app renvoie vers orolado.com."
+  echo "OK : orolado.org, orolado.net, orolad0.com et oroladopartners.com sont branchés ; orolado.app renvoie vers orolado.com."
 else
   if [ -f "$BAK" ]; then cp "$BAK" "$DST"; else rm -f "$DST"; fi
   [ "$HAD_LINK" = 0 ] && rm -f "$LNK"
