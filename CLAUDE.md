@@ -48,7 +48,8 @@
   Ne pas changer ces règles sans demande explicite du propriétaire.
 - TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
   « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,
-  le message admin le dit. Contrôle : `php scripts/test-top-pay.php` (« 0 échec(s) »).
+  le message admin le dit. Les comptes DÉMO D'AFFILIÉ ne sont jamais classés (`orolado_top_rank`).
+  Contrôle : `php scripts/test-top-pay.php` (« 0 échec(s) »).
   Ne pas changer ces règles sans demande explicite du propriétaire.
 
 ## Téléphones du propriétaire (mesures réelles, relevées le 2026-10-20 par le diagnostic « 5 touches sur OROLADO .com »)
