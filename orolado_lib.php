@@ -5567,6 +5567,7 @@ function orolado_resend_api_key(): string {
 function orolado_mail_send(string $email, string $name, string $subject, string $html, string $text): array {
   $fromEmail = brevo_env('BREVO_SENDER_EMAIL', 'contact@mail.orolado.com');
   $fromName = brevo_env('BREVO_SENDER_NAME', 'Orolado');
+  if (orolado_mail_is_partner()) $fromName = 'OROLADO Partners'; // 2026-12-01 (propriétaire) : on voit tout de suite que c'est le site partenaires
   $rk = orolado_resend_api_key();
   if ($rk !== '') {
     $payload = json_encode([
@@ -5668,6 +5669,41 @@ function brevo_send_smtp(array $payload): array {
   return ['ok' => false, 'reason' => $reason . ' (HTTP ' . $code . ')', 'http' => $code];
 }
 
+/* 2026-12-01 (propriétaire : « les e-mails d'OROLADO Partners sont pareils que ceux d'OROLADO, on ne sait plus quel compte ») :
+   une demande qui vient du site partenaires (oroladopartners.com, ou /partenaires/) reçoit des e-mails marqués « OROLADO Partners »
+   (nom de l'expéditeur, titre, en-tête, bouton vers oroladopartners.com). Les e-mails des joueurs ne changent pas. */
+function orolado_mail_is_partner(): bool {
+  if (array_key_exists('OROLADO_MAIL_PARTNER', $GLOBALS)) return (bool) $GLOBALS['OROLADO_MAIL_PARTNER'];
+  $h = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+  $o = strtolower((string) ($_SERVER['HTTP_ORIGIN'] ?? '') . ' ' . (string) ($_SERVER['HTTP_REFERER'] ?? ''));
+  return str_contains($h, 'oroladopartners.') || str_contains($o, 'oroladopartners.') || str_contains($o, '/partenaires/');
+}
+function orolado_mail_partner_fr(): bool {
+  $l = strtolower((string) (($GLOBALS['req'] ?? [])['lang'] ?? ''));
+  return $l === '' || $l === 'fr';
+}
+function brevo_partner_welcome_html(string $name, bool $fr): string {
+  $safe = brevo_escape($name !== '' ? $name : ($fr ? 'partenaire' : 'partner'));
+  $url = 'https://oroladopartners.com/';
+  $L = $fr
+    ? ['Bonjour', 'Votre compte partenaire OROLADO Partners est prêt.', 'Vos liens et codes promo', 'Vos statistiques et vos gains en direct', 'Retrait dès 10 $', 'Accéder à mon espace partenaire', 'Cet e-mail concerne votre compte PARTENAIRE (oroladopartners.com).']
+    : ['Hello', 'Your OROLADO Partners account is ready.', 'Your links and promo codes', 'Your live statistics and earnings', 'Withdraw from $10', 'Open my partner area', 'This e-mail is about your PARTNER account (oroladopartners.com).'];
+  $li = function ($x) { return '<li style="margin-bottom:6px;"><strong style="color:#FFFFFF;">' . brevo_escape($x) . '</strong></li>'; };
+  return '<!DOCTYPE html><html lang="' . ($fr ? 'fr' : 'en') . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OROLADO Partners</title></head>'
+    . '<body style="margin:0;padding:0;background:#0E0C09;font-family:Segoe UI,Roboto,Helvetica,Arial,sans-serif;">'
+    . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0E0C09;padding:20px 12px;"><tr><td align="center">'
+    . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;background:#17140E;border-radius:14px;border:1px solid #3B3322;">'
+    . '<tr><td style="padding:22px 22px 4px;text-align:center;"><div style="font-size:20px;font-weight:800;letter-spacing:.06em;color:#F5C518;">OROLADO</div>'
+    . '<div style="font-size:12px;font-weight:800;letter-spacing:.32em;color:#FDE68A;margin-top:2px;">PARTNERS</div></td></tr>'
+    . '<tr><td style="padding:12px 22px 22px;color:#EDE6D6;font-size:14px;line-height:1.55;">'
+    . '<p style="margin:0 0 12px;">' . $L[0] . ' <strong style="color:#FFFFFF;">' . $safe . '</strong>,</p>'
+    . '<p style="margin:0 0 12px;">' . brevo_escape($L[1]) . '</p>'
+    . '<ul style="margin:0 0 16px;padding-left:18px;color:#D6CEBC;">' . $li($L[2]) . $li($L[3]) . $li($L[4]) . '</ul>'
+    . '<p style="margin:0 0 16px;text-align:center;"><a href="' . $url . '" style="display:inline-block;background:#F59E0B;color:#17140E;text-decoration:none;font-weight:800;font-size:15px;line-height:1.2;padding:14px 28px;border-radius:10px;">' . brevo_escape($L[5]) . '</a></p>'
+    . '<p style="margin:0;font-size:12px;color:#9C927F;text-align:center;">' . brevo_escape($L[6]) . '</p>'
+    . '</td></tr></table></td></tr></table></body></html>';
+}
+
 function brevo_send_welcome(string $email, string $name): array {
   $email = strtolower(trim($email));
   if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -5678,6 +5714,12 @@ function brevo_send_welcome(string $email, string $name): array {
   }
   $name = trim($name);
   if ($name === '') $name = explode('@', $email)[0];
+  if (orolado_mail_is_partner()) {
+    $fr = orolado_mail_partner_fr();
+    $text = ($fr ? "Bonjour $name,\n\nVotre compte partenaire OROLADO Partners est prêt.\n\nAccéder à mon espace partenaire : https://oroladopartners.com/\n"
+      : "Hello $name,\n\nYour OROLADO Partners account is ready.\n\nOpen my partner area: https://oroladopartners.com/\n");
+    return orolado_mail_send($email, $name, $fr ? 'Bienvenue sur OROLADO Partners – votre compte partenaire est prêt' : 'Welcome to OROLADO Partners – your partner account is ready', brevo_partner_welcome_html($name, $fr), $text);
+  }
   $html = brevo_welcome_html($name);
   $origin = rtrim(orolado_public_origin(), '/');
   if ($origin === '') $origin = 'https://orolado.com';
@@ -5743,6 +5785,12 @@ function brevo_send_otp(string $email, string $code): array {
   // l'e-mail), « valable 15 minutes » (vraie durée ; avant : « valid for 1 minute » en anglais → abandons).
   $text = "Your OROLADO code: $code\n\nValid for 15 minutes. Go back to OROLADO and enter this code.\nDo not share this code with anyone.\n";
   $subj = 'Your OROLADO code: ' . $code;
+  if (orolado_mail_is_partner()) {
+    $fr = orolado_mail_partner_fr();
+    $subj = $fr ? 'Votre code OROLADO Partners : ' . $code : 'Your OROLADO Partners code: ' . $code;
+    $html = str_replace(['OROLADO SECURITY', 'Your OROLADO 6-digit code:', 'Go back to OROLADO and enter'], ['OROLADO PARTNERS', 'Your OROLADO Partners 6-digit code:', 'Go back to OROLADO Partners and enter'], $html);
+    $text = ($fr ? "Votre code OROLADO Partners : $code\n\nValable 15 minutes. Retournez sur OROLADO Partners et entrez ce code.\nNe partagez ce code avec personne.\n" : str_replace('OROLADO', 'OROLADO Partners', $text));
+  }
   $sent = orolado_mail_send($email, '', $subj, $html, $text);
   if (empty($sent['ok'])) {
     $sent = orolado_mail_send($email, '', $subj, $html, $text);
