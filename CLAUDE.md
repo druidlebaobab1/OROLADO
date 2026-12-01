@@ -42,7 +42,7 @@
   TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
   statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
   Sur orolado.com : bouton fin « Programme partenaires OROLADO » (exemple A validé, `.oro-pprog`, signe « ouvre un site »), DERNIÈRE ligne
-  de connexion / inscription, de la page Apprendre et de « Invite tes amis ». Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
+  de la page Apprendre SEULEMENT (2026-12-01 : retiré de connexion / inscription et d'« Invite tes amis » à la demande du propriétaire). Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
   INVITATION D'AMIS ≠ PARTENAIRES (2026-12-01) : un seul registre de codes (un code pris d'un côté ne se crée jamais de l'autre, même
   supprimé), un joueur relié UNE fois à vie, un partenaire ne s'amène pas par son compte de réception. Contrôle : test-partners « 12) ».
   Ne pas changer ces règles sans demande explicite du propriétaire.
