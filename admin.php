@@ -2803,6 +2803,9 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'ptxWhy') { // 2026-12-01 (propriétaire) : cause exacte quand un joueur n'est pas relié à un partenaire
+    admin_json(admin_ptx_why($req));
+  }
   if ($action === 'ptxOne') { // 2026-12-01 : fiche complète d'un partenaire (codes, liens, joueurs, historiques)
     admin_json(admin_ptx_one($req));
   }
@@ -7685,6 +7688,10 @@ function gmPlayerInit(u) {
     h += '<div class="ptx-h">Joueurs amenés (' + n0(d.nPlayers) + (d.players.length < d.nPlayers ? ', les ' + d.players.length + ' derniers' : '') + ')</div>' +
       '<p class="muted" style="margin:0 0 6px">« Même IP » : plusieurs joueurs inscrits depuis la même adresse. À vérifier, ce n’est pas une preuve (une même IP est partagée par beaucoup de gens chez les opérateurs mobiles).</p>' +
       tbl(['Joueur', 'Inscrit le', 'Code', 'Déposé', 'Vu', ''], d.players.map(p => '<tr><td>' + (p.on ? '<i class="arr-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#22C55E;margin-right:5px"></i>' : '') + '<b>' + e(p.id) + '</b> ' + e(p.name) + (p.sameIp ? ' <span class="ptx-tag no">même IP</span>' : '') + '</td><td>' + e(p.at) + '</td><td>' + e(p.code) + '</td><td>' + (p.paid ? m2(p.dep) : '—') + '</td><td>' + (p.on ? 'en ligne' : e(p.seen)) + '</td><td><button type="button" class="ptx-mini" data-u="' + e(p.userId) + '">Fiche</button></td></tr>'));
+    const WHY = {device: 'même téléphone que le partenaire ou que son compte de réception', same: 'même personne que le partenaire (même e-mail, comptes liés)', already: 'joueur déjà relié', other: 'compte du partenaire bloqué / non autorisé'};
+    h += '<div class="ptx-h">Inscriptions NON comptées (' + (d.refused || []).length + ')</div><p class="muted" style="margin:0 0 6px">Code valide tapé, mais refusé pour protéger contre la triche (un partenaire qui s’amène lui-même). Rien n’est payé pour ces comptes.</p>' +
+      tbl(['Date', 'Joueur', 'Code', 'Raison'], (d.refused || []).map(r => '<tr><td>' + e(r.at) + '</td><td>' + e(r.who) + '</td><td>' + e(r.c) + '</td><td>' + e(WHY[r.w] || r.w) + '</td></tr>'));
+    h += '<div class="ptx-h">Pourquoi un joueur n’est pas relié ?</div><div style="display:flex;gap:6px;flex-wrap:wrap"><input id="ptxWhyM" type="email" placeholder="E-mail du joueur" style="flex:1;min-width:180px;padding:8px;border-radius:8px;border:1px solid #444;background:#111;color:#fff"><button type="button" class="ptx-one" data-pwhy="' + e(d.uid || '') + '">Vérifier</button></div><pre id="ptxWhyR" class="muted" style="white-space:pre-wrap;margin:6px 0 0"></pre>';
     h += '<div class="ptx-h">Historique du RevShare</div>' + tbl(['Date', 'Avant', 'Après', 'Par'], d.rateHist.map(r => '<tr><td>' + e(r.at) + '</td><td>' + r.from + ' %</td><td><b>' + r.to + ' %</b></td><td>' + e(r.by) + '</td></tr>'));
     h += '<div class="ptx-h">Retraits du partenaire</div>' + tbl(['Date', 'Montant', 'Vers', 'Auto'], d.wd.map(w => '<tr><td>' + e(w.at) + '</td><td><b>' + m2(w.a) + '</b></td><td>' + e(w.to) + '</td><td>' + (w.auto ? 'oui' : 'non') + '</td></tr>'));
     h += '<div class="ptx-h">Changements du compte de réception</div>' + tbl(['Date', 'Nouveau compte'], d.payHist.map(x => '<tr><td>' + e(x.at) + '</td><td>' + e(x.to) + '</td></tr>'));
@@ -7752,6 +7759,8 @@ function gmPlayerInit(u) {
     const pb = ev.target.closest('[data-per]'); if (pb) { per = pb.dataset.per; paint(); return; }
     const po = ev.target.closest('[data-po]');
     if (po) { one(po.dataset.po); return; }
+    const pw = ev.target.closest('[data-pwhy]');
+    if (pw) { const m = ($p('ptxWhyM') || {}).value || ''; $p('ptxWhyR').textContent = 'Vérification…'; ajax({action: 'ptxWhy', uid: pw.dataset.pwhy, email: m}).then(j => { $p('ptxWhyR').textContent = (j && (j.msg || j.reason)) || 'Erreur'; }).catch(() => { $p('ptxWhyR').textContent = 'Erreur'; }); return; }
     if (ev.target.closest('[data-pback]')) { oneData = null; paint(); $p('ptxModal').scrollTop = 0; return; }
     const pc = ev.target.closest('[data-pu]');
     if (pc) {

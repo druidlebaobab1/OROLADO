@@ -15148,3 +15148,19 @@ html.ios-app body #screenAuth#screenAuth#screenAuth#screenAuth.pp-t1a:not(#z1) #
 /* 2026-12-01 — tablette / grand écran : la case mot de passe remontait de 8 px sous son libellé (marge basse de la case
    comptée dans le centrage) → case alignée en haut, comme les autres. Téléphones inchangés. */
 @media (min-width:700px){html body #screenAuth .pass-wrap{align-items:flex-start!important}}
+
+/* 2026-12-01 (propriétaire : « trop de lueur orange autour, ça fait pas sérieux ; le bouton Valider doit être bien orange ») :
+   petites pages du CODE (inscription, mot de passe oublié) et page de RETRAIT : plus de halo flou autour, fond sombre net,
+   bouton orange franc (plus de reflet qui passe). */
+html body #otpModal#otpModal#otpModal .modal-box,html body #forgotModal#forgotModal#forgotModal .modal-box{
+  background:#16120B!important;border:1px solid rgba(242,193,78,.30)!important;box-shadow:0 18px 44px rgba(0,0,0,.6)!important}
+html body #otpModal#otpModal .modal-box::before,html body #forgotModal#forgotModal .modal-box::before{
+  background:var(--ico) center/50% no-repeat,#E9A23B!important;box-shadow:none!important;animation:none!important}
+html body #otpModal#otpModal .modal-title,html body #forgotModal#forgotModal .modal-title{text-shadow:none!important}
+html body #otpModal#otpModal input,html body #forgotModal#forgotModal input{border-color:rgba(242,193,78,.35)!important}
+html body #otpModal#otpModal input:focus,html body #forgotModal#forgotModal input:focus{box-shadow:0 0 0 2px rgba(242,193,78,.35)!important}
+html body #otpModal#otpModal .btn-gold,html body #forgotModal#forgotModal .btn-gold,html body #withdrawModal#withdrawModal .btn-gold{
+  background:linear-gradient(180deg,#F7B33E 0%,#E8901A 100%)!important;color:#1A0F00!important;box-shadow:0 4px 14px rgba(232,144,26,.28)!important;opacity:1}
+html body #otpModal#otpModal .btn-gold::after,html body #forgotModal#forgotModal .btn-gold::after{content:none!important;animation:none!important}
+html body #otpModal .otp-resend-link,html body #forgotModal .otp-resend-link{text-shadow:none!important}
+html body #otpModal .otp-lead strong,html body #forgotModal .otp-lead strong{word-break:normal!important;overflow-wrap:anywhere}

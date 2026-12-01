@@ -1112,3 +1112,12 @@ html.ios-ov::before{background:#fff}
 .pay-acc b,.pay-acc small,.wd-acc b{white-space:nowrap!important;word-break:normal!important;overflow:hidden!important;text-overflow:clip!important;display:block;max-width:100%}
 @media (max-width:400px){.pay-acc .av{display:none}.pay-acc{gap:8px;padding:10px 10px 10px 12px}.pay-acc .btn-sm{padding:0 10px}}
 .pay-acc b.two .em-p{display:block;white-space:nowrap;overflow:hidden;line-height:1.2}
+
+/* 2026-12-01 : inscription non comptée (fine ligne ambre + feuille d'explication) */
+.ref-bar{display:flex;align-items:center;gap:8px;width:100%;flex:none;padding:7px 12px;border-radius:12px;border:1px solid #F3D9A4;background:#FFF7E6;color:#92400E;font-weight:700;font-size:.86rem;text-align:left;min-width:0}
+.ref-bar .icon{width:18px;height:18px;flex:none}
+.ref-bar span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ref-l{display:flex;flex-direction:column;gap:8px}
+.ref-i{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px}
+.ref-i small{display:block;color:var(--muted);font-weight:700;margin-bottom:3px}
+.ref-i p{margin:0;line-height:1.4}

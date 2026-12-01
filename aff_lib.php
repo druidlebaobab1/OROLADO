@@ -537,33 +537,75 @@ function orolado_aff_same_person(array $db, string $a, string $b): bool {
   return (bool) array_intersect($da, $dbv);
 }
 
+/* 2026-12-01 (propriétaire : « je me suis inscrit avec mon code promo, rien dans mon tableau ; il faut la cause exacte ») :
+   une inscription avec un code VALIDE mais NON comptée est notée avec sa raison (fichier refused_<partenaire>.jsonl, à vie) :
+   le partenaire la voit dans son tableau de bord, l'admin dans la fiche complète. Raisons : device = même téléphone que le
+   partenaire (ou que son compte de réception), same = même personne (même e-mail, comptes liés), already = joueur déjà relié
+   à quelqu'un, other = compte du partenaire bloqué / non autorisé. Rien n'est payé dans ces cas (protection contre la triche). */
+function orolado_aff_same_why(array $db, string $a, string $b): string {
+  $ua = $db['users'][$a] ?? null; $ub = $db['users'][$b] ?? null;
+  if (is_array($ua) && is_array($ub)) {
+    $ea = orolado_aff_email_key((string) ($ua['email'] ?? ''));
+    $linked = function_exists('orolado_linked_balance_ids') && (in_array($b, orolado_linked_balance_ids($db, $a), true) || in_array($a, orolado_linked_balance_ids($db, $b), true));
+    if (!$linked && !($ea !== '' && $ea === orolado_aff_email_key((string) ($ub['email'] ?? '')))) {
+      $da = array_filter((array) ($ua['devices'] ?? []), static fn($d) => is_string($d) && $d !== '');
+      $dbv = array_filter((array) ($ub['devices'] ?? []), static fn($d) => is_string($d) && $d !== '');
+      if (array_intersect($da, $dbv)) return 'device';
+    }
+  }
+  return 'same';
+}
+function orolado_aff_refused(string $inviter, string $newUid, string $code, string $why, array $db): bool {
+  $GLOBALS['OROLADO_AFF_WHY'] = $why;
+  if ($inviter === '' || $newUid === '' || !empty($GLOBALS['OROLADO_AFF_DRY'])) return false;
+  $f = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'refused_' . preg_replace('/[^A-Za-z0-9_-]/', '', $inviter) . '.jsonl';
+  $nm = (string) ($db['users'][$newUid]['displayName'] ?? '');
+  @file_put_contents($f, json_encode(['u' => $newUid, 'a' => date('c'), 'c' => $code, 'w' => $why, 'nm' => $nm], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+  return false;
+}
+/** Dernières inscriptions refusées pour ce partenaire (toutes ses fiches), plus récentes d'abord. */
+function orolado_aff_refused_list(array $db, string $uid, int $max = 50): array {
+  $out = [];
+  foreach (orolado_aff_group($db, $uid, false)['ids'] ?: [$uid] as $id) {
+    $f = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'refused_' . preg_replace('/[^A-Za-z0-9_-]/', '', (string) $id) . '.jsonl';
+    if (!is_file($f)) continue;
+    foreach ((array) @file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) { $v = json_decode((string) $l, true); if (is_array($v)) $out[] = $v; }
+  }
+  $seen = []; $res = [];
+  usort($out, static fn($x, $y) => strcmp((string) ($y['a'] ?? ''), (string) ($x['a'] ?? '')));
+  foreach ($out as $v) { $k = (string) ($v['u'] ?? ''); if ($k === '' || isset($seen[$k])) continue; $seen[$k] = 1; $res[] = $v; if (count($res) >= $max) break; }
+  return $res;
+}
+
 /**
  * À l'inscription d'un NOUVEAU compte avec un lien d'ami : relie le nouveau joueur à celui qui invite.
  * Refusé : code inconnu, soi-même, compte qui invite introuvable / bloqué / non autorisé, déjà relié.
  */
 function orolado_aff_attach(array $db, string $newUid, string $code): bool {
   $code = orolado_aff_norm_code($code); // accepte le code par défaut (8) ET les codes promo personnalisés
-  if ($code === '' || $newUid === '') return false;
+  $GLOBALS['OROLADO_AFF_WHY'] = '';
+  if ($code === '' || $newUid === '') { $GLOBALS['OROLADO_AFF_WHY'] = 'nocode'; return false; }
   $cf = orolado_aff_read('code_' . $code);
   $codeOwner = empty($cf['off']) ? (string) ($cf['uid'] ?? '') : ''; // code supprimé (rangé, toujours réservé) : n'invite plus
-  if ($codeOwner === '' || $codeOwner === $newUid) return false;
+  if ($codeOwner === '' || $codeOwner === $newUid) { $GLOBALS['OROLADO_AFF_WHY'] = ($cf['uid'] ?? '') === '' ? 'nocode' : (!empty($cf['off']) ? 'off' : 'same'); return false; }
   // 2026-11-21 : l'ami est rangé sur la fiche MAISON de celui qui invite (là où sont déjà ses autres amis), même si le code
   // a été créé depuis une autre de ses fiches. Jamais chez soi-même, quelle que soit la fiche.
   $grpI = orolado_aff_group($db, $codeOwner);
   $inviter = $grpI['home'] !== '' ? $grpI['home'] : $codeOwner;
-  if (in_array($newUid, $grpI['ids'], true)) return false;
+  if (in_array($newUid, $grpI['ids'], true)) return orolado_aff_refused($inviter, $newUid, $code, 'same', $db);
   $iu = $db['users'][$inviter] ?? ($db['users'][$codeOwner] ?? null);
-  if (!is_array($iu) || !orolado_aff_allowed($iu + ['id' => $inviter])) return false;
-  if (function_exists('orolado_user_block_kind') && (orolado_user_block_kind($db, $inviter) !== '' || orolado_user_block_kind($db, $codeOwner) !== '')) return false;
-  if (orolado_aff_same_person($db, $codeOwner, $newUid) || ($inviter !== $codeOwner && orolado_aff_same_person($db, $inviter, $newUid))) return false; // s'inviter soi-même avec un 2e compte : refusé
+  if (!is_array($iu) || !orolado_aff_allowed($iu + ['id' => $inviter])) return orolado_aff_refused($inviter, $newUid, $code, 'other', $db);
+  if (function_exists('orolado_user_block_kind') && (orolado_user_block_kind($db, $inviter) !== '' || orolado_user_block_kind($db, $codeOwner) !== '')) return orolado_aff_refused($inviter, $newUid, $code, 'other', $db);
+  if (orolado_aff_same_person($db, $codeOwner, $newUid) || ($inviter !== $codeOwner && orolado_aff_same_person($db, $inviter, $newUid))) return orolado_aff_refused($inviter, $newUid, $code, orolado_aff_same_why($db, $inviter, $newUid), $db); // s'inviter soi-même avec un 2e compte : refusé
   // 2026-12-01 (propriétaire : « que ça ne mélange pas ») : un PARTENAIRE PRO ne s'amène pas lui-même par le compte joueur où il reçoit
   // ses gains (même personne : même e-mail de base, même téléphone, comptes liés).
   $proI = orolado_aff_pro_get($inviter);
-  if (!empty($proI['pro']) && (string) ($proI['payTo'] ?? '') !== '' && orolado_aff_same_person($db, (string) $proI['payTo'], $newUid)) return false;
+  if (!empty($proI['pro']) && (string) ($proI['payTo'] ?? '') !== '' && orolado_aff_same_person($db, (string) $proI['payTo'], $newUid)) return orolado_aff_refused($inviter, $newUid, $code, orolado_aff_same_why($db, (string) $proI['payTo'], $newUid), $db);
   // Relié UNE fois à vie pour la PERSONNE : si une autre fiche du nouveau joueur est déjà reliée, on ne relie pas une 2e fois.
   foreach (orolado_aff_live_ids($db, $newUid) as $nid) {
-    if ($nid !== $newUid && !empty(orolado_aff_read(orolado_aff_inv_name($nid))['inviter'])) return false;
+    if ($nid !== $newUid && !empty(orolado_aff_read(orolado_aff_inv_name($nid))['inviter'])) return orolado_aff_refused($inviter, $newUid, $code, 'already', $db);
   }
+  if (!empty($GLOBALS['OROLADO_AFF_DRY'])) { $GLOBALS['OROLADO_AFF_WHY'] = 'ok'; return true; } // vérification admin : rien n'est écrit
   $ip = orolado_aff_client_ip();
   orolado_aff_migrate($inviter);
   $name = (string) ($db['users'][$newUid]['displayName'] ?? '');

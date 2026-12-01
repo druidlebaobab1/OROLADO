@@ -120,15 +120,14 @@
     render();
   }
   /* 2026-12-01 (propriétaire : « quand il clique, ça doit montrer que ça s'actualise ») : la flèche tourne pendant le chargement
-     (au moins 0,8 s), même si un chargement automatique était déjà en cours ; à la fin « Mis à jour à HH:MM ». */
+     (au moins 0,45 s), même si un chargement automatique était déjà en cours ; plus de petit message noir (propriétaire). */
   async function refreshNow() {
     if (S.refreshing) return; S.refreshing = true; render();
     var t0 = Date.now();
     while (S.loading && Date.now() - t0 < 30000) await new Promise(function (r) { setTimeout(r, 150); });
     await load(true);
-    var rest = 800 - (Date.now() - t0); if (rest > 0) await new Promise(function (r) { setTimeout(r, rest); });
+    var rest = 450 - (Date.now() - t0); if (rest > 0) await new Promise(function (r) { setTimeout(r, rest); });
     S.refreshing = false; render();
-    if (!S.err) { var d = new Date(); toast(t('updated', { t: d.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) })); }
   }
   /* Dernières données gardées sur le téléphone : à la réouverture, le tableau de bord s'affiche AUSSITÔT, puis se met à jour. */
   function cacheKey() { return 'pt_cache_' + String(S.token || '').slice(-12); }
@@ -533,6 +532,10 @@
     h += '<div class="dash-top"><div class="seg">' + segs.map(function (x) { return '<button data-per="' + x[0] + '" class="' + (S.per === x[0] ? 'on' : '') + '">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><button class="btn btn-ghost btn-sm sq' + (S.refreshing ? ' busy' : '') + '" data-act="refresh" aria-label="' + esc(t('retry')) + '">' + svg('refresh') + '</button></div>';
     h += '<div class="income dinc"><div class="inc-main"><small>' + esc(t('avail')) + '</small><b class="num">' + money(w.available) + '</b></div><button class="btn btn-dark btn-sm" data-go="wd"><span>' + esc(t('walletGo')) + '</span></button>' +
       '<div class="inc-row"><span><small>' + esc(t('pending')) + '</small><b class="num">' + money(w.pending || 0) + '</b></span><span><small>' + esc(t('earnedTot')) + '</small><b class="num">' + money(w.earned) + '</b></span></div></div>';
+    // 2026-12-01 (propriétaire : « inscrit avec mon code, rien dans mon tableau ») : une inscription NON comptée (même téléphone…)
+    // s'annonce par une fine ligne (jusqu'à ce qu'il l'ouvre) ; la feuille explique la raison exacte.
+    var rf = (st && st.refused) || [], rfNew = rf.length && String(rf[0].at || '') > String(ls('pt_refseen') || '');
+    if (rfNew) h += '<button class="ref-bar" data-sheet="refused">' + svg('faq') + '<span>' + esc(t('refBar')) + '</span></button>';
     // 2026-12-01 (propriétaire : « les carreaux sont trop gros, divise et ajoute ce dont les partenaires ont besoin ;
     // retire le code ») : 9 petites cases comme les grandes plateformes (clics, inscriptions, 1ers dépôts et leur montant,
     // déposants, dépôts, montant, dépôt moyen, vos gains), avec le taux de conversion sous les inscriptions et les 1ers dépôts.
@@ -741,6 +744,11 @@
     terms: function () { return [t('termsTitle'), termsBody()]; },
     welcome: function () { var n = uname().split(' ')[0]; return [t('welcomeT', { name: n }) + ' 🎉', '<p class="sub">' + esc(t('welcomeS')) + '</p>' + linkBox(myLink(), true) + '<ol class="steps mt">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('qs' + i)) + '</li>'; }).join('') + '</ol>']; },
     guide: function () { return [t('quickStart'), '<ol class="steps">' + [1, 2, 3, 4].map(function (i) { return '<li>' + esc(t('qs' + i)) + '</li>'; }).join('') + '</ol><div class="code-inline"><small>' + esc(t('yourCode')) + '</small><span class="code-tag">' + esc(defCode()) + '</span><button class="btn btn-ghost btn-sm" data-copy="' + esc(defCode()) + '">' + svg('copy') + '<span>' + esc(t('copyCode')) + '</span></button></div>' + linkBox(myLink())]; },
+    refused: function () {
+      var rf = ((S.st && S.st.refused) || []); if (rf.length) ls('pt_refseen', String(rf[0].at || ''));
+      setTimeout(function () { document.querySelectorAll('.ref-bar').forEach(function (b) { b.remove(); }); fitSoon(); }, 0); // lue : la fine ligne disparaît
+      return [t('refT'), '<div class="ref-l">' + rf.map(function (r) { var d = new Date(r.at); return '<div class="ref-i"><small>' + esc(isNaN(d) ? '' : d.toLocaleString(loc(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + (r.c ? ' ' + esc(r.c) : '') + '</small><p>' + esc(t('ref_' + (r.w || 'other')) || t('ref_other')) + '</p></div>'; }).join('') + '</div><p class="note">' + esc(t('refTip')) + '</p>'];
+    },
     online: function () {
       var st = S.st || {}, onl = (st.list || []).filter(function (p) { return p.on; });
       return [t('onlineT'), '<p class="sub"><i class="dot on"></i> ' + int(st.online || onl.length) + '</p>' + (onl.length ? '<div class="onl">' + onl.map(function (p) { return '<span class="onl-i"><i class="dot on"></i>' + esc(p.id) + '</span>'; }).join('') + '</div>' : '<p class="empty">' + esc(t('onlineNone')) + '</p>') +
@@ -1009,8 +1017,8 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeModal(); closeDrawer(); closeSheet(); } });
   window.addEventListener('popstate', function () { closeSheet(); var p = location.hash.slice(1) || (S.token ? 'dash' : 'home'); if (p !== S.page) { S.page = p; render(); window.scrollTo(0, 0); } });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token && S.at && Date.now() - S.at > 5 * 60000) load(false); });
-  setInterval(function () { if (!document.hidden && S.token && S.pro && (S.page === 'dash' || S.page === 'wd') && !S.payForm && Date.now() - S.at > 90000 && !(document.activeElement && document.activeElement.matches('input'))) load(false); }, 30000); // joueurs en ligne, gains
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && S.token && S.at && Date.now() - S.at > 15000) load(false); });
+  setInterval(function () { if (!document.hidden && S.token && S.pro && (S.page === 'dash' || S.page === 'wd') && !S.sheet && !S.payForm && Date.now() - S.at > 20000 && !(document.activeElement && document.activeElement.matches('input'))) load(false); }, 10000); // joueurs en ligne, gains (2026-12-01 : toutes les 20 s, nouvelles inscriptions vite visibles)
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEv = e; });
   window.addEventListener('appinstalled', function () { installEv = null; toast('✓ ' + t('installOk')); });
   if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw-p.js', { scope: './' }).catch(function () { /* ignore */ }); });

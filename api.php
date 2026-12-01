@@ -460,6 +460,8 @@ if ($action === 'affStatus') {
   try {
     // v2492 : heure du téléphone (périodes) + recherche d'un ami parmi tous (affichage seulement).
     $res = orolado_aff_status($db, $me, ['tz' => (int) ($req['tz'] ?? 0), 'q' => substr((string) ($req['q'] ?? ''), 0, 20)]);
+    // 2026-12-01 : inscriptions avec un code valide mais NON comptées (raison), pour que le partenaire sache pourquoi
+    if (!empty($res['ok']) && function_exists('orolado_aff_refused_list')) { $res['refused'] = array_map(static fn($v) => ['at' => (string) ($v['a'] ?? ''), 'w' => (string) ($v['w'] ?? ''), 'c' => (string) ($v['c'] ?? '')], orolado_aff_refused_list($db, (string) $me['id'], 20)); }
   } catch (Throwable $eAff) {
     error_log('OROLADO aff ' . $eAff->getMessage());
     $res = ['ok' => false, 'reason' => 'Indisponible'];
