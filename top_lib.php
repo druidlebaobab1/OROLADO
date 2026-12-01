@@ -133,6 +133,9 @@ function orolado_top_rank(array $db, array $st): array {
     if (!is_array($u)) continue;
     if (function_exists('orolado_is_admin_user') && orolado_is_admin_user($u + ['id' => $uid])) continue;
     if (function_exists('orolado_user_block_kind') && orolado_user_block_kind($db, (string) $uid) !== '') continue;
+    // 2026-12-01 (propriétaire) : les comptes DÉMO D'AFFILIÉ (solde rechargé par l'admin) ne sont jamais classés : ils ne prennent
+    // pas une des 50 places payées aux vrais joueurs.
+    if (!empty($u['partner']) || (function_exists('orolado_is_partner') && orolado_is_partner($db, (string) $uid))) continue;
     $rows[] = [
       'uid' => (string) $uid,
       // v2415 : anonyme — seulement le numéro ORO du joueur (ni nom, ni pays).

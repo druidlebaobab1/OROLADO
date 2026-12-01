@@ -451,6 +451,13 @@ check('après 15 min : repris et marqué payé', $r['ok'] && !empty($Lf[$pu]['ok
 $per = []; foreach (array_slice($credits(), $nb) as $m) $per[$m[1]] = ($per[$m[1]] ?? 0) + 1;
 check('la caisse n’a crédité chaque joueur qu’UNE fois (référence fixe)', $per && max($per) === 1 && count($per) >= 11, json_encode([$per, $Lf])); // (rang 4 : même montant que la section 5 la même minute → anti-doublon)
 
+echo "11) Comptes démo d'affilié : jamais classés au tournoi (2026-12-01)\n";
+$stX = ['users' => ['vrai1' => ['n' => 20, 'w' => 5, 'stake' => 200, 'net' => 40], 'demoaff' => ['n' => 30, 'w' => 25, 'stake' => 300, 'net' => 900]]];
+$dbX = ['users' => ['vrai1' => ['id' => 'vrai1', 'email' => 'vrai1@test.com', 'publicId' => 'ORO-111111'],
+  'demoaff' => ['id' => 'demoaff', 'email' => 'aff123067@orolado.com', 'publicId' => 'ORO-222222', 'partner' => true]]];
+$rkX = orolado_top_rank($dbX, $stX);
+check('le compte démo d’affilié (même 1er en points) n’est pas classé ; le vrai joueur est 1er', count($rkX) === 1 && $rkX[0]['uid'] === 'vrai1' && $rkX[0]['rank'] === 1, json_encode($rkX));
+
 if (str_starts_with($tmp, sys_get_temp_dir() . '/orolado_toppay_')) exec('rm -rf ' . escapeshellarg($tmp));
 echo "\n— Paiement AUTOMATIQUE du tournoi (2026-11-16) —\n";
 $au = admin_top_pay_amounts(50, 0.35, 0.10);
