@@ -876,3 +876,76 @@ body{min-height:0}
 }
 @media (max-height:720px) and (min-height:601px){.k9 .kpi small{font-size:.66rem}.k9 .kpi em{font-size:.7rem}.k9 .kpi{padding:6px 9px}}
 .onl-card .onl-t{white-space:normal;overflow:visible;line-height:1.15;overflow-wrap:break-word}
+/* ===== première page « Quatre univers » (2026-12-01, choix du propriétaire) ===== */
+.is-hA .pub-body{background:#FAF8F4}
+:root[data-theme="dark"] .is-hA .pub-body{background:var(--bg)}
+.hA{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;width:100%;max-width:1100px;margin:0 auto;padding:12px calc(14px + var(--sr)) calc(8px + var(--sb)) calc(14px + var(--sl))}
+.hA>*{flex:none}
+.hA-pill{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;border:1px solid #F3D9A4;background:#FFF7E6;color:#92400E;border-radius:99px;padding:4px 11px;font-weight:700;font-size:.74rem;max-width:100%}
+.hA-pill .icon{width:14px;height:14px}
+.hA-h1{font-size:clamp(1.35rem,6.2vw,2.4rem);line-height:1.12;font-weight:800;color:var(--text)}
+.hA-h1 em{font-style:normal;color:var(--gold-d)}
+.hA-sub{color:var(--muted);font-size:clamp(.8rem,3.2vw,1rem);line-height:1.4}
+.hA-uni{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.6vw,12px);flex:1 1 auto!important;min-height:150px}
+.hA-ph{position:relative;border-radius:clamp(12px,4vw,22px);border:clamp(3px,1vw,5px) solid #17140E;background:#0E0D0B;color:#fff;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 18px rgba(0,0,0,.18);min-height:0;min-width:0}
+.hA-hd{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 3px 6px;font-weight:800;font-size:clamp(.6rem,2.6vw,.95rem);background:#17140E;border-bottom:1px solid #2A2417;white-space:nowrap;min-width:0}
+.hA-hd span{min-width:0;overflow:hidden}
+.hA-i{width:clamp(12px,3.4vw,18px);height:clamp(12px,3.4vw,18px);flex:none;fill:none;stroke:#F59E0B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hA-bd{flex:1;min-height:0;padding:clamp(4px,1.3vw,8px) clamp(3px,1.1vw,7px);display:flex;flex-direction:column;gap:clamp(4px,1.2vw,7px);overflow:hidden;justify-content:space-between}
+.hA-ft{flex:none;font-size:clamp(.5rem,2.1vw,.78rem);font-weight:800;text-align:center;padding:5px 3px 6px;color:#FDE68A;background:#17140E;line-height:1.2}
+.hA-m{flex:none;background:#1C1A16;border:1px solid #2E2A22;border-radius:8px;padding:clamp(3px,1vw,6px) clamp(3px,1vw,6px) clamp(4px,1.2vw,7px);min-width:0}
+.hA-lg{font-size:clamp(.42rem,1.75vw,.68rem);color:#9C927F;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;letter-spacing:.01em}
+.hA-tm{display:flex;justify-content:space-between;gap:2px;font-size:clamp(.5rem,2.2vw,.85rem);font-weight:800;line-height:1.25;min-width:0}
+.hA-tm span{min-width:0;white-space:nowrap;overflow:hidden}
+.hA-tm b{color:#FBBF24;flex:none}
+.hA-od{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:3px}
+.hA-od i{font-style:normal;background:#2A251C;border-radius:4px;text-align:center;font-size:clamp(.42rem,1.85vw,.75rem);font-weight:800;color:#FBBF24;padding:2px 0;min-width:0;overflow:hidden;letter-spacing:-.02em}
+.hA-od i.on{background:#F59E0B;color:#17140E}
+.hA-lv{display:inline-block;width:5px;height:5px;border-radius:50%;background:#EF4444;margin-right:3px;vertical-align:1px;font-style:normal}
+.hA-px{font-size:clamp(.6rem,2.7vw,1rem);font-weight:800;color:#22C55E;white-space:nowrap;overflow:hidden}
+.hA-px.gd{color:#FBBF24}
+.hA-chart{flex:1;min-height:0;width:100%}
+.hA-bs{display:grid;grid-template-columns:1fr 1fr;gap:2px;flex:none}
+.hA-bs i{font-style:normal;border-radius:5px;text-align:center;font-size:clamp(.38rem,1.55vw,.66rem);font-weight:800;padding:4px 0;letter-spacing:-.02em;overflow:hidden;white-space:nowrap}
+.hA-bs .b{background:#14532D;color:#86EFAC}.hA-bs .s{background:#7F1D1D;color:#FCA5A5}
+.hA-gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-content:start;flex:1;min-height:0;overflow:hidden}
+.hA-gg img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;display:block;background:#1C1A16}
+.hA-more{flex:none;font-size:clamp(.48rem,2vw,.75rem);font-weight:700;color:#D6CEBC;text-align:center}
+.hA-ph.v{border-color:#2B2148}
+.hA-ph.v .hA-hd{color:#E9E3FF}
+.hA-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.6vw,10px)}
+.hA-stats>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;min-width:0}
+.hA-stats b{display:block;font-size:clamp(.85rem,3.6vw,1.25rem);font-weight:800;color:var(--text);white-space:nowrap}
+.hA-stats b.o{color:var(--gold-d)}
+.hA-stats span{display:block;font-size:clamp(.56rem,2.2vw,.78rem);color:var(--muted);font-weight:600;line-height:1.15}
+.hA-cta{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.hA-cta .btn{min-height:48px;border-radius:14px;padding:0 10px}
+.hA-tiles .tile{min-height:50px}
+.is-hA .home-foot{margin-top:0}
+@media (max-width:640px){
+  .hA-tiles.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .hA-tiles .tile{flex-direction:column!important;justify-content:center!important;text-align:center!important;min-height:50px!important;padding:4px 3px!important;gap:3px!important}
+  .hA-tiles .tile b{flex:none!important;font-size:.7rem;white-space:normal;line-height:1.15}
+  .hA-tiles .tile .icon{width:18px;height:18px}
+}
+@media (max-height:700px){
+  .hA{gap:8px;padding-top:9px}
+  .hA-pill{display:none}
+  .hA-cta .btn{min-height:44px}
+  .hA-tiles .tile{min-height:44px!important}
+}
+@media (max-height:600px){
+  .hA-sub{display:none}
+  .hA-tiles .tile .icon{display:none}
+  .hA-tiles .tile{min-height:38px!important}
+  .is-hA .home-foot{font-size:.62rem}
+}
+@media (min-width:981px){.hA-uni{min-height:320px}.hA-h1{max-width:22ch}}
+.hA-gg{grid-template-columns:repeat(auto-fill,minmax(22px,1fr))}
+.hA-gg img{opacity:0;transition:opacity .25s}
+.hA-cta .btn span{overflow:visible;text-overflow:clip}
+.hA-tiles.tiles.t4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media (min-width:641px){.hA-gg{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}}
+@media (min-width:981px){.hA-uni{min-height:0}.hA{gap:9px;padding-top:10px}}
+@media (min-width:981px) and (max-height:820px){.hA-sub{display:none}.hA-tiles .tile{min-height:44px}}
+@media (max-width:640px){.hA-tiles .tile b{white-space:normal;overflow:visible;overflow-wrap:anywhere;hyphens:auto}}
