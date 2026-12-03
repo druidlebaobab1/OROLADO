@@ -63,8 +63,13 @@ function orolado_aff_rev_rate(string $uid): array {
   $pro = ($uid !== '' && function_exists('orolado_aff_pro_get')) ? orolado_aff_pro_get($uid) : [];
   $r = (!empty($pro['pro']) && is_array($pro['rate'] ?? null)) ? $pro['rate'] : null;
   if (!$r || !isset($r['pct'])) return ['pct' => $g, 'base' => 0.0, 'ngrBase' => 0.0, 'baseAll' => 0.0, 'ngrAllBase' => 0.0, 'own' => false];
-  return ['pct' => max(0.0, min(0.9, (float) $r['pct'])), 'base' => (float) ($r['base'] ?? 0), 'ngrBase' => (float) ($r['ngrBase'] ?? 0),
-    'baseAll' => (float) ($r['baseAll'] ?? 0), 'ngrAllBase' => (float) ($r['ngrAllBase'] ?? 0), 'own' => true];
+  // 2026-12-04 (propriétaire : « EMSO touche plus que 65 % ») : si, au moment du changement de taux, le partenaire n'avait encore
+  // RIEN gagné (gains à 0 ou négatifs : ses joueurs gagnaient), le nouveau taux s'applique depuis le début (photo remise à zéro).
+  // Avant : la photo négative faisait payer le nouveau taux sur la « remontée » → plus que le pourcentage. Les partenaires qui
+  // avaient déjà gagné quelque chose gardent leur photo (rien ne change pour eux, rien n'est repris).
+  $b = (float) ($r['base'] ?? 0); $bA = (float) ($r['baseAll'] ?? 0);
+  return ['pct' => max(0.0, min(0.9, (float) $r['pct'])), 'base' => $b > 0 ? $b : 0.0, 'ngrBase' => $b > 0 ? (float) ($r['ngrBase'] ?? 0) : 0.0,
+    'baseAll' => $bA > 0 ? $bA : 0.0, 'ngrAllBase' => $bA > 0 ? (float) ($r['ngrAllBase'] ?? 0) : 0.0, 'own' => true];
 }
 function orolado_aff_rev_pct_for(string $uid): float { return orolado_aff_rev_rate($uid)['pct']; }
 

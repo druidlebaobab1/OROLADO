@@ -359,5 +359,16 @@ check('après la vérification, un vrai joueur se relie normalement', orolado_af
 $why3 = admin_ptx_why(['uid' => 'pro', 'email' => 'vrai.joueur@g.com']);
 check('admin « Vérifier » : joueur relié → « EST relié à ce partenaire »', str_contains((string) ($why3['msg'] ?? ''), 'EST relié'), json_encode($why3));
 
+echo "17) CHANGEMENT DE TAUX quand les joueurs gagnaient encore (2026-12-04, cas EMSO)\n";
+mkuser('em', 'em@g.com'); $dbE = load_db(); $dbE['users']['em']['passwordHash'] = orolado_hash_password('x'); $dbE['users']['em']['createdAt'] = date('c'); save_db(orolado_data_file(), $dbE);
+orolado_pro_setup(load_db(), load_db()['users']['em'], '');
+$cE = orolado_aff_codes('em', load_db())['default'];
+mkuser('ej', 'ej@g.com'); orolado_aff_attach(load_db(), 'ej', $cE);
+deposit('ej', 10, $OLD); bet('ej', 5, true, $OLD, 2.0); // le joueur gagne d'abord : +5 $ pour lui (gains du partenaire négatifs)
+$r17 = orolado_pro_set_rate(load_db(), 'em', 65);
+deposit('ej', 10, $OLD); bet('ej', 20, false, $OLD); // puis il perd 20 $
+$w17 = orolado_pro_wallet(load_db(), 'em'); $ngr17 = (float) orolado_aff_rev_aggregate(load_db(), 'em')['ngr'];
+check('passé à 65 % sans avoir rien gagné avant : il touche exactement 65 % du revenu maison', !empty($r17['ok']) && abs((float) $w17['earned'] - floor(0.65 * $ngr17 * 100) / 100) < 0.02, json_encode([$w17['earned'], $ngr17]));
+
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
