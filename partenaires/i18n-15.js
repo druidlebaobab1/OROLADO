@@ -3,6 +3,7 @@
 (function (P) {
   var add = function (l, o) { P[l] = P[l] || {}; for (var k in o) P[l][k] = o[k]; };
   add('fr', {
+    hA_sub: 'Trading, casino, paris sportifs et matchs virtuels. Retirez vos gains chaque jour, dès 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'de ce que gagnent vos partenaires, à vie, payé en plus',
     mgS1: 'Copiez votre lien manager, ou créez-en un par thème dans « Mes liens ».',
     mgS4: 'Chaque fois qu’ils gagnent, vous gagnez {p} en plus, au même moment, payé par OROLADO. Rien n’est enlevé à leurs gains.',
@@ -19,6 +20,7 @@
     lkErr_mgrmax: 'Vous avez vos 5 liens. Supprimez-en un pour en créer un autre.'
   });
   add('en', {
+    hA_sub: 'Trading, casino, sports betting and virtual matches. Withdraw your earnings every day, from $10.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'of what your partners earn, for life, paid on top',
     mgS1: 'Copy your manager link, or create one per theme in “My links”.',
     mgS4: 'Every time they earn, you earn {p} on top, at the same moment, paid by OROLADO. Nothing is taken from their earnings.',
@@ -35,6 +37,7 @@
     lkErr_mgrmax: 'You have your 5 links. Delete one to create another.'
   });
   add('es', {
+    hA_sub: 'Trading, casino, apuestas deportivas y partidos virtuales. Retira tus ganancias cada día, desde 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'de lo que ganan tus socios, de por vida, pagado aparte',
     mgS1: 'Copia tu enlace de manager, o crea uno por tema en «Mis enlaces».',
     mgS4: 'Cada vez que ellos ganan, tú ganas un {p} adicional, en el mismo momento, pagado por OROLADO. No se les quita nada.',
@@ -51,6 +54,7 @@
     lkErr_mgrmax: 'Ya tienes tus 5 enlaces. Borra uno para crear otro.'
   });
   add('pt', {
+    hA_sub: 'Trading, cassino, apostas esportivas e partidas virtuais. Saque seus ganhos todos os dias, a partir de 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'do que seus parceiros ganham, para sempre, pago à parte',
     mgS1: 'Copie seu link de manager, ou crie um por tema em «Meus links».',
     mgS4: 'Cada vez que eles ganham, você ganha {p} a mais, no mesmo momento, pago pela OROLADO. Nada é tirado dos ganhos deles.',
@@ -67,6 +71,7 @@
     lkErr_mgrmax: 'Você já tem seus 5 links. Apague um para criar outro.'
   });
   add('ar', {
+    hA_sub: 'تداول، كازينو، مراهنات رياضية ومباريات افتراضية. اسحب أرباحك كل يوم، ابتداءً من 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'مما يكسبه شركاؤك، مدى الحياة، تُدفع إضافةً',
     mgS1: 'انسخ رابط المدير، أو أنشئ رابطًا لكل موضوع في «روابطي».',
     mgS4: 'في كل مرة يكسبون فيها، تكسب {p} إضافية في اللحظة نفسها، تدفعها OROLADO. لا يُقتطع شيء من أرباحهم.',
@@ -83,6 +88,7 @@
     lkErr_mgrmax: 'لديك روابطك الخمسة. احذف واحدًا لإنشاء آخر.'
   });
   add('tr', {
+    hA_sub: 'Trading, casino, spor bahisleri ve sanal maçlar. Kazançlarını her gün çek, 10 $’dan itibaren.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'ortaklarının kazandığının, ömür boyu, ek olarak ödenir',
     mgS1: 'Yönetici bağlantını kopyala ya da «Bağlantılarım» içinde her konu için bir tane oluştur.',
     mgS4: 'Onlar her kazandığında sen de aynı anda {p} fazladan kazanırsın, OROLADO öder. Kazançlarından hiçbir şey alınmaz.',
@@ -99,6 +105,7 @@
     lkErr_mgrmax: '5 bağlantın var. Yenisini oluşturmak için birini sil.'
   });
   add('vi', {
+    hA_sub: 'Giao dịch, casino, cá cược thể thao và trận đấu ảo. Rút thu nhập mỗi ngày, từ 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'trên số tiền đối tác của bạn kiếm được, trọn đời, trả thêm',
     mgS1: 'Sao chép liên kết quản lý, hoặc tạo một liên kết cho mỗi chủ đề trong «Liên kết của tôi».',
     mgS4: 'Mỗi khi họ kiếm được, bạn kiếm thêm {p} ngay lúc đó, do OROLADO trả. Không trừ gì vào thu nhập của họ.',
@@ -115,6 +122,7 @@
     lkErr_mgrmax: 'Bạn đã có đủ 5 liên kết. Xóa một liên kết để tạo cái khác.'
   });
   add('id', {
+    hA_sub: 'Trading, kasino, taruhan olahraga, dan pertandingan virtual. Tarik penghasilan Anda setiap hari, mulai 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'dari penghasilan mitra Anda, seumur hidup, dibayar tambahan',
     mgS1: 'Salin tautan manajer Anda, atau buat satu per tema di «Tautan saya».',
     mgS4: 'Setiap kali mereka menghasilkan, Anda mendapat {p} tambahan pada saat yang sama, dibayar OROLADO. Penghasilan mereka tidak dipotong.',
@@ -131,6 +139,7 @@
     lkErr_mgrmax: 'Anda sudah punya 5 tautan. Hapus satu untuk membuat yang lain.'
   });
   add('ru', {
+    hA_sub: 'Трейдинг, казино, ставки на спорт и виртуальные матчи. Выводите доход каждый день, от 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'от заработка ваших партнёров, навсегда, сверху',
     mgS1: 'Скопируйте ссылку менеджера или создайте отдельную для каждой темы в «Мои ссылки».',
     mgS4: 'Каждый раз, когда они зарабатывают, вы в тот же момент получаете {p} сверху, их платит OROLADO. У партнёров ничего не забирается.',
@@ -147,6 +156,7 @@
     lkErr_mgrmax: 'У вас уже 5 ссылок. Удалите одну, чтобы создать новую.'
   });
   add('de', {
+    hA_sub: 'Trading, Casino, Sportwetten und virtuelle Spiele. Lassen Sie sich Ihre Einnahmen täglich auszahlen, ab 10 $.', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'von dem, was Ihre Partner verdienen, lebenslang, zusätzlich bezahlt',
     mgS1: 'Kopieren Sie Ihren Manager-Link oder erstellen Sie einen pro Thema unter „Meine Links“.',
     mgS4: 'Jedes Mal, wenn sie verdienen, verdienen Sie im selben Moment {p} zusätzlich, bezahlt von OROLADO. Von ihren Einnahmen wird nichts abgezogen.',
@@ -163,6 +173,7 @@
     lkErr_mgrmax: 'Sie haben Ihre 5 Links. Löschen Sie einen, um einen neuen zu erstellen.'
   });
   add('hi', {
+    hA_sub: 'ट्रेडिंग, कैसीनो, स्पोर्ट्स बेटिंग और वर्चुअल मैच। अपनी कमाई हर दिन निकालें, 10 $ से।', // 2026-12-03 (propriétaire, choix A)
     mgPctS: 'आपके पार्टनर जो कमाते हैं उसका, जीवन भर, अलग से भुगतान',
     mgS1: 'अपना मैनेजर लिंक कॉपी करें, या «मेरे लिंक» में हर विषय के लिए एक लिंक बनाएँ।',
     mgS4: 'जब भी वे कमाते हैं, आप उसी समय {p} अतिरिक्त कमाते हैं, जिसका भुगतान OROLADO करता है। उनकी कमाई से कुछ नहीं कटता।',
@@ -179,6 +190,7 @@
     lkErr_mgrmax: 'आपके 5 लिंक पूरे हैं। नया बनाने के लिए एक हटाएँ।'
   });
   add('zh', {
+    hA_sub: '交易、赌场、体育投注和虚拟比赛。每天都能提取您的收益，10 $ 起即可提现。', // 2026-12-03 (propriétaire, choix A)
     mgPctS: '你的合作伙伴收益的提成，终身有效，额外支付',
     mgS1: '复制你的经理链接，或在「我的链接」中为每个主题创建一个。',
     mgS4: '他们每次获得收益，你都会在同一时间额外获得 {p}，由 OROLADO 支付。他们的收益分文不减。',
