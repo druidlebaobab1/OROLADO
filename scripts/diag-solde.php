@@ -13,10 +13,12 @@ $q = trim((string) ($argv[1] ?? ''));
 if ($q === '') { fwrite(STDERR, "Usage : php scripts/diag-solde.php ORO-123456|e-mail\n"); exit(2); }
 $db = load_db();
 $ids = [];
-foreach ((array) ($db['users'] ?? []) as $id => $u) {
-  if (!is_array($u)) continue;
-  if (strcasecmp((string) ($u['publicId'] ?? ''), $q) === 0 || strcasecmp((string) ($u['email'] ?? ''), $q) === 0 || (string) $id === $q || (string) ($u['sbId'] ?? '') === $q) $ids[] = (string) $id;
-}
+$users = $db['users'] ?? [];
+if (is_array($users[$q] ?? null)) $ids[$q] = 1;
+if (str_contains($q, '@')) foreach (orolado_users_by_email($db, strtolower($q)) as $k => $_) $ids[(string) $k] = 1;
+if (function_exists('orolado_store_idx_get')) foreach ([strtoupper($q), $q] as $pq) foreach ((array) orolado_store_idx_get($db['_store'] ?? orolado_store_dir(), 'p:' . $pq) as $k) $ids[(string) $k] = 1;
+if (!$ids) foreach ($users as $k => $u) { if (is_array($u) && (strcasecmp((string) ($u['publicId'] ?? ''), $q) === 0 || (string) ($u['sbId'] ?? '') === $q)) $ids[(string) $k] = 1; }
+$ids = array_keys($ids);
 if (!$ids) { echo "Joueur introuvable : $q\n"; exit(1); }
 $t = static fn($x) => is_numeric($x) ? date('d/m H:i:s', (int) $x) : (($s = strtotime((string) $x)) ? date('d/m H:i:s', $s) : (string) $x);
 foreach ($ids as $uid) {
