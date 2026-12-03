@@ -879,6 +879,16 @@
   }
   function fitAll() { ['app', 'sheet'].forEach(function (id) { var r = document.getElementById(id); if (r) fitIn(r); }); }
   function fitIn(root) {
+    // 2026-12-03 (propriétaire) : la phrase sous le titre de l'accueil fait TOUJOURS 2 lignes pleines sur téléphone (jamais 1 et demie
+    // ni 2 et demie) : on prend la plus grande taille qui tient en 2 lignes.
+    root.querySelectorAll('.hA-sub').forEach(function (e) {
+      if (e.offsetParent === null) return;
+      e.style.fontSize = '';
+      var lines = function () { var lh = parseFloat(getComputedStyle(e).lineHeight) || 20; return Math.round(e.getBoundingClientRect().height / lh); };
+      var fs = Math.min(17, Math.max(12, window.innerWidth * 0.045));
+      e.style.fontSize = fs + 'px';
+      while (lines() > 2 && fs > 10) { fs -= 0.25; e.style.fontSize = fs + 'px'; }
+    });
     root.querySelectorAll('.tiles').forEach(function (g) { fitGroup(g.querySelectorAll('.tile > b'), g.classList.contains('hA-tiles') ? 8.5 : 10); });
     root.querySelectorAll('.inc-row').forEach(function (g) { fitGroup(g.querySelectorAll('b'), 10); });
     root.querySelectorAll('.onl-t, .lang-o span, .onl-n').forEach(function (e) { fitGroup([e], 11); });

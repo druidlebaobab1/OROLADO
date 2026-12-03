@@ -1146,3 +1146,11 @@ html,body,*,*::before,*::after,input,button,textarea,select{font-variant-ligatur
 .mg-top .lk-lbl.mg-lh{display:flex!important}
 @media (max-height:700px){.mg-top .lk-lbl.mg-lh{margin-top:0}.mg-lb{min-height:30px}}
 .form-row #mgLkName{text-transform:none}
+
+/* 2026-12-03 (propriétaire, capture Telegram) : les 4 carreaux du bas de l'accueil moins hauts (comme les cases 60 % / 10 $ au-dessus),
+   et un vrai espace en bas : dans les navigateurs des applis (Telegram, WhatsApp…) ils ne touchent plus le bord. */
+.is-hA .hA{padding-bottom:calc(14px + var(--sb))}
+.hA-tiles.tiles.t4 .tile{min-height:0!important;padding:6px 4px!important;gap:2px!important}
+.hA-tiles .tile .icon{width:17px!important;height:17px!important}
+.hA-tiles .tile b{line-height:1.12}
+.hA-sub{line-height:1.38}
