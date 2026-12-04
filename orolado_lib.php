@@ -1311,9 +1311,40 @@ function orolado_user_deposit_total(array $db, string $uid, array $user = []): f
  * aucun dépôt validé (n'importe quel montant) — les cadeaux, bonus et tournois ne se retirent plus sans dépôt.
  * Les comptes de la maison (admin) ne sont pas concernés. Retour : '' si le retrait est permis, sinon le message (langue du joueur).
  */
+function orolado_wd_has_paid_deposit_elsewhere(array $db, string $uid, array $user = []): bool {
+  $ids = function_exists('orolado_linked_balance_ids') ? orolado_linked_balance_ids($db, $uid) : [$uid];
+  if (!$ids) $ids = [$uid];
+  // 1) historique du joueur (fiche) : un dépôt payé
+  foreach ($ids as $id) {
+    $u = $id === $uid && $user ? $user : ($db['users'][$id] ?? null);
+    if (!is_array($u)) continue;
+    foreach ((array) ($u['transactions'] ?? []) as $x) {
+      if (!is_array($x) || ($x['type'] ?? '') !== 'deposit' || (float) ($x['amount'] ?? 0) <= 0.009) continue;
+      $st = strtoupper((string) ($x['status'] ?? $x['note'] ?? ''));
+      if (in_array($st, ['COMPLETED', 'PAID', 'SUCCESS', 'SUCCESSFUL', 'CONFIRMED'], true)) return true;
+    }
+  }
+  // 2) base en ligne : un dépôt COMPLETED sur l'id de son solde
+  if (!function_exists('supabase_admin_headers') || !function_exists('supabase_http')) return false;
+  $hdrs = supabase_admin_headers(); if (!$hdrs) return false;
+  $url = supabase_project_url(); if ($url === '') return false;
+  foreach ($ids as $id) {
+    if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', (string) $id)) continue;
+    try {
+      $rows = supabase_http($url . '/rest/v1/deposits?user_id=eq.' . rawurlencode((string) $id) . '&status=in.(COMPLETED,PAID)&amount=gt.0&select=id&limit=1', $hdrs);
+      if (is_array($rows) && isset($rows[0]) && is_array($rows[0])) return true;
+    } catch (Throwable $e) { /* panne : on garde la règle */ }
+  }
+  return false;
+}
+
 function orolado_wd_need_deposit_msg(array $db, string $uid, array $user = []): string {
   if ($uid === '' || (function_exists('orolado_is_house_account') && orolado_is_house_account($uid, $user))) return '';
   if (orolado_user_deposit_total($db, $uid, $user) > 0.009) return '';
+  // 2026-12-04 (propriétaire, joueur ORO-507123 : 3 $ déposés, visibles dans l'admin, mais « jamais déposé » au retrait) : le dépôt
+  // peut n'exister que dans la base en ligne (Supabase), ou seulement dans l'historique du joueur. On regarde aussi là avant de
+  // bloquer. En cas de panne de la base en ligne, la règle reste comme avant (aucun retrait ouvert par erreur).
+  if (orolado_wd_has_paid_deposit_elsewhere($db, $uid, $user)) return '';
   // 2026-11-29 : compte qui reçoit les gains d'un partenaire pro (site partenaires) → argent libre, retirable sans dépôt
   if (function_exists('orolado_aff_received') && orolado_aff_received($uid) > 0.009) return '';
   $T = [
