@@ -696,8 +696,114 @@ function orolado_aff_real_deposits(array $db, string $uid): array {
     $at = (string) ($d['paidAt'] ?? $d['createdAt'] ?? $d['at'] ?? '');
     $list[] = ['id' => $id, 'amount' => $amt, 'at' => $at, 'ts' => $at !== '' ? (int) strtotime($at) : 0];
   }
+  // 2026-12-04 (propriétaire, audit « ce genre de soucis ») : un dépôt PAYÉ peut n'exister que dans la base en ligne (Supabase),
+  // comme pour le joueur ORO-507123. Avant, il n'était pas compté : le partenaire touchait 0 $ sur ce joueur. On l'ajoute, mais
+  // JAMAIS deux fois : un dépôt déjà présent dans le journal du serveur (même id ou même référence, QUEL QUE SOIT son état,
+  // ex. annulé par l'admin) garde la version du serveur. Bonus / cadeaux / tournoi (admin) jamais comptés. Base en ligne
+  // injoignable → comme avant (rien d'ajouté).
+  foreach ($ids as $oneId) {
+    foreach (orolado_aff_sb_deposits_for((string) $oneId) as $r) {
+      $id = (string) ($r['id'] ?? '');
+      $rf = (string) ($r['reference'] ?? '');
+      if ($id === '' || isset($seen[$id]) || ($rf !== '' && isset($seen[$rf]))) continue;
+      // Présent au serveur : compté (payé), ou refusé / annulé → jamais repris d'ici. Seul un dépôt resté « en attente » au
+      // serveur alors que la base en ligne l'a PAYÉ (argent bien arrivé sur le solde) est compté depuis la base en ligne.
+      $loc = orolado_aff_local_dep_known($db, $id) ?? ($rf !== '' ? orolado_aff_local_dep_known($db, $rf) : null);
+      if ($loc !== null && !in_array($loc, ['', 'PENDING', 'CREATED', 'INITIATED', 'PROCESSING', 'WAITING', 'NEW'], true)) continue;
+      $st = strtoupper((string) ($r['status'] ?? ''));
+      if ($st !== 'COMPLETED' && $st !== 'PAID') continue;
+      if (strtolower((string) ($r['operator'] ?? '')) === 'admin' || preg_match('/^(adm|top|aff|defi|gift)_/i', $id) || preg_match('/^(adm|top|aff|defi|gift)_/i', $rf)) continue;
+      $amt = orolado_money($r['amount'] ?? 0);
+      if ($amt <= 0.009) continue;
+      $seen[$id] = true;
+      if ($rf !== '') $seen[$rf] = true;
+      $at = (string) ($r['completed_at'] ?? '') ?: (string) ($r['created_at'] ?? '');
+      $list[] = ['id' => $id, 'amount' => $amt, 'at' => $at, 'ts' => $at !== '' ? (int) strtotime($at) : 0, 'sb' => 1];
+    }
+  }
   usort($list, static fn($x, $y) => $x['ts'] <=> $y['ts'] ?: strcmp($x['id'], $y['id']));
   return $list;
+}
+
+/** État (en majuscules) de ce dépôt (id ou référence) dans le journal du serveur, null s'il n'y est pas. (gardé pendant la requête) */
+function orolado_aff_local_dep_known(array $db, string $key): ?string {
+  $deps = (array) ($db['deposits'] ?? []);
+  $sig = count($deps) . '|' . (string) (end($deps)['id'] ?? '');
+  if (($GLOBALS['OROLADO_AFF_LOCALDEP']['sig'] ?? null) !== $sig) {
+    $set = [];
+    foreach ($deps as $d) {
+      if (!is_array($d)) continue;
+      $st = strtoupper((string) ($d['status'] ?? ''));
+      foreach (['id', 'ref', 'reference'] as $k) {
+        $v = strtolower((string) ($d[$k] ?? ''));
+        if ($v === '') continue;
+        if (!isset($set[$v]) || in_array($st, ['COMPLETED', 'PAID'], true)) $set[$v] = $st; // une ligne payée l'emporte
+      }
+    }
+    $GLOBALS['OROLADO_AFF_LOCALDEP'] = ['sig' => $sig, 'set' => $set];
+  }
+  return $GLOBALS['OROLADO_AFF_LOCALDEP']['set'][strtolower($key)] ?? null;
+}
+
+/**
+ * Dépôts payés d'un joueur dans la base en ligne (Supabase), par l'id de son solde (UUID). Pendant un calcul de groupe
+ * (index de la requête) : UNE lecture de toute la liste, gardée 10 min ; sinon une lecture par joueur gardée 5 min.
+ * Aucune erreur ne remonte : base injoignable → liste vide (le calcul reste comme avant).
+ */
+function orolado_aff_sb_deposits_for(string $id): array {
+  if (!preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $id)) return [];
+  if (!function_exists('supabase_admin_headers') || !function_exists('supabase_http') || !function_exists('supabase_project_url')) return [];
+  $id = strtolower($id);
+  if (isset($GLOBALS['OROLADO_AFF_DEPIDX'])) {
+    $all = orolado_aff_sb_deposits_all();
+    return is_array($all) ? (array) ($all[$id] ?? []) : []; // panne pendant un calcul de groupe : jamais des centaines de lectures
+  }
+  if (isset($GLOBALS['OROLADO_AFF_SBONE'][$id])) return $GLOBALS['OROLADO_AFF_SBONE'][$id];
+  $cf = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'sbdep_' . substr(hash('sha256', 'sbdep|' . $id), 0, 32) . '.json';
+  $c = json_decode((string) @file_get_contents($cf), true);
+  if (is_array($c) && is_array($c['r'] ?? null) && time() - (int) ($c['at'] ?? 0) < 300) return $GLOBALS['OROLADO_AFF_SBONE'][$id] = $c['r'];
+  $rows = null;
+  try {
+    $hdrs = supabase_admin_headers();
+    $url = rtrim(supabase_project_url(), '/');
+    if ($hdrs && $url !== '') $rows = supabase_http($url . '/rest/v1/deposits?user_id=eq.' . rawurlencode($id) . '&status=in.(COMPLETED,PAID)&amount=gt.0&select=id,user_id,amount,status,operator,reference,created_at,completed_at&order=created_at.asc&limit=1000', $hdrs);
+  } catch (Throwable $e) { $rows = null; }
+  if (!is_array($rows)) {
+    $old = is_array($c) && is_array($c['r'] ?? null) ? $c['r'] : [];
+    return $GLOBALS['OROLADO_AFF_SBONE'][$id] = $old; // panne : dernière liste connue (ou rien)
+  }
+  $rows = array_values(array_filter($rows, 'is_array'));
+  @file_put_contents($cf, json_encode(['at' => time(), 'r' => $rows], JSON_UNESCAPED_UNICODE), LOCK_EX);
+  return $GLOBALS['OROLADO_AFF_SBONE'][$id] = $rows;
+}
+
+/** Tous les dépôts payés de la base en ligne, rangés par UUID (une lecture par 10 min ; null si jamais lisible). */
+function orolado_aff_sb_deposits_all(): ?array {
+  if (array_key_exists('OROLADO_AFF_SBALL', $GLOBALS)) return $GLOBALS['OROLADO_AFF_SBALL'];
+  $cf = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'sbdep_all.json';
+  $c = json_decode((string) @file_get_contents($cf), true);
+  if (is_array($c) && is_array($c['by'] ?? null) && time() - (int) ($c['at'] ?? 0) < 600) return $GLOBALS['OROLADO_AFF_SBALL'] = $c['by'];
+  $by = [];
+  $ok = false;
+  try {
+    $hdrs = supabase_admin_headers();
+    $url = rtrim(supabase_project_url(), '/');
+    if ($hdrs && $url !== '') {
+      for ($page = 0; $page < 200; $page++) {
+        $rows = supabase_http($url . '/rest/v1/deposits?status=in.(COMPLETED,PAID)&amount=gt.0&select=id,user_id,amount,status,operator,reference,created_at,completed_at&order=created_at.asc,id.asc&limit=1000&offset=' . ($page * 1000), $hdrs);
+        if (!is_array($rows)) { $ok = false; break; }
+        foreach ($rows as $r) { if (is_array($r) && ($u = strtolower((string) ($r['user_id'] ?? ''))) !== '') $by[$u][] = $r; }
+        $ok = true;
+        if (count($rows) < 1000) break;
+      }
+    }
+  } catch (Throwable $e) { $ok = false; }
+  if (!$ok) {
+    $old = is_array($c) && is_array($c['by'] ?? null) ? $c['by'] : null;
+    return $GLOBALS['OROLADO_AFF_SBALL'] = $old; // panne : dernière liste connue, sinon lecture joueur par joueur
+  }
+  @file_put_contents($cf, json_encode(['at' => time(), 'by' => $by], JSON_UNESCAPED_UNICODE), LOCK_EX);
+  return $GLOBALS['OROLADO_AFF_SBALL'] = $by;
 }
 function orolado_aff_pay_uuid(array $db, string $uid): string {
   $payId = function_exists('orolado_balance_uuid') ? orolado_balance_uuid($db, $uid) : '';
