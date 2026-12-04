@@ -4435,7 +4435,10 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     #oroImgV[hidden]{display:none!important}
     #oroImgV img{max-width:100vw;max-height:calc(100dvh - 70px);object-fit:contain;display:block;margin:auto}
     #oroImgV.z{display:block}#oroImgV.z img{max-width:none;max-height:none;width:200vw;height:auto}
-    #oroImgV .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:700 22px/42px system-ui;z-index:3}
+    #oroImgV .dl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:12px;width:42px;height:42px;border:0;background:none;color:#fff;z-index:3;display:grid;place-items:center;padding:0;cursor:pointer}
+    #oroImgV .dl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+    #oroImgV .dl.ok{color:#4ADE80}
+    #oroImgV .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;background:none!important;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:700 22px/42px system-ui;z-index:3}
     .lvC-m .lvC-imgx{display:inline-block;margin-bottom:4px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#FDE68A;font-weight:700;text-decoration:none}
     .lvC-m audio{display:block;max-width:100%;width:240px;margin-bottom:4px}
     .lvC-m small{display:block;text-align:right;opacity:.7;font-size:.68rem;margin-top:3px;white-space:nowrap}
@@ -5061,8 +5064,21 @@ function oroImgV(src) {
     v = document.createElement('div'); v.id = 'oroImgV'; document.body.appendChild(v);
     v.addEventListener('click', e => { if (e.target.tagName === 'IMG') { v.classList.toggle('z'); return; } v.hidden = true; v.classList.remove('z'); v.innerHTML = ''; });
   }
-  v.innerHTML = '<span class="bar"></span><img alt="Photo"><button type="button" class="x" aria-label="Fermer">✕</button>';
+  v.innerHTML = '<span class="bar"></span><img alt="Photo"><button type="button" class="x" aria-label="Fermer">✕</button>' +
+    '<button type="button" class="dl" aria-label="Télécharger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button>';
   v.querySelector('img').src = src; v.hidden = false; v.classList.remove('z');
+  v.querySelector('.dl').addEventListener('click', e => { e.stopPropagation(); oroImgDl(src, e.currentTarget); });
+}
+// 2026-12-04 (propriétaire) : télécharger la photo d'un seul toucher (sans confirmation) ; la flèche devient ✓ pour montrer que c'est fait.
+async function oroImgDl(src, btn) {
+  const ok = () => { btn.classList.add('ok'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; setTimeout(() => { btn.classList.remove('ok'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>'; }, 1800); };
+  try {
+    const r = await fetch(src, {credentials: 'same-origin'}); const b = await r.blob();
+    const ext = (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
+    const u = URL.createObjectURL(b), a = document.createElement('a');
+    a.href = u; a.download = 'orolado-' + Date.now() + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000); ok();
+  } catch (e) { const a = document.createElement('a'); a.href = src; a.download = 'orolado-' + Date.now() + '.jpg'; document.body.appendChild(a); a.click(); a.remove(); ok(); }
 }
 if (document.getElementById('onlineNow')) { loadOnline(); setInterval(() => { if (!document.hidden) loadOnline(); }, 15000); }
 // 2026-10-22 (propriétaire) — « Application installée » : chiffres + liste (plus récents d'abord, heure de l'admin)

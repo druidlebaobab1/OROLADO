@@ -392,7 +392,14 @@
     root.innerHTML = '<section class="sx-scr sx-list" id="sxL"></section><section class="sx-scr sx-conv" id="sxC"></section>' +
       '<section class="sx-panel" id="sxP" hidden></section><div class="sx-sheet" id="sxSh" hidden></div><div class="sx-lb" id="sxLb" hidden></div>';
     box.appendChild(root);
-    $('sxLb').addEventListener('click', function () { this.hidden = true; this.innerHTML = ''; });
+    // 2026-12-04 (propriétaire) : photo en grand avec une barre en haut : croix à gauche (fermer), flèche à droite (télécharger d'un
+    // toucher, sans confirmation ; la flèche devient ✓ verte). Toucher à côté de la photo ferme aussi, comme avant.
+    $('sxLb').addEventListener('click', function (e) {
+      var dlb = e.target.closest('.sx-lb-dl');
+      if (dlb) { e.stopPropagation(); lbDl(dlb); return; }
+      if (e.target.tagName === 'IMG') return;
+      this.hidden = true; this.innerHTML = '';
+    });
     $('sxSh').addEventListener('click', function (e) { if (e.target === this) closeSheet(); });
     // photo de profil introuvable : on remet l'initiale
     root.addEventListener('error', function (e) { var im = e.target; if (im && im.tagName === 'IMG' && im.parentNode && im.parentNode.classList.contains('sx-av-ph')) { var sp = im.parentNode; sp.classList.remove('sx-av-ph'); im.remove(); } }, true);
@@ -661,6 +668,19 @@
     fitAll(s);
   }
   /* ---------- v2905 : photo de profil / photo du groupe : carré, 256 px, JPEG léger ---------- */
+  function lbDl(btn) {
+    var lb = $('sxLb'), im = lb && lb.querySelector('img'); if (!im) return;
+    var src = im.getAttribute('src'), name = 'orolado-' + Date.now();
+    var DL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>', OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var done = function () { btn.classList.add('ok'); btn.innerHTML = OK; setTimeout(function () { btn.classList.remove('ok'); btn.innerHTML = DL; }, 1800); };
+    var save = function (href, ext) { var a = document.createElement('a'); a.href = href; a.download = name + '.' + ext; document.body.appendChild(a); a.click(); a.remove(); };
+    try {
+      fetch(src, { credentials: 'same-origin' }).then(function (r) { return r.blob(); }).then(function (b) {
+        var ext = ((b.type || 'image/jpeg').split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/g, '');
+        var u = URL.createObjectURL(b); save(u, ext); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); done();
+      }).catch(function () { save(src, 'jpg'); done(); });
+    } catch (e) { save(src, 'jpg'); done(); }
+  }
   function shrinkSq(file) {
     return new Promise(function (res, rej) {
       var fr = new FileReader();
@@ -843,7 +863,7 @@
     M.addEventListener('click', function (e) {
       var a = e.target.closest('a[href]');
       if (a) { var gm = /^https:\/\/(?:www\.)?orolado\.com\/?\?(?:.*&)?g=([a-f0-9]{8,40})/i.exec(a.getAttribute('href') || ''); if (gm) { e.preventDefault(); joinPreview(gm[1].toLowerCase()); return; } }
-      var im = e.target.closest('.sx-b img'); if (im) { var lb = $('sxLb'); lb.innerHTML = '<img src="' + esc(im.getAttribute('src')) + '" alt="">'; lb.hidden = false; return; }
+      var im = e.target.closest('.sx-b img'); if (im) { var lb = $('sxLb'); lb.innerHTML = '<div class="sx-lb-bar"><button type="button" class="sx-lb-x" aria-label="✕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button type="button" class="sx-lb-dl" aria-label="⬇"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg></button></div><img src="' + esc(im.getAttribute('src')) + '" alt="">'; lb.hidden = false; return; }
       var tp = e.target.closest('[data-tip]'); if (tp) { tipGo(tp.getAttribute('data-tip')); return; }
       var rt = e.target.closest('[data-retry]'); if (rt) { retry(rt.getAttribute('data-retry')); return; }
       var lk = e.target.closest('.sx-like'); if (lk) { like(lk); return; }
