@@ -266,6 +266,14 @@ check('Fiche joueur : argent déposé 0 $ / bonus 20 $ séparés', ($pp['totals'
 check('Fiche joueur (v2433) : bonus rangés par sorte, le bonus envoyé depuis l’admin est dans « Bonus admin »', ($pp['totals']['bonusBy']['adm'] ?? 0) == 20 && ($pp['totals']['bonusBy']['defi'] ?? -1) == 0 && ($pp['totals']['bonusBy']['dep'] ?? -1) == 0, json_encode($pp['totals']['bonusBy'] ?? null));
 $pp = admin_profile_payload($p1);
 check('Fiche joueur honnête : 100 $ déposés, 11 trades (dont 1 en cours), net −20 $', ($pp['totals']['deposits'] ?? 0) == 100 && ($pp['totals']['trades'] ?? 0) === 11 && abs(($pp['totals']['net'] ?? 0) + 20) < 0.01, json_encode($pp['totals'] ?? []));
+// 2026-12-04 (audit) : « Misé (réel) » compte aussi les JEUX et les PARIS réels (avant : trading seul). Affichage seulement.
+$stake0 = (float) ($pp['totals']['stake'] ?? 0);
+require_once $tmp . '/casino_lib.php';
+casino_round_log($p1, ['g' => 'mines', 'm' => 'real', 's' => 4, 'w' => 0]);
+casino_round_log($p1, ['g' => 'dice', 'm' => 'real', 's' => 2, 'w' => 5]);
+casino_round_log($p1, ['g' => 'dice', 'm' => 'demo', 's' => 50, 'w' => 0]); // démo : jamais compté
+$pp = admin_profile_payload($p1);
+check('Fiche joueur : « Misé (réel) » = trading + jeux réels (démo exclue)', abs(($pp['totals']['stake'] ?? 0) - ($stake0 + 6)) < 0.01 && abs(($pp['totals']['stakeT'] ?? 0) - $stake0) < 0.01 && abs(($pp['totals']['stakeG'] ?? 0) - 6) < 0.01 && ($pp['totals']['gamesN'] ?? 0) === 2 && abs(($pp['totals']['netG'] ?? 0) + 1) < 0.01, json_encode($pp['totals'] ?? []));
 
 echo "3) Suspects à vérifier\n";
 $sus = admin_suspects();

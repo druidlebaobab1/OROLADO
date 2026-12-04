@@ -2427,6 +2427,39 @@ function admin_profile_payload(string $uid): array {
       'at' => $o['created_at'] ?? '',
     ];
   }
+  // 2026-12-04 (propriétaire, audit) : « Misé (réel) » comptait SEULEMENT le trading. Les jeux (casino, live, action) et les
+  // paris (sport, matchs virtuels, prédictions) en argent réel s'ajoutent maintenant. AFFICHAGE seulement : aucun calcul changé.
+  $gStake = 0.0; $gWin = 0.0; $gN = 0; $sStake = 0.0; $sWin = 0.0; $sN = 0;
+  try {
+    if (is_file(__DIR__ . '/casino_lib.php')) require_once __DIR__ . '/casino_lib.php';
+    if (is_file(__DIR__ . '/sports_lib.php')) require_once __DIR__ . '/sports_lib.php';
+    $idsG = array_map('strval', $idSet);
+    $ldbG = admin_local_db();
+    if (function_exists('orolado_linked_balance_ids')) foreach ($idSet as $oneId) $idsG = array_merge($idsG, orolado_linked_balance_ids($ldbG, (string) $oneId));
+    if (function_exists('orolado_pay_player_ids')) $idsG = array_merge($idsG, orolado_pay_player_ids((string) $uid, (string) ($p['email'] ?? '')));
+    $idsG = array_values(array_unique(array_filter(array_map('strval', $idsG))));
+    if (function_exists('casino_round_user_file')) {
+      foreach ($idsG as $oneId) {
+        $f = casino_round_user_file($oneId);
+        if (!is_file($f) || !($fh = @fopen($f, 'r'))) continue;
+        while (($line = fgets($fh)) !== false) {
+          $r = json_decode(trim($line), true);
+          if (!is_array($r) || ($r['m'] ?? '') !== 'real' || (float) ($r['s'] ?? 0) <= 0) continue;
+          $gStake += (float) $r['s']; $gWin += !empty($r['v']) ? (float) $r['s'] : (float) ($r['w'] ?? 0); $gN++;
+        }
+        fclose($fh);
+      }
+    }
+    if (function_exists('orolado_aff_rev_sports_bets')) {
+      $allBets = orolado_aff_rev_sports_bets();
+      foreach ($idsG as $oneId) foreach ($allBets[$oneId] ?? [] as $b) {
+        $st = (string) ($b['status'] ?? ''); $sk = (float) ($b['stake'] ?? 0);
+        if ($sk <= 0) continue;
+        $sStake += $sk; $sN++;
+        if ($st === 'void') $sWin += $sk; elseif ($st === 'won') $sWin += (float) ($b['win'] ?? 0);
+      }
+    }
+  } catch (Throwable $eG) { /* affichage seulement */ }
   // Affiliation (part de revenu) : badge + chiffres si ce joueur a invité des amis.
   $affBox = null;
   $affLocal = admin_aff_local_uid($uid, (string) ($p['email'] ?? ''));
@@ -2471,9 +2504,16 @@ function admin_profile_payload(string $uid): array {
       'bonusBy' => admin_bonus_by($bonusBy, $uid, $p),
       'wdPaid' => round($sumWdPaid, 2),
       'wdOpen' => round($sumWdOpen, 2),
-      'stake' => round($sumStake, 2),
+      'stake' => round($sumStake + $gStake + $sStake, 2),
+      'stakeT' => round($sumStake, 2),
+      'stakeG' => round($gStake, 2),
+      'stakeS' => round($sStake, 2),
+      'netG' => round($gWin - $gStake, 2),
+      'netS' => round($sWin - $sStake, 2),
       'net' => round($sumNet, 2),
       'trades' => $nTrades,
+      'gamesN' => $gN,
+      'betsN' => $sN,
     ],
     'suspect' => (string) ((admin_suspects()[$uid]['reason'] ?? '') ?: admin_click_reason_for($uid, (string) ($p['email'] ?? ''))),
     'suspectLevel' => (string) (admin_suspects()[$uid]['level'] ?? 'red'),
@@ -5514,6 +5554,12 @@ async function openUser(uid) {
       '<div><span>Misé (réel)</span><b>'+money(j.totals.stake)+'</b></div>'+
       '<div><span>Gains nets trades</span><b>'+money(j.totals.net)+'</b></div>'+
       '<div><span>Trades réels</span><b>'+esc(j.totals.trades)+'</b></div>'+
+      ((j.totals.gamesN || j.totals.betsN) ? '<div><span>Misé jeux</span><b>'+money(j.totals.stakeG||0)+'</b></div>'+
+      '<div><span>Gains nets jeux</span><b>'+money(j.totals.netG||0)+'</b></div>'+
+      '<div><span>Parties jeux</span><b>'+esc(j.totals.gamesN||0)+'</b></div>'+
+      '<div><span>Misé paris</span><b>'+money(j.totals.stakeS||0)+'</b></div>'+
+      '<div><span>Gains nets paris</span><b>'+money(j.totals.netS||0)+'</b></div>'+
+      '<div><span>Paris réels</span><b>'+esc(j.totals.betsN||0)+'</b></div>' : '')+
       (j.totals.bonusBy ? '<div style="border-color:rgba(255,104,124,.55)"><span>Bonus Défi du jour</span><b style="color:#FF9AA8">'+money(j.totals.bonusBy.defi)+'</b></div>'+
       '<div style="border-color:rgba(43,212,154,.55)"><span>Bonus Affiliation</span><b style="color:#7FF5CF">'+money(j.totals.bonusBy.aff)+'</b></div>'+
       '<div style="border-color:rgba(92,155,255,.55)"><span>Bonus dépôt</span><b style="color:#A9C8FF">'+money(j.totals.bonusBy.dep)+'</b></div>'+

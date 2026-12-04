@@ -2386,7 +2386,11 @@ if ($action === 'withdraw') {
     $affEarned = (float) ($affOwn['earned'] ?? 0);
   }
   if (function_exists('orolado_aff_received')) $affEarned += orolado_aff_received((string) ($me['id'] ?? '')); // 2026-11-29 : gains de partenaire pro reçus (argent libre)
-  $suspect = (($me['realTrades'] ?? 0) === 0) && $amount > $affEarned + 0.01;
+  // 2026-12-04 (audit) : « aucun trade réel » voulait dire « n'a jamais joué en argent réel » (à l'époque, seul le trading existait).
+  // Un joueur qui a joué aux JEUX ou aux PARIS (mises réelles comptées dans realStakeVolume par casino_debit) n'est plus marqué
+  // suspect pour ça : avant, son retrait passait « à vérifier » et n'était jamais payé tout seul.
+  $playedReal = (int) ($me['realTrades'] ?? 0) > 0 || (float) ($me['realStakeVolume'] ?? 0) > 0.009 || (float) (($db['users'][$uidOtp] ?? [])['realStakeVolume'] ?? 0) > 0.009;
+  $suspect = !$playedReal && $amount > $affEarned + 0.01;
   // v2359 : gagne trop souvent grâce au prix du clic (robot ?) → retrait signalé dans l'admin.
   if (function_exists('orolado_click_robot_reason') && orolado_click_robot_reason($me) !== '') $suspect = true; // 2026-10-20 : + mesure pondérée
   $amountFcfa = orolado_usd_to_fcfa($amount);
@@ -2728,11 +2732,23 @@ if ($action === 'me') {
         @set_time_limit(240);
         $dbAll = load_db(orolado_data_file());
         $GLOBALS['OROLADO_AFF_DEPIDX'] = orolado_aff_build_deposit_index($dbAll);
-        $n = 0;
-        foreach (orolado_aff_index_ids() as $aid) {
-          if (++$n > 500) break;
-          try { if (orolado_aff_friends((string) $aid)) orolado_aff_rev_run($dbAll, (string) $aid); } catch (Throwable $e1) { error_log('OROLADO affrev all ' . $e1->getMessage()); }
+        // 2026-12-04 (audit partenaires) : avant, TOUJOURS les 500 premiers de la liste → au-delà du 500e affilié, les plus
+        // récents (nouveaux partenaires pro avec retrait automatique) n'étaient JAMAIS traités par ce passage. Maintenant chacun
+        // son tour : on reprend où le passage précédent s'est arrêté (tour complet de la liste), 500 au plus par heure.
+        $allAff = array_values(orolado_aff_index_ids());
+        $cnt = count($allAff);
+        $curF = orolado_aff_dir() . DIRECTORY_SEPARATOR . 'affrev_cursor.json';
+        $from = (int) (json_decode((string) @file_get_contents($curF), true)['next'] ?? 0);
+        if ($from < 0 || $from >= $cnt) $from = 0;
+        $done = 0;
+        for ($k = 0; $k < min(500, $cnt); $k++) {
+          $aid = (string) $allAff[($from + $k) % $cnt];
+          $done++;
+          try { if (orolado_aff_friends($aid)) orolado_aff_rev_run($dbAll, $aid); } catch (Throwable $e1) { error_log('OROLADO affrev all ' . $e1->getMessage()); }
+          // position gardée en route : si le passage est coupé (temps dépassé), le suivant repart d'ici, pas du début
+          if ($done % 20 === 0) @file_put_contents($curF, json_encode(['next' => ($from + $done) % $cnt, 'at' => date('c'), 'n' => $cnt]), LOCK_EX);
         }
+        if ($cnt > 0) @file_put_contents($curF, json_encode(['next' => ($from + $done) % $cnt, 'at' => date('c'), 'n' => $cnt]), LOCK_EX);
         unset($GLOBALS['OROLADO_AFF_DEPIDX']);
       } catch (Throwable $eAll) { error_log('OROLADO affrev all ' . $eAll->getMessage()); }
     });

@@ -29,6 +29,14 @@ $GLOBALS['OROLADO_FAKE_HTTP'] = function (string $url, ?string $body, string $me
     foreach ($credits as $kk => $v) if (str_starts_with($kk, $b['p_user'] . '|')) $mine += $v;
     return ['ok' => true, 'real' => $mine];
   }
+  // 2026-12-04 : dépôts de la fausse base en ligne (Supabase)
+  if (str_contains($url, '/rest/v1/deposits?') && $method === 'GET') {
+    if (!empty($GLOBALS['FAKE_SB_DOWN'])) return null;
+    $rows = (array) ($GLOBALS['FAKE_SB_DEPS'] ?? []);
+    if (preg_match('/user_id=eq\.([0-9a-f-]+)/i', $url, $m)) $rows = array_values(array_filter($rows, static fn($r) => strtolower((string) $r['user_id']) === strtolower($m[1])));
+    if (preg_match('/offset=(\d+)/', $url, $m) && (int) $m[1] > 0) return [];
+    return $rows;
+  }
   return [];
 };
 require $tmp . '/orolado_lib.php';
@@ -369,6 +377,52 @@ $r17 = orolado_pro_set_rate(load_db(), 'em', 65);
 deposit('ej', 10, $OLD); bet('ej', 20, false, $OLD); // puis il perd 20 $
 $w17 = orolado_pro_wallet(load_db(), 'em'); $ngr17 = (float) orolado_aff_rev_aggregate(load_db(), 'em')['ngr'];
 check('passé à 65 % sans avoir rien gagné avant : il touche exactement 65 % du revenu maison', !empty($r17['ok']) && abs((float) $w17['earned'] - floor(0.65 * $ngr17 * 100) / 100) < 0.02, json_encode([$w17['earned'], $ngr17]));
+
+echo "18) DÉPÔT PAYÉ SEULEMENT DANS LA BASE EN LIGNE (2026-12-04, même souci que le joueur ORO-507123)\n";
+$sbReset = static function (): void { unset($GLOBALS['OROLADO_AFF_SBALL'], $GLOBALS['OROLADO_AFF_SBONE'], $GLOBALS['OROLADO_AFF_LOCALDEP']); foreach (glob(orolado_data_dir() . '/aff/sbdep_*') ?: [] as $p) @unlink($p); };
+mkuser('p18', 'p18@g.com'); $db18 = load_db(); $db18['users']['p18']['passwordHash'] = orolado_hash_password('x'); $db18['users']['p18']['createdAt'] = date('c'); save_db(orolado_data_file(), $db18);
+orolado_pro_setup(load_db(), load_db()['users']['p18'], '');
+$c18 = orolado_aff_codes('p18', load_db())['default'];
+mkuser('j18', 'j18@g.com'); orolado_aff_attach(load_db(), 'j18', $c18);
+$u18 = uuid_for('j18');
+$w18a = orolado_pro_wallet(load_db(), 'p18');
+bet('j18', 10, false, $OLD); // le joueur perd 10 $… mais son dépôt n'est QUE dans la base en ligne
+$GLOBALS['FAKE_SB_DEPS'] = [['id' => 'gp_sbonly1', 'user_id' => $u18, 'amount' => 10, 'status' => 'COMPLETED', 'operator' => 'geniuspay', 'reference' => 'gp_sbonly1', 'created_at' => $OLD, 'completed_at' => $OLD]];
+$sbReset();
+$w18b = orolado_pro_wallet(load_db(), 'p18');
+check('dépôt de 10 $ vu seulement en ligne, 10 $ perdus → le partenaire touche 6 $ (avant : 0 $)', abs(((float) $w18b['earned'] - (float) $w18a['earned']) - 6) < 0.02, json_encode([$w18a['earned'], $w18b['earned']]));
+check('le dépôt apparaît une seule fois dans la liste du joueur', count(orolado_aff_real_deposits(load_db(), 'j18')) === 1);
+// Le même dépôt arrive ensuite au serveur (même référence) : jamais compté deux fois.
+$db18 = load_db(); $db18['deposits'][] = ['id' => 'gp_sbonly1', 'ref' => 'gp_sbonly1', 'userId' => 'j18', 'amount' => 10, 'status' => 'COMPLETED', 'operator' => 'geniuspay', 'createdAt' => $OLD, 'paidAt' => $OLD]; save_db(orolado_data_file(), $db18);
+$sbReset();
+check('même dépôt au serveur ET en ligne : compté UNE fois', count(orolado_aff_real_deposits(load_db(), 'j18')) === 1 && abs((float) orolado_pro_wallet(load_db(), 'p18')['earned'] - (float) $w18b['earned']) < 0.02);
+// Dépôt ANNULÉ par l'admin au serveur, resté « payé » en ligne : jamais compté.
+$GLOBALS['FAKE_SB_DEPS'][] = ['id' => 'gp_cancel1', 'user_id' => $u18, 'amount' => 50, 'status' => 'COMPLETED', 'operator' => 'geniuspay', 'reference' => 'gp_cancel1', 'created_at' => $OLD, 'completed_at' => $OLD];
+$db18 = load_db(); $db18['deposits'][] = ['id' => 'gp_cancel1', 'ref' => 'gp_cancel1', 'userId' => 'j18', 'amount' => 50, 'status' => 'CANCELED', 'operator' => 'geniuspay', 'createdAt' => $OLD]; save_db(orolado_data_file(), $db18);
+$sbReset();
+check('annulé au serveur, « payé » en ligne : pas compté', count(orolado_aff_real_deposits(load_db(), 'j18')) === 1);
+// Resté « en attente » au serveur mais PAYÉ en ligne (argent bien arrivé) : compté.
+$GLOBALS['FAKE_SB_DEPS'][] = ['id' => 'gp_pend1', 'user_id' => $u18, 'amount' => 5, 'status' => 'COMPLETED', 'operator' => 'geniuspay', 'reference' => 'gp_pend1', 'created_at' => $OLD, 'completed_at' => $OLD];
+$db18 = load_db(); $db18['deposits'][] = ['id' => 'gp_pend1', 'ref' => 'gp_pend1', 'userId' => 'j18', 'amount' => 5, 'status' => 'PENDING', 'operator' => 'geniuspay', 'createdAt' => $OLD]; save_db(orolado_data_file(), $db18);
+$sbReset();
+check('« en attente » au serveur, payé en ligne : compté', count(orolado_aff_real_deposits(load_db(), 'j18')) === 2);
+// Bonus / cadeau / tournoi écrits en ligne par l'admin : jamais comptés.
+$GLOBALS['FAKE_SB_DEPS'][] = ['id' => 'adm_x1', 'user_id' => $u18, 'amount' => 100, 'status' => 'COMPLETED', 'operator' => 'admin', 'reference' => 'adm_x1', 'created_at' => $OLD];
+$GLOBALS['FAKE_SB_DEPS'][] = ['id' => 'top_' . str_repeat('a', 24), 'user_id' => $u18, 'amount' => 100, 'status' => 'COMPLETED', 'operator' => '', 'reference' => '', 'created_at' => $OLD];
+$GLOBALS['FAKE_SB_DEPS'][] = ['id' => 'gp_fail1', 'user_id' => $u18, 'amount' => 100, 'status' => 'FAILED', 'operator' => 'geniuspay', 'reference' => 'gp_fail1', 'created_at' => $OLD];
+$sbReset();
+check('bonus admin, tournoi, dépôt échoué en ligne : jamais comptés', count(orolado_aff_real_deposits(load_db(), 'j18')) === 2, json_encode(array_column(orolado_aff_real_deposits(load_db(), 'j18'), 'id')));
+// Base en ligne en panne : rien de cassé, rien d'ajouté (comme avant).
+$GLOBALS['FAKE_SB_DOWN'] = 1; $sbReset();
+$dDown = orolado_aff_real_deposits(load_db(), 'j18');
+check('base en ligne en panne : seulement les dépôts du serveur (aucune erreur)', count($dDown) === 1 && $dDown[0]['id'] === 'gp_sbonly1');
+// Calcul de groupe (toutes les heures) : UNE lecture de la base en ligne pour tout le monde, même résultat.
+unset($GLOBALS['FAKE_SB_DOWN']); $sbReset();
+$GLOBALS['OROLADO_AFF_DEPIDX'] = orolado_aff_build_deposit_index(load_db());
+$dIdx = orolado_aff_real_deposits(load_db(), 'j18');
+unset($GLOBALS['OROLADO_AFF_DEPIDX']);
+check('calcul de groupe : mêmes dépôts que joueur par joueur', count($dIdx) === 2, json_encode(array_column($dIdx, 'id')));
+$GLOBALS['FAKE_SB_DEPS'] = []; $sbReset();
 
 echo "\n$pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
