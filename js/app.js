@@ -767,7 +767,9 @@
     }
   }
 
-  // 2026-11-15 (Facebook) : le joueur connecté est reconnu par le pixel (e-mail + identifiant, chiffrés par Facebook), une fois par compte
+  // 2026-11-15 (Facebook) : le joueur connecté est reconnu par le pixel (e-mail + identifiant, chiffrés par Facebook), une fois par compte.
+  // 2026-12-05 (propriétaire) : SEUL le nouveau pixel OROLADO 1802234177737282 (l'ancien 1697498245224959 est retiré) ; la
+  // reconnaissance améliore la qualité de correspondance → meilleure optimisation des pubs (Paiement initié / Dépôt).
   var metaIdFor = '';
   function metaIdentify() {
     try {
@@ -777,7 +779,7 @@
       metaIdFor = String(u.id);
       var am = { external_id: String(u.id) };
       if (u.email && /@/.test(u.email)) am.em = String(u.email).trim().toLowerCase();
-      window.fbq('init', '1697498245224959', am);
+      window.fbq('init', '1802234177737282', am);
     } catch (e) { /* jamais bloquant */ }
   }
   function metaTrack(eventName, params, opts) {

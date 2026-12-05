@@ -1302,10 +1302,10 @@
   // 2026-11-16 (propriétaire : « améliore les personnages des jeux de guerre, comme les zombies ») : vrais personnages
   // illustrés (fal.ai) pour Trench Defense et Sniper ; les anciens dessins restent en secours tant que l'image n'est pas là.
   var WARI = {};
-  function warImg(k, cb) { var o = WARI[k]; if (!o) { o = WARI[k] = { im: new Image(), ok: false, cbs: [] }; o.im.decoding = 'async'; o.im.onload = function () { o.ok = true; o.cbs.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); o.cbs = []; }; o.im.src = 'img/games/' + k + '.webp?v=' + (WARV[k] ? '3842' : k === 'zomb2_gun' ? '3548' : k === 'td_soldier' || k === 'sn_enemy' || k === 'sn_civ' ? '3741' : k === 'wb_sniper2' || k === 'sn_enemy2' || k === 'sn_civ2' ? '3744' : k === 'cmd_hero' ? '3891' : '3742'); /* 2026-11-28 : commando avec ses 2 chaussures */ } if (cb && !o.ok) o.cbs.push(cb); return o; }
+  function warImg(k, cb) { var o = WARI[k]; if (!o) { o = WARI[k] = { im: new Image(), ok: false, cbs: [] }; o.im.decoding = 'async'; o.im.onload = function () { o.ok = true; o.cbs.forEach(function (f) { try { f(); } catch (e) { /* ignore */ } }); o.cbs = []; }; o.im.src = 'img/games/' + k + '.webp?v=' + (WARV[k] ? '3842' : k === 'zomb2_gun' ? '3548' : k === 'td_soldier' || k === 'sn_enemy' || k === 'sn_civ' ? '3741' : k === 'wb_sniper2' || k === 'sn_enemy2' || k === 'sn_civ2' ? '3744' : k === 'cmd_run' ? '3908' : '3742'); /* 2026-11-28 : commando avec ses 2 chaussures */ } if (cb && !o.ok) o.cbs.push(cb); return o; }
   // 2026-11-26 (propriétaire : « les obstacles sont moches ») : vrais abris et soldats qui visent, illustrés (fal.ai)
   var WARV = { war_cv_sand: 1, war_cv_log: 1, war_cv_stone: 1, td_aim: 1, fa_aim: 1, js_aim: 1, war_boss: 1, zb_car: 1, zb_truck: 1, zb_tomb: 1, zb_sarco: 1 };
-  ['td_soldier', 'fa_sold', 'js_sold', 'cmd_hero', 'zomb2_gun', 'wb_sniper2', 'sn_enemy2', 'sn_civ2'].forEach(function (k) { warImg(k); }); // chargées dès l'ouverture du module
+  ['td_soldier', 'fa_sold', 'js_sold', 'cmd_run', 'zomb2_gun', 'wb_sniper2', 'sn_enemy2', 'sn_civ2'].forEach(function (k) { warImg(k); }); // chargées dès l'ouverture du module
   function rigFrames(h, n, fn) { // pre-rendered frames: canvas size 1.1h × 1.1h, feet at the bottom centre
     var out = []; for (var i = 0; i < n; i++) out.push(mkc(h * 1.2, h * 1.12, Math.min(2, window.devicePixelRatio || 1), function (c) { c.translate(h * 0.6, h * 1.08); fn(c, i / n); }));
     return out;
@@ -1774,21 +1774,20 @@
         W = w; H = h; dpr = d; T = top; gy = H - (H - T) * 0.16; ch = clamp((H - T) * 0.3, 70, 190); px = W * 0.22; G2 = ch * 9;
         // 2026-11-16 (propriétaire : « améliore le commando lui-même ») : vrai commando illustré (fal.ai) — course (balancement +
         // inclinaison), saut (penché en avant), glissade (accroupi) ; l'ancien dessin reste en secours tant que l'image n'est pas là.
+        // 2026-11-28 (propriétaire : « il avance au lieu de bien courir… il regarde en arrière ») : vraie course image par image
+        // (cmd_run.webp = 12 images d'un cycle de 2 pas, tirées d'une vidéo fal.ai), tout le corps tourné vers la droite.
         var hero = function (mode) { return function (c, p) {
-          var hi = warImg('cmd_hero');
-          if (!hi.ok) return; // pas d'ancien dessin : le commando apparaît avec son image
-          var im = hi.im, hh = ch * 1.05, ww = hh * im.naturalWidth / im.naturalHeight, st = Math.sin(p * TAU * 2);
-          c.save();
-          // 2026-11-28 (propriétaire : « le soldat regarde vers la gauche, ses pieds ne touchent pas le sol ») : l'image court vers la
-          // gauche → retournée (il court vers les ennemis, à droite) ; pieds posés sur la route (léger appui, petit rebond seulement)
-          c.translate(0, ch * 0.035); c.scale(-1, 1);
-          if (mode === 'run') { c.translate(0, -Math.abs(st) * ch * 0.015); c.rotate(-st * 0.03); c.scale(1 + st * 0.02, 1 - Math.abs(st) * 0.02); }
-          else if (mode === 'jump') c.rotate(0.12);
-          else { c.scale(1.12, 0.62); }
-          c.drawImage(im, -ww / 2, -hh, ww, hh); c.restore();
+          var hi = warImg('cmd_run');
+          if (!hi.ok) return;
+          var im = hi.im, fw = im.naturalWidth / 12, fh = im.naturalHeight, hh = ch * 1.1, ww = hh * fw / fh;
+          var f = mode === 'run' ? Math.round(p * 12) % 12 : mode === 'jump' ? 4 : 0;
+          c.save(); c.translate(0, ch * 0.03);
+          if (mode === 'jump') c.rotate(0.08);
+          else if (mode === 'slide') c.scale(1.12, 0.62);
+          c.drawImage(im, f * fw, 0, fw, fh, -ww / 2, -hh, ww, hh); c.restore();
         }; };
         var build = function () { runF = rigFrames(ch, NR, hero('run')); jumpS = rigFrames(ch, 1, hero('jump'))[0]; slideS = rigFrames(ch, 1, hero('slide'))[0]; };
-        build(); warImg('cmd_hero', function () { build(); });
+        build(); warImg('cmd_run', function () { build(); });
         enAim = rigFrames(ch, 1, function (c) { soldierSide(c, ch, 0, 'aim', UNE); })[0];
         bg = mkc(W, H, dpr, function (c) { c.fillStyle = lg(c, 0, 0, 0, H, ['#7C2D12', '#EA580C', '#FDBA74']); c.fillRect(0, 0, W, H); circ(c, W * 0.75, T + (H - T) * 0.3, (H - T) * 0.1, 'rgba(255,247,237,.85)'); });
         far = mkc(W * 2, H, dpr, function (c) {
