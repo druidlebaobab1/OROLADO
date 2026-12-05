@@ -272,11 +272,11 @@
   function later(){/* 2026-11-15 : visiteur venu d'une PUB (fbclid / utm) → pixel tout de suite (sinon Facebook ne compte pas la « vue de page de destination ») */if(/[?&](fbclid|utm_source|utm_campaign|ad_id)=/.test(location.search)||/facebook|instagram|fb\.|FBAN|FBAV|Instagram/i.test(document.referrer+' '+navigator.userAgent)){go();return}setTimeout(function(){(f.requestIdleCallback||function(c){setTimeout(c,300)})(go,{timeout:6000})},6000)}
   var ad=/[?&](fbclid|utm_source|utm_campaign|ad_id)=/.test(location.search)||/FBAN|FBAV|Instagram/i.test(navigator.userAgent);if(ad)go();else if(b.readyState==='complete')later();else f.addEventListener('load',later)}(window, document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
-  fbq('init', '1697498245224959');
+  fbq('init', '1802234177737282');
   fbq('track', 'PageView');
   </script>
   <noscript><img height="1" width="1" style="display:none"
-  src="https://www.facebook.com/tr?id=1697498245224959&ev=PageView&noscript=1"
+  src="https://www.facebook.com/tr?id=1802234177737282&ev=PageView&noscript=1"
   /></noscript>
   <!-- End Meta Pixel Code -->
   <link rel="preload" as="image" href="/css/galaxy-loader.svg?v=3585" type="image/svg+xml">
