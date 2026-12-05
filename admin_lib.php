@@ -3691,3 +3691,79 @@ function admin_mail_wd_paid(string $to, string $name, string $subject, string $h
   if (empty($r['ok'])) error_log('OROLADO mail retrait payé non envoyé : ' . (string) ($r['reason'] ?? '?'));
   return $r;
 }
+
+/**
+ * 2026-12-05 (propriétaire) — page « 🌍 Pays » de l'admin : d'où vient l'argent RÉEL.
+ * Classe les pays des joueurs par total déposé (dépôts réels), pour savoir où la pub est rentable.
+ * S'appuie sur admin_profiles() (Supabase + auth), real_deposit_total par compte, indicatif -> pays.
+ */
+function admin_iso_flag(string $iso): string {
+  $iso = strtoupper(trim($iso));
+  if (!preg_match('/^[A-Z]{2}$/', $iso)) return '🏳️';
+  $a = 0x1F1E6 + (ord($iso[0]) - 65);
+  $b = 0x1F1E6 + (ord($iso[1]) - 65);
+  return mb_convert_encoding('&#' . $a . ';&#' . $b . ';', 'UTF-8', 'HTML-ENTITIES');
+}
+
+function admin_iso_name_fr(string $iso): string {
+  $m = [
+    'CI' => "Côte d'Ivoire", 'SN' => 'Sénégal', 'ML' => 'Mali', 'BF' => 'Burkina Faso', 'NE' => 'Niger',
+    'TG' => 'Togo', 'BJ' => 'Bénin', 'CM' => 'Cameroun', 'GA' => 'Gabon', 'CG' => 'Congo-Brazzaville',
+    'CD' => 'RD Congo', 'NG' => 'Nigeria', 'GH' => 'Ghana', 'KE' => 'Kenya', 'UG' => 'Ouganda',
+    'RW' => 'Rwanda', 'TZ' => 'Tanzanie', 'ZM' => 'Zambie', 'ZW' => 'Zimbabwe', 'ZA' => 'Afrique du Sud',
+    'MA' => 'Maroc', 'DZ' => 'Algérie', 'TN' => 'Tunisie', 'LY' => 'Libye', 'EG' => 'Égypte',
+    'GN' => 'Guinée', 'GW' => 'Guinée-Bissau', 'GQ' => 'Guinée équatoriale', 'AO' => 'Angola',
+    'CV' => 'Cap-Vert', 'ST' => 'Sao Tomé', 'TD' => 'Tchad', 'CF' => 'Centrafrique', 'SD' => 'Soudan',
+    'ET' => 'Éthiopie', 'SO' => 'Somalie', 'DJ' => 'Djibouti', 'BI' => 'Burundi', 'MZ' => 'Mozambique',
+    'MG' => 'Madagascar', 'NA' => 'Namibie', 'MW' => 'Malawi', 'LS' => 'Lesotho', 'BW' => 'Botswana',
+    'KM' => 'Comores', 'FR' => 'France', 'BE' => 'Belgique', 'CH' => 'Suisse', 'DE' => 'Allemagne',
+    'IT' => 'Italie', 'ES' => 'Espagne', 'PT' => 'Portugal', 'GB' => 'Royaume-Uni', 'US' => 'États-Unis',
+    'CA' => 'Canada', 'BR' => 'Brésil', 'IN' => 'Inde', 'CN' => 'Chine', 'TR' => 'Turquie',
+    'RU' => 'Russie', 'AE' => 'Émirats', 'SA' => 'Arabie saoudite',
+  ];
+  $iso = strtoupper(trim($iso));
+  return $m[$iso] ?? ($iso !== '' ? $iso : 'Inconnu');
+}
+
+function admin_pays_payload(array $req): array {
+  $profiles = function_exists('admin_profiles') ? admin_profiles() : [];
+  $by = [];               // iso => ['players'=>n,'dep'=>n,'total'=>usd]
+  $nPlayers = 0; $nDep = 0; $sum = 0.0; $unknown = 0;
+  foreach ($profiles as $p) {
+    if (!is_array($p)) continue;
+    if ((string) ($p['role'] ?? 'user') === 'admin') continue;
+    $raw = trim((string) ($p['country'] ?? ''));
+    if ($raw === '') $raw = trim((string) ($p['phone'] ?? ''));
+    [$iso] = function_exists('admin_match_dial') ? admin_match_dial($raw) : ['', ''];
+    $iso = strtoupper((string) $iso);
+    $dep = (float) ($p['depositTotal'] ?? 0);
+    if ($iso === '') { $unknown++; if ($dep > 0.0001) { $nDep++; $sum += $dep; } $nPlayers++; continue; }
+    if (!isset($by[$iso])) $by[$iso] = ['players' => 0, 'dep' => 0, 'total' => 0.0];
+    $by[$iso]['players']++;
+    $nPlayers++;
+    if ($dep > 0.0001) { $by[$iso]['dep']++; $by[$iso]['total'] += $dep; $nDep++; $sum += $dep; }
+  }
+  $rows = [];
+  foreach ($by as $iso => $v) {
+    $avg = $v['dep'] > 0 ? $v['total'] / $v['dep'] : 0.0;
+    $rows[] = [
+      'iso' => $iso,
+      'flag' => admin_iso_flag($iso),
+      'name' => admin_iso_name_fr($iso),
+      'players' => $v['players'],
+      'depositors' => $v['dep'],
+      'total' => round($v['total'], 2),
+      'avg' => round($avg, 2),
+    ];
+  }
+  usort($rows, static fn($a, $b) => $b['total'] <=> $a['total']);
+  return [
+    'ok' => true,
+    'rows' => $rows,
+    'nPlayers' => $nPlayers,
+    'nDepositors' => $nDep,
+    'sum' => round($sum, 2),
+    'nCountries' => count($rows),
+    'unknown' => $unknown,
+  ];
+}
