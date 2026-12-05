@@ -410,11 +410,10 @@ function orolado_deposit_over_cap(float $amount): bool {
 }
 
 function orolado_meta_pixel_id(): string {
-  $id = supabase_env('META_PIXEL_ID');
-  // 2026-11-15 : l'hébergeur garde encore l'ANCIEN pixel (mort) dans META_PIXEL_ID → il est ignoré, le nouveau pixel OROLADO sert.
-  // 2026-11-26 (propriétaire) : ancien compte pub restreint → nouveau portefeuille « Orolado », pixel « Orolado pix »
-  if (in_array($id, ['1429137482684224', '935068479097391', '987866443886391', '1697498245224959'], true)) $id = '';
-  return $id !== '' ? $id : '1802234177737282';
+  // 2026-12-05 (propriétaire : « retire l'ancien pixel complètement, c'est un nouveau compte Facebook ») : SEUL le nouveau
+  // pixel OROLADO est utilisé, fixé EN DUR. Les anciens pixels (dont 1697498245224959) sont supprimés. Même si l'hébergeur
+  // garde encore un vieux numéro dans META_PIXEL_ID, il n'est plus lu : jamais d'envoi à un ancien pixel.
+  return '1802234177737282';
 }
 
 function orolado_meta_access_token(): string {
