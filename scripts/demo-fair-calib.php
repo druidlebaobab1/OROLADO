@@ -11,7 +11,7 @@ $N = (int) ($argv[1] ?? 1500);
 $only = $argv[2] ?? '';
 $part = $argv[3] ?? ''; [$pk, $pn] = $part !== '' ? array_map('intval', explode('/', $part)) : [0, 1];
 $outF = $part !== '' ? 'demo_fair.part' . $pk . '.json' : 'demo_fair.json';
-const DF_P = ['1.9' => 0.62, '5' => 0.236, '10' => 0.118, '50' => 0.0236];
+const DF_P = ['1.9' => 0.80, '5' => 0.304, '10' => 0.152, '50' => 0.0304]; // 2026-12-05 (propriétaire) : 80 % gagnés à 90 % (≈ 152 % rendus partout), pour un temps ; avant 0.62 / 0.236 / 0.118 / 0.0236
 $durs = OROLADO_DURATIONS; $ticks = []; foreach ($durs as $d) $ticks[$d] = intdiv($d * 1000, OROLADO_TICK_MS);
 $maxT = max($ticks);
 $out = is_file($outF) ? (json_decode((string) file_get_contents($outF), true) ?: []) : [];
