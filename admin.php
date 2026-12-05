@@ -2876,6 +2876,9 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'pays') { // 2026-12-05 (propriétaire) : page « 🌍 Pays » — d'où vient l'argent RÉEL (dépôts par pays)
+    admin_json(admin_pays_payload($req));
+  }
   if ($action === 'ptxWhy') { // 2026-12-01 (propriétaire) : cause exacte quand un joueur n'est pas relié à un partenaire
     admin_json(admin_ptx_why($req));
   }
@@ -4187,6 +4190,8 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     <button type="button" class="wdx-top" id="btnWdx"><span>💸 Retraits</span><b id="wdxTopN">…</b><small id="wdxTopTxt">à payer</small></button>
     <!-- 2026-12-01 (propriétaire) : gros bouton « Partenaires » : tout le programme partenaires sur une page -->
     <button type="button" class="ptx-top" id="btnPtx"><span>🏆 Partenaires</span><b id="ptxTopN">…</b><small>statistiques complètes, managers, joueurs amenés</small></button>
+    <!-- 2026-12-05 (propriétaire) : bouton « Pays » : classement des dépôts réels par pays (où la pub rapporte) -->
+    <button type="button" class="pays-top" id="btnPays"><span>🌍 Pays</span><b id="paysTopN">…</b><small>d'où vient l'argent réel — classement des dépôts par pays</small></button>
     <div class="tb-groups">
       <div class="tb-g"><div class="tb-t">💬 Joueurs &amp; messages</div><div class="tb-row">
         <button class="mini tb-b" id="btnLiveA" type="button" style="--c:#F43F6E">💬 Social <b id="lvBadge" class="tb-badge"></b></button>
@@ -4861,6 +4866,11 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .ptx-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(234,88,12,.08));color:#FFF4DB;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
     .ptx-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#F59E0B;color:#2A1600;text-align:center}
     .ptx-top small{font-weight:600;color:#FDE68A;font-size:.82rem;flex:1 1 160px;min-width:0}
+    /* 2026-12-05 — bouton « 🌍 Pays » (dépôts réels par pays) */
+    .pays-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(56,189,248,.55);background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(14,165,233,.07));color:#E0F2FE;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
+    .pays-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#38BDF8;color:#06283B;text-align:center}
+    .pays-top small{font-weight:600;color:#BAE6FD;font-size:.82rem;flex:1 1 160px;min-width:0}
+    .pays-rk{min-width:26px;display:inline-block;text-align:right;color:#94A3B8;font-weight:800;margin-right:6px}
     .ptx-tabs,.ptx-per{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
     @media (max-width:560px){.ptx-tabs,.ptx-per{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .ptx-tabs button,.ptx-per button{min-width:0;padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0E1420;color:#CBD5E1;font:inherit;font-weight:800;font-size:.84rem;cursor:pointer;white-space:nowrap}
@@ -7740,6 +7750,53 @@ function gmPlayerInit(u) {
   $w('btnWdx').onclick = open;
   if ($w('btnWdx2')) $w('btnWdx2').onclick = open;
   $w('closeWdx').onclick = () => { $w('wdxModal').classList.remove('on'); $w('wdxModal').style.zIndex = ''; clearInterval(timer); };
+})();
+</script>
+  <!-- 2026-12-05 (propriétaire) : fenêtre « 🌍 Pays » — classement des dépôts réels par pays -->
+  <div class="modal" id="paysModal">
+    <div class="modal-box">
+      <button class="mini" type="button" id="closePays">Retour</button>
+      <h2 style="color:#38BDF8">🌍 Pays — d'où vient l'argent</h2>
+      <p class="muted" style="margin:0 0 6px">Classement des <b>dépôts réels</b> par pays (démo exclue). C'est la vérité de TES joueurs, pas une estimation. Sert à choisir où lancer la pub. Lecture seule, mis à jour à chaque ouverture.</p>
+      <div id="paysBody"><p class="muted">Chargement…</p></div>
+    </div>
+  </div>
+<script>
+// 2026-12-05 (propriétaire) — page « 🌍 Pays » : total déposé, nombre de déposants et moyenne par pays, du + gros au + petit.
+(function () {
+  const $p = id => document.getElementById(id);
+  if (!$p('paysModal')) return;
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const n0 = v => { const n = Number(v) || 0; return n.toLocaleString('fr-FR'); };
+  const m2 = v => { const n = Number(v) || 0; return n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' $'; };
+  function render(j) {
+    if (!j || !j.ok) { $p('paysBody').innerHTML = '<p class="muted">' + e((j && j.reason) || 'Impossible de charger.') + '</p>'; return; }
+    const rows = j.rows || [];
+    let h = '<div class="ptx-k">' +
+      '<div><small class="muted">Total déposé (réel)</small><br><b style="font-size:1.1rem">' + m2(j.sum) + '</b></div>' +
+      '<div><small class="muted">Déposants</small><br><b style="font-size:1.1rem">' + n0(j.nDepositors) + '</b></div>' +
+      '<div><small class="muted">Joueurs</small><br><b style="font-size:1.1rem">' + n0(j.nPlayers) + '</b></div>' +
+      '<div><small class="muted">Pays</small><br><b style="font-size:1.1rem">' + n0(j.nCountries) + '</b></div></div>';
+    if (!rows.length) { $p('paysBody').innerHTML = h + '<p class="muted">Aucun dépôt pour l’instant.</p>'; return; }
+    const tr = rows.map((r, i) => '<tr>' +
+      '<td><span class="pays-rk">' + (i + 1) + '</span>' + e(r.flag) + ' <b>' + e(r.name) + '</b></td>' +
+      '<td>' + n0(r.players) + '</td>' +
+      '<td>' + n0(r.depositors) + '</td>' +
+      '<td><b>' + m2(r.total) + '</b></td>' +
+      '<td>' + m2(r.avg) + '</td></tr>').join('');
+    h += '<div class="ptx-tw"><table class="ptx-t"><thead><tr><th>Pays</th><th>Joueurs</th><th>Déposants</th><th>Total déposé</th><th>Moy./déposant</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
+    h += '<p class="muted" style="margin:8px 0 0">« Moy./déposant » = argent moyen qu’un joueur qui dépose met dans ce pays. Un pays avec peu de déposants mais une grosse moyenne (ex. Gabon, Sénégal) = joueurs puissants.</p>';
+    $p('paysBody').innerHTML = h;
+  }
+  async function load() {
+    $p('paysBody').innerHTML = '<p class="muted">Chargement…</p>';
+    let j = null; try { j = await ajax({action: 'pays'}); } catch (x) { j = null; }
+    render(j);
+    if (j && j.ok && $p('paysTopN')) $p('paysTopN').textContent = n0(j.nCountries);
+  }
+  $p('btnPays').onclick = () => { $p('paysModal').classList.add('on'); load(); };
+  $p('closePays').onclick = () => { $p('paysModal').classList.remove('on'); };
+  setTimeout(async () => { try { const j = await ajax({action: 'pays'}); if (j && j.ok && $p('paysTopN')) $p('paysTopN').textContent = n0(j.nCountries); } catch (x) {} }, 3000);
 })();
 </script>
   <div class="modal" id="ptxModal">
