@@ -31,8 +31,9 @@
   Maketou en secours (comme avant), crypto inchangée (tout montant reçu est crédité).
 
 - DÉMO PLUS FACILE (propriétaire, 2026-11-28 au soir) : en DÉMO du trading seulement, la LIGNE OBJECTIF est plus favorable
-  (demo_fair.json + js/demo_fair.js, calculés par `php scripts/demo-fair-calib.php` avec le vrai moteur de prix) : ≈ 62 trades gagnés
-  sur 100 à 90 %, ≈ 118 % rendus à ×5 / ×10 / ×50. Boutons AFFICHÉS inchangés (90 %, 500 %, 1000 %, 5000 %), AUCUNE notification ;
+  (demo_fair.json + js/demo_fair.js, calculés par `php scripts/demo-fair-calib.php` avec le vrai moteur de prix) : ≈ 80 trades gagnés
+  sur 100 à 90 %, ≈ 152 % rendus à ×5 / ×10 / ×50 (propriétaire, 2026-12-05, pour un temps : 80 → 70 dans un mois → retour à 62 ;
+  avant : 62 / 118 %, anciens fichiers gardés : `git show 3234b28:demo_fair.json`). Boutons AFFICHÉS inchangés (90 %, 500 %, 1000 %, 5000 %), AUCUNE notification ;
   seule une phrase dans l'article 7 des conditions (12 langues). Le RÉEL garde fair_table.php / feed_lib.php (inchangés).
   L'ancien système « perdu compté gagné » reste éteint. Contrôle : `php scripts/test-demo-line.php` (« 0 échec(s) »).
   Ne pas changer sans demande explicite du propriétaire.
