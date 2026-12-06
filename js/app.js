@@ -7618,7 +7618,7 @@
   ];
   var WD_DIAL_DEFAULT = {
     wave: '+225', // 2026-12-06 (propriétaire) : Wave par défaut sur la Côte d'Ivoire (la majorité des joueurs ; beaucoup oubliaient de changer depuis le Sénégal)
-    orange: '+237',
+    orange: '+225', // 2026-12-06 (propriétaire) : Orange par défaut sur la Côte d'Ivoire (plus gros marché Orange Money + la majorité des joueurs)
     mtn: '+229',
     moov: '+228',
     mercadopago: '+54'
