@@ -4072,6 +4072,11 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     @media (min-width:760px){.head > div{grid-template-columns:repeat(6,minmax(0,1fr))}}
     .head > div > .mini{width:100%;min-height:48px;margin:0!important;font-size:.92rem;font-weight:800;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px}
     #btnBack{grid-column:1/-1}
+    #btnRefresh{background:#16A34A;border-color:#16A34A;color:#fff} /* 2026-12-06 (propriétaire) : bouton Actualiser en haut */
+    #btnRefresh:disabled{opacity:.72;cursor:default}
+    #btnRefresh .ic{display:inline-block;font-size:1.05em;font-weight:900}
+    #btnRefresh.spin .ic{animation:admSpin .8s linear infinite}
+    @keyframes admSpin{to{transform:rotate(360deg)}}
     .kpi-c .kpi-tod{font-style:normal;font-size:.85em;font-weight:700;opacity:.65}
     .kpi-c span{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;} /* 2026-11-27 (propriétaire) : titre + « aujourd'hui » sur UNE ligne, même forme partout */ /* 2026-11-26 (propriétaire) : « aujourd'hui » en petit dans chaque case */
     @media (min-width:760px){.head > div{grid-template-columns:repeat(7,minmax(0,1fr))}#btnBack{grid-column:auto}}
@@ -4185,7 +4190,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
 <?php else: ?>
   <header class="head head2">
     <!-- 2026-11-09 (propriétaire : « mon tableau est trop vieux, range bien, retire les boutons inutiles ») -->
-    <div class="hd-top"><h1>OROLADO · Tableau admin</h1><span class="muted" id="inscritsHead">Inscrits (total) : <?php echo (int) $inscritsHead; ?></span><button class="mini" id="btnBack" type="button">← Retour au site</button><button class="mini" id="btnSimXof" type="button">💱 FCFA sur ce téléphone</button></div>
+    <div class="hd-top"><h1>OROLADO · Tableau admin</h1><span class="muted" id="inscritsHead">Inscrits (total) : <?php echo (int) $inscritsHead; ?></span><button class="mini" id="btnRefresh" type="button" title="Recharger les chiffres récents, sans quitter le tableau"><span class="ic">↻</span> <span class="lab">Actualiser</span></button><button class="mini" id="btnBack" type="button">← Retour au site</button><button class="mini" id="btnSimXof" type="button">💱 FCFA sur ce téléphone</button></div>
     <!-- 2026-11-23 (propriétaire) : page dédiée aux retraits, tout en haut (payer les joueurs = le plus important) -->
     <button type="button" class="wdx-top" id="btnWdx"><span>💸 Retraits</span><b id="wdxTopN">…</b><small id="wdxTopTxt">à payer</small></button>
     <!-- 2026-12-01 (propriétaire) : gros bouton « Partenaires » : tout le programme partenaires sur une page -->
@@ -5163,6 +5168,27 @@ async function loadBadges() {
   document.getElementById('inscritsHead').textContent = (j.badges.inscrits||0) + ' inscrits (total)';
   paintKpi(bd.kpi);
 }
+// 2026-12-06 (propriétaire : « ajoute un bon bouton Actualiser, qu'il reste sur le tableau et que ça recharge les
+// données récentes en quelques secondes ») — recharge SEULEMENT l'affichage (chiffres, liste ouverte, joueurs en
+// ligne, application installée). Lecture seule : ne change RIEN aux résultats, ne fait pas quitter la page.
+let admRefreshing = false;
+async function admRefresh() {
+  if (admRefreshing) return;
+  admRefreshing = true;
+  const b = document.getElementById('btnRefresh');
+  const lab = b ? b.querySelector('.lab') : null;
+  if (b) { b.classList.add('spin'); b.disabled = true; }
+  if (lab) lab.textContent = 'Actualisation…';
+  const jobs = [Promise.resolve(loadBadges()), Promise.resolve(loadList(true))];
+  try { if (typeof loadOnline === 'function' && document.getElementById('onlineNow')) jobs.push(Promise.resolve(loadOnline())); } catch (e) { /* ignore */ }
+  try { if (typeof loadAppInst === 'function' && document.getElementById('appInst')) jobs.push(Promise.resolve(loadAppInst())); } catch (e) { /* ignore */ }
+  let okAll = true;
+  await Promise.all(jobs.map(p => p.catch(() => { okAll = false; })));
+  admRefreshing = false;
+  if (b) { b.classList.remove('spin'); b.disabled = false; }
+  if (lab) { lab.textContent = okAll ? 'À jour ✓' : 'Réessayer'; setTimeout(() => { lab.textContent = 'Actualiser'; }, 1600); }
+}
+(function () { const b = document.getElementById('btnRefresh'); if (b) b.addEventListener('click', admRefresh); })();
 // 2026-11-09 (propriétaire : « il doit voir les dépôts d'hier ») — bandeau Aujourd'hui / Hier, chaque case ouvre sa liste.
 function paintKpi(k) {
   const g = document.getElementById('kpiG'); if (!g || !k) return;
