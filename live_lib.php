@@ -309,7 +309,7 @@ function live_auto_reply(string $uid, string $lang, string $text = '', bool $has
   if ($isWd && !$hasWdContext) $isWd = false;
   $t1 = $isWd ? ($wd1[$lang] ?? $wd1['en']) : ($txt[$lang] ?? $txt['en']);
   $t2 = $isWd ? ($wd2[$lang] ?? $wd2['en']) : ($txt2[$lang] ?? $txt2['en']);
-  return live_update(live_thread_file($uid), function ($th) use ($t1, $t2) {
+  return live_update(live_thread_file($uid), function ($th) use ($t1, $t2, $hasWdContext) {
     $now = time();
     $autoCount = 0; $lastAuto = 0; $humanReply = false;
     foreach ((array) ($th['msgs'] ?? []) as $m) {
@@ -320,11 +320,13 @@ function live_auto_reply(string $uid, string $lang, string $text = '', bool $has
     // Un humain a déjà répondu → on ne met plus de message automatique (le cas est suivi à la main).
     if ($humanReply) return ['ok' => false];
     if ($autoCount === 0) {
-      $t = $t1;                                   // 1er message : chaleureux, « envoie une capture »
-    } elseif ($autoCount === 1 && $lastAuto > 0 && $lastAuto <= $now - 120) {
-      $t = $t2;                                   // 2e message : ferme, seulement si le joueur revient 2 min+ après
+      $t = $t1;                                   // 1er message
+    } elseif ($autoCount === 1 && $hasWdContext && $lastAuto > 0 && $lastAuto <= $now - 120) {
+      // 2026-12-06 (propriétaire : « ceux qui n'ont jamais déposé, un seul message suffit ») : le 2e message
+      // n'est QUE pour un vrai joueur (déposé / retrait / argent réel). Un testeur reçoit un seul mot, puis silence.
+      $t = $t2;                                   // 2e message : seulement si le joueur revient 2 min+ après
     } else {
-      return ['ok' => false];                     // déjà 2 messages auto, ou trop rapproché → silence
+      return ['ok' => false];                     // déjà répondu, trop rapproché, ou testeur (1 seul message) → silence
     }
     $msg = ['id' => 'm' . bin2hex(random_bytes(6)), 'f' => 'a', 't' => $t, 'at' => $now, 'auto' => 1];
     $th['msgs'] = array_slice(array_merge((array) ($th['msgs'] ?? []), [$msg]), -LIVE_THREAD_KEEP);

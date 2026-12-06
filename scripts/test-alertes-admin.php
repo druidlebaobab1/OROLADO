@@ -141,6 +141,14 @@ live_add_msg(['id' => 'u3', 'publicId' => 'RX3', 'displayName' => 'Cid'], 'u', '
 $arN = live_auto_reply('u3', 'fr', 'Où est mon retrait ?', false);
 check('non-déposant parle de retrait : mot neutre, PAS le message retrait', str_contains((string) ($arN['msg']['t'] ?? ''), 'bien été reçu') && !str_contains((string) ($arN['msg']['t'] ?? ''), 'retrait') && !str_contains((string) ($arN['msg']['t'] ?? ''), 'payé'), (string) ($arN['msg']['t'] ?? ''));
 check('mot neutre : sans « capture » ni 🙏', !str_contains((string) ($arN['msg']['t'] ?? ''), 'capture') && !str_contains((string) ($arN['msg']['t'] ?? ''), '🙏'));
+// Un non-déposant n'a QU'UN seul message : s'il réécrit (même 3 min après), silence.
+$fU3 = live_thread_file('u3');
+$thU3 = json_decode((string) file_get_contents($fU3), true);
+foreach ($thU3['msgs'] as &$mU3) { if (($mU3['f'] ?? '') === 'a') $mU3['at'] = time() - 300; }
+unset($mU3); file_put_contents($fU3, json_encode($thU3));
+live_add_msg(['id' => 'u3'], 'u', 'Allô, mon retrait ?');
+$arN2 = live_auto_reply('u3', 'fr', 'Allô, mon retrait ?', false);
+check('non-déposant : pas de 2e message (silence)', empty($arN2['ok']));
 // Un vrai déposant (contexte de retrait présent) garde bien le message de retrait.
 live_add_msg(['id' => 'u4', 'publicId' => 'RX4', 'displayName' => 'Dia'], 'u', 'Où est mon retrait ?');
 $arD = live_auto_reply('u4', 'fr', 'Où est mon retrait ?', true);
