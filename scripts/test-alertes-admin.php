@@ -125,7 +125,7 @@ echo "6) Messagerie admin\n";
 require $tmp . '/live_lib.php';
 live_add_msg(['id' => 'u1', 'publicId' => 'RX1', 'displayName' => 'Aka'], 'u', 'Mon retrait n’est pas arrivé');
 $arW = live_auto_reply('u1', 'fr');
-check('retrait : réponse automatique « 24 h au maximum, crypto plus rapide »', str_contains((string) ($arW['msg']['t'] ?? ''), '24 h au maximum') && str_contains((string) ($arW['msg']['t'] ?? ''), 'crypto'), (string) ($arW['msg']['t'] ?? ''));
+check('retrait : réponse automatique « toujours payé, 24 h, crypto plus rapide, pas de vérification »', str_contains((string) ($arW['msg']['t'] ?? ''), 'toujours payé') && str_contains((string) ($arW['msg']['t'] ?? ''), '24 h') && str_contains((string) ($arW['msg']['t'] ?? ''), 'crypto') && !str_contains((string) ($arW['msg']['t'] ?? ''), 'vérifi') && !str_contains((string) ($arW['msg']['t'] ?? ''), '🙏'), (string) ($arW['msg']['t'] ?? ''));
 check('sujet retrait reconnu (FR / EN / ES / AR) et pas les autres', live_is_withdraw_topic('mon retrait') && live_is_withdraw_topic('my withdrawal') && live_is_withdraw_topic('mi retiro') && live_is_withdraw_topic('السحب') && !live_is_withdraw_topic('Bonjour, une question'));
 live_add_msg(['id' => 'u2', 'publicId' => 'RX2', 'displayName' => 'Bob'], 'u', 'Salut');
 live_add_msg(['id' => 'u2'], 'a', 'Bonjour Bob');
