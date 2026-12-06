@@ -7617,7 +7617,7 @@
     { code: '+598', flag: '\uD83C\uDDFA\uD83C\uDDFE', name: 'Uruguay' }
   ];
   var WD_DIAL_DEFAULT = {
-    wave: '+221',
+    wave: '+225', // 2026-12-06 (propriétaire) : Wave par défaut sur la Côte d'Ivoire (la majorité des joueurs ; beaucoup oubliaient de changer depuis le Sénégal)
     orange: '+237',
     mtn: '+229',
     moov: '+228',
