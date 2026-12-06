@@ -1474,6 +1474,35 @@ function orolado_apply_wager_progress(array &$user, float $stake): void {
 
 /** Premier dépôt : x2. Nouveau dépôt : seul ce montant est bloqué ; le déjà joué/gagné reste retirable. */
 function orolado_wager_check(array $db, array $user, $balance = null): array {
+  // ===== EXIGENCE DE MISE RETIRÉE (propriétaire, 2026-12-06) =====
+  // « Retire cette règle complètement, sur tous les comptes » : plus AUCUN blocage du solde.
+  // Un joueur qui a déposé retire tout son solde réel, sans devoir rejouer ni redéposer.
+  // Neutralisé ici pour TOUS les comptes d'un coup (le blocage était recalculé en direct,
+  // pas stocké). Ancienne logique conservée juste en dessous (git) si besoin un jour.
+  $uidFree = (string) ($user['id'] ?? '');
+  $balFree = $balance;
+  if ($balFree === null) {
+    $balFree = function_exists('orolado_official_real')
+      ? orolado_official_real($db, $uidFree)
+      : orolado_money($db['vault'][$uidFree]['real'] ?? 0);
+  }
+  $balFree = orolado_money($balFree);
+  return [
+    'ok' => true,
+    'canWithdraw' => $balFree > 0.009,
+    'required' => 0.0,
+    'done' => 0.0,
+    'left' => 0.0,
+    'deposits' => orolado_user_deposit_total($db, $uidFree, $user),
+    'locked' => 0.0,
+    'free' => $balFree,
+    'balance' => $balFree,
+    'last' => 0.0,
+    'old' => 0.0,
+    'slices' => [],
+    'msg' => '',
+  ];
+  // --- ancienne logique (désactivée, gardée pour restauration) ---
   $uid = (string) ($user['id'] ?? '');
   $deposits = orolado_user_deposit_total($db, $uid, $user);
   $required = orolado_money($deposits * 2);

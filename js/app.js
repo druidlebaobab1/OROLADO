@@ -1986,6 +1986,13 @@
 
   function wagerStatus(u) {
     u = u || user();
+    // EXIGENCE DE MISE RETIRÉE (propriétaire, 2026-12-06) : plus aucun blocage, tout le
+    // solde réel est retirable. (Ancienne logique conservée en dessous, désactivée.)
+    var balFree = 0;
+    try { balFree = realWithdrawBalance(u); } catch (eBF) { balFree = Number(u && D6.Store && D6.Store.realBalance ? D6.Store.realBalance(u) : 0) || 0; }
+    if (!isFinite(balFree) || balFree < 0) balFree = 0;
+    return { ok: true, canWithdraw: balFree > 0.009, required: 0, done: 0, left: 0, pct: 100, locked: 0, free: balFree, msg: '' };
+    /* --- ancienne logique (désactivée, gardée pour restauration) ---
     var deposits = Number(u && u.realDepositTotal) || 0;
     var mult = (D6.CONFIG && D6.CONFIG.WAGER_MULTIPLIER) || 2;
     var required = D6.roundMoney(Math.max(0, deposits) * mult);
@@ -2034,6 +2041,7 @@
       free: free,
       msg: msg
     };
+    --- fin ancienne logique --- */
   }
 
   function depositWagerText() {
