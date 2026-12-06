@@ -117,9 +117,20 @@ if ($action === 'send') {
   $o = ['id' => $m['id'], 'f' => 'u', 't' => $m['t'], 'at' => $m['at']];
   if ($img !== '') $o['img'] = 'live.php?i=' . rawurlencode($img);
   if ($wh !== '') $o['wh'] = $wh;
+  // 2026-12-06 (propriétaire : « le système doit réfléchir : ce gars n'a jamais déposé ») — la réponse automatique
+  // de RETRAIT ne part que si le joueur a un vrai retrait possible : déjà déposé, un retrait enregistré, ou de l'argent réel.
+  $hasWdContext = true;
+  try {
+    $dbx = load_db();
+    $depTot = orolado_user_deposit_total($dbx, $uid, $me);
+    $realBal = function_exists('orolado_official_real') ? orolado_official_real($dbx, $uid) : orolado_money($me['real'] ?? 0);
+    $hasWd = false;
+    foreach (($dbx['withdrawals'] ?? []) as $w) { if (is_array($w) && (string) ($w['userId'] ?? '') === $uid) { $hasWd = true; break; } }
+    $hasWdContext = ($depTot > 0.009) || ($realBal > 0.009) || $hasWd;
+  } catch (Throwable $e) { $hasWdContext = true; }
   $auto = null;
   try {
-    $ar = live_auto_reply($uid, substr(preg_replace('/[^a-z]/', '', strtolower((string) ($req['lang'] ?? 'fr'))), 0, 2), $text);
+    $ar = live_auto_reply($uid, substr(preg_replace('/[^a-z]/', '', strtolower((string) ($req['lang'] ?? 'fr'))), 0, 2), $text, $hasWdContext);
     if (is_array($ar) && !empty($ar['ok'])) $auto = ['id' => $ar['msg']['id'], 'f' => 'a', 't' => $ar['msg']['t'], 'at' => $ar['msg']['at']];
   } catch (Throwable $e) { $auto = null; }
   echo json_encode(['ok' => true, 'msg' => $o, 'auto' => $auto], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

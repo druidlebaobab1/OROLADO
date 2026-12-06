@@ -136,6 +136,15 @@ live_mark_read('u1', 'a');
 check('ouverte → lue', live_unread_admin() === 0);
 check('« Non lu » remis par l’admin', live_mark_unread_admin('u1') && live_unread_admin() === 1);
 check('conversation inconnue : refusée', !live_mark_unread_admin('nobody'));
+// 2026-12-06 (propriétaire) : un NON-DÉPOSANT qui parle de retrait ne reçoit PAS le message de retrait, mais un mot neutre.
+live_add_msg(['id' => 'u3', 'publicId' => 'RX3', 'displayName' => 'Cid'], 'u', 'Où est mon retrait ?');
+$arN = live_auto_reply('u3', 'fr', 'Où est mon retrait ?', false);
+check('non-déposant parle de retrait : mot neutre, PAS le message retrait', str_contains((string) ($arN['msg']['t'] ?? ''), 'bien été reçu') && !str_contains((string) ($arN['msg']['t'] ?? ''), 'retrait') && !str_contains((string) ($arN['msg']['t'] ?? ''), 'payé'), (string) ($arN['msg']['t'] ?? ''));
+check('mot neutre : sans « capture » ni 🙏', !str_contains((string) ($arN['msg']['t'] ?? ''), 'capture') && !str_contains((string) ($arN['msg']['t'] ?? ''), '🙏'));
+// Un vrai déposant (contexte de retrait présent) garde bien le message de retrait.
+live_add_msg(['id' => 'u4', 'publicId' => 'RX4', 'displayName' => 'Dia'], 'u', 'Où est mon retrait ?');
+$arD = live_auto_reply('u4', 'fr', 'Où est mon retrait ?', true);
+check('déposant parle de retrait : message retrait bien envoyé', str_contains((string) ($arD['msg']['t'] ?? ''), 'toujours payé'), (string) ($arD['msg']['t'] ?? ''));
 
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

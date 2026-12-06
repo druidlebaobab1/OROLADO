@@ -241,38 +241,38 @@ function live_add_msg(array $user, string $from, string $text, string $img = '',
 function live_is_withdraw_topic(string $text): bool {
   return (bool) preg_match('/retra|withdr|payout|cash ?out|retiro|retirar|saque|sacar|levantamento|سحب|çekim|rút tiền|rut tien|penarikan|tarik|вывод|auszahl|निकासी|提现|提款/iu', $text);
 }
-function live_auto_reply(string $uid, string $lang, string $text = ''): ?array {
+function live_auto_reply(string $uid, string $lang, string $text = '', bool $hasWdContext = true): ?array {
   // v3200 (propriétaire) : réponse automatique PROFESSIONNELLE et au VOUVOIEMENT, et GÉNÉRALE (pas seulement « dépôt »).
   // On accuse réception, on dit qu'on examine, et on demande une preuve SEULEMENT si c'est une réclamation.
   $txt = [
-    'fr' => 'Bonjour, et merci d\'avoir contacté le support OROLADO. Votre message a bien été reçu. Notre équipe va l\'examiner et vous répondra ici dès que possible. Si votre demande concerne un paiement ou un problème précis, merci de joindre une capture d\'écran avec les détails (montant, date, moyen utilisé) : cela nous permettra de traiter votre demande plus rapidement. Merci de votre confiance.',
-    'en' => 'Hello, and thank you for contacting OROLADO support. Your message has been received. Our team will review it and reply to you here as soon as possible. If your request concerns a payment or a specific issue, please attach a screenshot with the details (amount, date, method used) so we can process it faster. Thank you for your trust.',
-    'zh' => '您好，感谢您联系 OROLADO 客服。我们已收到您的留言。我们的团队会进行核实，并尽快在这里回复您。如果您的问题涉及付款或具体事项，请附上带有详细信息（金额、日期、所用方式）的截图，以便我们更快处理。感谢您的信任。',
-    'es' => 'Hola, y gracias por contactar con el soporte de OROLADO. Hemos recibido su mensaje. Nuestro equipo lo revisará y le responderá aquí lo antes posible. Si su solicitud se refiere a un pago o a un problema concreto, le rogamos adjuntar una captura de pantalla con los detalles (monto, fecha, método utilizado) para poder atenderla más rápido. Gracias por su confianza.',
-    'pt' => 'Olá, e obrigado por contactar o suporte da OROLADO. A sua mensagem foi recebida. A nossa equipa irá analisá-la e responder-lhe aqui o mais rápido possível. Se o seu pedido diz respeito a um pagamento ou a um problema específico, por favor anexe uma captura de ecrã com os detalhes (valor, data, método utilizado) para que possamos tratá-lo mais depressa. Obrigado pela sua confiança.',
-    'ar' => 'مرحبًا، وشكرًا لتواصلكم مع دعم OROLADO. لقد استلمنا رسالتكم. سيقوم فريقنا بمراجعتها والرد عليكم هنا في أقرب وقت ممكن. إذا كان طلبكم يتعلق بعملية دفع أو بمشكلة محددة، يُرجى إرفاق لقطة شاشة مع التفاصيل (المبلغ، التاريخ، الوسيلة المستخدمة) حتى نتمكن من معالجته بسرعة أكبر. شكرًا لثقتكم.',
-    'tr' => 'Merhaba ve OROLADO desteğine ulaştığınız için teşekkür ederiz. Mesajınız tarafımıza ulaştı. Ekibimiz inceleyip en kısa sürede buradan size yanıt verecektir. Talebiniz bir ödeme veya belirli bir sorunla ilgiliyse, daha hızlı işleme alabilmemiz için lütfen ayrıntıları içeren bir ekran görüntüsü ekleyin (tutar, tarih, kullanılan yöntem). Güveniniz için teşekkür ederiz.',
-    'vi' => 'Xin chào, và cảm ơn Quý khách đã liên hệ với bộ phận hỗ trợ của OROLADO. Chúng tôi đã nhận được tin nhắn của Quý khách. Đội ngũ của chúng tôi sẽ xem xét và phản hồi tại đây trong thời gian sớm nhất. Nếu yêu cầu của Quý khách liên quan đến một khoản thanh toán hoặc một vấn đề cụ thể, vui lòng đính kèm ảnh chụp màn hình cùng thông tin chi tiết (số tiền, ngày, phương thức) để chúng tôi xử lý nhanh hơn. Cảm ơn Quý khách đã tin tưởng.',
-    'id' => 'Halo, dan terima kasih telah menghubungi dukungan OROLADO. Pesan Anda telah kami terima. Tim kami akan meninjaunya dan membalas Anda di sini sesegera mungkin. Jika permintaan Anda berkaitan dengan pembayaran atau masalah tertentu, mohon lampirkan tangkapan layar beserta detailnya (jumlah, tanggal, metode yang digunakan) agar kami dapat memprosesnya lebih cepat. Terima kasih atas kepercayaan Anda.',
-    'ru' => 'Здравствуйте и спасибо, что обратились в поддержку OROLADO. Ваше сообщение получено. Наша команда рассмотрит его и ответит вам здесь в ближайшее время. Если ваш вопрос касается платежа или конкретной проблемы, пожалуйста, приложите скриншот с деталями (сумма, дата, способ оплаты), чтобы мы обработали его быстрее. Спасибо за ваше доверие.',
-    'de' => 'Hallo und vielen Dank, dass Sie den OROLADO-Support kontaktiert haben. Ihre Nachricht ist bei uns eingegangen. Unser Team wird sie prüfen und Ihnen hier so schnell wie möglich antworten. Falls Ihr Anliegen eine Zahlung oder ein konkretes Problem betrifft, fügen Sie bitte einen Screenshot mit den Details bei (Betrag, Datum, verwendete Methode), damit wir es schneller bearbeiten können. Vielen Dank für Ihr Vertrauen.',
-    'hi' => 'नमस्ते, और OROLADO सहायता से संपर्क करने के लिए धन्यवाद। आपका संदेश हमें प्राप्त हो गया है। हमारी टीम इसकी समीक्षा करेगी और जल्द से जल्द यहाँ आपको जवाब देगी। यदि आपका अनुरोध किसी भुगतान या किसी विशेष समस्या से संबंधित है, तो कृपया विवरण (रक़म, तारीख, उपयोग किया गया माध्यम) के साथ एक स्क्रीनशॉट संलग्न करें, ताकि हम इसे तेज़ी से संसाधित कर सकें। आपके भरोसे के लिए धन्यवाद।',
+    'fr' => 'Bonjour, et merci d\'avoir contacté le support OROLADO. Votre message a bien été reçu. Notre équipe vous répondra ici dès que possible. Merci de votre confiance.',
+    'en' => 'Hello, and thank you for contacting OROLADO support. Your message has been received. Our team will reply to you here as soon as possible. Thank you for your trust.',
+    'zh' => '您好，感谢您联系 OROLADO 客服。我们已收到您的留言。我们的团队会尽快在这里回复您。感谢您的信任。',
+    'es' => 'Hola, y gracias por contactar con el soporte de OROLADO. Hemos recibido su mensaje. Nuestro equipo le responderá aquí lo antes posible. Gracias por su confianza.',
+    'pt' => 'Olá, e obrigado por contactar o suporte da OROLADO. A sua mensagem foi recebida. A nossa equipa responder-lhe-á aqui o mais rápido possível. Obrigado pela sua confiança.',
+    'ar' => 'مرحبًا، وشكرًا لتواصلكم مع دعم OROLADO. لقد استلمنا رسالتكم. سيرد عليكم فريقنا هنا في أقرب وقت ممكن. شكرًا لثقتكم.',
+    'tr' => 'Merhaba ve OROLADO desteğine ulaştığınız için teşekkür ederiz. Mesajınız tarafımıza ulaştı. Ekibimiz en kısa sürede buradan size yanıt verecektir. Güveniniz için teşekkür ederiz.',
+    'vi' => 'Xin chào, và cảm ơn Quý khách đã liên hệ với bộ phận hỗ trợ của OROLADO. Chúng tôi đã nhận được tin nhắn của Quý khách. Đội ngũ của chúng tôi sẽ phản hồi tại đây trong thời gian sớm nhất. Cảm ơn Quý khách đã tin tưởng.',
+    'id' => 'Halo, dan terima kasih telah menghubungi dukungan OROLADO. Pesan Anda telah kami terima. Tim kami akan membalas Anda di sini sesegera mungkin. Terima kasih atas kepercayaan Anda.',
+    'ru' => 'Здравствуйте и спасибо, что обратились в поддержку OROLADO. Ваше сообщение получено. Наша команда ответит вам здесь в ближайшее время. Спасибо за ваше доверие.',
+    'de' => 'Hallo und vielen Dank, dass Sie den OROLADO-Support kontaktiert haben. Ihre Nachricht ist bei uns eingegangen. Unser Team wird Ihnen hier so schnell wie möglich antworten. Vielen Dank für Ihr Vertrauen.',
+    'hi' => 'नमस्ते, और OROLADO सहायता से संपर्क करने के लिए धन्यवाद। आपका संदेश हमें प्राप्त हो गया है। हमारी टीम जल्द से जल्द यहाँ आपको जवाब देगी। आपके भरोसे के लिए धन्यवाद।',
   ];
   // v3200 (propriétaire) : 2e message automatique, FERME, PROFESSIONNEL et au VOUVOIEMENT. Il part SEULEMENT si le joueur
   // revient écrire (au moins 2 min après le 1er) et tant qu'aucun humain n'a répondu. Ensuite plus d'auto : le silence répond.
   $txt2 = [
-    'fr' => 'Bonjour 🙏 Votre message est bien arrivé et il est en cours de traitement. Nous examinons votre situation avec attention. S\'il y a quelque chose à régler de notre côté, vous recevrez ici une réponse avec la suite à donner. Merci de votre patience.',
-    'en' => 'Hello 🙏 Your message has reached us and it is being handled. We are looking into your situation carefully. If there is anything to resolve on our side, you will receive a reply here with the next steps. Thank you for your patience.',
-    'zh' => '您好 🙏 您的留言已送达，正在处理中。我们正在认真核查您的情况。如果我们这边有需要处理的事项，您会在这里收到后续回复。感谢您的耐心等待。',
-    'es' => 'Hola 🙏 Su mensaje nos ha llegado y está en tratamiento. Estamos revisando su situación con atención. Si hay algo que resolver por nuestra parte, recibirá aquí una respuesta con los siguientes pasos. Gracias por su paciencia.',
-    'pt' => 'Olá 🙏 A sua mensagem chegou-nos e está a ser tratada. Estamos a analisar a sua situação com atenção. Se houver algo a resolver do nosso lado, receberá aqui uma resposta com os próximos passos. Obrigado pela sua paciência.',
-    'ar' => 'مرحبًا 🙏 لقد وصلتنا رسالتكم وهي قيد المعالجة. نحن ندرس حالتكم بعناية. إذا كان هناك ما يستدعي المعالجة من جانبنا، فستصلكم هنا رسالة بالخطوات التالية. شكرًا لصبركم.',
-    'tr' => 'Merhaba 🙏 Mesajınız bize ulaştı ve işleme alındı. Durumunuzu dikkatle inceliyoruz. Bizim tarafımızda çözülmesi gereken bir şey varsa, sonraki adımlarla ilgili yanıtı burada alacaksınız. Sabrınız için teşekkür ederiz.',
-    'vi' => 'Xin chào 🙏 Tin nhắn của Quý khách đã đến với chúng tôi và đang được xử lý. Chúng tôi đang xem xét kỹ tình huống của Quý khách. Nếu có điều gì cần giải quyết từ phía chúng tôi, Quý khách sẽ nhận được phản hồi về các bước tiếp theo tại đây. Cảm ơn sự kiên nhẫn của Quý khách.',
-    'id' => 'Halo 🙏 Pesan Anda sudah sampai kepada kami dan sedang diproses. Kami sedang meninjau situasi Anda dengan saksama. Jika ada yang perlu diselesaikan dari pihak kami, Anda akan menerima balasan mengenai langkah selanjutnya di sini. Terima kasih atas kesabaran Anda.',
-    'ru' => 'Здравствуйте 🙏 Ваше сообщение получено и находится в обработке. Мы внимательно изучаем вашу ситуацию. Если с нашей стороны будет что-то, что требует решения, вы получите здесь ответ с дальнейшими шагами. Спасибо за ваше терпение.',
-    'de' => 'Hallo 🙏 Ihre Nachricht ist bei uns eingegangen und wird bearbeitet. Wir prüfen Ihre Situation sorgfältig. Falls auf unserer Seite etwas zu klären ist, erhalten Sie hier eine Antwort mit den nächsten Schritten. Vielen Dank für Ihre Geduld.',
-    'hi' => 'नमस्ते 🙏 आपका संदेश हम तक पहुँच गया है और उस पर काम चल रहा है। हम आपकी स्थिति को ध्यान से देख रहे हैं। यदि हमारी ओर से कुछ हल करने की ज़रूरत होगी, तो आपको यहाँ अगले क़दम के साथ जवाब मिलेगा। आपके धैर्य के लिए धन्यवाद।',
+    'fr' => 'Bonjour. Votre message est bien arrivé et nous le traitons. Vous recevrez une réponse ici dès que possible. Merci de votre patience.',
+    'en' => 'Hello. Your message has reached us and we are handling it. You will receive a reply here as soon as possible. Thank you for your patience.',
+    'zh' => '您好。您的留言已送达，我们正在处理。我们会尽快在这里回复您。感谢您的耐心等待。',
+    'es' => 'Hola. Su mensaje nos ha llegado y lo estamos tratando. Recibirá una respuesta aquí lo antes posible. Gracias por su paciencia.',
+    'pt' => 'Olá. A sua mensagem chegou-nos e estamos a tratá-la. Receberá uma resposta aqui o mais rápido possível. Obrigado pela sua paciência.',
+    'ar' => 'مرحبًا. لقد وصلتنا رسالتكم ونحن نعالجها. ستصلكم إجابة هنا في أقرب وقت ممكن. شكرًا لصبركم.',
+    'tr' => 'Merhaba. Mesajınız bize ulaştı ve ilgileniyoruz. En kısa sürede buradan size yanıt verilecektir. Sabrınız için teşekkür ederiz.',
+    'vi' => 'Xin chào. Tin nhắn của Quý khách đã đến với chúng tôi và đang được xử lý. Quý khách sẽ nhận được phản hồi tại đây trong thời gian sớm nhất. Cảm ơn sự kiên nhẫn của Quý khách.',
+    'id' => 'Halo. Pesan Anda sudah sampai kepada kami dan sedang kami tangani. Anda akan menerima balasan di sini sesegera mungkin. Terima kasih atas kesabaran Anda.',
+    'ru' => 'Здравствуйте. Ваше сообщение получено, и мы им занимаемся. Вы получите ответ здесь в ближайшее время. Спасибо за ваше терпение.',
+    'de' => 'Hallo. Ihre Nachricht ist bei uns eingegangen und wir kümmern uns darum. Sie erhalten hier so schnell wie möglich eine Antwort. Vielen Dank für Ihre Geduld.',
+    'hi' => 'नमस्ते। आपका संदेश हम तक पहुँच गया है और हम उस पर काम कर रहे हैं। आपको जल्द से जल्द यहाँ जवाब मिलेगा। आपके धैर्य के लिए धन्यवाद।',
   ];
   $wd1 = [
     'fr' => 'Bonjour. Chez OROLADO, chaque retrait est toujours payé, quoi qu\'il arrive. Les retraits en crypto sont les plus rapides ; pour les paiements locaux, comptez 24 h maximum (souvent bien moins). Merci de patienter ce délai. Si passé 24 h vous n\'avez rien reçu, écrivez-nous ici.',
@@ -304,6 +304,9 @@ function live_auto_reply(string $uid, string $lang, string $text = ''): ?array {
   ];
   $isWd = live_is_withdraw_topic($text);
   if (!$isWd) { foreach (array_slice((array) (live_thread($uid)['msgs'] ?? []), -6) as $pm) if (($pm['f'] ?? '') === 'u' && live_is_withdraw_topic((string) ($pm['t'] ?? ''))) { $isWd = true; break; } }
+  // 2026-12-06 (propriétaire : « le système doit réfléchir : ce gars n'a jamais déposé ») — on ne parle de RETRAIT qu'à
+  // quelqu'un qui a un vrai retrait possible (déjà déposé, un retrait en cours, ou de l'argent réel). Sinon : petit mot neutre.
+  if ($isWd && !$hasWdContext) $isWd = false;
   $t1 = $isWd ? ($wd1[$lang] ?? $wd1['en']) : ($txt[$lang] ?? $txt['en']);
   $t2 = $isWd ? ($wd2[$lang] ?? $wd2['en']) : ($txt2[$lang] ?? $txt2['en']);
   return live_update(live_thread_file($uid), function ($th) use ($t1, $t2) {
