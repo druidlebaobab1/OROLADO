@@ -202,11 +202,13 @@
     if (S.bal.real != null && r.bal == null && r.mode === 'real') S.bal.real = S.bal.real - r.stake + r.win;
     return r;
   }
-  // 2026-11-28 (propriétaire) — mode vidéo Trench Defense : orolado.com/?video=30 (compte admin seulement, vérifié par le serveur) ; ?video=0 l'arrête.
+  // 2026-11-28 (propriétaire) — mode vidéo : orolado.com/?video=30 (compte admin seulement, vérifié par le serveur) ; ?video=0 l'arrête.
+  // 2026-12-06 (propriétaire) : les 6 jeux de guerre / zombies (avant : Trench Defense seul).
+  var VIDEO_GAMES = { trenchdef: 1, forestambush: 1, junglestrike: 1, zombiesiege: 1, deadhighway: 1, graveyardnight: 1 };
   try { var vm = /[?&]video=(\d{1,3})\b/.exec(location.search); if (vm) { if (+vm[1] >= 2) localStorage.setItem('oro_video_x', vm[1]); else localStorage.removeItem('oro_video_x'); } } catch (eVm) { /* ignore */ }
   async function multi(game, act, p, quiet) {
     if (guest()) { if (!quiet) signup(); return null; }
-    if (act === 'start' && game === 'trenchdef') { try { var vx = Number(localStorage.getItem('oro_video_x')) || 0; if (vx >= 2) { p = Object.assign({}, p || {}, { video: vx }); } } catch (eVx) { /* ignore */ } }
+    if (act === 'start' && VIDEO_GAMES[game]) { try { var vx = Number(localStorage.getItem('oro_video_x')) || 0; if (vx >= 2) { p = Object.assign({}, p || {}, { video: vx }); } } catch (eVx) { /* ignore */ } }
     if (!quiet && (act === 'start' || act === 'bet')) sfx('launch', null, game);
     if (act === 'fail' && !LIVE_GAMES[game] && ambOn(game)) { sfx('crash', null, game); amb(game, false, 0, { fade: 0.15 }); } // v2851 : l'obstacle / l'erreur se SENT tout de suite
     var r = await api('csMulti', { game: game, act: act, mode: 'real', stake: S.stake, p: p || {} });

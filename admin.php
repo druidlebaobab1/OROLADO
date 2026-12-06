@@ -3748,8 +3748,8 @@ if ($isAjax) {
   }
   // 2026-10-22 (propriétaire) — « Application installée » : joueurs qui ouvrent l'appli installée (heures de l'admin)
   if ($action === 'app_users') admin_json(['ok' => true] + admin_app_users_payload());
-  // 2026-11-28 (propriétaire) — 🎬 MODE VIDÉO (pub) : Trench Defense, compte admin seulement, mise ≤ 1 $ ; la partie monte
-  // jusqu'au multiplicateur choisi. S'éteint tout seul après 6 h. Réglage lu par casino_ext.php (casino_video_x).
+  // 2026-11-28 (propriétaire) — 🎬 MODE VIDÉO (pub) : les 6 jeux de guerre / zombies, compte admin seulement, mise ≤ 5 000 $ ;
+  // la partie monte jusqu'au multiplicateur choisi. S'éteint tout seul après 6 h. Réglage lu par casino_ext.php (video_mode.json).
   if ($action === 'video_mode') {
     $vf = rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'video_mode.json';
     if (isset($req['x'])) {
@@ -6003,18 +6003,18 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     });
   }
   $k('btnKeys').onclick = () => { $k('keysModal').classList.add('on'); paint(); };
-  // 2026-11-28 — 🎬 Mode vidéo (Trench Defense, compte admin, mise ≤ 1 $)
+  // 2026-11-28 — 🎬 Mode vidéo (compte admin, mise ≤ 5 000 $) ; 2026-12-06 : les 6 jeux de guerre / zombies
   (function () {
     const b = document.getElementById('btnVideo'); if (!b) return;
     const show = (j) => { b.textContent = j && j.x ? '🎬 Mode vidéo ×' + j.x + ' (allumé)' : '🎬 Mode vidéo'; };
     ajax({action:'video_mode'}).then(show).catch(() => {});
     b.onclick = async () => {
       const cur = await ajax({action:'video_mode'}).catch(() => null);
-      const v = prompt('🎬 Mode vidéo — Trench Defense, ton compte admin seulement, mise de 5 000 $ au plus.\nJusqu’à quel multiplicateur la partie doit monter ? (2 à 100)\nTape 0 pour éteindre.' + (cur && cur.x ? '\n\nActuellement : ×' + cur.x : ''), cur && cur.x ? String(cur.x) : '30');
+      const v = prompt('🎬 Mode vidéo — tes 6 jeux de guerre / zombies (Trench Defense, Forest Ambush, Jungle Strike, Zombie Siege, Dead Highway, Graveyard Night), ton compte admin seulement, mise de 5 000 $ au plus.\nJusqu’à quel multiplicateur la partie doit monter ? (2 à 100)\nTape 0 pour éteindre.' + (cur && cur.x ? '\n\nActuellement : ×' + cur.x : ''), cur && cur.x ? String(cur.x) : '30');
       if (v === null) return;
       const j = await ajax({action:'video_mode', x: parseInt(v, 10) || 0}).catch(() => null);
       show(j);
-      alert(j && j.x ? 'Mode vidéo allumé : ×' + j.x + '.\nOuvre Trench Defense avec ton compte admin, mise 5 000 $ au plus, et encaisse à ×' + j.x + '.\nIl s’éteint tout seul dans 6 h.' : 'Mode vidéo éteint.');
+      alert(j && j.x ? 'Mode vidéo allumé : ×' + j.x + '.\nOuvre l’un des 6 jeux de guerre / zombies avec ton compte admin, mise 5 000 $ au plus, et encaisse à ×' + j.x + '. Le soldat est invincible.\nIl s’éteint tout seul dans 6 h.' : 'Mode vidéo éteint.');
     };
   })();
   $k('closeKeys').onclick = () => $k('keysModal').classList.remove('on');
