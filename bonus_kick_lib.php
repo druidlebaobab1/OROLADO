@@ -39,11 +39,16 @@ function orolado_bonus_all_watchdog(): void {
 }
 
 /* 2026-11-16 (propriétaire : « le tournoi démo doit payer TOUT SEUL dès qu'il finit, sans bouton ») — paiement automatique du
-   Top 50 de la semaine terminée : 1er 0,35 $ → 50e 0,10 $ (ligne droite), crédit + notification + e-mail habituels.
+   Top 50 de la semaine terminée, crédit + notification + e-mail habituels.
    Le serveur s'appelle lui-même (admin.php, action top_pay_auto + jeton secret), 10 joueurs par passage, jusqu'au bout.
-   Jamais deux fois le même joueur (registre top_paid_<semaine>.json + verrou, les mêmes que le bouton de l'admin). */
-const OROLADO_TOP_AUTO_MAX = 0.35;
-const OROLADO_TOP_AUTO_MIN = 0.10;
+   Jamais deux fois le même joueur (registre top_paid_<semaine>.json + verrou, les mêmes que le bouton de l'admin).
+   2026-12-06 (propriétaire) — BARÈME PAR PALIERS : seules les 10 premières places comptent. Dégressif du 1er (0,15 $)
+   au 10e (0,10 $) ; de la 11e à la 50e place, montant fixe très bas (0,02 $, « pas de quoi parier »). Le bouton manuel
+   de l'admin garde l'ancien barème en ligne droite. */
+const OROLADO_TOP_AUTO_MAX = 0.15; // 1re place
+const OROLADO_TOP_AUTO_MID = 0.10; // 10e place (fin du « top 10 »)
+const OROLADO_TOP_AUTO_MIN = 0.02; // 11e → 50e place (queue fixe)
+const OROLADO_TOP_TIER = 10;       // nombre de places « du haut » récompensées
 function orolado_top_auto_dir(): string { return rtrim(orolado_data_dir(), '/\\'); }
 function orolado_top_auto_token(): string {
   $f = orolado_top_auto_dir() . DIRECTORY_SEPARATOR . 'top_auto.token';

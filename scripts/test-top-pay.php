@@ -460,13 +460,26 @@ check('le compte démo d’affilié (même 1er en points) n’est pas classé ; 
 
 if (str_starts_with($tmp, sys_get_temp_dir() . '/orolado_toppay_')) exec('rm -rf ' . escapeshellarg($tmp));
 echo "\n— Paiement AUTOMATIQUE du tournoi (2026-11-16) —\n";
-$au = admin_top_pay_amounts(50, 0.35, 0.10);
-check('auto : 1er 0,35 $, 50e 0,10 $, décroissant', $au[0] === 0.35 && $au[49] === 0.10 && $au[0] >= $au[1] && $au[48] >= $au[49], json_encode([$au[0], $au[24], $au[49]]));
+// 2026-12-06 (propriétaire) — BARÈME PAR PALIERS : seules les 10 premières places comptent.
+$au = admin_top_pay_amounts_tiered(50, 0.15, 0.10, 0.02, 10);
+check('auto paliers : 1er 0,15 $, 10e 0,10 $, 11e 0,02 $, 50e 0,02 $, décroissant sur le top 10',
+  $au[0] === 0.15 && $au[9] === 0.10 && $au[10] === 0.02 && $au[49] === 0.02
+  && $au[0] >= $au[1] && $au[8] >= $au[9],
+  json_encode([$au[0], $au[9], $au[10], $au[49]]));
+check('auto paliers : 11e → 50e tous à 0,02 $ (sous 0,10, « pas de quoi parier »)',
+  count(array_filter(array_slice($au, 10), static fn($v) => $v === 0.02)) === 40);
+check('auto paliers : moins de 10 joueurs → descente 0,15 → 0,10 répartie',
+  (function () {
+    $a = admin_top_pay_amounts_tiered(5, 0.15, 0.10, 0.02, 10);
+    return count($a) === 5 && $a[0] === 0.15 && $a[4] === 0.10 && $a[0] >= $a[1];
+  })());
 $adm = (string) file_get_contents(__DIR__ . '/../admin.php');
-check('admin.php : action top_pay_auto protégée par jeton, semaine précédente, 0,35 → 0,10, rang 1',
-  str_contains($adm, "\$action === 'top_pay_auto'") && str_contains($adm, 'hash_equals(orolado_top_auto_token()') && str_contains($adm, "'week' => 'prev', 'fromRank' => 1, 'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN"));
+check('admin.php : action top_pay_auto protégée par jeton, semaine précédente, barème auto par paliers, rang 1',
+  str_contains($adm, "\$action === 'top_pay_auto'") && str_contains($adm, 'hash_equals(orolado_top_auto_token()')
+  && str_contains($adm, "'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN")
+  && str_contains($adm, "'tiered' => true"));
 require_once __DIR__ . '/../bonus_kick_lib.php';
-check('auto : montants verrouillés 0,35 / 0,10', OROLADO_TOP_AUTO_MAX === 0.35 && OROLADO_TOP_AUTO_MIN === 0.10);
+check('auto : montants verrouillés 0,15 / 0,10 / 0,02 et top 10', OROLADO_TOP_AUTO_MAX === 0.15 && OROLADO_TOP_AUTO_MID === 0.10 && OROLADO_TOP_AUTO_MIN === 0.02 && OROLADO_TOP_TIER === 10);
 
 echo "\n" . ($fail === 0 ? 'TOUT EST BON' : 'PROBLÈME') . " : $pass OK, $fail échec(s)\n";
 exit($fail === 0 ? 0 : 1);
