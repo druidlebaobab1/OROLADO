@@ -1338,6 +1338,13 @@ function orolado_wd_has_paid_deposit_elsewhere(array $db, string $uid, array $us
 }
 
 function orolado_wd_need_deposit_msg(array $db, string $uid, array $user = []): string {
+  // ===== RÈGLE RETIRÉE (propriétaire, 2026-12-06) =====
+  // « Aucune plateforme ne met ce message quand quelqu'un vient de s'inscrire. Ça fait fuir les gens. »
+  // Plus AUCUN blocage ni message « dépose d'abord » au retrait. Les bonus / cadeaux / gains du tournoi
+  // (devenus des miettes) sont librement retirables, sans dépôt préalable. Les vraies sécurités restent
+  // (minimum de retrait, solde réel, anti-fraude). Ancienne logique conservée en dessous (git) si besoin.
+  return '';
+  // --- ancienne logique (désactivée, gardée pour restauration) ---
   if ($uid === '' || (function_exists('orolado_is_house_account') && orolado_is_house_account($uid, $user))) return '';
   if (orolado_user_deposit_total($db, $uid, $user) > 0.009) return '';
   // 2026-12-04 (propriétaire, joueur ORO-507123 : 3 $ déposés, visibles dans l'admin, mais « jamais déposé » au retrait) : le dépôt
