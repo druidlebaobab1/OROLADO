@@ -2832,7 +2832,7 @@ if ($isAjax) {
     if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     $_SESSION['admin_email'] = 'tournoi-auto';
-    $p = ['confirm' => 'PAYER', 'week' => 'prev', 'fromRank' => 1, 'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN, 'skipFail' => true];
+    $p = ['confirm' => 'PAYER', 'week' => 'prev', 'fromRank' => 1, 'max' => OROLADO_TOP_AUTO_MAX, 'min' => OROLADO_TOP_AUTO_MIN, 'mid' => OROLADO_TOP_AUTO_MID, 'tier' => OROLADO_TOP_TIER, 'tiered' => true, 'skipFail' => true];
     $res = admin_top_pay_run($p, static fn(string $id, float $amt, string $motif, array $hint): array
       => admin_credit_player($id, $amt, $motif, $hint, 'tournoi-auto'), 5);
     $key = preg_replace('/[^0-9W-]/', '', (string) ($res['week'] ?? ''));
@@ -2846,7 +2846,7 @@ if ($isAjax) {
         @file_put_contents($d . 'top_auto_' . $key . '.done', date('c'), LOCK_EX);
         // 2026-12-01 (propriétaire) : le message dit clairement combien sont payés sur combien de places, et pourquoi s'il en manque.
         $pa = (int) ($res['paidAll'] ?? $acc['paid']); $q = (int) ($res['qualified'] ?? 0); $gu = (array) ($res['gaveUp'] ?? []);
-        $msg = 'Semaine ' . $key . ' payée automatiquement : ' . $pa . ' joueur(s) sur ' . OROLADO_TOP_SHOW . ' places, ' . number_format($acc['total'], 2, ',', ' ') . ' $ (1er 0,35 $ → 50e 0,10 $).';
+        $msg = 'Semaine ' . $key . ' payée automatiquement : ' . $pa . ' joueur(s) sur ' . OROLADO_TOP_SHOW . ' places, ' . number_format($acc['total'], 2, ',', ' ') . ' $ (1er 0,15 $ → 10e 0,10 $, 11e–50e 0,02 $).';
         if ($q < OROLADO_TOP_SHOW) $msg .= ' Seulement ' . $q . ' joueur(s) ont fait les ' . OROLADO_TOP_MIN_TRADES . ' trades démo obligatoires cette semaine : il n’y avait donc que ' . $q . ' place(s) à payer.';
         if ($gu) $msg .= ' À PAYER À LA MAIN (la caisse a refusé 3 fois) : ' . implode(', ', array_map(static fn($g) => 'rang ' . $g['rank'] . ' ' . $g['id'] . ' (' . $g['reason'] . ')', $gu)) . '.';
         admin_alert_push('Tournoi démo', $msg, $gu ? 'error' : 'info');

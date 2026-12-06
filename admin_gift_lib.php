@@ -341,6 +341,37 @@ function admin_top_pay_amounts(int $n, float $max, float $min): array {
   return $out;
 }
 
+/**
+ * Barème PAR PALIERS du paiement AUTOMATIQUE du tournoi (propriétaire, 2026-12-06) :
+ * seules les 10 premières places comptent — dégressif en ligne droite du 1er ($max) au
+ * 10e ($mid) ; de la 11e à la 50e place, montant fixe très bas ($min). S'il y a moins de
+ * 10 joueurs classés, la descente $max → $mid se répartit sur ceux présents. Le formulaire
+ * manuel de l'admin garde, lui, l'ancien barème en ligne droite (admin_top_pay_amounts).
+ */
+function admin_top_pay_amounts_tiered(int $n, float $max, float $mid, float $min, int $tierN = 10): array {
+  if ($n <= 0) return [];
+  $maxC = (int) round($max * 100);
+  $midC = (int) round($mid * 100);
+  $minC = (int) round($min * 100);
+  if ($midC > $maxC) $midC = $maxC;
+  if ($midC < $minC) $midC = $minC;
+  if ($tierN < 1) $tierN = 1;
+  $top = min($tierN, $n);
+  $span = $top - 1;
+  $out = [];
+  for ($i = 0; $i < $n; $i++) {
+    $rank = $i + 1;
+    if ($rank <= $top) {
+      $c = ($span <= 0) ? $maxC : intdiv($maxC * ($span - ($rank - 1)) + $midC * ($rank - 1), $span);
+      $c = max($midC, min($maxC, $c));
+    } else {
+      $c = $minC;
+    }
+    $out[] = $c / 100;
+  }
+  return $out;
+}
+
 /** Paramètres du formulaire, vérifiés (vides → valeurs par défaut 1 / 0,90 / 0,20). */
 function admin_top_pay_params(array $req): array {
   $num = static fn(string $k, $def) => (isset($req[$k]) && $req[$k] !== '' && is_numeric(str_replace(',', '.', (string) $req[$k])))
@@ -370,7 +401,9 @@ function admin_top_pay_plan(array $db, array $p, ?int $now = null): array {
   $rankAll = orolado_top_rank($db, $st);
   $top = array_slice($rankAll, 0, OROLADO_TOP_SHOW);
   $rank = array_values(array_filter($top, static fn($r) => (int) $r['rank'] >= $p['fromRank']));
-  $amounts = admin_top_pay_amounts(count($rank), $p['max'], $p['min']);
+  $amounts = (!empty($p['tiered']))
+    ? admin_top_pay_amounts_tiered(count($rank), $p['max'], (float) ($p['mid'] ?? (defined('OROLADO_TOP_AUTO_MID') ? OROLADO_TOP_AUTO_MID : 0.10)), $p['min'], (int) ($p['tier'] ?? (defined('OROLADO_TOP_TIER') ? OROLADO_TOP_TIER : 10)))
+    : admin_top_pay_amounts(count($rank), $p['max'], $p['min']);
   $led = admin_top_paid_read($wk['key']);
   $rows = [];
   $sig = [$wk['key'], $p['fromRank'], sprintf('%.2f', $p['max']), sprintf('%.2f', $p['min'])];
