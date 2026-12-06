@@ -33,7 +33,15 @@ $bal[$adm['id']] = 100000.0;
 casino_skill_act($db, $adm, 'trenchdef', 'start', 'real', 6000.0, ['video' => 30]);
 ck('admin mais mise de 6 000 $ (> 5 000 $) : jamais', abs($c($adm, 'trenchdef') - 32.4) > 0.001);
 casino_skill_act($db, $adm, 'commando', 'start', 'real', 0.10, ['video' => 30]);
-ck('admin sur un autre jeu (Commando) : jamais', abs($c($adm, 'commando') - 32.4) > 0.001);
+ck('admin sur un autre jeu non concerné (Commando) : jamais', abs($c($adm, 'commando') - 32.4) > 0.001);
+// 2026-12-06 (propriétaire) : le mode vidéo marche sur les 6 jeux de guerre / zombies (avant : Trench Defense seul)
+foreach (['forestambush', 'junglestrike', 'zombiesiege', 'deadhighway', 'graveyardnight'] as $gw) {
+  casino_with(casino_user_file($adm['id']), static function (array &$s) use ($gw) { unset($s['g'][$gw]); return true; });
+  casino_skill_act($db, $adm, $gw, 'start', 'real', 0.10, ['video' => 30]);
+  ck("admin, $gw, ?video=30 : la partie monte jusqu'à ×30", abs($c($adm, $gw) - 32.4) < 0.001, (string) $c($adm, $gw));
+}
+$hi2 = 0; for ($i = 0; $i < 20; $i++) { casino_with(casino_user_file($usr['id']), static function (array &$s) { unset($s['g']['forestambush']); return true; }); casino_skill_act($db, $usr, 'forestambush', 'start', 'real', 0.10, ['video' => 30]); if (abs($c($usr, 'forestambush') - 32.4) < 0.001) $hi2++; }
+ck('joueur normal, Forest Ambush, ?video=30 : jamais', $hi2 === 0, "$hi2 sur 20");
 // bouton 🎬 du tableau admin (fichier data/video_mode.json), sans lien
 file_put_contents(orolado_data_dir() . '/video_mode.json', json_encode(['x' => 25, 'until' => time() + 3600]));
 casino_with(casino_user_file($adm['id']), static function (array &$s) { unset($s['g']['trenchdef']); return true; });
