@@ -4,6 +4,14 @@
   (ni les modèles des indices dans `js/indices.js`) sans demande explicite du propriétaire.
   Contrôle : `sh scripts/sim-lock.sh` doit afficher « OK ».
 - Ne jamais retirer `try_sb`, `supabase_put_order`, `supabase_get_order` ; pas de remboursement auto sur échec `with_db_lock`.
+- MISE ×2 VERROUILLÉE À VIE (propriétaire, 2026-12-06 : « cette règle doit rester à vie, personne ne doit la retirer
+  à jamais ») : avant tout retrait, le joueur DOIT avoir misé **×2 son dépôt** (ex. dépose 10 $ → doit jouer 20 $ avant
+  de pouvoir retirer). Active côté serveur (`orolado_wager_check`, `orolado_lib.php`) ET côté site (`wagerStatus`,
+  `js/app.js`). NE JAMAIS la neutraliser, la désactiver, ni glisser un retour anticipé « tout libre » : elle avait été
+  retirée par erreur une fois (#1239), remise au #1243. Ne pas la changer sans demande explicite du propriétaire.
+  Contrôle : `php scripts/test-mise-x2.php` doit finir par « 0 échec(s) ».
+  NB : à ne pas confondre avec le message « dépose d'abord » (jamais déposé, `orolado_wd_need_deposit_msg`), lui bien
+  retiré sur demande du propriétaire (2026-12-06) — ce sont deux règles différentes.
 - MARGE PARIS SPORTIFS VERROUILLÉE (2026-11-01, changée par le propriétaire le 2026-11-12 : 1 %, puis le 2026-11-20 : 3 %) : la marge maison des paris sportifs (`sb_lib.php`)
   est fixée EN DUR à **3 %** par la constante `SB_MARGE_FIXE = 0.03`, répartie ÉGALEMENT sur tous les choix (cote = (1 − m) / p,
   dans `sb_wodd`) : un peu au-dessus de 1xBet (~3 % sur les grands matchs). Tout calcul de cote — avant-match (`sb_margin`), autres
