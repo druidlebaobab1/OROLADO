@@ -6577,7 +6577,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     const box = $m('baBg');
     if (!b || !b.job) { box.hidden = true; return; }
     box.hidden = false;
-    $m('baBgLine').textContent = money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s) · ' + money(b.total || 0)
+    $m('baBgLine').textContent = money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s)' + (b.eligible ? ' sur ' + b.eligible : '') + ' · ' + money(b.total || 0)
       + (b.remaining != null ? ' · il en reste ' + b.remaining : '') + (b.check ? ' · ' + b.check + ' en cours / à vérifier' : '') + (b.mailFailed ? ' · ⚠ ' + b.mailFailed + ' e-mail(s) non parti(s) (bonus crédité)' : '');
     $m('baBgState').textContent = b.active ? '⏳ En cours sur le serveur — vous pouvez fermer la page.' : (b.reason || 'Arrêté.');
     $m('baBgState').style.color = b.active ? '' : (/^Arrêt/.test(b.reason || '') ? '#FCA5A5' : '#86EFAC');
