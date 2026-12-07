@@ -754,10 +754,24 @@ function admin_all_job_start(array $req, string $adminUid, string $adminEmail, ?
 function admin_all_job_status(): array {
   $j = admin_all_job_read();
   if (!$j) return ['job' => false];
+  $tokHash = hash('sha256', (string) ($j['token'] ?? ''));
   unset($j['token'], $j['uid']);
   // compteur en direct : lu dans le registre (avance joueur par joueur, pas seulement à la fin d'un paquet)
   $led = admin_gift_json(admin_all_paid_file((string) ($j['key'] ?? '')));
   $ok = 0; $pend = 0; foreach ($led as $e) { if (is_array($e) && !empty($e['ok'])) $ok++; elseif (is_array($e) && !empty($e['pending'])) $pend++; }
+  // 2026-12-07 (propriétaire : « 3 374 inscrits mais il en reste 184 ? ») : « il en reste » = TOUS les joueurs pas encore traités,
+  // comptés sur la liste complète de l'envoi (avant : le reste d'UNE seule voie sur 16, donc ~16 fois trop petit).
+  $snap = rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'bonus_all_players.json';
+  $sj = is_file($snap) ? json_decode((string) @file_get_contents($snap), true) : null;
+  if (is_array($sj) && hash_equals((string) ($sj['tok'] ?? ''), $tokHash) && is_array($sj['list'] ?? null)) {
+    $left = 0;
+    foreach ($sj['list'] as $r) {
+      $id = (string) ($r['id'] ?? ''); $alt = (string) ($r['alt'] ?? '');
+      if ($id !== '' && !isset($led[$id]) && ($alt === '' || !isset($led[$alt]))) $left++;
+    }
+    $j['remaining'] = $left;
+    $j['eligible'] = count($sj['list']);
+  }
   $j['paid'] = max((int) ($j['paid'] ?? 0), $ok);
   $j['check'] = $pend;
   $j['total'] = round(max((float) ($j['total'] ?? 0), $ok * (float) ($j['amount'] ?? 0)), 2);

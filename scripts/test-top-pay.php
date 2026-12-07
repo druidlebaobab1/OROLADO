@@ -476,6 +476,15 @@ check('relancé : personne payé deux fois', (int) ($rb2['paid'] ?? -1) === 0 &&
 $GLOBALS['OROLADO_BULK_CREDIT'] = false;
 $one = admin_credit_player($U(5), 0.41, 'Crédit seul', [], 'admin@orolado.com');
 check('crédit seul (hors envoi à tous) : écrit tout de suite, comme avant', !empty($one['ok']) && count(array_filter(load_db()['deposits'], static fn($d) => abs((float) ($d['amount'] ?? 0) - 0.41) < 0.001)) === 1);
+// « il en reste » = toute la liste, pas une seule voie
+$tokT = 'tok_test_reste';
+admin_all_job_update(static function (array &$x) use ($tokT): void { $x = ['key' => '20991231-5', 'amount' => 0.05, 'token' => $tokT, 'active' => true, 'paid' => 0]; });
+$listT = array_map(static fn(int $i): array => ['id' => 'p' . $i, 'alt' => ''], range(1, 3000));
+file_put_contents(rtrim(orolado_data_dir(), '/') . '/bonus_all_players.json', json_encode(['tok' => hash('sha256', $tokT), 'list' => $listT]));
+admin_gift_led_with(admin_all_paid_file('20991231-5'), static function (array &$led): void { for ($i = 1; $i <= 107; $i++) $led['p' . $i] = ['ok' => true]; for ($i = 108; $i <= 123; $i++) $led['p' . $i] = ['pending' => true]; });
+$stT = admin_all_job_status();
+check('compteur : 3 000 joueurs, 107 payés, 16 en cours → « il en reste 2 877 » sur 3 000', (int) $stT['remaining'] === 2877 && (int) $stT['eligible'] === 3000 && (int) $stT['paid'] === 107 && (int) $stT['check'] === 16, json_encode([$stT['remaining'] ?? null, $stT['eligible'] ?? null]));
+admin_all_job_update(static function (array &$x): void { $x = []; });
 require_once __DIR__ . '/../bonus_kick_lib.php';
 check('16 voies pour l’envoi en arrière-plan', ADMIN_ALL_LANES === 16 && count(array_unique(array_map('admin_all_lane_of', array_map($U, range(1, 400))))) === 16 && orolado_bonus_lanes() === 16);
 
