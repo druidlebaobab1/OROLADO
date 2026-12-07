@@ -656,7 +656,7 @@ function admin_all_pay_preview(array $req, array $players, ?int $now = null, arr
 /** 2026-11-28 (propriétaire : « plus rapide ») : l'envoi en arrière-plan tourne sur ADMIN_ALL_LANES voies en même temps ;
  *  chaque joueur appartient toujours à la même voie (crc32 de son id). Le registre (réservation sous verrou) garantit qu'un
  *  joueur n'est jamais payé deux fois, même si deux voies le voyaient. */
-const ADMIN_ALL_LANES = 4;
+const ADMIN_ALL_LANES = 8; // 2026-12-07 (propriétaire : « très très rapide ») : 8 voies (avant 4)
 function admin_all_lane_of(string $id): int { return (int) (sprintf('%u', crc32($id)) % ADMIN_ALL_LANES); }
 function admin_all_pay_run(array $req, array $players, callable $pay, int $limit = 5, ?int $now = null, int $maxSec = 20, int $lane = -1): array {
   if ((string) ($req['confirm'] ?? '') !== 'PAYER') return ['ok' => false, 'reason' => 'Confirmation manquante : tapez PAYER'];
@@ -708,7 +708,9 @@ function admin_all_pay_run(array $req, array $players, callable $pay, int $limit
       $paid++;
     }
   } finally {
+    if (function_exists('admin_bulk_json_flush')) admin_bulk_json_flush(); // 2026-12-07 : copie locale écrite d'un coup (voir admin.php)
     $GLOBALS['OROLADO_BULK_CREDIT'] = false;
+    unset($GLOBALS['OROLADO_BULK_DB']);
     flock($lk, LOCK_UN);
     fclose($lk);
   }

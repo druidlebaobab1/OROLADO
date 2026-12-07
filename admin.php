@@ -430,10 +430,38 @@ function admin_credit_target_ids(string $uid, array $found = []): array {
 }
 
 /** Journal JSON : le solde réel écrit est la valeur absolue déjà enregistrée en base. */
+/*
+ * 2026-12-07 (propriétaire : « le Bonus à tous prend 2 à 3 h, l'e-mail 5 min ») : pendant un envoi à tous (OROLADO_BULK_CREDIT),
+ * la copie locale (solde, ligne de dépôt, journal admin) n'est plus réécrite joueur par joueur — 2 réécritures COMPLÈTES de la base
+ * par joueur, sous le verrou global, une voie après l'autre — mais groupée : une seule écriture toutes les 20 personnes et en fin de
+ * paquet (admin_bulk_json_flush). Même contenu, même ordre. L'argent lui-même (caisse Supabase, référence unique) et le registre
+ * anti-doublon du bonus restent écrits tout de suite, joueur par joueur, comme avant.
+ */
+const ADMIN_BULK_JSON_EVERY = 20;
+function admin_bulk_json_queue(callable $apply): bool {
+  if (empty($GLOBALS['OROLADO_BULK_CREDIT'])) return false;
+  if (!isset($GLOBALS['OROLADO_BULK_JSON'])) {
+    $GLOBALS['OROLADO_BULK_JSON'] = [];
+    register_shutdown_function(static function (): void { @set_time_limit(30); admin_bulk_json_flush(); }); // coupure : rien de perdu
+  }
+  $GLOBALS['OROLADO_BULK_JSON'][] = $apply;
+  if (count($GLOBALS['OROLADO_BULK_JSON']) >= ADMIN_BULK_JSON_EVERY) admin_bulk_json_flush();
+  return true;
+}
+function admin_bulk_json_flush(): void {
+  $q = (array) ($GLOBALS['OROLADO_BULK_JSON'] ?? []);
+  if (!$q || !function_exists('with_db_lock')) return;
+  $GLOBALS['OROLADO_BULK_JSON'] = [];
+  with_db_lock(static function ($box) use ($q) {
+    foreach ($q as $apply) { try { $apply($box); } catch (Throwable $e) { error_log('OROLADO bonus copie locale : ' . $e->getMessage()); } }
+    return ['ok' => true];
+  });
+}
+
 function admin_persist_json_real(string $uid, float $real, ?array $tx = null, ?array $dep = null): void {
   if ($uid === '' || !function_exists('with_db_lock')) return;
   $real = orolado_money($real);
-  with_db_lock(static function ($box) use ($uid, $real, $tx, $dep) {
+  $apply = static function ($box) use ($uid, $real, $tx, $dep) {
     if (!isset($box->db['vault']) || !orolado_is_map($box->db['vault'])) $box->db['vault'] = [];
     $targets = [$uid];
     $email = '';
@@ -477,15 +505,19 @@ function admin_persist_json_real(string $uid, float $real, ?array $tx = null, ?a
       }
     }
     return ['ok' => true];
-  });
+  };
+  if (admin_bulk_json_queue($apply)) return;
+  with_db_lock($apply);
 }
 
 function admin_persist_admin_log(string $adminEmail, string $targetPid, string $type, $amount, string $motif): void {
   if (!function_exists('with_db_lock') || !function_exists('admin_log')) return;
-  with_db_lock(static function ($box) use ($adminEmail, $targetPid, $type, $amount, $motif) {
+  $apply = static function ($box) use ($adminEmail, $targetPid, $type, $amount, $motif) {
     admin_log($box->db, $adminEmail, $targetPid, $type, $amount, $motif);
     return ['ok' => true];
-  });
+  };
+  if (admin_bulk_json_queue($apply)) return;
+  with_db_lock($apply);
 }
 
 // 2026-11-23 (propriétaire : « mon compte admin est lent ») : compteurs montrés tout de suite, recalculés après la réponse
@@ -2826,7 +2858,7 @@ if ($isAjax) {
     if (session_status() === PHP_SESSION_ACTIVE) @session_write_close();
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     $_SESSION['admin_uid'] = (string) ($job['uid'] ?? ''); $_SESSION['admin_email'] = (string) ($job['by'] ?? '');
-    $lane = max(0, min(3, (int) ($req['lane'] ?? 0)));
+    $lane = max(0, min(ADMIN_ALL_LANES - 1, (int) ($req['lane'] ?? 0)));
     if (admin_bonus_all_step_here($tok, $job, 200, 10, $lane) === 'next') orolado_bonus_all_kick($tok, $lane);
     exit;
   }
