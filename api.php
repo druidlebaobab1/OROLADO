@@ -408,11 +408,15 @@ if ($action === 'presence') {
     // au début de la demande pouvait écraser un changement fait entre-temps sur la fiche du joueur).
     $uidSeen = (string) $me['id'];
     $seenAge = time() - (strtotime((string) ($me['lastSeen'] ?? '')) ?: 0);
-    if ($seenAge >= 45) {
-      with_db_lock(function ($box) use ($uidSeen) {
+    // 2026-12-07 (comptes liés) : l'appareil est aussi retenu ici, seulement s'il est NOUVEAU pour ce joueur (pas d'écriture sinon).
+    $devSeen = orolado_req_dev(is_array($req) ? $req : []);
+    $devNew = $devSeen !== '' && !in_array($devSeen, array_filter((array) ($me['devices'] ?? []), 'is_string'), true);
+    if ($seenAge >= 45 || $devNew) {
+      with_db_lock(function ($box) use ($uidSeen, $devSeen, $seenAge) {
         if (!isset($box->db['users'][$uidSeen]) || !is_array($box->db['users'][$uidSeen])) return ['ok' => true, 'skip_write' => true];
-        $box->db['users'][$uidSeen]['lastSeen'] = date('c');
-        return ['ok' => true];
+        $changed = orolado_note_device($box->db, $uidSeen, $devSeen);
+        if ($seenAge >= 45) { $box->db['users'][$uidSeen]['lastSeen'] = date('c'); $changed = true; }
+        return $changed ? ['ok' => true] : ['ok' => true, 'skip_write' => true];
       });
       if (function_exists('supabase_touch_last_seen')) {
         supabase_touch_last_seen($uidSeen);

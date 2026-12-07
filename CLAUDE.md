@@ -101,3 +101,8 @@
 - Paris (reçus, Mes paris) = la partie la plus importante du site : tout droit, aligné, une ligne par texte avec « … » si trop long,
   jamais de chevauchement ; vérifier avec des noms d'équipes très longs et sur les 3 tailles de téléphone avant de mettre en ligne.
 - Messages aux joueurs : professionnels, signés « L'équipe OROLADO », sans emoji d'excuse.
+- COMPTES LIÉS (propriétaire, 2026-12-07) : admin seulement, un petit signe « 👥 N » à côté du joueur (N = nombre de comptes de la
+  même personne) dans Retraits, Dépôts, Inscriptions. Rien d'autre (pas de bouton, pas de partie en plus dans la fiche).
+  Signes SÛRS seulement (`linked_lib.php`) : même appareil (oro_dev), même n° / adresse de retrait, même n° Mobile Money tapé au dépôt.
+  Jamais IP, modèle de téléphone, téléphone du profil. Aucun blocage automatique. NE RIEN écrire dans les conditions (« ils vont se cacher »).
+  Contrôle : `php scripts/test-linked.php` (« 0 échec(s) »).

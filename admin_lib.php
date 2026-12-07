@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail_queue_lib.php';
+if (is_file(__DIR__ . '/linked_lib.php')) require_once __DIR__ . '/linked_lib.php'; // 2026-12-07 : comptes liés
 
 /**
  * Couche données du dashboard admin.php — lecture Supabase (service_role)
@@ -678,6 +679,21 @@ function admin_json_probe_public(): array {
   $p = admin_json_state();
   unset($p['db'], $p['path']);
   return $p;
+}
+
+/**
+ * 2026-12-07 (propriétaire) — COMPTES LIÉS (linked_lib.php) : carte id → autres comptes de la même personne, gardée 60 s.
+ * Seulement des signes sûrs (même appareil, même n° de retrait, même n° de dépôt tapé). L'admin voit, l'admin décide.
+ */
+function admin_linked_map(): array {
+  static $memo = null;
+  if ($memo !== null) return $memo;
+  if (!function_exists('orolado_linked_map')) return $memo = [];
+  $c = admin_cache_get('linked_v1', 60);
+  if (is_array($c) && isset($c['m']) && is_array($c['m'])) return $memo = $c['m'];
+  $m = orolado_linked_map(admin_local_db());
+  admin_cache_set('linked_v1', ['m' => $m]);
+  return $memo = $m;
 }
 
 function admin_local_db(): array {
