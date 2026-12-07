@@ -10,12 +10,18 @@ function orolado_bonus_all_marker(): string {
   return rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'bonus_all_job.on';
 }
 
+/** 2026-12-07 : nombre de voies (même valeur que ADMIN_ALL_LANES d'admin_gift_lib.php, lisible sans lui). */
+function orolado_bonus_lanes(): int { return defined('ADMIN_ALL_LANES') ? (int) ADMIN_ALL_LANES : 16; }
+/** 2026-12-07 : battement de cœur d'UNE voie (présent tant que la voie a du travail ; touché à chaque paquet). */
+function orolado_bonus_lane_marker(int $ln): string { return orolado_bonus_all_marker() . '.L' . $ln; }
+
 /** Lance le paquet suivant (réponse immédiate : le paquet tourne après sa propre réponse). */
 function orolado_bonus_all_kick(string $token, int $lane = -1): void {
   if ($token === '' || PHP_SAPI === 'cli') return;
-  // 2026-11-28 (propriétaire : « plus rapide ») : sans voie précisée → les 4 voies sont lancées en même temps.
-  $lanes = $lane >= 0 ? [$lane] : range(0, (defined('ADMIN_ALL_LANES') ? ADMIN_ALL_LANES : 8) - 1); // 2026-12-07 : 8 voies
+  // 2026-11-28 (propriétaire : « plus rapide ») : sans voie précisée → toutes les voies sont lancées en même temps.
+  $lanes = $lane >= 0 ? [$lane] : range(0, orolado_bonus_lanes() - 1);
   foreach ($lanes as $ln) {
+    @touch(orolado_bonus_lane_marker($ln));
     $ctx = stream_context_create(['http' => [
       'method' => 'POST', 'timeout' => 3, 'ignore_errors' => true,
       'header' => "Host: orolado.com\r\nContent-Type: application/json\r\nAccept: application/json\r\n",
@@ -29,6 +35,20 @@ function orolado_bonus_all_kick(string $token, int $lane = -1): void {
 function orolado_bonus_all_watchdog(): void {
   $mk = orolado_bonus_all_marker();
   if (!is_file($mk)) return;
+  // 2026-12-07 (propriétaire : « ça se bloque, il faut relancer ») : UNE voie muette depuis 30 s (sa relance s'est perdue)
+  // est relancée seule, même si les autres voies avancent (avant : rien tant qu'une seule voie bougeait encore).
+  $stale = [];
+  for ($ln = 0, $n = orolado_bonus_lanes(); $ln < $n; $ln++) {
+    $lm = orolado_bonus_lane_marker($ln);
+    clearstatcache(true, $lm);
+    if (is_file($lm) && (int) @filemtime($lm) < time() - 30) { @touch($lm); $stale[] = $ln; } // un seul relanceur par voie et par 30 s
+  }
+  if ($stale) {
+    $f = rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'bonus_all_job.json';
+    $j = is_file($f) ? json_decode((string) @file_get_contents($f), true) : null;
+    if (is_array($j) && !empty($j['active'])) foreach ($stale as $ln) orolado_bonus_all_kick((string) ($j['token'] ?? ''), $ln);
+    else foreach ($stale as $ln) @unlink(orolado_bonus_lane_marker($ln));
+  }
   clearstatcache(true, $mk);
   if ((int) @filemtime($mk) > time() - 60) return;
   @touch($mk); // un seul relanceur par minute

@@ -656,7 +656,7 @@ function admin_all_pay_preview(array $req, array $players, ?int $now = null, arr
 /** 2026-11-28 (propriétaire : « plus rapide ») : l'envoi en arrière-plan tourne sur ADMIN_ALL_LANES voies en même temps ;
  *  chaque joueur appartient toujours à la même voie (crc32 de son id). Le registre (réservation sous verrou) garantit qu'un
  *  joueur n'est jamais payé deux fois, même si deux voies le voyaient. */
-const ADMIN_ALL_LANES = 8; // 2026-12-07 (propriétaire : « très très rapide ») : 8 voies (avant 4)
+const ADMIN_ALL_LANES = 16; // 2026-12-07 (propriétaire : « moins de 10 minutes ») : 16 voies en même temps (avant 4)
 function admin_all_lane_of(string $id): int { return (int) (sprintf('%u', crc32($id)) % ADMIN_ALL_LANES); }
 function admin_all_pay_run(array $req, array $players, callable $pay, int $limit = 5, ?int $now = null, int $maxSec = 20, int $lane = -1): array {
   if ((string) ($req['confirm'] ?? '') !== 'PAYER') return ['ok' => false, 'reason' => 'Confirmation manquante : tapez PAYER'];

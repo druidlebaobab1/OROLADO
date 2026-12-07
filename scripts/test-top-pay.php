@@ -476,7 +476,8 @@ check('relancé : personne payé deux fois', (int) ($rb2['paid'] ?? -1) === 0 &&
 $GLOBALS['OROLADO_BULK_CREDIT'] = false;
 $one = admin_credit_player($U(5), 0.41, 'Crédit seul', [], 'admin@orolado.com');
 check('crédit seul (hors envoi à tous) : écrit tout de suite, comme avant', !empty($one['ok']) && count(array_filter(load_db()['deposits'], static fn($d) => abs((float) ($d['amount'] ?? 0) - 0.41) < 0.001)) === 1);
-check('8 voies pour l’envoi en arrière-plan', ADMIN_ALL_LANES === 8 && count(array_unique(array_map('admin_all_lane_of', array_map($U, range(1, 200))))) === 8);
+require_once __DIR__ . '/../bonus_kick_lib.php';
+check('16 voies pour l’envoi en arrière-plan', ADMIN_ALL_LANES === 16 && count(array_unique(array_map('admin_all_lane_of', array_map($U, range(1, 400))))) === 16 && orolado_bonus_lanes() === 16);
 
 if (str_starts_with($tmp, sys_get_temp_dir() . '/orolado_toppay_')) exec('rm -rf ' . escapeshellarg($tmp));
 echo "\n— Paiement AUTOMATIQUE du tournoi (2026-11-16) —\n";
