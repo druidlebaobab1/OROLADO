@@ -82,7 +82,8 @@ function orolado_notify_player(string $uid, string $kind, float $amount, string 
   // valide), 'sent' ou 'failed'. Rien d'autre ne change : un e-mail raté ne bloque jamais le crédit.
   $GLOBALS['OROLADO_NOTIFY_LAST'] = ['uid' => $uid, 'mail' => 'none', 'email' => ''];
   try {
-    $db = load_db();
+    // 2026-12-07 : pendant un « Bonus à tous », la base est lue UNE fois par paquet (avant : relue en entier pour chaque joueur)
+    $db = !empty($GLOBALS['OROLADO_BULK_CREDIT']) ? ($GLOBALS['OROLADO_BULK_DB'] ??= load_db()) : load_db();
     $u = (isset($db['users'][$uid]) && is_array($db['users'][$uid])) ? $db['users'][$uid] : [];
     // v2956 : l'admin crédite sur l'identifiant du coffre (UUID) → on retrouve le joueur par son sbId (avant : introuvable,
     // donc ni e-mail ni notification pour les cadeaux de l'admin)

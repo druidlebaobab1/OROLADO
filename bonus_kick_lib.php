@@ -14,7 +14,7 @@ function orolado_bonus_all_marker(): string {
 function orolado_bonus_all_kick(string $token, int $lane = -1): void {
   if ($token === '' || PHP_SAPI === 'cli') return;
   // 2026-11-28 (propriétaire : « plus rapide ») : sans voie précisée → les 4 voies sont lancées en même temps.
-  $lanes = $lane >= 0 ? [$lane] : [0, 1, 2, 3];
+  $lanes = $lane >= 0 ? [$lane] : range(0, (defined('ADMIN_ALL_LANES') ? ADMIN_ALL_LANES : 8) - 1); // 2026-12-07 : 8 voies
   foreach ($lanes as $ln) {
     $ctx = stream_context_create(['http' => [
       'method' => 'POST', 'timeout' => 3, 'ignore_errors' => true,

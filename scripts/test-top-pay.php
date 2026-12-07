@@ -458,6 +458,26 @@ $dbX = ['users' => ['vrai1' => ['id' => 'vrai1', 'email' => 'vrai1@test.com', 'p
 $rkX = orolado_top_rank($dbX, $stX);
 check('le compte démo d’affilié (même 1er en points) n’est pas classé ; le vrai joueur est 1er', count($rkX) === 1 && $rkX[0]['uid'] === 'vrai1' && $rkX[0]['rank'] === 1, json_encode($rkX));
 
+echo "\n— Bonus à tous : copie locale écrite par groupes (2026-12-07, « 2 à 3 h → rapide ») —\n";
+$plist = array_map(static fn(int $i): array => ['id' => $U($i), 'email' => "joueur$i@test.com", 'publicId' => sprintf('ORO-%06d', 100000 + $i)], range(1, 13));
+$db0 = load_db(); $dep0 = count($db0['deposits'] ?? []); $log0 = count($db0['admin_logs'] ?? []);
+$cr0 = count(array_filter($credits(), static fn($m) => abs($m[2] - 0.37) < 0.001));
+$rb = admin_all_pay_run(['amount' => '0.37', 'confirm' => 'PAYER'], $plist, $pay, 200, null, 60);
+$db1 = load_db();
+$depB = array_values(array_filter($db1['deposits'] ?? [], static fn($d) => abs((float) ($d['amount'] ?? 0) - 0.37) < 0.001 && ($d['motif'] ?? '') === 'Bonus offert à tous'));
+check('bonus à tous (vrai crédit) : 13 joueurs payés, 13 crédits dans la caisse', !empty($rb['ok']) && (int) $rb['paid'] === 13
+  && count(array_filter($credits(), static fn($m) => abs($m[2] - 0.37) < 0.001)) - $cr0 === 13, json_encode($rb));
+check('copie locale : les 13 lignes de dépôt « Bonus » bien écrites (une seule fois chacune)', count($depB) === 13 && count(array_unique(array_column($depB, 'userId'))) === 13 && count($db1['deposits']) - $dep0 === 13);
+check('copie locale : solde local = solde de la caisse pour les 13', (function () use ($db1, $U, $st) { $b = $st()['bal']; for ($i = 1; $i <= 13; $i++) if (abs((float) ($db1['vault'][$U($i)]['real'] ?? -1) - (float) $b[$U($i)]) > 0.001) return false; return true; })());
+check('journal admin : 13 lignes « Bonus offert à tous »', count($db1['admin_logs'] ?? []) - $log0 === 13);
+check('fin de paquet : file vide, mode « envoi à tous » éteint', empty($GLOBALS['OROLADO_BULK_JSON']) && empty($GLOBALS['OROLADO_BULK_CREDIT']));
+$rb2 = admin_all_pay_run(['amount' => '0.37', 'confirm' => 'PAYER'], $plist, $pay, 200, null, 60);
+check('relancé : personne payé deux fois', (int) ($rb2['paid'] ?? -1) === 0 && count(array_filter(load_db()['deposits'], static fn($d) => abs((float) ($d['amount'] ?? 0) - 0.37) < 0.001)) === 13);
+$GLOBALS['OROLADO_BULK_CREDIT'] = false;
+$one = admin_credit_player($U(5), 0.41, 'Crédit seul', [], 'admin@orolado.com');
+check('crédit seul (hors envoi à tous) : écrit tout de suite, comme avant', !empty($one['ok']) && count(array_filter(load_db()['deposits'], static fn($d) => abs((float) ($d['amount'] ?? 0) - 0.41) < 0.001)) === 1);
+check('8 voies pour l’envoi en arrière-plan', ADMIN_ALL_LANES === 8 && count(array_unique(array_map('admin_all_lane_of', array_map($U, range(1, 200))))) === 8);
+
 if (str_starts_with($tmp, sys_get_temp_dir() . '/orolado_toppay_')) exec('rm -rf ' . escapeshellarg($tmp));
 echo "\n— Paiement AUTOMATIQUE du tournoi (2026-11-16) —\n";
 // 2026-12-06 (propriétaire) — BARÈME PAR PALIERS : seules les 10 premières places comptent.
