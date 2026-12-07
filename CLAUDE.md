@@ -106,3 +106,6 @@
   Signes SÛRS seulement (`linked_lib.php`) : même appareil (oro_dev), même n° / adresse de retrait, même n° Mobile Money tapé au dépôt.
   Jamais IP, modèle de téléphone, téléphone du profil. Aucun blocage automatique. NE RIEN écrire dans les conditions (« ils vont se cacher »).
   Contrôle : `php scripts/test-linked.php` (« 0 échec(s) »).
+- COMPRENDRE AVANT D'AGIR (propriétaire, 2026-12-07) : ses messages passent par la dictée / un traducteur et contiennent souvent
+  des mots bizarres (« il va » = « je vais », noms déformés…). Si le sens n'est pas SÛR, lui demander d'abord en une phrase courte
+  « Tu veux dire … ? » avant d'écrire un message ou de changer quoi que ce soit.
