@@ -16,7 +16,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  */
 $root = realpath(__DIR__ . '/..');
 $tmp = sys_get_temp_dir() . '/orolado_toppay_' . bin2hex(random_bytes(4));
-$LIBS = ['orolado_lib.php', 'admin_lib.php', 'mail_queue_lib.php', 'admin.php', 'trade_lib.php', 'feed_lib.php', 'fair_table.php', 'history_lib.php',
+$LIBS = ['orolado_lib.php', 'admin_lib.php', 'linked_lib.php', 'mail_queue_lib.php', 'admin.php', 'trade_lib.php', 'feed_lib.php', 'fair_table.php', 'history_lib.php',
   'wipe_lib.php', 'admin_gift_lib.php', 'push_lib.php', 'aff_lib.php', 'top_lib.php', 'defi_lib.php', 'bonus_lib.php', 'notify_lib.php'];
 
 $U = static fn(int $n): string => sprintf('%08d-aaaa-bbbb-cccc-%012d', $n, $n);

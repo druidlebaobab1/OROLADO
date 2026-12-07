@@ -736,6 +736,7 @@ function admin_wdx_payload(array $req): array {
   $pmap = admin_profile_map();
   $vaultsX = function_exists('admin_vaults') ? admin_vaults() : []; // 2026-11-28 (propriétaire) : solde actuel du joueur sur chaque carte
   $suspects = admin_suspects();
+  $lkW = function_exists('admin_linked_map') ? admin_linked_map() : [];
   $now = time();
   $tab = (string) ($req['tab'] ?? 'pending');
   if (!in_array($tab, ['pending', 'paid', 'rejected', 'history'], true)) $tab = 'pending';
@@ -804,6 +805,7 @@ function admin_wdx_payload(array $req): array {
       'email' => (string) ($w['email'] ?? ''),
       'amount' => round((float) ($w['amount'] ?? 0), 2),
       'bal' => round((float) (($vaultsX[$uid] ?? [])['real'] ?? 0), 2),
+      'lk' => !empty($lkW[$uid]) ? count($lkW[$uid]) + 1 : 0, // 2026-12-07 : 👥 N comptes de la même personne
       'loc' => $loc,
       'method' => admin_method_label(admin_fill((string) ($w['operator'] ?? ''))),
       'dest' => admin_fill((string) ($w['phone'] ?? '')),
@@ -1014,6 +1016,15 @@ function admin_money_by_country(array $list, array $pmap, array $req, callable $
  */
 function admin_list_payload(string $view, array $req): array {
   $out = admin_list_payload_raw($view, $req);
+  // 2026-12-07 (propriétaire) : petit signe « 👥 N » = la personne a N comptes en tout (même appareil / n° de retrait / n° de dépôt)
+  if (!empty($out['rows']) && is_array($out['rows']) && function_exists('admin_linked_map')) {
+    $lkMap = admin_linked_map();
+    foreach ($out['rows'] as &$lr) {
+      $lid = (string) ($lr['userId'] ?? '');
+      if ($lid !== '' && !empty($lkMap[$lid])) $lr['lk'] = count($lkMap[$lid]) + 1;
+    }
+    unset($lr);
+  }
   if (empty($out['rows']) || !is_array($out['rows']) || !function_exists('admin_aff_marks')) return $out;
   $marks = admin_aff_marks();
   if (!$marks['aff'] && !$marks['ref']) return $out;
@@ -4024,6 +4035,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     /* 2026-11-09 — signes affiliation bien visibles (listes + fiche joueur) */
     .aff-tag{display:inline-flex;align-items:center;gap:4px;margin:3px 4px 0 0;padding:2px 8px;border-radius:999px;font-weight:900;font-size:.66rem;letter-spacing:.02em;white-space:nowrap;vertical-align:middle}
     .aff-tag.aff{background:linear-gradient(90deg,#F59E0B,#FBBF24);color:#1a1206;box-shadow:0 0 0 1px rgba(251,191,36,.6)}
+    .lk-tag{display:inline-block;padding:0 6px;border-radius:7px;border:1px solid rgba(245,158,11,.7);color:#FCD34D;font-size:.78rem;font-weight:900;white-space:nowrap;vertical-align:middle}
     .aff-tag.ref{background:linear-gradient(90deg,#14B8A6,#2DD4BF);color:#05201c;box-shadow:0 0 0 1px rgba(45,212,191,.6)}
     tr.row-ref td:first-child{box-shadow:inset 4px 0 0 #2DD4BF}
     tr.row-aff td:first-child{box-shadow:inset 4px 0 0 #FBBF24}
@@ -5247,6 +5259,8 @@ function affTags(t) {
   return (t.aff ? '<span class="aff-tag aff" title="A invité '+esc(t.aff)+' ami(s)">🤝 AFFILIÉ · '+esc(t.aff)+' ami'+(t.aff>1?'s':'')+'</span>' : '')+
     (t.ref ? '<span class="aff-tag ref" title="Venu par le lien de '+esc(t.ref.by||'')+'">🔗 VENU PAR '+esc(t.ref.by||'AFFILIATION')+'</span>' : '');
 }
+// 2026-12-07 (propriétaire) — 👥 N : la même personne a N comptes en tout (même appareil, n° de retrait ou n° de dépôt)
+function lkTag(n) { return '<span class="lk-tag" title="Même personne : '+esc(n)+' comptes">👥 '+esc(n)+'</span>'; }
 function renderList(j) {
   const panel = document.getElementById('panel');
   if (!j.ok) { panel.innerHTML = '<p class="muted" style="padding:12px">'+esc(j.reason||'Erreur')+'</p>'; return; }
@@ -5261,7 +5275,7 @@ function renderList(j) {
     const clickable = r.userId || r.kind === 'message';
     html += '<tr class="'+(clickable?'clickable':'')+(flag==='suspect'?' flag-suspect':'')+(r.aff&&r.aff.ref?' row-ref':'')+(r.aff&&r.aff.aff?' row-aff':'')+'" data-uid="'+esc(r.userId||'')+'" data-row="'+i+'">';
     (r.cells||[]).forEach((c, ci) => {
-      if (ci === 0 && r.aff) { html += '<td>'+esc(String(c ?? ''))+'<br>'+affTags(r.aff)+'</td>'; return; }
+      if (ci === 0 && (r.aff || r.lk)) { html += '<td>'+esc(String(c ?? ''))+(r.lk ? ' '+lkTag(r.lk) : '')+(r.aff ? '<br>'+affTags(r.aff) : '')+'</td>'; return; }
       if ((view === 'alerts' || view === 'watch') && ci === 0) {
         html += '<td>';
         if (r.canAck && r.fp) html += '<button class="mini ok" data-act="healthack" data-fp="'+esc(r.fp)+'">C’est réglé</button>';
@@ -7690,7 +7704,7 @@ function gmPlayerInit(u) {
     let h = '<div class="wdx-card ' + esc(lvl) + '">' +
       '<div class="wdx-h"><span class="wdx-amt">' + esc(m2(r.amount)) + '</span>' + (r.loc ? '<span class="wdx-loc">' + esc(r.loc) + '</span>' : '') +
       (pend ? '<span class="wdx-age ' + ageCls(r.ageH) + '">⏱ ' + esc(ageTxt(r.ageH)) + '</span>' : '<span class="wdx-age">' + esc(ST[r.state] || r.status) + '</span>') + '</div>' +
-      '<div class="wdx-l"><span>Joueur</span><b>' + esc(who) + (r.email ? '<br><small style="color:#8B95B5;font-weight:500">' + esc(r.email) + '</small>' : '') + '</b></div>' +
+      '<div class="wdx-l"><span>Joueur</span><b>' + esc(who) + (r.lk ? ' <span class="lk-tag" title="Même personne : ' + esc(r.lk) + ' comptes">👥 ' + esc(r.lk) + '</span>' : '') + (r.email ? '<br><small style="color:#8B95B5;font-weight:500">' + esc(r.email) + '</small>' : '') + '</b></div>' +
       (r.bal != null ? '<div class="wdx-l"><span>Solde actuel</span><b style="color:#4ADE80">' + esc(m2(r.bal)) + '</b></div>' : '') +
       '<div class="wdx-l"><span>Méthode</span><b>' + esc(r.method || '—') + '</b></div>' +
       '<div class="wdx-l"><span>Vers</span><b class="wdx-dest">' + esc(r.dest || '—') + (r.dest ? ' <button type="button" class="wdx-cp" data-cp="' + i + '">Copier</button>' : '') + '</b></div>' +
