@@ -5606,7 +5606,9 @@ function orolado_mail_send(string $email, string $name, string $subject, string 
   $fromName = brevo_env('BREVO_SENDER_NAME', 'Orolado');
   if (orolado_mail_is_partner()) $fromName = 'OROLADO Partners'; // 2026-12-01 (propriétaire) : on voit tout de suite que c'est le site partenaires
   $rk = orolado_resend_api_key();
-  if ($rk !== '') {
+  // 2026-12-07 : pendant un « Bonus à tous », les e-mails passent directement par Brevo (fait pour les gros envois) : Resend
+  // (2 envois / seconde) reste libre pour les codes de connexion des joueurs, et pas d'essai refusé avant chaque e-mail.
+  if ($rk !== '' && empty($GLOBALS['OROLADO_BULK_CREDIT'])) {
     $payload = json_encode([
       'from' => $fromName . ' <' . $fromEmail . '>',
       'to' => [$email],

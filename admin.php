@@ -2859,7 +2859,10 @@ if ($isAjax) {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     $_SESSION['admin_uid'] = (string) ($job['uid'] ?? ''); $_SESSION['admin_email'] = (string) ($job['by'] ?? '');
     $lane = max(0, min(ADMIN_ALL_LANES - 1, (int) ($req['lane'] ?? 0)));
-    if (admin_bonus_all_step_here($tok, $job, 200, 10, $lane) === 'next') orolado_bonus_all_kick($tok, $lane);
+    @touch(orolado_bonus_lane_marker($lane));
+    $stepOut = admin_bonus_all_step_here($tok, $job, 200, 10, $lane);
+    if ($stepOut === 'next') orolado_bonus_all_kick($tok, $lane);
+    elseif ($stepOut !== 'busy') @unlink(orolado_bonus_lane_marker($lane)); // voie finie (ou envoi arrêté) : plus rien à relancer
     exit;
   }
 
