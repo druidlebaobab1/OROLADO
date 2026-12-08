@@ -2968,7 +2968,7 @@ if ($isAjax) {
   // 2026-10-22 (propriétaire) : recharge du compte admin DU SITE (e-mail admin), jamais un autre joueur
   if ($action === 'self_topup') {
     $amt = round((float) ($req['amount'] ?? 0), 2);
-    if ($amt <= 0 || $amt > 100000) admin_json(['ok' => false, 'reason' => 'Montant entre 1 et 100 000 $']);
+    if ($amt <= 0 || $amt > 1000000) admin_json(['ok' => false, 'reason' => 'Montant entre 1 et 1 000 000 $']); // 2026-12-08 (propriétaire) : 1 million d'un coup (avant 100 000)
     $adm = orolado_admin_emails()[0] ?? 'admin@orolado.com';
     admin_json(admin_credit_player('admin_master', $amt, 'Recharge test admin', ['email' => $adm], (string) ($me['email'] ?? '')));
   }
@@ -7085,7 +7085,7 @@ setInterval(() => {
   (function () {
     const go = $c('btnSelfTop'); if (!go) return;
     go.onclick = async () => {
-      const r = prompt('Montant à ajouter sur ton compte admin (tests), en $ :', '100'); if (r === null) return;
+      const r = prompt('Montant à ajouter sur ton compte admin (tests), en $ (jusqu’à 1 000 000) :', '100'); if (r === null) return;
       const v = parseFloat(String(r).replace(',', '.')); if (!(v > 0)) { alert('Montant invalide'); return; }
       go.disabled = true; let j; try { j = await ajax({action:'self_topup', amount:v}); } catch (e) { j = {ok:false, reason:'Réseau'}; }
       go.disabled = false; alert(j.ok ? '✅ +' + v + ' $ ajoutés sur ton compte admin. Rouvre le site pour voir ton solde.' : '❌ ' + (j.reason || 'Échec'));
