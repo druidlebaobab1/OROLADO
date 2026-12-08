@@ -4238,8 +4238,6 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
   <header class="head head2">
     <!-- 2026-11-09 (propriétaire : « mon tableau est trop vieux, range bien, retire les boutons inutiles ») -->
     <div class="hd-top"><h1>OROLADO · Tableau admin</h1><span class="muted" id="inscritsHead">Inscrits (total) : <?php echo (int) $inscritsHead; ?></span><button class="mini" id="btnRefresh" type="button" title="Recharger les chiffres récents, sans quitter le tableau"><span class="ic">↻</span> <span class="lab">Actualiser</span></button><button class="mini" id="btnBack" type="button">← Retour au site</button><button class="mini" id="btnSimXof" type="button">💱 FCFA sur ce téléphone</button></div>
-    <!-- 2026-11-23 (propriétaire) : page dédiée aux retraits, tout en haut (payer les joueurs = le plus important) -->
-    <button type="button" class="wdx-top" id="btnWdx"><span>💸 Retraits</span><b id="wdxTopN">…</b><small id="wdxTopTxt">à payer</small></button>
     <!-- 2026-12-01 (propriétaire) : gros bouton « Partenaires » : tout le programme partenaires sur une page -->
     <button type="button" class="ptx-top" id="btnPtx"><span>🏆 Partenaires</span><b id="ptxTopN">…</b><small>statistiques complètes, managers, joueurs amenés</small></button>
     <!-- 2026-12-05 (propriétaire) : bouton « Pays » : classement des dépôts réels par pays (où la pub rapporte) -->
@@ -4279,6 +4277,9 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
   <div class="kpi-band" id="kpiBand">
     <div class="kpi-h"><b>Aujourd’hui</b><span>comparé à hier</span></div>
     <div class="kpi-g" id="kpiG"></div>
+    <!-- 2026-12-08 (propriétaire, exemple 2) : gros bouton Retraits SOUS « Transferts aujourd’hui » ; vert = rien à payer,
+         rouge qui clignote = au moins 1 retrait à payer. L’ancien bouton (section C) reste. -->
+    <button type="button" class="wdx-top" id="btnWdx"><span>💸 RETRAITS À PAYER</span><b id="wdxTopN">…</b><small id="wdxTopTxt"></small></button>
   </div>
   <div class="wrap">
     <div class="sec">A · Inscriptions &amp; suivi pubs</div>
@@ -4907,13 +4908,15 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
 
     /* 2026-11-23 — page « 💸 Retraits » (lisible dès 360 px) */
     .wdx-pro{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#FDE68A;font-size:.8rem;line-height:1.35}
-    .wdx-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(34,197,94,.55);background:linear-gradient(135deg,rgba(34,197,94,.22),rgba(16,185,129,.08));color:#E8FFF1;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
-    .wdx-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#22C55E;color:#06210F;text-align:center}
-    .wdx-top small{font-weight:600;color:#BBF7D0;font-size:.82rem;flex:1 1 120px;min-width:0}
-    .wdx-top.warn{border-color:rgba(249,115,22,.7);background:linear-gradient(135deg,rgba(249,115,22,.25),rgba(239,68,68,.08))}
-    .wdx-top.warn b{background:#F97316;color:#1F0A00}
-    .wdx-top.bad{border-color:#EF4444;background:linear-gradient(135deg,rgba(239,68,68,.35),rgba(239,68,68,.1))}
-    .wdx-top.bad b{background:#EF4444;color:#fff}
+    .wdx-top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:18px 14px;border-radius:16px;border:2px solid #22C55E;background:linear-gradient(135deg,rgba(34,197,94,.3),rgba(16,185,129,.1));color:#fff;font:inherit;cursor:pointer;text-align:center}
+    .wdx-top span{font-size:1.35rem;font-weight:900;line-height:1.15;white-space:nowrap}
+    .wdx-top b{font-size:2.2rem;font-weight:900;line-height:1;color:#4ADE80}
+    .wdx-top small{font-weight:700;font-size:.8rem;color:#FED7AA;line-height:1.3}
+    .wdx-top small:empty{display:none}
+    .wdx-top.due{border-color:#EF4444;background:linear-gradient(135deg,rgba(239,68,68,.42),rgba(239,68,68,.12));animation:wdxBlink 1.1s ease-in-out infinite}
+    .wdx-top.due b{color:#fff}
+    @keyframes wdxBlink{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0);border-color:#EF4444}50%{box-shadow:0 0 0 6px rgba(239,68,68,.45),0 0 26px rgba(239,68,68,.6);border-color:#FCA5A5;background-color:rgba(239,68,68,.25)}}
+    @media (max-width:340px){.wdx-top span{font-size:1.12rem}}
     /* 2026-12-01 — page « 🏆 Partenaires » */
     .ptx-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(245,158,11,.6);background:linear-gradient(135deg,rgba(245,158,11,.24),rgba(234,88,12,.08));color:#FFF4DB;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
     .ptx-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#F59E0B;color:#2A1600;text-align:center}
@@ -4983,10 +4986,13 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .wdx-flags{margin:8px 0 0;padding:0;list-style:none}
     .wdx-flags li{font-size:.8rem;line-height:1.4;margin:3px 0;padding:5px 8px;border-radius:8px;background:rgba(249,115,22,.12);color:#FED7AA}
     .wdx-flags li.red{background:rgba(239,68,68,.16);color:#FECACA}
-    .wdx-act{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-    .wdx-act button{min-height:44px;border-radius:12px;font:inherit;font-weight:900;font-size:.9rem;cursor:pointer;border:0}
-    .wdx-pay{background:#22C55E;color:#04210E}
-    .wdx-rej{background:rgba(239,68,68,.15);color:#FCA5A5;border:1px solid rgba(239,68,68,.55)!important}
+    /* 2026-12-08 (propriétaire, exemple 2) : « Marquer payé » grand sur toute la largeur, « Rejeter » petit, loin en dessous */
+    .wdx-act{display:flex;flex-direction:column;align-items:center;margin-top:12px}
+    .wdx-act button{border-radius:12px;font:inherit;font-weight:900;cursor:pointer;border:0}
+    .wdx-pay{display:block;width:100%;min-height:56px;border-radius:14px!important;background:#22C55E;color:#04210E;font-size:1.15rem!important}
+    .wdx-rej{margin-top:22px;padding:7px 14px;font-size:.8rem!important;font-weight:800!important;background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.5)!important}
+    .wdx-who{all:unset;cursor:pointer;color:#FDE68A;font-weight:800;text-decoration:underline;text-decoration-color:rgba(253,230,138,.6);text-underline-offset:3px;overflow-wrap:anywhere}
+    .wdx-who::after{content:" ›";text-decoration:none;display:inline-block;margin-left:2px}
     .wdx-act button:disabled{opacity:.5}
     .wdx-cp{margin-left:6px;padding:1px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#C9D2F0;font-size:.72rem;cursor:pointer}
     .wdx-aud{margin-top:8px;font-size:.78rem;color:#AEB7D6}
@@ -5746,7 +5752,7 @@ async function openUser(uid) {
     else { bustList(); openUser(u.id); loadBadges(); }
   };
 }
-document.getElementById('closeModal').onclick = () => document.getElementById('userModal').classList.remove('on');
+document.getElementById('closeModal').onclick = () => { const m = document.getElementById('userModal'); m.classList.remove('on'); m.style.zIndex = ''; };
 (function () {
   const $w = id => document.getElementById(id);
   let rows = [];          // comptes (hors admin) : {email, name, pid, real, key, checked}
@@ -7682,6 +7688,7 @@ function gmPlayerInit(u) {
       <h2 style="color:#86EFAC">💸 Retraits</h2>
       <p class="muted" style="margin:0 0 6px">Un retrait reste dans « À payer » tant que vous (ou le robot des retraits) ne l’avez pas marqué payé ou rejeté. Chaque changement est noté dans son journal.</p>
       <div class="wdx-warn" id="wdxHealth" hidden></div>
+      <div class="wdx-warn bad" id="wdxErr" hidden></div>
       <div class="wdx-tabs" id="wdxTabs">
         <button type="button" data-wt="pending" class="on">À payer<i id="wdxCP">…</i></button>
         <button type="button" data-wt="paid">Payés<i id="wdxCD">…</i></button>
@@ -7719,8 +7726,9 @@ function gmPlayerInit(u) {
     const top = $w('btnWdx'), bar = $w('wdHealthBar');
     const errs = (h && h.errors) || [], warns = (h && h.warnings) || [];
     if ($w('wdxTopN')) $w('wdxTopN').textContent = (n == null ? '…' : String(n));
-    if (top) top.className = 'wdx-top' + (errs.length ? ' bad' : (warns.length ? ' warn' : ''));
-    if ($w('wdxTopTxt')) $w('wdxTopTxt').textContent = errs.length ? 'à payer · ⚠️ source en panne, chiffre peut-être faux' : (warns.length ? 'à payer · ⚠️ base lente' : 'à payer');
+    // 2026-12-08 (propriétaire) : vert = aucun retrait à payer ; rouge qui clignote = au moins 1 (ou chiffre incertain : source en panne)
+    if (top) top.className = 'wdx-top' + ((Number(n) > 0 || errs.length) ? ' due' : '');
+    if ($w('wdxTopTxt')) $w('wdxTopTxt').textContent = errs.length ? '⚠️ source en panne, chiffre peut-être faux' : (warns.length ? '⚠️ base lente' : '');
     if (bar) {
       if (!errs.length && !warns.length) { bar.hidden = true; bar.innerHTML = ''; }
       else { bar.hidden = false; bar.className = 'wdx-warn' + (errs.length ? ' bad' : ''); bar.innerHTML = '<b>⚠️ Retraits : source de données en panne.</b> Le compteur « Retraits en cours » peut être faux. ' + errs.concat(warns).map(esc).join(' '); }
@@ -7739,7 +7747,7 @@ function gmPlayerInit(u) {
     let h = '<div class="wdx-card ' + esc(lvl) + '">' +
       '<div class="wdx-h"><span class="wdx-amt">' + esc(m2(r.amount)) + '</span>' + (r.loc ? '<span class="wdx-loc">' + esc(r.loc) + '</span>' : '') +
       (pend ? '<span class="wdx-age ' + ageCls(r.ageH) + '">⏱ ' + esc(ageTxt(r.ageH)) + '</span>' : '<span class="wdx-age">' + esc(ST[r.state] || r.status) + '</span>') + '</div>' +
-      '<div class="wdx-l"><span>Joueur</span><b>' + esc(who) + (r.lk ? ' <span class="lk-tag" title="Même personne : ' + esc(r.lk) + ' comptes">👥 ' + esc(r.lk) + '</span>' : '') + (r.email ? '<br><small style="color:#8B95B5;font-weight:500">' + esc(r.email) + '</small>' : '') + '</b></div>' +
+      '<div class="wdx-l"><span>Joueur</span><b>' + (r.userId ? '<button type="button" class="wdx-who" data-who="' + i + '" title="Ouvrir la fiche du joueur">' + esc(who) + '</button>' : esc(who)) + (r.lk ? ' <span class="lk-tag" title="Même personne : ' + esc(r.lk) + ' comptes">👥 ' + esc(r.lk) + '</span>' : '') + (r.email ? '<br><small style="color:#8B95B5;font-weight:500">' + esc(r.email) + '</small>' : '') + '</b></div>' +
       (r.bal != null ? '<div class="wdx-l"><span>Solde actuel</span><b style="color:#4ADE80">' + esc(m2(r.bal)) + '</b></div>' : '') +
       '<div class="wdx-l"><span>Méthode</span><b>' + esc(r.method || '—') + '</b></div>' +
       '<div class="wdx-l"><span>Vers</span><b class="wdx-dest">' + esc(r.dest || '—') + (r.dest ? ' <button type="button" class="wdx-cp" data-cp="' + i + '">Copier</button>' : '') + '</b></div>' +
@@ -7787,8 +7795,7 @@ function gmPlayerInit(u) {
     if (busy) return;
     let motif = '';
     if (a === 'approve') {
-      if (!confirm('MARQUER CE RETRAIT PAYÉ ?\n\n' + detail(r) + '\n\nConfirmez seulement si VOUS avez bien envoyé ce montant à CE numéro / cette adresse.')) return;
-      if (r.ageH >= 48 && !confirm('⚠️ Ce retrait est ANCIEN (' + ageTxt(r.ageH) + ').\nVérifiez qu’il n’a pas déjà été payé avant de confirmer.\n\nContinuer ?')) return;
+      // 2026-12-08 (propriétaire) : UN clic valide, sans question ni message « Noté payé » (le serveur refuse un double paiement)
     } else {
       const p = prompt('REJETER CE RETRAIT ?\nLe montant sera rendu au solde du joueur.\n\n' + detail(r) + '\n\nMotif du rejet :', '');
       if (p === null) return;
@@ -7799,8 +7806,9 @@ function gmPlayerInit(u) {
     let res;
     try { res = await ajax({action: 'resolve_wd', id: r.id, act: a, motif, expectAmount: r.amount, expectOpen: 1}); } catch (e) { res = {ok: false, reason: 'Connexion perdue : rien n’est sûr, rafraîchissez avant de recliquer.'}; }
     busy = false;
-    if (!res.ok) alert(res.reason || 'Échec');
-    else alert(a === 'approve' ? '✅ Noté payé : ' + m2(r.amount) + ' → ' + (r.dest || '') : '✖ Rejeté' + (res.refunded ? ' et remboursé au joueur' : '') + '.');
+    const eb = $w('wdxErr');
+    if (!res.ok) { if (eb) { eb.hidden = false; eb.innerHTML = '<b>❌ Pas validé</b> (' + esc(m2(r.amount)) + ' · ' + esc(r.name || r.publicId || '') + ') : ' + esc(res.reason || 'échec') + '<br>Rien n’a changé pour ce retrait.'; eb.scrollIntoView({block: 'center'}); } else alert(res.reason || 'Échec'); }
+    else { if (eb) { eb.hidden = true; eb.innerHTML = ''; } if (a !== 'approve') alert('✖ Rejeté' + (res.refunded ? ' et remboursé au joueur' : '') + '.'); }
     try { bustList(); loadBadges(); } catch (e) { /* ignore */ }
     load(true);
   }
@@ -7809,6 +7817,7 @@ function gmPlayerInit(u) {
     const rows = last.rows || [];
     if (b.dataset.pay != null) act(rows[+b.dataset.pay], 'approve');
     else if (b.dataset.rej != null) act(rows[+b.dataset.rej], 'reject');
+    else if (b.dataset.who != null) { const u = (rows[+b.dataset.who] || {}).userId; if (u && typeof openUser === 'function') { $w('userModal').style.zIndex = '400'; openUser(u); } }
     else if (b.dataset.cp != null) { const d = (rows[+b.dataset.cp] || {}).dest || ''; try { navigator.clipboard.writeText(d); b.textContent = 'Copié'; } catch (e) { prompt('Numéro :', d); } }
   });
   document.querySelectorAll('#wdxTabs [data-wt]').forEach(b => b.onclick = () => {
