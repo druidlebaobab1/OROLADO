@@ -11380,6 +11380,15 @@
     },
     openDeposit: function () { try { openDeposit(); } catch (e) { /* ignore */ } }, // v2689 — roue / jauge (js/gifts-home.js)
     refreshVault: function () { try { return refreshRemoteVault(); } catch (e) { /* ignore */ } }, // v2690 — casino (js/casino.js)
+    // 2026-12-09 (propriétaire : joueur qui mise ses 3 $ sur un coupon, l'appli remontre 3 $) : solde RÉEL renvoyé par le serveur
+    // juste après une mise Paris / Casino (réponse du débit = vrai solde) → adopté tout de suite, 0 compris (sans trade ouvert).
+    serverRealAfterPlay: function (bal) {
+      try {
+        var v = Number(bal);
+        if (!user() || !isFinite(v) || v < 0 || openRealStake() > 0.009 || openLiveRealStake() > 0.009) return;
+        if (applyOfficialReal(v, { fromTrade: true, force: true, allowZero: true })) { if (v <= 0.009) D6.zeroAt = Date.now(); updateBalance(false); }
+      } catch (e) { /* ignore */ }
+    },
     onRemoteAccount: function () {
       updateBalance(false);
       fillProfile();
