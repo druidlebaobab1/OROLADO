@@ -770,7 +770,7 @@
   // 2026-11-15 (Facebook) : le joueur connecté est reconnu par le pixel (e-mail + identifiant, chiffrés par Facebook), une fois par compte.
   // 2026-12-05 (propriétaire) : pixel OROLADO 1802234177737282 (l'ancien 1697498245224959 est retiré) ; la
   // reconnaissance améliore la qualité de correspondance → meilleure optimisation des pubs (Paiement initié / Dépôt).
-  // 2026-12-09 (propriétaire, nouveau compte Facebook) : SEUL le pixel 1158396213781347 ; 1802234177737282 et 1187823650472983 retirés.
+  // 2026-12-09 (propriétaire, nouveau compte Facebook) : SEUL le pixel 1878258929872908 ; 1158396213781347, 1802234177737282 et 1187823650472983 retirés.
   var metaIdFor = '';
   function metaIdentify() {
     try {
@@ -780,7 +780,7 @@
       metaIdFor = String(u.id);
       var am = { external_id: String(u.id) };
       if (u.email && /@/.test(u.email)) am.em = String(u.email).trim().toLowerCase();
-      window.fbq('init', '1158396213781347', am); // 2026-12-09 : seul pixel (nouveau compte Facebook), anciens retirés
+      window.fbq('init', '1878258929872908', am); // 2026-12-09 : seul pixel (nouveau compte Facebook), anciens retirés
     } catch (e) { /* jamais bloquant */ }
   }
   function metaTrack(eventName, params, opts) {
