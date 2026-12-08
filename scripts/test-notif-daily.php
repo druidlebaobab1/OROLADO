@@ -79,21 +79,21 @@ $sb = static function (int $now, array $over = [], bool $live = false): array {
 $trade = [['id' => 'v75', 'name' => 'ZUL', 'pct' => 3.24, 'streak' => 2], ['id' => 'odin', 'name' => 'ODIN', 'pct' => -0.4, 'streak' => -6]];
 $prefer = static fn(int $slotTs, int $no): string => ((intdiv($slotTs, 86400) + $no) % 2 === 0) ? 'paris' : 'trade';
 
-// Choisir un jour où le créneau de midi préfère Paris
+// 2026-12-09 : 8 créneaux (08:00, 10:30 … 21:30 UTC). Choisir un jour où le 1er créneau (08:00) préfère Paris
 $day = $D('2026-10-24 00:00');
-while ($prefer($day + 12 * 3600, 0) !== 'paris') $day += 86400;
-$s1 = $day + 12 * 3600; $s2 = $day + 19 * 3600 + 1800;
+while ($prefer($day + 8 * 3600, 0) !== 'paris') $day += 86400;
+$s1 = $day + 8 * 3600; $s2 = $day + 10 * 3600 + 1800;
 
 echo "1) Avant le créneau : rien\n";
 $GLOBALS['ND_NOW'] = $s1 - 3600;
 $GLOBALS['ND_FAKE_SB'] = $sb($s1 - 3600); $GLOBALS['ND_FAKE_TRADE'] = $trade;
 nd_tick($s1 - 3600);
-check('aucun envoi avant 12:00 UTC', $total() === 0);
-check('prochain créneau noté (date du fichier daily.next = 12:00 UTC)', (int) filemtime(nd_next_file()) === $s1);
+check('aucun envoi avant 08:00 UTC', $total() === 0);
+check('prochain créneau noté (date du fichier daily.next = 08:00 UTC)', (int) filemtime(nd_next_file()) === $s1);
 check('plus rien à faire tant que l’heure n’est pas venue (un stat)', !nd_due($s1 - 60));
-check('dû à 12:00', nd_due($s1));
+check('dû à 08:00', nd_due($s1));
 
-echo "2) Créneau de midi : envoyé une fois à tous, dans la langue de chacun\n";
+echo "2) Créneau de 08:00 : envoyé une fois à tous, dans la langue de chacun\n";
 $now = $s1 + 300; $GLOBALS['ND_NOW'] = $now; $GLOBALS['ND_FAKE_SB'] = $sb($now);
 $lk = fopen(nd_dir() . '/daily.lock', 'c'); flock($lk, LOCK_EX);
 $busy = nd_tick($now);
@@ -124,7 +124,7 @@ echo "3) Jamais deux fois le même créneau\n";
 $before = $total();
 for ($i = 0; $i < 5; $i++) { nd_tick($now + 60 * $i); nd_after_response(); }
 check('5 passages de plus (requêtes suivantes) : rien de nouveau', $total() === $before);
-check('prochain créneau = 19:30 UTC', (int) filemtime(nd_next_file()) === $s2);
+check('prochain créneau = 10:30 UTC', (int) filemtime(nd_next_file()) === $s2);
 
 echo "4) Paquets enchaînés (une requête = un paquet) sans doublon\n";
 $got = [];
@@ -137,7 +137,7 @@ $fr2 = $got['https://fcm.googleapis.com/fcm/send/admin1'][0] ?? [];
 echo '       fr : ' . ($fr2['title'] ?? '?') . ' | ' . ($fr2['body'] ?? '?') . "\n";
 check('créneau du soir = l’autre thème (Trade) : ZUL +3,2 % en 6 h, ouvre le trading', ($fr2['title'] ?? '') === "📈 ZUL +3,2\u{202F}% en 6 h" && ($fr2['url'] ?? '') === '/?trade=1', (string) ($fr2['title'] ?? ''));
 
-echo "5) Au plus 2 par jour et par appareil\n";
+echo "5) Au plus 8 par jour et par appareil (créneaux fixes)\n";
 $all = [];
 foreach ([$day, $day + 86400] as $dd) {
   $got = [];
@@ -145,16 +145,16 @@ foreach ([$day, $day + 86400] as $dd) {
   $all[] = $got;
 }
 $mx = 0; foreach ($all as $g) foreach ($g as $l) $mx = max($mx, count($l));
-check('une journée entière de requêtes toutes les 5 min : jamais plus de 2 par appareil', $mx <= 2, (string) $mx);
-check('le lendemain : 2 notifications par appareil', count($all[1]) === $N - 1 && min(array_map('count', $all[1])) === 2);
+check('une journée entière de requêtes toutes les 5 min : jamais plus de 8 par appareil', $mx <= 8, (string) $mx);
+check('le lendemain : 8 notifications par appareil (même avec peu de données)', count($all[1]) === $N - 1 && min(array_map('count', $all[1])) === 8, (string) min(array_map('count', $all[1] ?: [[0]])));
 $s = nd_state(); $d3 = gmdate('Y-m-d', $day + 2 * 86400);
-$s['slots'][$d3 . '#x'] = ['st' => 'sent']; $s['slots'][$d3 . '#y'] = ['st' => 'sent']; nd_state_save($s);
-$got = []; $t = $day + 2 * 86400 + 12 * 3600 + 60; $GLOBALS['ND_NOW'] = $t; nd_tick($t);
-check('déjà 2 envois ce jour-là : le créneau est refusé (plafond)', $got === [] && (nd_state()['slots'][$d3 . '#1']['st'] ?? '') === 'cap');
+for ($q = 0; $q < 8; $q++) $s['slots'][$d3 . '#x' . $q] = ['st' => 'sent']; nd_state_save($s);
+$got = []; $t = $day + 2 * 86400 + 8 * 3600 + 60; $GLOBALS['ND_NOW'] = $t; nd_tick($t);
+check('déjà 8 envois ce jour-là : le créneau est refusé (plafond)', $got === [] && (nd_state()['slots'][$d3 . '#1']['st'] ?? '') === 'cap');
 
 echo "6) Sans données Paris : Trade ; sans aucune donnée : rien\n";
-$d4 = $day + 4 * 86400; $sl = $d4 + 12 * 3600; $no = 0;
-if ($prefer($sl, 0) !== 'paris') { $sl = $d4 + 19 * 3600 + 1800; $no = 1; }
+$d4 = $day + 4 * 86400; $sl = $d4 + 8 * 3600; $no = 0;
+if ($prefer($sl, 0) !== 'paris') { $sl = $d4 + 10 * 3600 + 1800; $no = 1; }
 for ($t = $d4 - 86400; $t < $sl; $t += 3600) { $GLOBALS['ND_NOW'] = $t; nd_tick($t); } // jours sautés sans envoi intéressant
 $got = []; $GLOBALS['ND_NOW'] = $sl + 60;
 $GLOBALS['ND_FAKE_SB'] = ['cfg' => ['public' => true, 'live' => true, 'livePublic' => true], 'days' => [], 'live' => []];
@@ -175,12 +175,13 @@ echo "7) Créneau en retard / arrêt\n";
 $GLOBALS['ND_FAKE_SB'] = $sb($sl); $GLOBALS['ND_FAKE_TRADE'] = $trade;
 $d6 = $day + 6 * 86400; $got = [];
 for ($t = $d6 - 86400 + 20 * 3600; $t < $d6; $t += 3600) { $GLOBALS['ND_NOW'] = $t; nd_tick($t); }
-$got = []; $t = $d6 + 12 * 3600 + 4 * 3600; $GLOBALS['ND_NOW'] = $t; nd_tick($t); // aucune visite de 12:00 à 16:00
-check('aucune visite pendant 4 h : le créneau de midi est sauté (pas envoyé en retard)', $got === [] && (nd_state()['slots'][gmdate('Y-m-d', $d6) . '#1']['st'] ?? '') === 'late');
+for ($t = $d6; $t < $d6 + 7 * 3600; $t += 3600) { $GLOBALS['ND_NOW'] = $t; nd_tick($t); }
+$got = []; $t = $d6 + 8 * 3600 + 3 * 3600 + 600; $GLOBALS['ND_NOW'] = $t; nd_tick($t); // aucune visite de 07:00 à 11:10
+check('aucune visite pendant plus de 3 h : le créneau de 08:00 est sauté (pas envoyé en retard)', (nd_state()['slots'][gmdate('Y-m-d', $d6) . '#1']['st'] ?? '') === 'late');
 $i = nd_set_on(false);
 check('arrêt depuis l’admin', $i['on'] === false);
-$t = $d6 + 19 * 3600 + 1800 + 60; $GLOBALS['ND_NOW'] = $t; nd_tick($t);
-check('éteintes : rien ne part', $got === [] && (nd_state()['slots'][gmdate('Y-m-d', $d6) . '#2']['st'] ?? '') === 'off');
+$got = []; $t = $d6 + 12 * 3600 + 1800 + 60; $GLOBALS['ND_NOW'] = $t; nd_tick($t);
+check('éteintes : rien ne part', $got === [] && (nd_state()['slots'][gmdate('Y-m-d', $d6) . '#3']['st'] ?? '') === 'off');
 check('rallumées', nd_set_on(true)['on'] === true);
 
 echo "8) Test admin : seulement les appareils admin, ne compte pas comme un créneau\n";
@@ -223,6 +224,42 @@ $cands = nd_paris_candidates($t0 + 7 * 3600, $snap);
 $odd = null; foreach ($cands as $c) if ($c['kind'] === 'odds') $odd = $c;
 check('cote de Real Madrid 2,10 → 1,75 repérée', $odd && $odd['team'] === 'Real Madrid' && abs($odd['from'] - 2.1) < 1e-9 && abs($odd['to'] - 1.75) < 1e-9, json_encode($odd));
 if ($odd) echo '       fr : ' . implode(' | ', nd_text($odd, 'fr')) . "\n";
+
+echo "11) Notification « but » (exemple 2) : grands matchs en direct, cotes du direct, 8 h – 23 h 30, écart, plafond\n";
+$gd = $day + 12 * 86400; $GLOBALS['ND_FAKE_TRADE'] = $trade;
+$live = static function (int $now, array $g, ?array $odSc, bool $odds = true, int $lg = 2, string $id = '100') {
+  $fx = [$id => ['ts' => $now - 2000, 'st' => '1H', 'm' => 34, 'lg' => $lg, 'h' => [541, 'Real Madrid', ''], 'a' => [157, 'Bayern', ''], 'g' => $g]];
+  $od = [$id => ['sc' => $odSc, 'mk' => $odds ? ['1x2' => [['H', 1.45, 0], ['D', 3.2, 0], ['A', 6.5, 0]]] : []]];
+  return ['fat' => $now - 10, 'fx' => $fx, 'od' => $od, 'lg' => ['2' => ['p' => 1], '300' => ['p' => 100]]];
+};
+$setLive = static function (int $now, array $lv) use ($sb): void { $GLOBALS['ND_NOW'] = $now; $GLOBALS['ND_FAKE_SB'] = $sb($now, ['live' => $lv]); };
+// la journée jusqu'à 20:01 (créneaux fixes envoyés), sans but
+for ($t = $gd - 3600; $t <= $gd + 20 * 3600 + 60; $t += 1800) { $setLive($t, $live($t, [0, 0], [0, 0])); nd_tick($t); }
+$t = $gd + 20 * 3600 + 120; $setLive($t, $live($t, [0, 0], [0, 0])); nd_tick($t);
+$got = [];
+$t = $gd + 20 * 3600 + 600; $setLive($t, $live($t, [1, 0], [0, 0], false)); nd_tick($t);
+check('but vu, cotes coupées par le fournisseur : on attend (rien d’envoyé)', $got === [] && isset(nd_state()['gq']['100']));
+$t += 60; $setLive($t, $live($t, [1, 0], [1, 0])); do { nd_tick($t); } while (is_file(nd_job_marker()));
+$m = $got['https://fcm.googleapis.com/fcm/send/admin1'][0] ?? []; $me = $got['https://web.push.apple.com/en1'][0] ?? [];
+echo '       fr : ' . ($m['title'] ?? '?') . ' | ' . ($m['body'] ?? '?') . "\n       en : " . ($me['title'] ?? '?') . ' | ' . ($me['body'] ?? '?') . "\n";
+check('cotes revenues : « ⚽ Real Madrid 1-0 Bayern (34e) »', ($m['title'] ?? '') === '⚽ Real Madrid 1-0 Bayern (34e)');
+check('message : « Real Madrid gagne : cote 1,45 · Match nul ? Cote 3,20 »', ($m['body'] ?? '') === 'Real Madrid gagne : cote 1,45 · Match nul ? Cote 3,20', (string) ($m['body'] ?? ''));
+check('anglais avec des points', ($me['body'] ?? '') === 'Real Madrid to win: 1.45 · Draw? 3.20', (string) ($me['body'] ?? ''));
+check('chaque appareil : 1 seule notification « but »', count($got) === $N - 1 && max(array_map('count', $got)) === 1);
+$got = []; $t += 120; $setLive($t, $live($t, [1, 1], [1, 1])); nd_tick($t);
+check('2e but 2 min après : attend (au moins 6 min entre deux)', $got === []);
+$t += 300; $setLive($t, $live($t, [1, 1], [1, 1])); do { nd_tick($t); } while (is_file(nd_job_marker()));
+$m = $got['https://fcm.googleapis.com/fcm/send/admin1'][0] ?? [];
+echo '       fr : ' . ($m['title'] ?? '?') . ' | ' . ($m['body'] ?? '?') . "\n";
+check('égalisation envoyée après l’écart : « Bayern égalise ! … »', str_starts_with((string) ($m['body'] ?? ''), 'Bayern égalise ! Real Madrid gagne : cote 1,45 · Bayern gagne : cote 6,50'), (string) ($m['body'] ?? ''));
+$got = []; $t += 900; $setLive($t, $live($t, [1, 1], [1, 1], true, 300, '200')); nd_tick($t); $t += 60; $setLive($t, $live($t, [2, 1], [2, 1], true, 300, '200')); nd_tick($t);
+check('petit championnat : jamais de notification « but »', $got === []);
+$t = $gd + 21 * 3600 + 1860; $setLive($t, $live($t, [1, 1], [1, 1])); do { nd_tick($t); } while (is_file(nd_job_marker())); // créneau fixe de 21:30
+$st = nd_state(); $st['gsent'] = array_fill(0, 12, $gd + 21 * 3600); nd_state_save($st);
+$got = []; $t = $gd + 22 * 3600; $setLive($t, $live($t, [2, 1], [2, 1])); nd_tick($t);
+check('12 notifications « but » déjà parties : plafond (20 par jour au total)', $got === []);
+$got = []; $nt = $gd + 23 * 3600 + 2400; $setLive($nt, $live($nt, [2, 1], [2, 1])); nd_tick($nt); $nt += 60; $setLive($nt, $live($nt, [3, 1], [3, 1])); nd_tick($nt);
+check('23 h 40 : plus de notification (nuit)', $got === [] && !nd_goal_due($nt));
 
 // ménage
 $rm = static function (string $d) use (&$rm): void { foreach (glob($d . '/{,.}[!.,!..]*', GLOB_BRACE) ?: [] as $f) is_dir($f) ? $rm($f) : @unlink($f); @rmdir($d); };
