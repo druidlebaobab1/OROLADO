@@ -3798,13 +3798,24 @@ if ($isAjax) {
   // la partie monte jusqu'au multiplicateur choisi. S'éteint tout seul après 6 h. Réglage lu par casino_ext.php (video_mode.json).
   if ($action === 'video_mode') {
     $vf = rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'video_mode.json';
+    require_once __DIR__ . '/casino_ext.php';
     if (isset($req['x'])) {
       $x = (int) $req['x'];
-      if ($x >= 2 && $x <= 100) @file_put_contents($vf, json_encode(['x' => $x, 'until' => time() + 6 * 3600]), LOCK_EX); else @unlink($vf);
+      // 2026-12-08 (propriétaire) : un jeu d'action choisi (type « skill ») ; jamais un autre type de jeu
+      $vg = strtolower(trim((string) ($req['g'] ?? '')));
+      if ($vg !== '' && casino_ext_type($vg) !== 'skill') admin_json(['ok' => false, 'reason' => 'Ce jeu n’est pas un jeu d’action.']);
+      if ($x >= 2 && $x <= 100) @file_put_contents($vf, json_encode(['x' => $x, 'until' => time() + 6 * 3600] + ($vg !== '' ? ['g' => $vg] : [])), LOCK_EX); else @unlink($vf);
     }
     $j = is_file($vf) ? (json_decode((string) @file_get_contents($vf), true) ?: []) : [];
     $on = (int) ($j['x'] ?? 0) >= 2 && (int) ($j['until'] ?? 0) > time();
-    admin_json(['ok' => true, 'x' => $on ? (int) $j['x'] : 0, 'until' => $on ? (int) $j['until'] : 0]);
+    $out = ['ok' => true, 'x' => $on ? (int) $j['x'] : 0, 'until' => $on ? (int) $j['until'] : 0, 'g' => $on ? (string) ($j['g'] ?? '') : ''];
+    if (!empty($req['list'])) { // les jeux d'action (nom + logo) pour la page 🎬
+      $gl = [];
+      foreach (casino_ext_defs() as $k => $d) if (($d['type'] ?? '') === 'skill') $gl[] = [$k, (string) ($d['name'] ?? $k), is_file(__DIR__ . '/img/games/' . $k . '.webp') ? 1 : 0];
+      usort($gl, static fn($a, $b) => strcasecmp($a[1], $b[1]));
+      $out['games'] = $gl;
+    }
+    admin_json($out);
   }
   // 2026-10-25 — Pushover : alarme qui sonne (retrait = jusqu'à « J'ai vu »), réglage + test
   if ($action === 'po_status' || $action === 'po_save' || $action === 'po_test') {
@@ -4997,6 +5008,24 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .wdx-act button{border-radius:12px;font:inherit;font-weight:900;cursor:pointer;border:0}
     .wdx-pay{display:block;width:100%;min-height:56px;border-radius:14px!important;background:#22C55E;color:#04210E;font-size:1.15rem!important}
     .wdx-rej{margin-top:22px;padding:7px 14px;font-size:.8rem!important;font-weight:800!important;background:rgba(239,68,68,.12);color:#FCA5A5;border:1px solid rgba(239,68,68,.5)!important}
+    /* 2026-12-08 (propriétaire, exemple 2) : page 🎬 Mode vidéo */
+    .vid-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .vid-c{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);border:2px solid transparent;text-align:center}
+    .vid-c img,.vid-c i{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#151b2c;font-style:normal;font-size:2rem;line-height:1;display:grid;place-items:center}
+    .vid-c img{display:block}
+    .vid-c span{display:block;font-size:.72rem;font-weight:800;padding:5px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#E8EEF9}
+    .vid-c.sel{border-color:#F472B6;box-shadow:0 0 0 3px rgba(244,114,182,.35)}
+    .vid-c.lit{border-color:#22C55E}
+    .vid-on{margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.55);font-size:.86rem;line-height:1.5;color:#DCFCE7}
+    .vid-on button{margin-left:6px;padding:3px 10px;border-radius:8px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.12);color:#FCA5A5;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer}
+    .vid-sheet{position:fixed;left:0;right:0;bottom:0;z-index:260;max-width:820px;margin:0 auto;box-sizing:border-box;background:#141a2b;border-top:2px solid #F472B6;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.6)}
+    .vid-sheet[hidden]{display:none}
+    .vid-h{display:flex;align-items:center;gap:10px;font-weight:900;min-width:0}.vid-h img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:0 0 44px}
+    .vid-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .vid-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+    .vid-chips button{padding:10px 0;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:900;font-size:.9rem;cursor:pointer}
+    .vid-chips button.on{background:#F472B6;color:#1a0010}
+    .vid-go{display:block;width:100%;padding:14px 8px;border:0;border-radius:14px;background:#F472B6;color:#1a0010;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer}
     .wdx-who{all:unset;cursor:pointer;color:#FDE68A;font-weight:800;text-decoration:underline;text-decoration-color:rgba(253,230,138,.6);text-underline-offset:3px;overflow-wrap:anywhere}
     .wdx-who::after{content:" ›";text-decoration:none;display:inline-block;margin-left:2px}
     .wdx-act button:disabled{opacity:.5}
@@ -6065,17 +6094,67 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
   }
   $k('btnKeys').onclick = () => { $k('keysModal').classList.add('on'); paint(); };
   // 2026-11-28 — 🎬 Mode vidéo (compte admin, mise ≤ 5 000 $) ; 2026-12-06 : les 6 jeux de guerre / zombies
+  // 2026-12-08 (propriétaire, exemple 2) : petite page — recherche + logos des 308 jeux d'action (3 par ligne) ;
+  // il touche UN jeu, choisit ×10 … ×100, « Allumer ». Seulement ce jeu, seulement son compte admin (vérifié par le serveur).
   (function () {
     const b = document.getElementById('btnVideo'); if (!b) return;
-    const show = (j) => { b.textContent = j && j.x ? '🎬 Mode vidéo ×' + j.x + ' (allumé)' : '🎬 Mode vidéo'; };
+    const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const N = v => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    let st = {x: 0, g: ''}, games = [], sel = '', mx = 30;
+    const name = k => { const g = games.find(z => z[0] === k); return g ? g[1] : k; };
+    const show = (j) => { if (j && j.ok) st = j; b.textContent = st.x ? '🎬 Mode vidéo ×' + st.x + ' (allumé)' : '🎬 Mode vidéo'; };
     ajax({action:'video_mode'}).then(show).catch(() => {});
+    const m = document.createElement('div'); m.className = 'modal'; m.id = 'vidModal';
+    m.innerHTML = '<div class="modal-box"><button class="mini" type="button" id="vidClose">Retour</button>' +
+      '<h2 style="color:#F472B6">🎬 Mode vidéo</h2><p class="muted" style="margin:0 0 6px">Ton compte admin seulement · mise 5 000 $ au plus · s’éteint tout seul après 6 h. Les autres joueurs ne sont jamais touchés.</p>' +
+      '<div id="vidOn" class="vid-on" hidden></div>' +
+      '<input id="vidQ" type="search" placeholder="🔍 Rechercher un jeu d’action" autocomplete="off" style="width:100%;margin:6px 0 10px">' +
+      '<div id="vidGrid" class="vid-g"><p class="muted">Chargement…</p></div><div style="height:190px"></div></div>' +
+      '<div class="vid-sheet" id="vidSheet" hidden><div class="vid-h"><img id="vidImg" alt=""><b id="vidName"></b></div>' +
+      '<div class="vid-chips" id="vidChips">' + [10, 20, 30, 50, 100].map(x => '<button type="button" data-x="' + x + '">×' + x + '</button>').join('') + '</div>' +
+      '<button type="button" class="vid-go" id="vidGo"></button></div>';
+    document.body.appendChild(m);
+    const $v = id => document.getElementById(id);
+    function paintOn() {
+      const o = $v('vidOn');
+      if (!st.x) { o.hidden = true; o.innerHTML = ''; return; }
+      const left = Math.max(0, (st.until || 0) - Date.now() / 1000), h = Math.floor(left / 3600), mn = Math.floor(left % 3600 / 60);
+      o.hidden = false;
+      o.innerHTML = '🟢 Allumé <b>×' + E(st.x) + '</b> sur <b>' + E(st.g ? name(st.g) : 'les 6 jeux de guerre / zombies') + '</b> · encore ' + h + ' h ' + String(mn).padStart(2, '0') + ' <button type="button" id="vidOff">Éteindre</button>';
+      $v('vidOff').onclick = async () => { const j = await ajax({action:'video_mode', x: 0}).catch(() => null); show(j); paintOn(); grid(); };
+    }
+    function grid() {
+      const q = N($v('vidQ').value.trim());
+      let list = games.filter(g => !q || N(g[1]).includes(q) || g[0].includes(q));
+      if (st.g) list = list.filter(g => g[0] === st.g).concat(list.filter(g => g[0] !== st.g));
+      $v('vidGrid').innerHTML = list.length ? list.map(g => '<button type="button" class="vid-c' + (g[0] === sel ? ' sel' : '') + (g[0] === st.g && st.x ? ' lit' : '') + '" data-g="' + E(g[0]) + '">' +
+        (g[2] ? '<img loading="lazy" src="img/games/' + E(g[0]) + '.webp" alt="">' : '<i>🎮</i>') + '<span>' + E(g[1]) + '</span></button>').join('') : '<p class="muted">Aucun jeu trouvé.</p>';
+    }
+    function sheet() {
+      if (!sel) { $v('vidSheet').hidden = true; return; }
+      $v('vidSheet').hidden = false;
+      $v('vidImg').src = 'img/games/' + sel + '.webp'; $v('vidName').textContent = name(sel);
+      $v('vidChips').querySelectorAll('button').forEach(c => c.classList.toggle('on', +c.dataset.x === mx));
+      $v('vidGo').textContent = '🎬 Allumer ×' + mx + ' sur ce jeu';
+    }
+    $v('vidQ').addEventListener('input', grid);
+    $v('vidGrid').addEventListener('click', ev => { const c = ev.target.closest('[data-g]'); if (!c) return; sel = c.dataset.g; grid(); sheet(); });
+    $v('vidChips').addEventListener('click', ev => { const c = ev.target.closest('[data-x]'); if (!c) return; mx = +c.dataset.x; sheet(); });
+    $v('vidGo').onclick = async () => {
+      $v('vidGo').disabled = true;
+      const j = await ajax({action:'video_mode', x: mx, g: sel}).catch(() => null);
+      $v('vidGo').disabled = false;
+      if (!j || !j.ok) { $v('vidGo').textContent = '❌ ' + ((j && j.reason) || 'Connexion perdue, réessaie'); return; }
+      show(j); paintOn(); sel = ''; sheet(); grid(); window.scrollTo(0, 0); m.scrollTop = 0;
+    };
+    $v('vidClose').onclick = () => { m.classList.remove('on'); sel = ''; sheet(); };
     b.onclick = async () => {
-      const cur = await ajax({action:'video_mode'}).catch(() => null);
-      const v = prompt('🎬 Mode vidéo — tes 6 jeux de guerre / zombies (Trench Defense, Forest Ambush, Jungle Strike, Zombie Siege, Dead Highway, Graveyard Night), ton compte admin seulement, mise de 5 000 $ au plus.\nJusqu’à quel multiplicateur la partie doit monter ? (2 à 100)\nTape 0 pour éteindre.' + (cur && cur.x ? '\n\nActuellement : ×' + cur.x : ''), cur && cur.x ? String(cur.x) : '30');
-      if (v === null) return;
-      const j = await ajax({action:'video_mode', x: parseInt(v, 10) || 0}).catch(() => null);
-      show(j);
-      alert(j && j.x ? 'Mode vidéo allumé : ×' + j.x + '.\nOuvre l’un des 6 jeux de guerre / zombies avec ton compte admin, mise 5 000 $ au plus, et encaisse à ×' + j.x + '. Le soldat est invincible.\nIl s’éteint tout seul dans 6 h.' : 'Mode vidéo éteint.');
+      m.classList.add('on'); m.scrollTop = 0;
+      const j = await ajax({action:'video_mode', list: 1}).catch(() => null);
+      if (!j || !j.ok) { $v('vidGrid').innerHTML = '<p class="muted">Impossible de charger les jeux.</p>'; return; }
+      games = j.games || []; show(j); mx = st.x || 30;
+      $v('vidQ').placeholder = '🔍 Rechercher un jeu d’action (' + games.length + ')';
+      paintOn(); grid(); sheet();
     };
   })();
   $k('closeKeys').onclick = () => $k('keysModal').classList.remove('on');

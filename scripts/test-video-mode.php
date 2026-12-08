@@ -54,4 +54,24 @@ file_put_contents(orolado_data_dir() . '/video_mode.json', json_encode(['x' => 2
 casino_with(casino_user_file($adm['id']), static function (array &$s) { unset($s['g']['trenchdef']); return true; });
 casino_skill_act($db, $adm, 'trenchdef', 'start', 'real', 0.10, []);
 ck('après 6 h : éteint tout seul', abs($c($adm, 'trenchdef') - 27.0) > 0.001);
+// 2026-12-08 (propriétaire) : page 🎬 — il CHOISIT un jeu d'action parmi les 308 → seulement ce jeu, seulement son compte
+$vfile = orolado_data_dir() . '/video_mode.json';
+$cl = static function (array $u, string $g) { casino_with(casino_user_file($u['id']), static function (array &$s) use ($g) { unset($s['g'][$g]); return true; }); };
+file_put_contents($vfile, json_encode(['x' => 40, 'until' => time() + 3600, 'g' => 'commando']));
+$cl($adm, 'commando'); casino_skill_act($db, $adm, 'commando', 'start', 'real', 0.10, []);
+ck('jeu choisi (Commando) ×40 : la partie de l\'admin monte jusqu\'à ×40', abs($c($adm, 'commando') - 43.2) < 0.001, (string) $c($adm, 'commando'));
+$cl($adm, 'trenchdef'); casino_skill_act($db, $adm, 'trenchdef', 'start', 'real', 0.10, []);
+ck('jeu choisi = Commando : Trench Defense de l\'admin reste normal', abs($c($adm, 'trenchdef') - 43.2) > 0.001);
+$hi3 = 0; for ($i = 0; $i < 20; $i++) { $cl($usr, 'commando'); casino_skill_act($db, $usr, 'commando', 'start', 'real', 0.10, ['video' => 40]); if (abs($c($usr, 'commando') - 43.2) < 0.001) $hi3++; }
+ck('jeu choisi : un joueur normal sur ce même jeu joue normalement (même avec ?video=)', $hi3 === 0, "$hi3 sur 20");
+$cl($adm, 'commando'); $bal[$adm['id']] = 100000.0; casino_skill_act($db, $adm, 'commando', 'start', 'real', 6000.0, []);
+ck('jeu choisi, mise de 6 000 $ : jamais', abs($c($adm, 'commando') - 43.2) > 0.001);
+$st = casino_with(casino_user_file($adm['id']), static fn(array &$s) => $s['g']['commando'] ?? null);
+ck('partie normale de l\'admin : pas invincible', empty($st['v']));
+$cl($adm, 'commando'); casino_skill_act($db, $adm, 'commando', 'start', 'real', 0.10, []);
+$st = casino_with(casino_user_file($adm['id']), static fn(array &$s) => $s['g']['commando'] ?? null);
+ck('jeu choisi : l\'admin est invincible (le serveur refuse la mort)', !empty($st['v']) && !empty(casino_skill_act($db, $adm, 'commando', 'fail', 'real', 0, [])['ok']) && empty(casino_with(casino_user_file($adm['id']), static fn(array &$s) => $s['g']['commando']['done'] ?? 0)));
+$n = 0; foreach (casino_ext_defs() as $k => $d) if (($d['type'] ?? '') === 'skill') $n++;
+ck("jeux d'action proposés dans la page : $n", $n >= 300);
+@unlink($vfile);
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
