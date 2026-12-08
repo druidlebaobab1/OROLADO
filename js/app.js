@@ -2278,14 +2278,33 @@
     if (open > 0.009 || openLiveRealStake() > 0.009) return;
     if (tradeBalanceFrozen() && !D6.holdDepositReal) return;
     // Hausse sans dépôt réel (holdDepositReal) = me() périmé, surtout mobile — ignorer.
-    if (remoteHigher && !D6.holdDepositReal) return;
+    // 2026-12-09 : sauf juste après un 0 accepté (10 min) : si ce 0 était faux, le vrai solde revient à la lecture suivante.
+    var undoZero = remoteHigher && local <= 0.009 && D6.zeroAt && Date.now() - D6.zeroAt < 600000;
+    if (remoteHigher && !D6.holdDepositReal && !undoZero) return;
     var locks = getBalanceLocks();
     var fixingDouble = D6.stakeReserve && Date.now() < D6.stakeReserve.until && Math.abs(incoming - D6.stakeReserve.once) <= 0.05;
     if (locks && Date.now() < locks.until && !remoteHigher && !fixingDouble && !D6.holdDepositReal) return;
     if (!isFinite(incoming) || incoming < 0) return;
-    if (incoming <= 0.009 && local > 0.009 && !D6.holdDepositReal) return;
+    var zeroOk = false;
+    if (incoming <= 0.009 && local > 0.009 && !D6.holdDepositReal) {
+      if (!serverZeroConfirmed(local)) return;
+      zeroOk = true;
+    } else D6.zeroSeen = null;
     if (Math.abs(incoming - local) <= 0.009) return;
-    if (adoptOfficialVault(remote.vault, { fromMe: true, allowRaise: !!D6.holdDepositReal, force: !!D6.holdDepositReal })) updateBalance(false);
+    if (adoptOfficialVault(remote.vault, { fromMe: true, allowRaise: !!D6.holdDepositReal || !!undoZero, force: !!D6.holdDepositReal || !!undoZero, allowZero: zeroOk })) {
+      if (zeroOk) D6.zeroAt = Date.now(); else if (undoZero) D6.zeroAt = 0;
+      updateBalance(false);
+    }
+  }
+  // 2026-12-09 (propriétaire : joueur à 0 $ sur le serveur, l'appli montrait encore 3 $ → « Pari refusé » sans comprendre) :
+  // un 0 du serveur n'était JAMAIS cru quand le téléphone montrait plus (protection contre un « 0 » qui clignote). Maintenant :
+  // deux lectures à 0 à au moins 10 s d'écart (2 min au plus), sans trade ouvert, même solde local → le 0 est le vrai solde.
+  function serverZeroConfirmed(local) {
+    var z = D6.zeroSeen, now = Date.now();
+    if (!z || now - z.at > 120000 || Math.abs(z.local - local) > 0.009) { D6.zeroSeen = { at: now, local: local }; return false; }
+    if (now - z.at < 10000) return false;
+    D6.zeroSeen = null;
+    return true;
   }
   function holdScreenAwake() {
     if (!navigator.wakeLock || !navigator.wakeLock.request) return;
@@ -7475,7 +7494,8 @@
       if (tradeBalanceFrozen() && !depositRaise) return;
       if ((!open || depositRaise) && remote.vault.real != null) {
         D6.holdRemote = true;
-        if (applyOfficialReal(remote.vault.real, { fromMe: true, allowRaise: true, force: !open || depositRaise })) updateBalance(false);
+        var zero2 = !open && !depositRaise && remNow <= 0.009 && localNow > 0.009 && serverZeroConfirmed(localNow); // 2026-12-09 : vrai 0 confirmé
+        if (applyOfficialReal(remote.vault.real, { fromMe: true, allowRaise: true, force: !open || depositRaise, allowZero: zero2 })) { if (zero2) D6.zeroAt = Date.now(); updateBalance(false); }
         setTimeout(function () { D6.holdRemote = false; }, 25000);
       } else {
         applyQuietVault(remote);

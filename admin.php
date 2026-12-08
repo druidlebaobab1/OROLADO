@@ -6759,7 +6759,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     if (!j || !j.ok) { $n('ndInfo').textContent = (j && j.reason) || 'Erreur'; return; }
     $n('ndOn').checked = !!j.on;
     const L = [];
-    L.push('Créneaux : ' + (j.slotsUtc || []).join(' et ') + ' UTC — prochain : <b>' + esc(alWhen(j.next.at)) + '</b> (heure de ce téléphone)' + (j.on ? '' : ' — <b>éteintes</b>'));
+    L.push('Créneaux : ' + (j.slotsUtc || []).join(', ') + ' UTC (heure d’Abidjan), + buts des grands matchs (8 h – 23 h 30, 20 par jour au plus) — prochain : <b>' + esc(alWhen(j.next.at)) + '</b> (heure de ce téléphone)' + (j.on ? '' : ' — <b>éteintes</b>'));
     const l = j.last;
     if (l) L.push('Dernier envoi : <b>' + esc(alWhen(l.at)) + '</b> — « ' + esc(l.t) + ' » ' + esc(l.b) + '<br>' + (l.done ? 'Reçues : ' : 'En cours… reçues : ') + (l.sent | 0) + ' / ' + (l.devices | 0) + ' appareil(s) · échecs : ' + (l.fail | 0) + ' · partis : ' + (l.gone | 0) + (l.err ? ' <small>(' + esc(l.err) + ')</small>' : ''));
     else L.push('Dernier envoi : aucun pour l’instant.');

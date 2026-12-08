@@ -21,13 +21,25 @@ declare(strict_types=1);
  * Tests : php scripts/test-notif-daily.php (faux envoi, fausses données).
  */
 
-const ND_SLOTS = [[12, 0], [19, 30]];   // heures UTC des 2 créneaux du jour
+// 2026-12-09 (propriétaire : « 2 c'est trop peu ; 8 au minimum, de 8 h à 23 h 30, heure de Côte d'Ivoire ») : 8 créneaux (UTC = heure d'Abidjan)
+const ND_SLOTS = [[8, 0], [10, 30], [12, 30], [14, 30], [16, 30], [18, 30], [20, 0], [21, 30]];
 const ND_LATE = 10800;                    // créneau manqué de plus de 3 h : sauté
 const ND_BATCH = 30;                      // appareils par paquet
 const ND_BUDGET = 10.0;                   // secondes : plus de nouveau paquet après ce délai (FPM coupe à 30 s)
 const ND_JOB_MAX = 10800;                 // un envoi pas fini 3 h après le créneau : abandonné (message périmé)
 const ND_LANGS = ['fr', 'en', 'es', 'pt'];
-const ND_MAX_PER_DAY = 2;
+const ND_MAX_PER_DAY = 8;
+/* 2026-12-09 (propriétaire, exemple 2 choisi) — NOTIFICATION « BUT » : un but dans un grand match en direct (ND_BIG_P) → une
+   notification avec le score, la minute et les cotes du direct (« ⚽ Real Madrid 1-0 Bayern (34e) / Real Madrid gagne : cote 1,45 ·
+   Match nul ? Cote 3,20 »). Seulement de 8 h à 23 h 30 (Abidjan), au plus ND_GOAL_MAX par jour (8 fixes + 12 = 20 au total),
+   au moins ND_GOAL_GAP secondes entre deux. Après un but, le fournisseur coupe les cotes un moment : on attend qu'elles reviennent
+   (au plus ND_GOAL_WAIT s, sinon message sans cote). Toujours de vraies données (live.json), jamais inventé. */
+const ND_GOAL_MAX = 12;
+const ND_GOAL_GAP = 360;
+const ND_GOAL_WAIT = 240;
+const ND_GOAL_EVERY = 45;
+const ND_DAY_FROM = 8 * 3600;
+const ND_DAY_TO = 23 * 3600 + 1800;
 
 function nd_dir(): string { return push_dir(); }
 function nd_state_file(): string { return nd_dir() . '/daily.json'; }
@@ -85,6 +97,16 @@ function nd_due(int $now): bool {
   return (int) @filemtime($f) <= $now;
 }
 
+function nd_goal_next_file(): string { return nd_dir() . '/goal.next'; }
+/** Contrôle des buts dû ? (un stat() ; seulement de 8 h à 23 h 30 UTC). */
+function nd_goal_due(int $now): bool {
+  $t = $now % 86400;
+  if ($t < ND_DAY_FROM || $t > ND_DAY_TO) return false;
+  $f = nd_goal_next_file();
+  clearstatcache(true, $f);
+  return !is_file($f) || (int) @filemtime($f) <= $now;
+}
+
 /** Fin des requêtes (api.php, admin.php) : rend la réponse d'abord, puis fait le travail. Jamais d'erreur visible. */
 function nd_after_response(): void {
   static $done = false;
@@ -92,7 +114,7 @@ function nd_after_response(): void {
   $done = true;
   try {
     $now = nd_now();
-    if (!nd_due($now)) return;
+    if (!nd_due($now) && !nd_goal_due($now)) return;
     if (PHP_SAPI === 'cli' && !isset($GLOBALS['ND_NOW'])) return; // ligne de commande (scripts de test d'api.php) : seulement si demandé
     if (PHP_SAPI !== 'cli') {
       if (!function_exists('fastcgi_finish_request')) return; // jamais faire attendre un joueur
@@ -132,6 +154,11 @@ function nd_tick(int $now, ?float $budget = null): array {
           'sent' => 0, 'fail' => 0, 'gone' => 0, 'devices' => 0, 'done' => false, 'err' => ''];
         $out['claimed'] = $key;
         break; // un seul créneau à la fois (l'autre, s'il y en a un, au passage suivant)
+      }
+      if (empty($s['job']) && nd_goal_due($now)) {
+        $f = nd_goal_next_file(); @touch($f, $now + ND_GOAL_EVERY); clearstatcache(true, $f);
+        $g = nd_goal_check($now, $s);
+        if ($g) $out['goal'] = $g;
       }
       nd_state_save($s);
     }
@@ -249,15 +276,17 @@ function nd_paris_candidates(int $now, array &$snap): array {
     if ($n !== null && $n >= 3) $c[] = ['kind' => 'live', 'n' => $n];
   }
   // 2) grand match à venir (dans 30 min … 12 h), avec ses cotes
-  $best = null;
+  // 2026-12-09 : jusqu'à 3 grands matchs (8 créneaux par jour : un autre match si le premier vient d'être annoncé)
+  $bigs = [];
   foreach ($rows as $id => $r) {
     $ts = (int) ($r['ts'] ?? 0);
     if (!in_array((string) ($r['st'] ?? ''), ['NS', 'TBD'], true) || $ts < $now + 1800 || $ts > $now + 12 * 3600) continue;
     $o = $odds($r); $p = $prio($r);
     if (!$o || $p > ND_BIG_P || (string) ($r['h'][1] ?? '') === '' || (string) ($r['a'][1] ?? '') === '') continue;
-    if ($best === null || [$p, $ts] < [$best['p'], $best['ts']]) $best = ['kind' => 'big', 'p' => $p, 'ts' => $ts, 'in' => $ts - $now, 'h' => (string) $r['h'][1], 'a' => (string) $r['a'][1], 'o' => $o];
+    $bigs[] = ['kind' => 'big', 'p' => $p, 'ts' => $ts, 'in' => $ts - $now, 'h' => (string) $r['h'][1], 'a' => (string) $r['a'][1], 'o' => $o];
   }
-  if ($best) $c[] = $best;
+  usort($bigs, static fn($x, $y) => [$x['p'], $x['ts']] <=> [$y['p'], $y['ts']]);
+  foreach (array_slice($bigs, 0, 3) as $b) $c[] = $b;
   // 3) cote qui a bougé depuis le dernier créneau (photo des cotes gardée à chaque créneau réservé)
   $mv = null; $newSnap = [];
   foreach ($rows as $id => $r) {
@@ -347,6 +376,7 @@ function nd_text(array $c, string $l): array {
     'streakD' => ['fr' => '%s %s : %d heures de baisse d’affilée', 'en' => '%s %s: down %d hours in a row', 'es' => '%s %s: %d horas seguidas a la baja', 'pt' => '%s %s: %d horas seguidas de queda'],
     'streakB' => ['fr' => 'Et maintenant, hausse ou baisse ? À vous de jouer.', 'en' => 'Up or down next? Your call.', 'es' => '¿Y ahora, sube o baja? Tú decides.', 'pt' => 'E agora, sobe ou desce? Você decide.'],
   ];
+  if ($c['kind'] === 'goal') return nd_goal_text($c, $l);
   switch ($c['kind']) {
     case 'live': case 'count': [$t, $b] = $T[$c['kind']][$l]; return [sprintf($t, (int) $c['n']), $b];
     case 'big': return ['🔥 ' . $c['h'] . ' – ' . $c['a'], sprintf($T['big'][$l], nd_dur((int) $c['in']), nd_odd($c['o']['H'], $l), nd_odd($c['o']['D'], $l), nd_odd($c['o']['A'], $l))];
@@ -355,6 +385,26 @@ function nd_text(array $c, string $l): array {
     case 'streak': return [sprintf($T[$c['n'] > 0 ? 'streakU' : 'streakD'][$l], $c['n'] > 0 ? '📈' : '📉', $c['name'], abs((int) $c['n'])), $T['streakB'][$l]];
   }
   return ['', ''];
+}
+
+/** Texte « but » (exemple 2 choisi par le propriétaire) : titre = score + minute ; message = cotes du direct. */
+function nd_goal_text(array $c, string $l): array {
+  [$h, $a] = [(string) $c['h'], (string) $c['a']]; [$x, $y] = $c['sc'];
+  $min = $c['m'] !== null ? ($l === 'fr' ? ' (' . $c['m'] . 'e)' : ' (' . $c['m'] . '’)') : '';
+  $t = '⚽ ' . $h . ' ' . $x . '-' . $y . ' ' . $a . $min;
+  $o = $c['o'] ?? null;
+  $W = ['fr' => '%s gagne : cote %s', 'en' => '%s to win: %s', 'es' => 'Gana %s: cuota %s', 'pt' => '%s vence: odd %s'];
+  $D = ['fr' => 'Match nul ? Cote %s', 'en' => 'Draw? %s', 'es' => '¿Empate? Cuota %s', 'pt' => 'Empate? Odd %s'];
+  $E = ['fr' => '%s égalise !', 'en' => '%s equalise!', 'es' => '¡%s empata!', 'pt' => '%s empata!'];
+  $N = ['fr' => 'Les cotes du direct viennent de changer, pariez maintenant.', 'en' => 'Live odds just changed. Bet now.',
+    'es' => 'Las cuotas en vivo acaban de cambiar. Apuesta ya.', 'pt' => 'As odds ao vivo acabaram de mudar. Aposte agora.'];
+  if (!is_array($o)) return [$t, $N[$l]];
+  if ($x === $y) { // égalité : les deux victoires
+    $by = $c['by'] === 'a' ? $a : $h;
+    return [$t, sprintf($E[$l], $by) . ' ' . sprintf($W[$l], $h, nd_odd($o['H'], $l)) . ' · ' . sprintf($W[$l], $a, nd_odd($o['A'], $l))];
+  }
+  [$lead, $k] = $x > $y ? [$h, 'H'] : [$a, 'A'];
+  return [$t, sprintf($W[$l], $lead, nd_odd($o[$k], $l)) . ' · ' . sprintf($D[$l], nd_odd($o['D'], $l))];
 }
 
 /**
@@ -370,9 +420,12 @@ function nd_build(int $now, int $slotTs, int $slotNo, array &$s, bool $commit): 
     return $trade ??= nd_trade_candidates($now);
   };
   $recent = array_slice((array) ($s['kinds'] ?? []), -3);
+  // 2026-12-09 : jamais deux fois le même titre dans les 4 derniers créneaux (8 par jour)
+  $recentT = [];
+  foreach (array_slice((array) ($s['slots'] ?? []), -4) as $v) if (is_array($v) && ($v['st'] ?? '') === 'sent') $recentT[] = (string) ($v['t'] ?? '');
   $pick = null; $theme = '';
   foreach ([$prefer, $prefer === 'paris' ? 'trade' : 'paris'] as $th) {
-    $cands = $get($th);
+    $cands = array_values(array_filter($get($th), static fn($c) => !in_array(nd_text($c, 'fr')[0], $recentT, true)));
     if (!$cands) continue;
     // le plus fort qui n'a pas servi récemment (sinon le plus fort) : de la variété, toujours du vrai
     foreach ($cands as $c) if (!in_array($c['kind'], $recent, true)) { $pick = $c; break; }
@@ -380,12 +433,95 @@ function nd_build(int $now, int $slotTs, int $slotNo, array &$s, bool $commit): 
     $theme = $th;
     break;
   }
+  if (!$pick && $recentT) { // tout vient d'être dit : on reprend le plus fort (8 notifications par jour au minimum)
+    foreach ([$prefer, $prefer === 'paris' ? 'trade' : 'paris'] as $th) { $cands = $get($th); if ($cands) { $pick = $cands[0]; $theme = $th; break; } }
+  }
   if ($paris === null) $get('paris'); // photo des cotes prise à chaque créneau (pour « cote en mouvement » au suivant)
   if ($commit) $s['odds'] = $snap;
   if (!$pick) return null;
   $msgs = [];
   foreach (ND_LANGS as $l) $msgs[$l] = nd_text($pick, $l);
   return ['theme' => $theme, 'kind' => $pick['kind'], 'url' => $theme === 'paris' ? '/?paris=1' : '/?trade=1', 'msgs' => $msgs];
+}
+
+/* ------------------------------------------------------------- buts en direct ----------------------------------------- */
+
+/** Cote du direct (avec notre marge) d'un choix 1X2 : 'H' | 'D' | 'A' ; null si le marché est fermé. */
+function nd_live_1x2(array $od): ?array {
+  $mk = (array) ($od['mk'] ?? []);
+  $row = $mk['1x2'] ?? null;
+  if (!is_array($row) || !empty($od['blk']) || !empty($od['fin'])) return null;
+  $o = [];
+  foreach ($row as $z) if (is_array($z) && isset($z[0], $z[1]) && is_numeric($z[1]) && (float) $z[1] >= 1.01) $o[(string) $z[0]] = (float) $z[1];
+  return isset($o['H'], $o['D'], $o['A']) ? $o : null;
+}
+
+/**
+ * Un passage du contrôle des buts (sous le verrou de nd_tick, aucun envoi en cours). Retour : clé de l'envoi commencé, ou ''.
+ * État : gsc (dernier score vu par match), gq (buts en attente des cotes), gsent (heures des notifications « but »).
+ */
+function nd_goal_check(int $now, array &$s): string {
+  if (!$s['on']) return '';
+  $cfg = nd_sb_cfg();
+  if (!$cfg || empty($cfg['public']) || empty($cfg['live']) || empty($cfg['livePublic'])) return '';
+  $live = nd_sb_live();
+  if ((int) ($live['fat'] ?? 0) < $now - 180) return ''; // flux du direct pas à jour : rien (jamais un vieux score)
+  $big = defined('SB_LIVE_BIG') ? SB_LIVE_BIG : [];
+  $lgP = static function (int $lg) use ($live): int {
+    if (defined('SB_TOP_LEAGUES') && isset(SB_TOP_LEAGUES[$lg])) return (int) SB_TOP_LEAGUES[$lg];
+    return (int) ($live['lg'][(string) $lg]['p'] ?? 100);
+  };
+  $gsc = (array) ($s['gsc'] ?? []); $gq = (array) ($s['gq'] ?? []); $seen = [];
+  foreach ((array) ($live['fx'] ?? []) as $id => $r) {
+    if (!is_array($r)) continue;
+    $id = (string) $id; $lg = (int) ($r['lg'] ?? 0);
+    if ($lgP($lg) > ND_BIG_P || ($big && !in_array($lg, $big, true) && empty($cfg['liveAll']))) continue;
+    $g = $r['g'] ?? null;
+    if (!is_array($g) || !is_numeric($g[0] ?? null) || !is_numeric($g[1] ?? null)) continue;
+    $sc = [(int) $g[0], (int) $g[1]]; $seen[$id] = 1;
+    $old = $gsc[$id] ?? null;
+    $gsc[$id] = [$sc[0], $sc[1], $now];
+    if (!in_array((string) ($r['st'] ?? ''), ND_LIVE_ST, true)) { unset($gq[$id]); continue; }
+    if (!is_array($old)) continue; // 1re lecture de ce match : on note le score, sans notification
+    if ($sc[0] + $sc[1] > (int) $old[0] + (int) $old[1]) {
+      $gq[$id] = ['sc' => $sc, 'at' => (int) ($gq[$id]['at'] ?? $now), 'by' => $sc[0] > (int) $old[0] ? 'h' : 'a'];
+    } elseif ($sc[0] + $sc[1] < (int) $old[0] + (int) $old[1]) unset($gq[$id]); // but refusé (vidéo) : plus rien à dire
+  }
+  foreach ($gsc as $id => $v) if (!isset($seen[$id]) && (int) ($v[2] ?? 0) < $now - 4 * 3600) unset($gsc[$id]);
+  $day = gmdate('Y-m-d', $now);
+  $sent = array_values(array_filter((array) ($s['gsent'] ?? []), static fn($t) => gmdate('Y-m-d', (int) $t) === $day));
+  $s['gsc'] = $gsc; $s['gsent'] = $sent;
+  // un envoi au plus par passage : le but le plus important (championnat, puis le plus ancien)
+  $pick = null;
+  foreach ($gq as $id => $q) {
+    $r = (array) ($live['fx'][$id] ?? []);
+    if (!$r || (int) $q['at'] < $now - 900) { unset($gq[$id]); continue; } // plus de 15 min : périmé
+    $od = (array) ($live['od'][$id] ?? []);
+    $odds = (is_array($od['sc'] ?? null) && array_values($od['sc']) === $q['sc']) ? nd_live_1x2($od) : null;
+    if (!$odds && $now - (int) $q['at'] < ND_GOAL_WAIT) continue; // cotes coupées après le but : on attend un peu
+    $p = $lgP((int) ($r['lg'] ?? 0));
+    if ($pick === null || [$p, $q['at']] < [$pick['p'], $pick['q']['at']]) $pick = ['id' => (string) $id, 'p' => $p, 'q' => $q, 'r' => $r, 'odds' => $odds];
+  }
+  $s['gq'] = $gq;
+  if (!$pick) return '';
+  $lastAny = max((int) (end($sent) ?: 0), (int) ($s['last']['at'] ?? 0));
+  if (count($sent) >= ND_GOAL_MAX) { unset($s['gq'][$pick['id']]); return ''; }
+  if ($now - $lastAny < ND_GOAL_GAP) return ''; // trop tôt après la dernière notification : il attend (au plus 15 min)
+  $r = $pick['r']; $sc = $pick['q']['sc'];
+  $c = ['kind' => 'goal', 'h' => (string) ($r['h'][1] ?? ''), 'a' => (string) ($r['a'][1] ?? ''), 'sc' => $sc, 'm' => is_numeric($r['m'] ?? null) ? (int) $r['m'] : null,
+    'by' => (string) $pick['q']['by'], 'o' => $pick['odds']];
+  if ($c['h'] === '' || $c['a'] === '') { unset($s['gq'][$pick['id']]); return ''; }
+  $msgs = [];
+  foreach (ND_LANGS as $l) $msgs[$l] = nd_text($c, $l);
+  unset($s['gq'][$pick['id']]);
+  $s['gsent'][] = $now;
+  $key = 'g:' . $day . '#' . $pick['id'] . '-' . $sc[0] . '-' . $sc[1];
+  $s['kinds'][] = 'goal'; $s['kinds'] = array_slice($s['kinds'], -6);
+  $s['job'] = ['key' => $key, 'ts' => $now, 'url' => '/?paris=1', 'msgs' => $msgs, 'langs' => ND_LANGS, 'li' => 0, 'cur' => '',
+    'sent' => 0, 'fail' => 0, 'gone' => 0, 'devices' => 0, 'err' => ''];
+  $s['last'] = ['key' => $key, 'at' => $now, 'theme' => 'paris', 'kind' => 'goal', 't' => $msgs['fr'][0], 'b' => $msgs['fr'][1],
+    'sent' => 0, 'fail' => 0, 'gone' => 0, 'devices' => 0, 'done' => false, 'err' => ''];
+  return $key;
 }
 
 /* ------------------------------------------------------------- admin ------------------------------------------------ */
