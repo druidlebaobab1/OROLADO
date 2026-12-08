@@ -170,6 +170,7 @@
         idle: function () { return phase === 'idle' || phase === 'demo'; }, // the visitor's demo round = the attract autopilot
         fail: function (why) {                                              // the player's own mistake
           if (phase !== 'play') return false;
+          if (R && R.vid) return false; // 2026-12-08 (propriétaire) : mode vidéo du compte admin → invincible (tous les jeux d'action)
           phase = 'failing'; sx('fail'); amb(false); say(why || l.fail, 'lost'); setBtn(l.bet, '', 'wait'); btn.disabled = true;
           sendFail(); return true;
         },

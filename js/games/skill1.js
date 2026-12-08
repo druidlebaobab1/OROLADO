@@ -1157,6 +1157,7 @@
         settle(r, 0);
       };
       var fail = async function (why) {
+        if (R && R.vid) return; // 2026-12-08 (propriétaire) : mode vidéo du compte admin → invincible
         failing = true; clearTimeout(K.S.timer);
         setPhase('fail'); shake = 0.3;
         var f = G.focus(w); if (key === 'flappyrock') { boom(f.x, f.y); w.gone = 1; }
