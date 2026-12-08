@@ -413,7 +413,8 @@ function orolado_meta_pixel_id(): string {
   // 2026-12-05 (propriétaire : « retire l'ancien pixel complètement, c'est un nouveau compte Facebook ») : SEUL le nouveau
   // pixel OROLADO est utilisé, fixé EN DUR. Les anciens pixels (dont 1697498245224959) sont supprimés. Même si l'hébergeur
   // garde encore un vieux numéro dans META_PIXEL_ID, il n'est plus lu : jamais d'envoi à un ancien pixel.
-  return '1802234177737282';
+  // 2026-12-09 (propriétaire, nouveau compte Facebook) : pixel 1158396213781347 ; 1802234177737282 et 1187823650472983 retirés.
+  return '1158396213781347';
 }
 
 function orolado_meta_access_token(): string {
