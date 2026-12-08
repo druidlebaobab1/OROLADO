@@ -135,7 +135,7 @@ check('plusieurs requêtes ont fini l’envoi (' . $ticks . ' passages)', $ticks
 check('chaque appareil : exactement 1 notification', count($got) === $N - 1 && max(array_map('count', $got)) === 1, count($got) . ' appareils');
 $fr2 = $got['https://fcm.googleapis.com/fcm/send/admin1'][0] ?? [];
 echo '       fr : ' . ($fr2['title'] ?? '?') . ' | ' . ($fr2['body'] ?? '?') . "\n";
-check('créneau du soir = l’autre thème (Trade) : ZUL +3,2 % en 6 h, ouvre le trading', ($fr2['title'] ?? '') === "📈 ZUL +3,2\u{202F}% en 6 h" && ($fr2['url'] ?? '') === '/?trade=1', (string) ($fr2['title'] ?? ''));
+check('créneau suivant = l’autre thème (Trade) : « 📈 ZUL en hausse de 3,2 % sur 6 h », ouvre le trading', ($fr2['title'] ?? '') === "📈 ZUL en hausse de 3,2\u{202F}% sur 6 h" && ($fr2['body'] ?? '') === 'Suivez la tendance en direct sur le graphique.' && ($fr2['url'] ?? '') === '/?trade=1', (string) ($fr2['title'] ?? ''));
 
 echo "5) Au plus 8 par jour et par appareil (créneaux fixes)\n";
 $all = [];
@@ -195,38 +195,37 @@ check('test noté pour l’admin', (nd_state()['test']['sent'] ?? 0) === 1);
 $info = nd_info();
 check('infos admin : prochain créneau + dernier envoi', $info['ok'] && $info['next']['at'] > $t && is_array($info['last']));
 
-echo "9) Textes\n";
-$tmpSnap = []; $lv = nd_paris_candidates($t, $tmpSnap); $GLOBALS['ND_FAKE_SB'] = $sb($t, [], true); $lv = nd_paris_candidates($t, $tmpSnap);
-check('matchs en direct comptés (3) et passés en premier', ($lv[0]['kind'] ?? '') === 'live' && ($lv[0]['n'] ?? 0) === 3, json_encode($lv[0] ?? null));
-$GLOBALS['ND_FAKE_SB'] = $sb($t, ['live' => ['fat' => $t - 30, 'fx' => [['st' => '1H', 'lg' => 1], ['st' => '2H', 'lg' => 1], ['st' => 'HT', 'lg' => 2], ['st' => 'FT', 'lg' => 2], ['st' => 'ET', 'lg' => 3]]]]); $lv = nd_paris_candidates($t, $tmpSnap);
-check('direct lu dans live.json quand il est frais (4 en cours, le match fini ne compte pas)', ($lv[0]['kind'] ?? '') === 'live' && ($lv[0]['n'] ?? 0) === 4, json_encode($lv[0] ?? null));
-$GLOBALS['ND_FAKE_SB'] = $sb($t, ['cfg' => ['livePublic' => false]], true); $lv = nd_paris_candidates($t, $tmpSnap);
-check('direct fermé au public : pas de notification « en direct »', ($lv[0]['kind'] ?? '') !== 'live');
-$GLOBALS['ND_FAKE_SB'] = $sb($t); $lv = nd_paris_candidates($t, $tmpSnap); $cnt = null; foreach ($lv as $c) if ($c['kind'] === 'count') $cnt = $c;
-check('nombre de matchs avec cotes dans les 12 h (11)', $cnt && $cnt['n'] === 11, json_encode($cnt));
-$c = ['kind' => 'live', 'n' => 15];
-check('direct : « 🔴 15 matchs en direct »', nd_text($c, 'fr')[0] === '🔴 15 matchs en direct');
-check('compte : « ⚽ 152 matchs à parier »', nd_text(['kind' => 'count', 'n' => 152], 'fr')[0] === '⚽ 152 matchs à parier');
-check('série : « 📉 ODIN : 6 heures de baisse d’affilée »', nd_text(['kind' => 'streak', 'name' => 'ODIN', 'n' => -6], 'fr')[0] === '📉 ODIN : 6 heures de baisse d’affilée');
-check('cote : « Arsenal passe de 2,10 à 1,75 »', str_contains(nd_text(['kind' => 'odds', 'h' => 'Arsenal', 'a' => 'Chelsea', 'team' => 'Arsenal', 'from' => 2.1, 'to' => 1.75], 'fr')[1], 'Arsenal passe de 2,10 à 1,75'));
-check('baisse en anglais : « 📉 ZUL −4.0% in 6 h »', nd_text(['kind' => 'move', 'name' => 'ZUL', 'pct' => -4.0], 'en')[0] === '📉 ZUL −4.0% in 6 h');
+echo "9) Textes (2026-12-09 : seulement des textes sérieux, avec de vraies informations)\n";
+$tmpSnap = [];
+$lvB = ['fat' => $t - 20, 'fx' => ['77' => ['st' => '1H', 'm' => 15, 'lg' => 2, 'h' => [1, 'Napoli', ''], 'a' => [2, 'Club Brugge', ''], 'g' => [1, 0]],
+  '78' => ['st' => '2H', 'm' => 60, 'lg' => 300, 'h' => [3, 'X', ''], 'a' => [4, 'Y', ''], 'g' => [0, 0]]],
+  'od' => ['77' => ['sc' => [1, 0], 'mk' => ['1x2' => [['H', 1.25, 0], ['D', 5.4, 0], ['A', 11.0, 0]]]]], 'lg' => ['2' => ['n' => 'UEFA Champions League', 'p' => 1], '300' => ['p' => 100]]];
+$GLOBALS['ND_FAKE_SB'] = $sb($t, ['live' => $lvB], true); $lv = nd_paris_candidates($t, $tmpSnap);
+check('grand match en cours (vraie cote) passé en premier', ($lv[0]['kind'] ?? '') === 'livebig', json_encode($lv[0] ?? null));
+$tx = nd_text($lv[0], 'fr'); echo '       fr : ' . implode(' | ', $tx) . "\n";
+check('« 🔴 En direct · Ligue des champions » / « Napoli 1-0 Club Brugge (15e). Napoli gagne : cote 1,25 »', $tx === ['🔴 En direct · Ligue des champions', 'Napoli 1-0 Club Brugge (15e). Napoli gagne : cote 1,25']);
+$kinds = array_map(static fn($c) => $c['kind'], $lv);
+check('plus aucun texte amateur (nombre de matchs, cote en mouvement, série)', !array_intersect($kinds, ['live', 'count', 'odds', 'streak']), json_encode($kinds));
+$GLOBALS['ND_FAKE_SB'] = $sb($t, ['cfg' => ['livePublic' => false], 'live' => $lvB], true); $lv = nd_paris_candidates($t, $tmpSnap);
+check('direct fermé au public : pas de notification « en direct »', ($lv[0]['kind'] ?? '') !== 'livebig');
+$bg = nd_text(['kind' => 'big', 'h' => 'Real Madrid', 'a' => 'Barcelona', 'in' => 10800, 'o' => ['H' => 2.1, 'D' => 3.4, 'A' => 3.2]], 'fr');
+check('grand match : « Coup d’envoi dans 3 h. Real Madrid gagne : cote 2,10 · Match nul : cote 3,40 »', $bg[1] === 'Coup d’envoi dans 3 h. Real Madrid gagne : cote 2,10 · Match nul : cote 3,40', $bg[1]);
+check('baisse en anglais : « 📉 ZUL down 4.0% over 6 h »', nd_text(['kind' => 'move', 'name' => 'ZUL', 'pct' => -4.0], 'en')[0] === '📉 ZUL down 4.0% over 6 h', nd_text(['kind' => 'move', 'name' => 'ZUL', 'pct' => -4.0], 'en')[0]);
 $long = nd_text(['kind' => 'big', 'h' => str_repeat('Borussia Mönchengladbach ', 2), 'a' => 'Bayer Leverkusen', 'in' => 9000, 'o' => ['H' => 2, 'D' => 3, 'A' => 4]], 'pt');
-check('titres et messages courts (≤ 80 / 120 lettres)', push_len(push_cut($long[0], 80)) <= 80 && push_len($long[1]) <= 120);
+check('titres et messages courts (≤ 80 / 160 lettres)', push_len(push_cut($long[0], 80)) <= 80 && push_len($long[1]) <= 160);
 
-echo "10) Cote en mouvement (photo des cotes du créneau précédent)\n";
-$snap = []; $t0 = $d6 + 3 * 86400; $GLOBALS['ND_FAKE_SB'] = $sb($t0);
-nd_paris_candidates($t0, $snap);
-$sbB = $sb($t0 + 7 * 3600); $dB = gmdate('Y-m-d', $t0 + 7 * 3600);
-$sbB['days'][$dB]['fx']['1']['ts'] = $t0 + 3 * 3600 + 7 * 3600 + 3600; // même match, plus tard dans la journée
-$sbB['days'][$dB]['fx']['1']['o'] = [['H', 1.75], ['D', 3.6], ['A', 3.3]];
-$GLOBALS['ND_FAKE_SB'] = $sbB;
-$cands = nd_paris_candidates($t0 + 7 * 3600, $snap);
-$odd = null; foreach ($cands as $c) if ($c['kind'] === 'odds') $odd = $c;
-check('cote de Real Madrid 2,10 → 1,75 repérée', $odd && $odd['team'] === 'Real Madrid' && abs($odd['from'] - 2.1) < 1e-9 && abs($odd['to'] - 1.75) < 1e-9, json_encode($odd));
-if ($odd) echo '       fr : ' . implode(' | ', nd_text($odd, 'fr')) . "\n";
+echo "10) Coup d’envoi d’un grand match : une notification (vraie cote), une seule fois\n";
+$kd = $day + 30 * 86400 + 19 * 3600; $st = nd_state(); $st['job'] = null; $st['gsent'] = []; $st['last']['at'] = 0; nd_state_save($st);
+for ($q = $kd - 7200; $q <= $kd; $q += 1800) { $GLOBALS['ND_NOW'] = $q; $GLOBALS['ND_FAKE_SB'] = $sb($q); nd_tick($q); }
+$lvK = $lvB; $lvK['fat'] = $kd + 580; $lvK['fx']['77']['m'] = 4; $lvK['fx']['77']['g'] = [0, 0]; $lvK['od']['77']['sc'] = [0, 0];
+$got = []; $GLOBALS['ND_NOW'] = $kd + 600; $GLOBALS['ND_FAKE_SB'] = $sb($kd + 600, ['live' => $lvK]); do { nd_tick($kd + 600); } while (is_file(nd_job_marker()));
+$m = $got['https://fcm.googleapis.com/fcm/send/admin1'][0] ?? []; echo '       fr : ' . ($m['title'] ?? '?') . ' | ' . ($m['body'] ?? '?') . "\n";
+check('coup d’envoi annoncé : « Napoli 0-0 Club Brugge (4e). Napoli gagne : cote 1,25 · Club Brugge gagne : cote 11,00 »', ($m['body'] ?? '') === 'Napoli 0-0 Club Brugge (4e). Napoli gagne : cote 1,25 · Club Brugge gagne : cote 11,00', (string) ($m['body'] ?? ''));
+$got = []; $GLOBALS['ND_NOW'] = $kd + 1200; $lvK['fat'] = $kd + 1190; $GLOBALS['ND_FAKE_SB'] = $sb($kd + 1200, ['live' => $lvK]); nd_tick($kd + 1200);
+check('jamais deux fois pour le même match', $got === []);
 
 echo "11) Notification « but » (exemple 2) : grands matchs en direct, cotes du direct, 8 h – 23 h 30, écart, plafond\n";
-$gd = $day + 12 * 86400; $GLOBALS['ND_FAKE_TRADE'] = $trade;
+$gd = $day + 40 * 86400; $GLOBALS['ND_FAKE_TRADE'] = $trade;
 $live = static function (int $now, array $g, ?array $odSc, bool $odds = true, int $lg = 2, string $id = '100') {
   $fx = [$id => ['ts' => $now - 2000, 'st' => '1H', 'm' => 34, 'lg' => $lg, 'h' => [541, 'Real Madrid', ''], 'a' => [157, 'Bayern', ''], 'g' => $g]];
   $od = [$id => ['sc' => $odSc, 'mk' => $odds ? ['1x2' => [['H', 1.45, 0], ['D', 3.2, 0], ['A', 6.5, 0]]] : []]];

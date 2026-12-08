@@ -262,27 +262,17 @@ function nd_paris_candidates(int $now, array &$snap): array {
   };
   $prio = static fn(array $r): int => (int) ($lgs[(string) ($r['lg'] ?? '')]['p'] ?? 100);
   $c = [];
-  // 1) en direct maintenant (même règle de visibilité que le site : grands championnats seulement si liveAll est éteint)
-  if (!empty($cfg['live']) && !empty($cfg['livePublic'])) {
-    $big = defined('SB_LIVE_BIG') ? SB_LIVE_BIG : [];
-    $vis = static fn(array $r): bool => !empty($cfg['liveAll']) || !$big || in_array((int) ($r['lg'] ?? 0), $big, true);
-    $live = nd_sb_live(); $n = null;
-    if ((int) ($live['fat'] ?? 0) >= $now - 300) {
-      $n = 0; foreach ((array) ($live['fx'] ?? []) as $r) if (is_array($r) && in_array((string) ($r['st'] ?? ''), ND_LIVE_ST, true) && $vis($r)) $n++;
-    } else {
-      $fresh = (int) (nd_sb_day(gmdate('Y-m-d', $now))['at'] ?? 0) >= $now - 900;
-      if ($fresh) { $n = 0; foreach ($rows as $r) if (in_array((string) ($r['st'] ?? ''), ND_LIVE_ST, true) && (int) ($r['ts'] ?? 0) > $now - 4 * 3600 && $vis($r)) $n++; }
-    }
-    if ($n !== null && $n >= 3) $c[] = ['kind' => 'live', 'n' => $n];
-  }
+  // 1) 2026-12-09 (propriétaire : « que du professionnel ») : LE grand match en cours, avec son score et la vraie cote du direct
+  //    (avant : « 🔴 15 matchs en direct · les cotes bougent à chaque minute », retiré)
+  if (!empty($cfg['live']) && !empty($cfg['livePublic'])) { $lb = nd_live_big($now, $cfg); if ($lb) $c[] = $lb; }
   // 2) grand match à venir (dans 30 min … 12 h), avec ses cotes
   // 2026-12-09 : jusqu'à 3 grands matchs (8 créneaux par jour : un autre match si le premier vient d'être annoncé)
   $bigs = [];
   foreach ($rows as $id => $r) {
     $ts = (int) ($r['ts'] ?? 0);
-    if (!in_array((string) ($r['st'] ?? ''), ['NS', 'TBD'], true) || $ts < $now + 1800 || $ts > $now + 12 * 3600) continue;
+    if (!in_array((string) ($r['st'] ?? ''), ['NS', 'TBD'], true) || $ts < $now + 1800 || $ts > $now + 24 * 3600) continue;
     $o = $odds($r); $p = $prio($r);
-    if (!$o || $p > ND_BIG_P || (string) ($r['h'][1] ?? '') === '' || (string) ($r['a'][1] ?? '') === '') continue;
+    if (!$o || $p > 20 || (string) ($r['h'][1] ?? '') === '' || (string) ($r['a'][1] ?? '') === '') continue; // 2026-12-09 : 20 premiers championnats (8 envois par jour)
     $bigs[] = ['kind' => 'big', 'p' => $p, 'ts' => $ts, 'in' => $ts - $now, 'h' => (string) $r['h'][1], 'a' => (string) $r['a'][1], 'o' => $o];
   }
   usort($bigs, static fn($x, $y) => [$x['p'], $x['ts']] <=> [$y['p'], $y['ts']]);
@@ -302,12 +292,9 @@ function nd_paris_candidates(int $now, array &$snap): array {
       if ($ch >= 0.12 && ($mv === null || $ch > $mv['ch'])) $mv = ['kind' => 'odds', 'ch' => $ch, 'team' => (string) ($r[$side][1] ?? ''), 'h' => (string) ($r['h'][1] ?? ''), 'a' => (string) ($r['a'][1] ?? ''), 'from' => $from, 'to' => $to];
     }
   }
-  if ($mv && $mv['team'] !== '') $c[] = $mv;
+  // 2026-12-09 : « cote en mouvement » retirée (pas professionnel) ; la photo des cotes reste tenue (sans effet)
   if ($newSnap) $snap = array_slice($newSnap, 0, 300, true);
-  // 4) nombre de matchs à parier dans les 12 prochaines heures
-  $n = 0;
-  foreach ($rows as $r) { $ts = (int) ($r['ts'] ?? 0); if (in_array((string) ($r['st'] ?? ''), ['NS', 'TBD'], true) && $ts > $now && $ts <= $now + 12 * 3600 && $odds($r)) $n++; }
-  if ($n >= 5) $c[] = ['kind' => 'count', 'n' => $n];
+  // 2026-12-09 : « ⚽ 152 matchs à parier · faites votre coupon ! » retiré (pas professionnel)
   return $c;
 }
 
@@ -338,14 +325,14 @@ function nd_trade_data(int $now): array {
   return $out;
 }
 function nd_trade_candidates(int $now): array {
-  $c = []; $mv = null; $sk = null;
+  $c = []; $mv = null;
   foreach (nd_trade_data($now) as $a) {
-    $pct = (float) ($a['pct'] ?? 0); $str = (int) ($a['streak'] ?? 0);
-    if (abs($pct) >= 2.0 && ($mv === null || abs($pct) > abs($mv['pct']))) $mv = ['kind' => 'move', 'name' => (string) $a['name'], 'pct' => $pct, 'id' => (string) ($a['id'] ?? '')];
-    if (abs($str) >= 5 && ($sk === null || abs($str) > abs($sk['n']))) $sk = ['kind' => 'streak', 'name' => (string) $a['name'], 'n' => $str, 'id' => (string) ($a['id'] ?? '')];
+    $pct = (float) ($a['pct'] ?? 0);
+    // 2026-12-09 : le plus fort mouvement des 6 dernières heures (≥ 0,5 %)
+    if (abs($pct) >= 0.5 && ($mv === null || abs($pct) > abs($mv['pct']))) $mv = ['kind' => 'move', 'name' => (string) $a['name'], 'pct' => $pct, 'id' => (string) ($a['id'] ?? '')];
   }
   if ($mv) $c[] = $mv;
-  if ($sk) $c[] = $sk;
+  // 2026-12-09 : « 6 heures de baisse d'affilée · à vous de jouer » retiré (pas professionnel)
   return $c;
 }
 
@@ -363,28 +350,62 @@ function nd_pct(float $p, string $l): string {
 function nd_text(array $c, string $l): array {
   $l = nd_lang($l);
   $T = [
-    'live' => ['fr' => ['🔴 %d matchs en direct', 'Pariez maintenant : les cotes bougent à chaque minute.'], 'en' => ['🔴 %d matches live now', 'Bet now — the odds move every minute.'],
-      'es' => ['🔴 %d partidos en vivo', 'Apuesta ya: las cuotas cambian cada minuto.'], 'pt' => ['🔴 %d jogos ao vivo', 'Aposte agora: as odds mudam a cada minuto.']],
-    'count' => ['fr' => ['⚽ %d matchs à parier', 'Coups d’envoi dans les 12 prochaines heures. Faites votre coupon !'], 'en' => ['⚽ %d matches to bet on', 'Kick-offs in the next 12 hours. Build your bet slip!'],
-      'es' => ['⚽ %d partidos para apostar', 'Comienzan en las próximas 12 horas. ¡Arma tu cupón!'], 'pt' => ['⚽ %d jogos para apostar', 'Começam nas próximas 12 horas. Monte seu bilhete!']],
-    'big' => ['fr' => 'Coup d’envoi dans %s · 1 : %s · X : %s · 2 : %s', 'en' => 'Kick-off in %s · 1: %s · X: %s · 2: %s', 'es' => 'Comienza en %s · 1: %s · X: %s · 2: %s', 'pt' => 'Começa em %s · 1: %s · X: %s · 2: %s'],
-    'odds' => ['fr' => ['📊 Cote en mouvement', '%s – %s : %s passe de %s à %s.'], 'en' => ['📊 Odds on the move', '%s – %s: %s from %s to %s.'],
-      'es' => ['📊 Cuota en movimiento', '%s – %s: %s pasa de %s a %s.'], 'pt' => ['📊 Odd em movimento', '%s – %s: %s passou de %s para %s.']],
-    'move' => ['fr' => ['%s %s %s en 6 h', 'Le marché bouge fort. Venez trader !'], 'en' => ['%s %s %s in 6 h', 'The market is moving. Come and trade!'],
-      'es' => ['%s %s %s en 6 h', 'El mercado se mueve. ¡Ven a operar!'], 'pt' => ['%s %s %s em 6 h', 'O mercado está se mexendo. Venha operar!']],
-    'streakU' => ['fr' => '%s %s : %d heures de hausse d’affilée', 'en' => '%s %s: up %d hours in a row', 'es' => '%s %s: %d horas seguidas al alza', 'pt' => '%s %s: %d horas seguidas de alta'],
-    'streakD' => ['fr' => '%s %s : %d heures de baisse d’affilée', 'en' => '%s %s: down %d hours in a row', 'es' => '%s %s: %d horas seguidas a la baja', 'pt' => '%s %s: %d horas seguidas de queda'],
-    'streakB' => ['fr' => 'Et maintenant, hausse ou baisse ? À vous de jouer.', 'en' => 'Up or down next? Your call.', 'es' => '¿Y ahora, sube o baja? Tú decides.', 'pt' => 'E agora, sobe ou desce? Você decide.'],
+    // 2026-12-09 (propriétaire, image validée) : textes sérieux, avec de vraies informations seulement
+    'big' => ['fr' => 'Coup d’envoi dans %s. %s gagne : cote %s · Match nul : cote %s', 'en' => 'Kick-off in %s. %s to win: %s · Draw: %s',
+      'es' => 'Comienza en %s. Gana %s: cuota %s · Empate: cuota %s', 'pt' => 'Começa em %s. %s vence: odd %s · Empate: odd %s'],
+    'liveT' => ['fr' => '🔴 En direct · %s', 'en' => '🔴 Live · %s', 'es' => '🔴 En vivo · %s', 'pt' => '🔴 Ao vivo · %s'],
+    'moveU' => ['fr' => '📈 %s en hausse de %s sur 6 h', 'en' => '📈 %s up %s over 6 h', 'es' => '📈 %s sube %s en 6 h', 'pt' => '📈 %s sobe %s em 6 h'],
+    'moveD' => ['fr' => '📉 %s en baisse de %s sur 6 h', 'en' => '📉 %s down %s over 6 h', 'es' => '📉 %s baja %s en 6 h', 'pt' => '📉 %s cai %s em 6 h'],
+    'moveB' => ['fr' => 'Suivez la tendance en direct sur le graphique.', 'en' => 'Follow the trend live on the chart.', 'es' => 'Sigue la tendencia en vivo en el gráfico.', 'pt' => 'Acompanhe a tendência ao vivo no gráfico.'],
   ];
   if ($c['kind'] === 'goal') return nd_goal_text($c, $l);
   switch ($c['kind']) {
-    case 'live': case 'count': [$t, $b] = $T[$c['kind']][$l]; return [sprintf($t, (int) $c['n']), $b];
-    case 'big': return ['🔥 ' . $c['h'] . ' – ' . $c['a'], sprintf($T['big'][$l], nd_dur((int) $c['in']), nd_odd($c['o']['H'], $l), nd_odd($c['o']['D'], $l), nd_odd($c['o']['A'], $l))];
-    case 'odds': [$t, $b] = $T['odds'][$l]; return [$t, sprintf($b, $c['h'], $c['a'], $c['team'], nd_odd($c['from'], $l), nd_odd($c['to'], $l))];
-    case 'move': [$t, $b] = $T['move'][$l]; return [sprintf($t, $c['pct'] >= 0 ? '📈' : '📉', $c['name'], nd_pct((float) $c['pct'], $l)), $b];
-    case 'streak': return [sprintf($T[$c['n'] > 0 ? 'streakU' : 'streakD'][$l], $c['n'] > 0 ? '📈' : '📉', $c['name'], abs((int) $c['n'])), $T['streakB'][$l]];
+    case 'big': return ['🔥 ' . $c['h'] . ' – ' . $c['a'], sprintf($T['big'][$l], nd_dur((int) $c['in']), $c['h'], nd_odd($c['o']['H'], $l), nd_odd($c['o']['D'], $l))];
+    case 'livebig': return [sprintf($T['liveT'][$l], nd_lg_name((int) $c['lg'], (string) $c['lgn'], $l)), nd_score_line($c, $l)];
+    case 'move': return [sprintf($T[$c['pct'] >= 0 ? 'moveU' : 'moveD'][$l], $c['name'], ltrim(nd_pct(abs((float) $c['pct']), $l), '+')), $T['moveB'][$l]];
   }
   return ['', ''];
+}
+
+/** Nom d'un grand championnat dans la langue de l'appareil (sinon le nom du fournisseur). */
+function nd_lg_name(int $lg, string $n, string $l): string {
+  $N = [2 => ['fr' => 'Ligue des champions', 'en' => 'Champions League', 'es' => 'Champions League', 'pt' => 'Liga dos Campeões'],
+    3 => ['fr' => 'Ligue Europa', 'en' => 'Europa League', 'es' => 'Europa League', 'pt' => 'Liga Europa'],
+    848 => ['fr' => 'Ligue Conférence', 'en' => 'Conference League', 'es' => 'Conference League', 'pt' => 'Liga Conferência'],
+    39 => ['fr' => 'Premier League'], 140 => ['fr' => 'LaLiga'], 135 => ['fr' => 'Serie A'], 78 => ['fr' => 'Bundesliga'], 61 => ['fr' => 'Ligue 1']];
+  if (isset($N[$lg])) return $N[$lg][$l] ?? $N[$lg]['fr'];
+  return $n !== '' ? $n : 'Football';
+}
+/** « Napoli 1-0 Club Brugge (15e). Napoli gagne : cote 1,25 » (égalité : les deux victoires). */
+function nd_score_line(array $c, string $l): string {
+  [$h, $a] = [(string) $c['h'], (string) $c['a']]; [$x, $y] = $c['sc']; $o = $c['o'];
+  $min = $c['m'] !== null ? ($l === 'fr' ? ' (' . $c['m'] . 'e)' : ' (' . $c['m'] . '’)') : '';
+  $W = ['fr' => '%s gagne : cote %s', 'en' => '%s to win: %s', 'es' => 'Gana %s: cuota %s', 'pt' => '%s vence: odd %s'];
+  $head = $h . ' ' . $x . '-' . $y . ' ' . $a . $min . '. ';
+  if ($x === $y) return $head . sprintf($W[$l], $h, nd_odd($o['H'], $l)) . ' · ' . sprintf($W[$l], $a, nd_odd($o['A'], $l));
+  return $head . ($x > $y ? sprintf($W[$l], $h, nd_odd($o['H'], $l)) : sprintf($W[$l], $a, nd_odd($o['A'], $l)));
+}
+/** Le grand match en cours le plus important, avec sa vraie cote du direct (null sinon). */
+function nd_live_big(int $now, array $cfg): ?array {
+  $live = nd_sb_live();
+  if ((int) ($live['fat'] ?? 0) < $now - 180) return null;
+  $best = null;
+  foreach ((array) ($live['fx'] ?? []) as $id => $r) {
+    if (!is_array($r) || !in_array((string) ($r['st'] ?? ''), ['1H', '2H'], true)) continue;
+    $lg = (int) ($r['lg'] ?? 0); $p = nd_lg_prio($lg, $live);
+    if ($p > ND_BIG_P) continue;
+    $g = $r['g'] ?? null; if (!is_array($g) || !is_numeric($g[0] ?? null) || !is_numeric($g[1] ?? null)) continue;
+    $sc = [(int) $g[0], (int) $g[1]]; $od = (array) ($live['od'][(string) $id] ?? []);
+    $o = (is_array($od['sc'] ?? null) && array_values($od['sc']) === $sc) ? nd_live_1x2($od) : null;
+    if (!$o || (string) ($r['h'][1] ?? '') === '' || (string) ($r['a'][1] ?? '') === '') continue;
+    if ($best === null || $p < $best['p']) $best = ['kind' => 'livebig', 'p' => $p, 'id' => (string) $id, 'lg' => $lg, 'lgn' => (string) ($live['lg'][(string) $lg]['n'] ?? ''),
+      'h' => (string) $r['h'][1], 'a' => (string) $r['a'][1], 'sc' => $sc, 'm' => is_numeric($r['m'] ?? null) ? (int) $r['m'] : null, 'o' => $o];
+  }
+  return $best;
+}
+function nd_lg_prio(int $lg, array $live): int {
+  if (defined('SB_TOP_LEAGUES') && isset(SB_TOP_LEAGUES[$lg])) return (int) SB_TOP_LEAGUES[$lg];
+  return (int) ($live['lg'][(string) $lg]['p'] ?? 100);
 }
 
 /** Texte « but » (exemple 2 choisi par le propriétaire) : titre = score + minute ; message = cotes du direct. */
@@ -503,6 +524,29 @@ function nd_goal_check(int $now, array &$s): string {
     if ($pick === null || [$p, $q['at']] < [$pick['p'], $pick['q']['at']]) $pick = ['id' => (string) $id, 'p' => $p, 'q' => $q, 'r' => $r, 'odds' => $odds];
   }
   $s['gq'] = $gq;
+  // 2026-12-09 (propriétaire : « quand un grand match commence, ça envoie ») : coup d'envoi d'un grand match (1re à 12e minute),
+  // une fois par match, avec la vraie cote du direct. Les buts passent avant.
+  $gko = array_filter((array) ($s['gko'] ?? []), static fn($t) => (int) $t > $now - 86400);
+  $ko = null;
+  if (!$pick) foreach ((array) ($live['fx'] ?? []) as $id => $r) {
+    $id = (string) $id;
+    if (!is_array($r) || isset($gko[$id]) || (string) ($r['st'] ?? '') !== '1H' || !is_numeric($r['m'] ?? null) || (int) $r['m'] < 1 || (int) $r['m'] > 12) continue;
+    $lg = (int) ($r['lg'] ?? 0); $p = $lgP($lg);
+    if ($p > ND_BIG_P || ($big && !in_array($lg, $big, true) && empty($cfg['liveAll']))) continue;
+    $g = $r['g'] ?? null; if (!is_array($g) || !is_numeric($g[0] ?? null) || !is_numeric($g[1] ?? null)) continue;
+    $sc = [(int) $g[0], (int) $g[1]]; $od = (array) ($live['od'][$id] ?? []);
+    $o = (is_array($od['sc'] ?? null) && array_values($od['sc']) === $sc) ? nd_live_1x2($od) : null;
+    if (!$o || (string) ($r['h'][1] ?? '') === '' || (string) ($r['a'][1] ?? '') === '') continue;
+    if ($ko === null || $p < $ko['p']) $ko = ['kind' => 'livebig', 'p' => $p, 'id' => $id, 'lg' => $lg, 'lgn' => (string) ($live['lg'][(string) $lg]['n'] ?? ''),
+      'h' => (string) $r['h'][1], 'a' => (string) $r['a'][1], 'sc' => $sc, 'm' => (int) $r['m'], 'o' => $o];
+  }
+  $s['gko'] = $gko;
+  if (!$pick && $ko) {
+    $lastAny = max((int) (end($sent) ?: 0), (int) ($s['last']['at'] ?? 0));
+    if (count($sent) >= ND_GOAL_MAX || $now - $lastAny < ND_GOAL_GAP) return '';
+    $s['gko'][$ko['id']] = $now;
+    return nd_event_job($now, $s, $ko, 'k:' . $day . '#' . $ko['id']);
+  }
   if (!$pick) return '';
   $lastAny = max((int) (end($sent) ?: 0), (int) ($s['last']['at'] ?? 0));
   if (count($sent) >= ND_GOAL_MAX) { unset($s['gq'][$pick['id']]); return ''; }
@@ -511,15 +555,19 @@ function nd_goal_check(int $now, array &$s): string {
   $c = ['kind' => 'goal', 'h' => (string) ($r['h'][1] ?? ''), 'a' => (string) ($r['a'][1] ?? ''), 'sc' => $sc, 'm' => is_numeric($r['m'] ?? null) ? (int) $r['m'] : null,
     'by' => (string) $pick['q']['by'], 'o' => $pick['odds']];
   if ($c['h'] === '' || $c['a'] === '') { unset($s['gq'][$pick['id']]); return ''; }
+  unset($s['gq'][$pick['id']]);
+  return nd_event_job($now, $s, $c, 'g:' . $day . '#' . $pick['id'] . '-' . $sc[0] . '-' . $sc[1]);
+}
+
+/** Commence l'envoi d'une notification d'événement (but, coup d'envoi) à tous les abonnés. */
+function nd_event_job(int $now, array &$s, array $c, string $key): string {
   $msgs = [];
   foreach (ND_LANGS as $l) $msgs[$l] = nd_text($c, $l);
-  unset($s['gq'][$pick['id']]);
   $s['gsent'][] = $now;
-  $key = 'g:' . $day . '#' . $pick['id'] . '-' . $sc[0] . '-' . $sc[1];
-  $s['kinds'][] = 'goal'; $s['kinds'] = array_slice($s['kinds'], -6);
+  $s['kinds'][] = $c['kind']; $s['kinds'] = array_slice($s['kinds'], -6);
   $s['job'] = ['key' => $key, 'ts' => $now, 'url' => '/?paris=1', 'msgs' => $msgs, 'langs' => ND_LANGS, 'li' => 0, 'cur' => '',
     'sent' => 0, 'fail' => 0, 'gone' => 0, 'devices' => 0, 'err' => ''];
-  $s['last'] = ['key' => $key, 'at' => $now, 'theme' => 'paris', 'kind' => 'goal', 't' => $msgs['fr'][0], 'b' => $msgs['fr'][1],
+  $s['last'] = ['key' => $key, 'at' => $now, 'theme' => 'paris', 'kind' => $c['kind'], 't' => $msgs['fr'][0], 'b' => $msgs['fr'][1],
     'sent' => 0, 'fail' => 0, 'gone' => 0, 'devices' => 0, 'done' => false, 'err' => ''];
   return $key;
 }
