@@ -2128,6 +2128,22 @@
     el.style.setProperty('top', Math.max(70, Math.min(top, 220)) + 'px', 'important');
   }
 
+  // 2026-12-08 (propriétaire) : « Solde insuffisant » ne cache plus le menu du haut (« Jeux ») : sur l'écran de trading, il
+  // s'affiche au MILIEU de l'espace entre la ligne du solde (bouton « + ») et les logos des marchés (BAAL…).
+  function placeBalToast(el) {
+    try {
+      var trade = document.getElementById('screenTrade'), de = document.documentElement;
+      if (!trade || trade.classList.contains('hidden') || de.classList.contains('fs-trade') || de.classList.contains('is-fullscreen')) return;
+      var pl = document.getElementById('msPlus') || document.getElementById('modeSwitcher'), ab = document.getElementById('assetBar');
+      if (!pl || !ab) return;
+      var r1 = pl.getBoundingClientRect(), ico = ab.querySelector('img,svg') || ab, ri = ico.getBoundingClientRect();
+      if (!(r1.height > 0) || !(ri.height > 0) || r1.bottom < 30 || ri.top < r1.bottom - 4) return;
+      var art = ri.top + ri.height * 0.18; // le dessin du logo commence un peu sous le bord de sa case
+      var h = el.offsetHeight || 30, mid = (r1.bottom + art) / 2;
+      el.style.setProperty('top', Math.round(mid - h / 2) + 'px', 'important');
+    } catch (e) { /* place par défaut */ }
+  }
+
   function isSilentTradeMsg(msg) {
     var s = String(msg || '');
     return /anti-bot|slow down|ralentissez|limite atteinte|trades max/i.test(s);
@@ -2401,6 +2417,7 @@
     }
     if (isBal) {
       el.style.setProperty('top', 'calc(14px + env(safe-area-inset-top, 0px))', 'important');
+      requestAnimationFrame(function () { placeBalToast(el); });
     } else if (micro) el.style.removeProperty('top');
     else {
       placeToast(el);
