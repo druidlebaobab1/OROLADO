@@ -3811,7 +3811,8 @@ if ($isAjax) {
     $out = ['ok' => true, 'x' => $on ? (int) $j['x'] : 0, 'until' => $on ? (int) $j['until'] : 0, 'g' => $on ? (string) ($j['g'] ?? '') : ''];
     if (!empty($req['list'])) { // les jeux d'action (nom + logo) pour la page 🎬
       $gl = [];
-      foreach (casino_ext_defs() as $k => $d) if (($d['type'] ?? '') === 'skill') $gl[] = [$k, (string) ($d['name'] ?? $k), is_file(__DIR__ . '/img/games/' . $k . '.webp') ? 1 : 0];
+      $cat = ''; foreach (glob(__DIR__ . '/js/games/cat-*.js') ?: [] as $cf) $cat .= (string) @file_get_contents($cf); // seulement les jeux visibles sur le site
+      foreach (casino_ext_defs() as $k => $d) if (($d['type'] ?? '') === 'skill' && ($cat === '' || str_contains($cat, "'" . $k . "'"))) $gl[] = [$k, (string) ($d['name'] ?? $k), is_file(__DIR__ . '/img/games/' . $k . '.webp') ? 1 : 0];
       usort($gl, static fn($a, $b) => strcasecmp($a[1], $b[1]));
       $out['games'] = $gl;
     }

@@ -87,6 +87,8 @@
         '<radialGradient id="pkGBall" cx="36%" cy="30%" r="74%"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#1E293B" stop-opacity=".32"/><stop offset="1" stop-color="#0F172A" stop-opacity=".6"/></radialGradient>' +
         '<clipPath id="pkBc"><circle r="' + BR + '"/></clipPath>' +
         '<linearGradient id="pkShortG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset="1" stop-color="#1E1B4B"/></linearGradient>' +
+        '<radialGradient id="pkBulgeG"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+        '<filter id="pkCiv" color-interpolation-filters="sRGB"><feColorMatrix type="hueRotate" values="28"/></filter>' + // maillot orange (Côte d'Ivoire)
         '<radialGradient id="pkPl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FDE68A"/><stop offset=".6" stop-color="#F59E0B"/><stop offset="1" stop-color="#7C2D12"/></radialGradient>' +
       '</defs>' +
       // ciel, étoiles, planète
@@ -121,6 +123,14 @@
       '<rect x="67.5" y="69" width="5" height="100" rx="2" fill="url(#pkPost)"/><rect x="287.5" y="69" width="5" height="100" rx="2" fill="url(#pkPost)"/><rect x="67.5" y="67.5" width="225" height="5" rx="2.5" fill="url(#pkBar)"/>' +
       // zones de tir
       '<g class="pk-zones">' + zones + '</g>' +
+      // 2026-12-08 (propriétaire : « rends ça beaucoup plus réel ») : flashs des photographes, bosse du filet, étincelle des gants
+      '<g id="pkFlashes" fill="#fff"></g>' +
+      '<ellipse id="pkBulge" cx="180" cy="120" rx="0" ry="0" fill="url(#pkBulgeG)" opacity="0"/>' +
+      '<g id="pkSpark" opacity="0"><circle r="9" fill="url(#pkFl)"/><path d="M0-10V-4M0 4V10M-10 0H-4M4 0H10M-7-7L-3-3M3 3L7 7M7-7L3-3M-3 3L-7 7" stroke="#FEF9C3" stroke-width="1.6" stroke-linecap="round"/></g>' +
+      // le tireur (vu de dos) : il prend son élan puis frappe
+      '<g id="pkKick" transform="translate(143 283)"><ellipse id="pkKickSh" cx="0" cy="0" rx="13" ry="3.2" fill="#000" opacity=".4"/>' +
+        '<g id="pkKickB"><image href="img/games/pk_kick_r.webp?v=1" x="-12" y="-58" width="24" height="58" preserveAspectRatio="none" filter="url(#pkCiv)"/></g></g>' +
+      '<g id="pkHit" opacity="0"><circle r="10" fill="none" stroke="#fff" stroke-width="2.4"/><circle r="5" fill="#fff" opacity=".7"/></g>' +
       // ballon + ombre + traînée
       '<g id="pkBShadow" transform="translate(' + SPOT[0] + ' ' + (SPOT[1] + 10) + ')"><ellipse rx="11" ry="3" fill="#000" opacity=".4"/></g>' +
       '<g id="pkTrail" opacity="0"><circle r="' + BR + '" fill="#fff" opacity=".18"/><circle r="' + BR + '" fill="#fff" opacity=".1"/><circle r="' + BR + '" fill="#fff" opacity=".05"/></g>' +
@@ -378,33 +388,91 @@
       idleT = requestAnimationFrame(idle); K.S.raf = idleT;
     }
 
+    /* 2026-12-08 (propriétaire : « rends le gardien beaucoup plus réel, qu'il attrape le ballon comme un vrai jeu ; améliore les tirs,
+       le plongeon, tout le système ») — même serveur, mêmes chances, mêmes gains ; seulement le spectacle :
+       · le TIREUR (vu de dos, maillot orange) prend son élan en 3 foulées et frappe (onde de choc au point de penalty) ;
+       · le GARDIEN sautille (« split-step ») pendant l'élan, puis plonge AU BON MOMENT : ses gants arrivent avec le ballon ;
+       · ARRÊT : au milieu / en bas il ATTRAPE le ballon et le garde dans les gants en tombant, puis se relève ballon en main ;
+         dans les coins hauts il le CLAQUE (étincelle sur les gants) hors du cadre ; au centre haut, claquette par-dessus la barre ;
+       · BUT : le ballon gonfle le filet à l'endroit exact, la caméra tremble, les photographes flashent dans les tribunes. */
+    var kick = $('pkKick'), kickB = $('pkKickB'), kickSh = $('pkKickSh'), hit = $('pkHit'), spark = $('pkSpark'), bulge = $('pkBulge'), flashes = $('pkFlashes');
+    var KICK0 = [143, 283], KICK1 = [165, 273];
+    function setKick(x, y, s, rot) { kick.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')'); kickB.setAttribute('transform', 'rotate(' + (rot || 0).toFixed(1) + ')'); }
+    function kickHome() { setKick(KICK0[0], KICK0[1], 1, 0); kick.style.opacity = ''; }
+    // point des gants dans la scène (milieu des deux mains du squelette) : le ballon attrapé y reste collé
+    function hands(P) {
+      var A = P.a, h = [0, 0];
+      [[-1, 0], [1, 2]].forEach(function (q) { var e = off([q[0] * 10, -22], A[q[1]], SEG.ua), m = off(e, A[q[1] + 1], SEG.fa + 3); h[0] += m[0] / 2; h[1] += m[1] / 2; });
+      var r = P.rot * D2R, c = Math.cos(r), sn = Math.sin(r);
+      return [P.x + h[0] * c - h[1] * sn, P.y + h[0] * sn + h[1] * c];
+    }
+    function sparkAt(x, y) {
+      if (!spark.animate) return;
+      spark.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+      spark.animate([{ opacity: 1, transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(.4)' }, { opacity: 0, transform: 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(1.6)' }], { duration: 380, easing: 'ease-out' });
+    }
+    function shake(px, ms) { if (svg.animate && !lite()) svg.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + px + 'px,' + (-px * 0.6) + 'px)' }, { transform: 'translate(' + (-px * 0.8) + 'px,' + (px * 0.5) + 'px)' }, { transform: 'translate(' + (px * 0.4) + 'px,0)' }, { transform: 'translate(0,0)' }], { duration: ms, easing: 'ease-out' }); }
+    function cameraFlashes() {
+      if (lite() || !flashes.animate) return;
+      var h = '';
+      for (var i = 0; i < 16; i++) h += '<circle cx="' + (-60 + Math.random() * 480).toFixed(0) + '" cy="' + (56 + Math.random() * 84).toFixed(0) + '" r="' + (1.4 + Math.random() * 1.8).toFixed(1) + '" opacity="0"/>';
+      flashes.innerHTML = h;
+      Array.prototype.forEach.call(flashes.children, function (c, i) { c.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 40 + i * 55 + Math.random() * 120, fill: 'forwards' }); });
+    }
+
     async function shoot(zi) {
       if (!live() || busy) return;
       busy = true; paint(); cancelAnimationFrame(idleT); aimL.setAttribute('d', '');
       var z = ZONES[zi], col = zi % 3, row = Math.floor(zi / 3);
       box.querySelectorAll('.pk-z').forEach(function (t) { t.classList.toggle('sel', +t.getAttribute('data-z') === zi); t.classList.remove('hov'); });
-      // z : 9 zones (serveur v2811) ; aim/h : lu par un serveur plus ancien pendant la mise en ligne
-      var r = await K.multi('penalty', 'shoot', { z: zi, aim: col, h: row });
+      var fast = lite();
+      // la réponse du serveur arrive pendant l'élan du tireur (aucune attente en plus)
+      var ask = K.multi('penalty', 'shoot', { z: zi, aim: col, h: row }); // z : 9 zones (serveur v2811) ; aim/h : ancien serveur
+      // 1) l'élan : 3 foulées vers le ballon ; le gardien se met sur la pointe des pieds et sautille
+      if (!fast) {
+        var k0 = cur;
+        await anim(box, 640, function (k) {
+          var e = easeIO(k), st = Math.abs(Math.sin(k * Math.PI * 3));
+          setKick(KICK0[0] + (KICK1[0] - KICK0[0]) * e, KICK0[1] + (KICK1[1] - KICK0[1]) * e - st * 2.2, 1 - 0.1 * e, Math.sin(k * Math.PI * 6) * 3 + 6 * e);
+          kickSh.setAttribute('rx', (13 - st * 2).toFixed(1));
+          var hop = Math.abs(Math.sin(k * Math.PI * 2)), crouch = Math.sin(Math.min(1, k * 1.25) * Math.PI);
+          drawK(lerpPose(k0, { x: 180, y: 137 - hop * 3 + crouch * 2, rot: 0, a: [-128, -98, 128, 98, -158, 170, 158, -170] }, Math.min(1, k * 2)));
+        });
+      }
+      var r = await ask;
       if (!box.isConnected) return;
-      if (!r) { busy = false; paint(); K.S.raf = idleT = requestAnimationFrame(idle); return; }
+      if (!r) { kickHome(); busy = false; paint(); K.S.raf = idleT = requestAnimationFrame(idle); return; }
       nShot++;
       var shot = (r.shots || [])[(r.shots || []).length - 1] || [col, row, 1, 1];
       var kcol = +shot[2], goal = !!+shot[3];
       var krow = shot.length > 4 ? +shot[4] : (kcol === col ? row : Math.floor(K.seeded(nShot, zi + 3) * 3) % 3);
       var target = divePose(kcol, krow), from = cur;
       kMode = target.rot !== 0 ? 'side' : (krow === 0 ? 'up' : krow === 1 ? 'chest' : 'low'); kProg = 0;
-      var fast = lite(), TB = fast ? 320 : 620, TK = fast ? 280 : 520, delay = fast ? 0 : 90;
-      var tx = z[2], ty = z[3], cxp = (SPOT[0] + tx) / 2 + (tx - 180) * 0.32 + (col === 1 ? 14 : 0), cyp = Math.min(SPOT[1], ty) - 34 - (row === 0 ? 24 : row === 1 ? 10 : 0);
-      var endS = 0.42, trailOn = !fast, side = target.rot !== 0;
-      K.sfx('act'); // v2832 : le tir
-      var hist = [];
+      var side = target.rot !== 0, same = !goal && kcol === col;
+      // 2) la frappe : le tireur se penche, onde de choc sur le ballon
+      K.sfx('act');
+      if (!fast) {
+        setKick(KICK1[0] + 4, KICK1[1] - 2, 0.9, 14);
+        hit.setAttribute('transform', 'translate(' + SPOT[0] + ' ' + SPOT[1] + ')');
+        if (hit.animate) hit.animate([{ opacity: 1, transform: 'translate(' + SPOT[0] + 'px,' + SPOT[1] + 'px) scale(.5)' }, { opacity: 0, transform: 'translate(' + SPOT[0] + 'px,' + SPOT[1] + 'px) scale(2.2)' }], { duration: 300, easing: 'ease-out' });
+      }
+      // 3) le vol : rapide au départ, léger ralenti en arrivant au but (le moment qui compte)
+      var TB = fast ? 320 : 700, delay = fast ? 0 : 60, TK = fast ? 280 : TB * 0.92 - delay;
+      var tx = z[2], ty = z[3];
+      // arrêt « au contact » : le ballon finit dans les gants (là où ils arrivent), pas au centre de la cible
+      var tgtH = same ? hands(target) : null;
+      var ex0 = same ? tx + (tgtH[0] - tx) * 0.6 : tx, ey0 = same ? ty + (tgtH[1] - ty) * 0.6 : ty;
+      var cxp = (SPOT[0] + ex0) / 2 + (ex0 - 180) * 0.32 + (col === 1 ? 14 : 0), cyp = Math.min(SPOT[1], ey0) - 34 - (row === 0 ? 24 : row === 1 ? 10 : 0);
+      var endS = 0.42, trailOn = !fast, hist = [];
+      var slow = function (k) { return k < 0.7 ? ease(k / 0.7) * 0.86 : 0.86 + 0.14 * ((k - 0.7) / 0.3); };
       await anim(box, TB, function (k) {
-        var t = ease(k), bx = bez(SPOT[0], cxp, tx, t), by = bez(SPOT[1], cyp, ty, t), s = 1 - (1 - endS) * t;
-        setBall(bx, by, s, k * 1080);
+        if (!fast && k > 0.12) setKick(KICK1[0] + 4, KICK1[1] - 2, 0.9, 14 - Math.min(14, (k - 0.12) * 30));
+        var t = fast ? ease(k) : slow(k), bx = bez(SPOT[0], cxp, ex0, t), by = bez(SPOT[1], cyp, ey0, t), sc = 1 - (1 - endS) * t;
+        setBall(bx, by, sc, k * 1260);
         var gy = SPOT[1] + 10 + (168 - SPOT[1] - 10) * t;
-        setBShadow(bx, gy, s, Math.max(0.15, 1 - (gy - by) / 120));
+        setBShadow(bx, gy, sc, Math.max(0.15, 1 - (gy - by) / 120));
         if (trailOn) {
-          hist.unshift([bx, by, s]); if (hist.length > 9) hist.pop();
+          hist.unshift([bx, by, sc]); if (hist.length > 9) hist.pop();
           trail.setAttribute('opacity', '1');
           [2, 5, 8].forEach(function (h, j) { var p = hist[Math.min(h, hist.length - 1)]; trail.children[j].setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ') scale(' + p[2].toFixed(3) + ')'); });
         }
@@ -417,45 +485,69 @@
       trail.setAttribute('opacity', '0');
       if (!box.isConnected) return;
       g = r;
-      // suite : il retombe sur la pelouse ; filet qui tremble (but) ou ballon repoussé (arrêt)
       var land = fallPose(target);
-      var fall = side ? anim(box, fast ? 220 : 480, function (k) { drawK(lerpPose(target, land, easeIn(k))); }) : anim(box, fast ? 150 : 360, function (k) { drawK(lerpPose(target, READY, easeIO(k) * 0.5)); });
       if (goal) {
-        flash(l.goal, 'goal');
+        // 4a) BUT : le filet se gonfle à l'endroit du tir, la caméra tremble, flashs dans les tribunes
+        var fall = side ? anim(box, fast ? 220 : 480, function (k) { drawK(lerpPose(target, land, easeIn(k))); }) : anim(box, fast ? 150 : 360, function (k) { drawK(lerpPose(target, READY, easeIO(k) * 0.5)); });
+        flash(l.goal, 'goal'); shake(4, 420); cameraFlashes();
         if (!r.done) K.sfx('step', { k: (r.shots || []).length || 1 }); // v2832 : but ! (une note qui monte à chaque but)
-        await anim(box, fast ? 260 : 720, function (k) {
-          var s1 = Math.min(1, k * 4), bx = tx + (tx - 180) * 0.07 * s1, by = ty + 5 * s1 + (k > 0.25 ? (150 - ty) * easeIn((k - 0.25) / 0.75) : 0);
-          setBall(bx, Math.min(by, 150), endS - 0.05 * s1, 1080 + k * 160);
+        var bxN = Math.max(96, Math.min(264, tx + (tx - 180) * 0.12)), byN = Math.max(86, Math.min(146, ty + 4));
+        bulge.setAttribute('cx', bxN.toFixed(1)); bulge.setAttribute('cy', byN.toFixed(1));
+        await anim(box, fast ? 260 : 820, function (k) {
+          var s1 = Math.min(1, k * 4), bx = tx + (bxN - tx) * s1, by = ty + (byN - ty) * s1 + (k > 0.3 ? (150 - byN) * easeIn((k - 0.3) / 0.7) : 0);
+          setBall(bx, Math.min(by, 150), endS - 0.06 * s1, 1260 + k * 160);
           setBShadow(bx, 154, endS, 0.5);
-          if (!fast) { var d = Math.exp(-k * 4.2) * Math.cos(k * 26); net.setAttribute('transform', 'translate(' + ((tx - 180) * 0.02 * d).toFixed(2) + ' ' + (2.6 * d).toFixed(2) + ')'); }
+          if (!fast) {
+            var bk = Math.sin(Math.min(1, k * 2.6) * Math.PI) * Math.exp(-k * 1.5);
+            bulge.setAttribute('rx', (26 * bk).toFixed(1)); bulge.setAttribute('ry', (17 * bk).toFixed(1)); bulge.setAttribute('opacity', (0.95 * bk).toFixed(2));
+            var d = Math.exp(-k * 4.2) * Math.cos(k * 26); net.setAttribute('transform', 'translate(' + ((tx - 180) * 0.025 * d).toFixed(2) + ' ' + (3.2 * d).toFixed(2) + ')');
+          }
         });
-        net.removeAttribute('transform');
+        bulge.setAttribute('opacity', '0'); net.removeAttribute('transform');
+        await fall;
       } else {
         flash(l.save, 'save');
-        var sd = col === 0 ? -1 : col === 2 ? 1 : (K.seeded(nShot, 9) < 0.5 ? -1 : 1), central = col === 1;
-        // 2026-11-12 (propriétaire : « il tape la balle et la fait descendre à terre, c'est moche ») : un vrai arrêt —
-        //  · plongeon sur le côté : il DÉVIE le ballon, qui repart vers l'extérieur, au-delà du poteau, et sort du cadre ;
-        //  · tir en haut au centre : claquette par-dessus la barre ;
-        //  · tir au centre (milieu / bas) : il CAPTE le ballon et le garde contre lui.
-        var catchIt = central && row > 0;
-        var ex = central ? (row === 0 ? 180 + sd * 30 : tx) : tx + sd * 190, ey = central ? (row === 0 ? ty - 90 : ty) : ty - 46, ec = central ? (row === 0 ? 0.62 : endS) : 0.78;
-        await anim(box, fast ? 260 : (catchIt ? 520 : 640), function (k) {
-          if (catchIt) { var hold = Math.min(1, k * 3); setBall(tx, ty + 6 * hold, endS, 1080 + hold * 90); setBShadow(tx, 168, endS, 0.35); ball.style.opacity = String(1 - Math.max(0, k - 0.75) / 0.25); return; }
-          var e2 = 1 - Math.pow(1 - k, 2), bx = tx + (ex - tx) * e2, by = ty + (ey - ty) * e2 - Math.sin(Math.PI * k) * 10, s = endS + (ec - endS) * e2;
-          setBall(bx, by, s, 1080 + sd * k * 720); setBShadow(bx, 168 + 10 * k, s, 0.4 * (1 - k));
-          ball.style.opacity = String(1 - Math.max(0, k - 0.6) / 0.4);
-        });
+        var sd = col === 0 ? -1 : col === 2 ? 1 : (K.seeded(nShot, 9) < 0.5 ? -1 : 1);
+        // 4b) ARRÊT. Le gardien est sur le ballon (le serveur l'a voulu) : il l'ATTRAPE au milieu / en bas, il le CLAQUE en haut.
+        var catchIt = row > 0;
+        if (catchIt) {
+          var hb = hands(cur); sparkAt(hb[0], hb[1]); shake(2.5, 260);
+          var mid2 = side ? land : lerpPose(target, READY, 0.35);
+          await anim(box, fast ? 240 : 560, function (k) {
+            var P = lerpPose(target, mid2, side ? easeIn(k) : easeIO(k)); drawK(P);
+            var h = hands(P), hold = Math.min(1, k * 4);
+            setBall(h[0], h[1] + 1.5 * hold, endS * (1 - 0.06 * hold), 1260 + hold * 40);
+            setBShadow(h[0], 168, endS, 0.35);
+          });
+          await K.sleep(fast ? 120 : 380);
+          if (!box.isConnected) return;
+          // il se relève, ballon serré contre lui
+          var gup = cur, hug = { x: 180 + (gup.x - 180) * 0.55, y: 135, rot: 0, a: [-160, 40, 160, -40, -164, 172, 164, -172] };
+          await anim(box, fast ? 1 : 520, function (k) { var P = lerpPose(gup, hug, easeIO(k)); drawK(P); var h = hands(P); setBall(h[0], h[1] + 1.5, endS * 0.94, 1300); setBShadow(h[0], 168, endS, 0.3); });
+        } else {
+          // claquette : étincelle sur les gants, le ballon repart hors du cadre (ou par-dessus la barre au centre)
+          var central = col === 1, hp = hands(cur); sparkAt(hp[0], hp[1]); shake(2, 220);
+          var fall2 = side ? anim(box, fast ? 220 : 480, function (k) { drawK(lerpPose(target, land, easeIn(k))); }) : anim(box, fast ? 150 : 360, function (k) { drawK(lerpPose(target, READY, easeIO(k) * 0.5)); });
+          var bx0 = hp[0] || tx, by0 = hp[1] || ty;
+          var ex = central ? 180 + sd * 30 : bx0 + sd * 190, ey = central ? by0 - 90 : by0 - 46, ec = central ? 0.62 : 0.78;
+          await anim(box, fast ? 260 : 640, function (k) {
+            var e2 = 1 - Math.pow(1 - k, 2), bx = bx0 + (ex - bx0) * e2, by = by0 + (ey - by0) * e2 - Math.sin(Math.PI * k) * 10, sc = endS + (ec - endS) * e2;
+            setBall(bx, by, sc, 1260 + sd * k * 720); setBShadow(bx, 168 + 10 * k, sc, 0.4 * (1 - k));
+            ball.style.opacity = String(1 - Math.max(0, k - 0.6) / 0.4);
+          });
+          await fall2;
+        }
       }
-      await fall;
       if (!box.isConnected) return;
       paintLadder();
       if (r.done) K.resultLine(box, r);
-      await K.sleep(fast ? 220 : 700);
+      await K.sleep(fast ? 220 : 650);
       if (!box.isConnected) return;
-      // il se relève et revient au centre ; le ballon revient sur le point
+      // il revient au centre ; le ballon revient sur le point ; le tireur reprend sa place
       var back = cur;
-      await anim(box, fast ? 1 : 420, function (k) { drawK(lerpPose(back, READY, easeIO(k))); });
-      reset();
+      if (ball.animate && !goal) ball.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = function () { this.cancel(); };
+      await anim(box, fast ? 1 : 420, function (k) { drawK(lerpPose(back, READY, easeIO(k))); if (!fast) setKick(KICK1[0] + (KICK0[0] - KICK1[0]) * easeIO(k), KICK1[1] + (KICK0[1] - KICK1[1]) * easeIO(k), 0.9 + 0.1 * k, 0); });
+      reset(); kickHome();
       if (ball.animate) ball.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
       box.querySelectorAll('.pk-z.sel').forEach(function (t) { t.classList.remove('sel'); });
       busy = false; paint();
