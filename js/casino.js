@@ -159,6 +159,7 @@
   function afterPlay(r) {
     if (r && r.mode === 'demo') S.adminTest = true;
     if (r && r.bal != null && (r.mode === 'real' || r.mode === 'demo')) { S.bal[r.mode] = r.bal; paintBal(); }
+    if (r && r.bal != null && r.mode === 'real' && D6.App && D6.App.serverRealAfterPlay) D6.App.serverRealAfterPlay(r.bal); // 2026-12-09 : même solde partout
     clearTimeout(vaultT);
     vaultT = setTimeout(function () { try { if (D6.App && D6.App.refreshVault) D6.App.refreshVault(); } catch (e) { /* ignore */ } }, 2500);
   }
@@ -217,7 +218,7 @@
     // v2832 : un bon choix (case ouverte, étage, pompe, bonne carte) = petite note qui monte ; la fin passe par resultLine
     if (!quiet && !r.done && SFX_STEP[act] && game !== 'penalty') sfx(act === 'skip' ? 'card' : 'step', { k: Number(r.k) || (r.open && r.open.length) || 1 }, game);
     if (r.mode === 'demo' && !S.adminTest) { S.adminTest = true; paintBal(); }
-    if (r.mode && r.bal != null) { S.bal[r.mode] = r.bal; paintBal(); }
+    if (r.mode && r.bal != null) { S.bal[r.mode] = r.bal; paintBal(); if (r.mode === 'real' && D6.App && D6.App.serverRealAfterPlay) D6.App.serverRealAfterPlay(r.bal); }
     return r;
   }
   /* résultat : petite bannière DANS l'écran du jeu (ne prend plus de place) */
