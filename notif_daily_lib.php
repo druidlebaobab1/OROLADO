@@ -33,10 +33,10 @@ const ND_MAX_PER_DAY = 8;
    notification avec le score, la minute et les cotes du direct (« ⚽ Real Madrid 1-0 Bayern (34e) / Real Madrid gagne : cote 1,45 ·
    Match nul ? Cote 3,20 »). Seulement de 8 h à 23 h 30 (Abidjan), au plus ND_GOAL_MAX par jour (8 fixes + 12 = 20 au total),
    au moins ND_GOAL_GAP secondes entre deux. Après un but, le fournisseur coupe les cotes un moment : on attend qu'elles reviennent
-   (au plus ND_GOAL_WAIT s, sinon message sans cote). Toujours de vraies données (live.json), jamais inventé. */
+   (au plus ND_GOAL_WAIT s ; sans cotes : RIEN n'est envoyé). Toujours de vraies données (live.json), jamais inventé. */
 const ND_GOAL_MAX = 12;
 const ND_GOAL_GAP = 360;
-const ND_GOAL_WAIT = 240;
+const ND_GOAL_WAIT = 480;
 const ND_GOAL_EVERY = 45;
 const ND_DAY_FROM = 8 * 3600;
 const ND_DAY_TO = 23 * 3600 + 1800;
@@ -396,9 +396,7 @@ function nd_goal_text(array $c, string $l): array {
   $W = ['fr' => '%s gagne : cote %s', 'en' => '%s to win: %s', 'es' => 'Gana %s: cuota %s', 'pt' => '%s vence: odd %s'];
   $D = ['fr' => 'Match nul ? Cote %s', 'en' => 'Draw? %s', 'es' => '¿Empate? Cuota %s', 'pt' => 'Empate? Odd %s'];
   $E = ['fr' => '%s égalise !', 'en' => '%s equalise!', 'es' => '¡%s empata!', 'pt' => '%s empata!'];
-  $N = ['fr' => 'Les cotes du direct viennent de changer, pariez maintenant.', 'en' => 'Live odds just changed. Bet now.',
-    'es' => 'Las cuotas en vivo acaban de cambiar. Apuesta ya.', 'pt' => 'As odds ao vivo acabaram de mudar. Aposte agora.'];
-  if (!is_array($o)) return [$t, $N[$l]];
+  if (!is_array($o)) return ['', '']; // jamais sans cotes (nd_goal_check ne l'envoie pas)
   if ($x === $y) { // égalité : les deux victoires
     $by = $c['by'] === 'a' ? $a : $h;
     return [$t, sprintf($E[$l], $by) . ' ' . sprintf($W[$l], $h, nd_odd($o['H'], $l)) . ' · ' . sprintf($W[$l], $a, nd_odd($o['A'], $l))];
@@ -498,7 +496,9 @@ function nd_goal_check(int $now, array &$s): string {
     if (!$r || (int) $q['at'] < $now - 900) { unset($gq[$id]); continue; } // plus de 15 min : périmé
     $od = (array) ($live['od'][$id] ?? []);
     $odds = (is_array($od['sc'] ?? null) && array_values($od['sc']) === $q['sc']) ? nd_live_1x2($od) : null;
-    if (!$odds && $now - (int) $q['at'] < ND_GOAL_WAIT) continue; // cotes coupées après le but : on attend un peu
+    // 2026-12-09 (propriétaire : « les cotes viennent de changer », message d'amateur) : JAMAIS de notification sans les vraies
+    // cotes du direct. Cotes coupées après le but : on attend ; pas revenues en ND_GOAL_WAIT s → rien n'est envoyé pour ce but.
+    if (!$odds) { if ($now - (int) $q['at'] >= ND_GOAL_WAIT) unset($gq[$id]); continue; }
     $p = $lgP((int) ($r['lg'] ?? 0));
     if ($pick === null || [$p, $q['at']] < [$pick['p'], $pick['q']['at']]) $pick = ['id' => (string) $id, 'p' => $p, 'q' => $q, 'r' => $r, 'odds' => $odds];
   }

@@ -246,6 +246,11 @@ check('cotes revenues : « ⚽ Real Madrid 1-0 Bayern (34e) »', ($m['title'] ??
 check('message : « Real Madrid gagne : cote 1,45 · Match nul ? Cote 3,20 »', ($m['body'] ?? '') === 'Real Madrid gagne : cote 1,45 · Match nul ? Cote 3,20', (string) ($m['body'] ?? ''));
 check('anglais avec des points', ($me['body'] ?? '') === 'Real Madrid to win: 1.45 · Draw? 3.20', (string) ($me['body'] ?? ''));
 check('chaque appareil : 1 seule notification « but »', count($got) === $N - 1 && max(array_map('count', $got)) === 1);
+$st0 = nd_state(); $got = []; $t2 = $t + 30; $setLive($t2, $live($t2, [1, 0], [1, 0])); // (contrôle à part : un but dont les cotes ne reviennent jamais)
+$tmpS = $st0; $tmpS['gq'] = ['900' => ['sc' => [1, 0], 'at' => $t2 - 600, 'by' => 'h']];
+$lv9 = $live($t2, [1, 0], [1, 0], false, 2, '900'); $GLOBALS['ND_FAKE_SB'] = $sb($t2, ['live' => $lv9]);
+$k9 = nd_goal_check($t2, $tmpS);
+check('cotes jamais revenues : RIEN n’est envoyé (pas de « les cotes viennent de changer »)', $k9 === '' && !isset($tmpS['gq']['900']));
 $got = []; $t += 120; $setLive($t, $live($t, [1, 1], [1, 1])); nd_tick($t);
 check('2e but 2 min après : attend (au moins 6 min entre deux)', $got === []);
 $t += 300; $setLive($t, $live($t, [1, 1], [1, 1])); do { nd_tick($t); } while (is_file(nd_job_marker()));
