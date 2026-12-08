@@ -4279,7 +4279,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     <div class="kpi-g" id="kpiG"></div>
     <!-- 2026-12-08 (propriétaire, exemple 2) : gros bouton Retraits SOUS « Transferts aujourd’hui » ; vert = rien à payer,
          rouge qui clignote = au moins 1 retrait à payer. L’ancien bouton (section C) reste. -->
-    <button type="button" class="wdx-top" id="btnWdx"><span>💸 RETRAITS À PAYER</span><b id="wdxTopN">…</b><small id="wdxTopTxt"></small></button>
+    <button type="button" class="wdx-top" id="btnWdx"><span>💸 RETRAITS À PAYER</span><div class="wdx-tg"><div><b id="wdxTopN">…</b><i id="wdxTopNL">retraits</i></div><div><b id="wdxTopS">…</b><i>au total</i></div></div><small id="wdxTopTxt"></small></button>
   </div>
   <div class="wrap">
     <div class="sec">A · Inscriptions &amp; suivi pubs</div>
@@ -4909,8 +4909,14 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     /* 2026-11-23 — page « 💸 Retraits » (lisible dès 360 px) */
     .wdx-pro{margin:8px 0 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.12);color:#FDE68A;font-size:.8rem;line-height:1.35}
     .wdx-top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:18px 14px;border-radius:16px;border:2px solid #22C55E;background:linear-gradient(135deg,rgba(34,197,94,.3),rgba(16,185,129,.1));color:#fff;font:inherit;cursor:pointer;text-align:center}
-    .wdx-top span{font-size:1.35rem;font-weight:900;line-height:1.15;white-space:nowrap}
-    .wdx-top b{font-size:2.2rem;font-weight:900;line-height:1;color:#4ADE80}
+    .wdx-top span{font-size:1.2rem;font-weight:900;line-height:1.15;white-space:nowrap}
+    /* 2026-12-08 (propriétaire, exemple 4) : deux colonnes « N retraits » | « total $ au total » */
+    .wdx-tg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2)}
+    .wdx-tg > div{min-width:0;padding:0 6px;display:flex;flex-direction:column;align-items:center}
+    .wdx-tg > div + div{border-left:1px solid rgba(255,255,255,.2)}
+    .wdx-top b{display:block;max-width:100%;overflow:hidden;white-space:nowrap;font-size:1.7rem;font-weight:900;line-height:1.1;color:#4ADE80}
+    .wdx-tg i{font-style:normal;font-size:.78rem;font-weight:700;color:#BBF7D0}
+    .wdx-top.due .wdx-tg i{color:#FECACA}
     .wdx-top small{font-weight:700;font-size:.8rem;color:#FED7AA;line-height:1.3}
     .wdx-top small:empty{display:none}
     .wdx-top.due{border-color:#EF4444;background:linear-gradient(135deg,rgba(239,68,68,.42),rgba(239,68,68,.12));animation:wdxBlink 1.1s ease-in-out infinite}
@@ -5217,7 +5223,7 @@ async function loadBadges() {
   if (sw && bd.sum_wd_paid != null) sw.textContent = sfmt(bd.sum_wd_paid);
   paintHealth(j.board);
   window._wdxBadges = bd;
-  if (window.wdxPaintHealth) window.wdxPaintHealth(bd.wd_health, bd.wd_pending); // 2026-11-23 : bouton « 💸 Retraits » + bandeau de panne
+  if (window.wdxPaintHealth) window.wdxPaintHealth(bd.wd_health, bd.wd_pending, bd.wd_volume); // 2026-11-23 : bouton « 💸 Retraits » + bandeau de panne
   document.getElementById('inscritsHead').textContent = (j.badges.inscrits||0) + ' inscrits (total)';
   paintKpi(bd.kpi);
 }
@@ -7722,10 +7728,20 @@ function gmPlayerInit(u) {
     box.className = 'wdx-warn' + (errs.length ? ' bad' : '');
     box.innerHTML = '<b>⚠️ Attention : la liste peut être incomplète.</b><br>' + errs.concat(warns).map(esc).join('<br>');
   }
-  window.wdxPaintHealth = function (h, n) {
+  // règle « tout tient » : les deux chiffres prennent la même plus grande taille qui tient sur une ligne
+  function fitTop() {
+    const bs = [$w('wdxTopN'), $w('wdxTopS')].filter(Boolean); if (!bs.length) return;
+    let f = 27; bs.forEach(b => { b.style.fontSize = f + 'px'; });
+    while (f > 12 && bs.some(b => b.scrollWidth > b.clientWidth + 0.5)) { f -= 1; bs.forEach(b => { b.style.fontSize = f + 'px'; }); }
+  }
+  window.addEventListener('resize', fitTop);
+  window.wdxPaintHealth = function (h, n, sum) {
     const top = $w('btnWdx'), bar = $w('wdHealthBar');
     const errs = (h && h.errors) || [], warns = (h && h.warnings) || [];
     if ($w('wdxTopN')) $w('wdxTopN').textContent = (n == null ? '…' : String(n));
+    if ($w('wdxTopNL')) $w('wdxTopNL').textContent = Number(n) === 1 ? 'retrait' : 'retraits';
+    if ($w('wdxTopS')) $w('wdxTopS').textContent = (sum == null ? (n == null ? '…' : '—') : m2(sum));
+    fitTop();
     // 2026-12-08 (propriétaire) : vert = aucun retrait à payer ; rouge qui clignote = au moins 1 (ou chiffre incertain : source en panne)
     if (top) top.className = 'wdx-top' + ((Number(n) > 0 || errs.length) ? ' due' : '');
     if ($w('wdxTopTxt')) $w('wdxTopTxt').textContent = errs.length ? '⚠️ source en panne, chiffre peut-être faux' : (warns.length ? '⚠️ base lente' : '');
@@ -7830,7 +7846,7 @@ function gmPlayerInit(u) {
   let qt = 0;
   ['wdxQ', 'wdxFrom', 'wdxTo'].forEach(id => $w(id).addEventListener(id === 'wdxQ' ? 'input' : 'change', () => { clearTimeout(qt); qt = setTimeout(() => load(), 350); }));
   function open() { $w('wdxModal').classList.add('on'); load(); clearInterval(timer); timer = setInterval(() => { if (tab === 'pending' && !busy && $w('wdxModal').classList.contains('on')) load(true); }, 30000); }
-  if (window._wdxBadges) window.wdxPaintHealth(window._wdxBadges.wd_health, window._wdxBadges.wd_pending); // compteurs déjà reçus avant ce script
+  if (window._wdxBadges) window.wdxPaintHealth(window._wdxBadges.wd_health, window._wdxBadges.wd_pending, window._wdxBadges.wd_volume); // compteurs déjà reçus avant ce script
   $w('btnWdx').onclick = open;
   if ($w('btnWdx2')) $w('btnWdx2').onclick = open;
   $w('closeWdx').onclick = () => { $w('wdxModal').classList.remove('on'); $w('wdxModal').style.zIndex = ''; clearInterval(timer); };
