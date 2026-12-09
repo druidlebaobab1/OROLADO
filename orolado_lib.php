@@ -417,6 +417,31 @@ function orolado_meta_pixel_id(): string {
   return '1878258929872908';
 }
 
+/**
+ * 2026-12-09 (propriétaire : bouton « 📊 Fréquentation » de l'admin) — joueur INSCRIT qui a ouvert le site ce jour-là
+ * (heure de Côte d'Ivoire = UTC). Un petit fichier vide par joueur et par jour : data/active/AAAA-MM-JJ/<id>. Créé une seule
+ * fois par jour (sinon rien n'est écrit), gardé 90 jours comme les visites. Jamais bloquant.
+ */
+function orolado_note_active(string $uid): void {
+  try {
+    $uid = preg_replace('/[^A-Za-z0-9_-]/', '', $uid) ?? '';
+    if ($uid === '' || strlen($uid) > 80) return;
+    $base = orolado_data_dir() . '/active';
+    $day = gmdate('Y-m-d');
+    $f = $base . '/' . $day . '/' . $uid;
+    if (is_file($f)) return;
+    if (!is_dir($base . '/' . $day)) @mkdir($base . '/' . $day, 0755, true);
+    @touch($f);
+    if (random_int(1, 200) === 1) {
+      foreach ((array) @scandir($base) as $d) {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $d) || strtotime($d . ' UTC') > time() - 90 * 86400) continue;
+        foreach ((array) @scandir($base . '/' . $d) as $x) if ($x !== '.' && $x !== '..') @unlink($base . '/' . $d . '/' . $x);
+        @rmdir($base . '/' . $d);
+      }
+    }
+  } catch (Throwable $e) { /* jamais bloquant */ }
+}
+
 function orolado_meta_access_token(): string {
   $tok = supabase_env('META_ACCESS_TOKEN');
   if ($tok === '') $tok = supabase_env('META_CAPI_TOKEN');

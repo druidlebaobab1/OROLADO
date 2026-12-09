@@ -53,7 +53,8 @@
   TOUT EST À VIE : codes (un code supprimé reste réservé au partenaire et se rétablit), liens enregistrés (50 max, jamais effacés),
   statistiques, comptes. Les données sont dans `data/aff/` (jamais touché par la mise en ligne). Contrôle : `php scripts/test-partners.php`.
   Sur orolado.com : bouton fin « Programme partenaires OROLADO » (exemple A validé, `.oro-pprog`, signe « ouvre un site »), DERNIÈRE ligne
-  de la page Apprendre SEULEMENT (2026-12-01 : retiré de connexion / inscription et d'« Invite tes amis » à la demande du propriétaire). Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
+  de la page Apprendre ET de Connexion / Inscription (2026-12-09 : remis sur connexion / inscription à la demande du propriétaire, même
+  forme qu'avant, place réglée par ppFit dans js/app.js ; pas dans « Invite tes amis »). Admin : gros bouton « 🏆 Partenaires » sous Retraits (`admin_ptx_payload`).
   INVITATION D'AMIS ≠ PARTENAIRES (2026-12-01) : un seul registre de codes (un code pris d'un côté ne se crée jamais de l'autre, même
   supprimé), un joueur relié UNE fois à vie, un partenaire ne s'amène pas par son compte de réception. Contrôle : test-partners « 12) ».
   INSCRIPTION NON COMPTÉE (2026-12-01) : code valide mais refusé (même téléphone / même personne / déjà relié) → raison notée à vie
@@ -109,3 +110,6 @@
 - COMPRENDRE AVANT D'AGIR (propriétaire, 2026-12-07) : ses messages passent par la dictée / un traducteur et contiennent souvent
   des mots bizarres (« il va » = « je vais », noms déformés…). Si le sens n'est pas SÛR, lui demander d'abord en une phrase courte
   « Tu veux dire … ? » avant d'écrire un message ou de changer quoi que ce soit.
+- FRÉQUENTATION (propriétaire, 2026-12-09, exemple 3 choisi) : bouton admin « 📊 Fréquentation » (`admin_freq_payload`) : Aujourd'hui / Hier /
+  7 jours / 30 jours, visiteurs (data/visits, 1 par appareil), joueurs connectés (data/active/<jour>/<id>, `orolado_note_active`, depuis le
+  09/12/2026 ; avant : « ≥ »), nouveaux inscrits, inscrits sans dépôt, 1ers dépôts, puis jour par jour. Contrôle : `php scripts/test-admin.php`.

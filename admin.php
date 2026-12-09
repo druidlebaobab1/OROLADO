@@ -2922,6 +2922,9 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'freq') { // 2026-12-09 (propriétaire, exemple 3) : page « 📊 Fréquentation » (visiteurs, joueurs connectés, inscrits)
+    admin_json(admin_freq_payload($req));
+  }
   if ($action === 'pays') { // 2026-12-05 (propriétaire) : page « 🌍 Pays » — d'où vient l'argent RÉEL (dépôts par pays)
     admin_json(admin_pays_payload($req));
   }
@@ -4253,6 +4256,8 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     <!-- 2026-12-01 (propriétaire) : gros bouton « Partenaires » : tout le programme partenaires sur une page -->
     <button type="button" class="ptx-top" id="btnPtx"><span>🏆 Partenaires</span><b id="ptxTopN">…</b><small>statistiques complètes, managers, joueurs amenés</small></button>
     <!-- 2026-12-05 (propriétaire) : bouton « Pays » : classement des dépôts réels par pays (où la pub rapporte) -->
+    <!-- 2026-12-09 (propriétaire, exemple 3 choisi) : bouton « Fréquentation » : qui ouvre le site, aujourd'hui / hier / 7 j / 30 j -->
+    <button type="button" class="frq-top" id="btnFrq"><span>📊 Fréquentation</span><b id="frqTopN">…</b><small>visiteurs, joueurs connectés, inscrits sans dépôt — aujourd’hui, hier, 7 et 30 jours</small></button>
     <button type="button" class="pays-top" id="btnPays"><span>🌍 Pays</span><b id="paysTopN">…</b><small>d'où vient l'argent réel — classement des dépôts par pays</small></button>
     <div class="tb-groups">
       <div class="tb-g"><div class="tb-t">💬 Joueurs &amp; messages</div><div class="tb-row">
@@ -4940,6 +4945,19 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .ptx-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#F59E0B;color:#2A1600;text-align:center}
     .ptx-top small{font-weight:600;color:#FDE68A;font-size:.82rem;flex:1 1 160px;min-width:0}
     /* 2026-12-05 — bouton « 🌍 Pays » (dépôts réels par pays) */
+    .frq-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(74,222,128,.55);background:linear-gradient(135deg,rgba(74,222,128,.20),rgba(34,197,94,.06));color:#DCFCE7;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
+    .frq-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#4ADE80;color:#052E16;text-align:center}
+    .frq-top small{font-weight:600;color:#BBF7D0;font-size:.82rem;flex:1 1 160px;min-width:0}
+    .frq-per{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+    .frq-per button{min-width:0;padding:9px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:#0E1420;color:#CBD5E1;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;white-space:nowrap;overflow:hidden}
+    .frq-per button.on{background:#F59E0B;border-color:#F59E0B;color:#2A1600}
+    .frq-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 10px}
+    .frq-k div{padding:11px 12px;border-radius:12px;background:#0E1420;border:1px solid rgba(255,255,255,.08);min-width:0}
+    .frq-k small{display:block;color:#94A3B8;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+    .frq-k b{display:block;font-size:1.55rem;font-weight:900;margin-top:4px;white-space:nowrap;overflow:hidden;line-height:1.15}
+    .frq-k i{display:block;font-style:normal;color:#94A3B8;font-size:.76rem;margin-top:3px}
+    .frq-b{color:#60A5FA}.frq-g{color:#4ADE80}.frq-o{color:#FBBF24}.frq-r{color:#FB7185}
+    .frq-t td,.frq-t th{text-align:right;padding:7px 5px!important}.frq-t td:first-child,.frq-t th:first-child{text-align:left}
     .pays-top{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:12px 14px;border-radius:14px;border:1px solid rgba(56,189,248,.55);background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(14,165,233,.07));color:#E0F2FE;font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;text-align:left;flex-wrap:wrap}
     .pays-top b{min-width:28px;padding:2px 9px;border-radius:999px;background:#38BDF8;color:#06283B;text-align:center}
     .pays-top small{font-weight:600;color:#BAE6FD;font-size:.82rem;flex:1 1 160px;min-width:0}
@@ -7933,6 +7951,78 @@ function gmPlayerInit(u) {
 })();
 </script>
   <!-- 2026-12-05 (propriétaire) : fenêtre « 🌍 Pays » — classement des dépôts réels par pays -->
+  <div class="modal" id="frqModal">
+    <div class="modal-box">
+      <button class="mini" type="button" id="closeFrq">Retour</button>
+      <h2 style="color:#4ADE80">📊 Fréquentation</h2>
+      <p class="muted" style="margin:0 0 6px" id="frqOnline">En ligne maintenant : …</p>
+      <div class="frq-per" id="frqPer">
+        <button type="button" data-fp="today" class="on">Aujourd’hui</button>
+        <button type="button" data-fp="yesterday">Hier</button>
+        <button type="button" data-fp="d7">7 jours</button>
+        <button type="button" data-fp="d30">30 jours</button>
+      </div>
+      <div id="frqBody"><p class="muted">Chargement…</p></div>
+    </div>
+  </div>
+<script>
+// 2026-12-09 (propriétaire, exemple 3) — page « 📊 Fréquentation » : 4 boutons de période, 4 grands chiffres, puis jour par jour.
+(function () {
+  const $p = id => document.getElementById(id);
+  if (!$p('frqModal')) return;
+  const n0 = v => (Number(v) || 0).toLocaleString('fr-FR');
+  let per = 'today', data = null;
+  const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const dd = d => { const t = new Date(d + 'T12:00:00Z'); return DAYS[t.getUTCDay()] + ' ' + d.slice(8, 10) + '/' + d.slice(5, 7); };
+  function paint() {
+    const j = data;
+    if (!j || !j.ok) { $p('frqBody').innerHTML = '<p class="muted">' + ((j && j.reason) || 'Impossible de charger.') + '</p>'; return; }
+    $p('frqOnline').innerHTML = 'En ligne maintenant : <b class="frq-g">' + n0(j.online) + '</b> · Inscrits sans dépôt (tous) : <b class="frq-r">' + n0(j.noDepAll) + '</b> sur ' + n0(j.players);
+    const k = j.per[per] || {}, n = k.days || 1, avg = v => n > 1 ? '≈ ' + n0(Math.round(v / n)) + ' par jour' : '';
+    const cTxt = (k.cMin ? '≥ ' : '') + n0(k.c);
+    let h = '<div class="frq-k">' +
+      '<div><small>Visiteurs</small><b class="frq-b">' + n0(k.v) + '</b><i>' + (avg(k.v) || 'appareils, inscrits ou non') + '</i></div>' +
+      '<div><small>Joueurs connectés</small><b class="frq-g">' + cTxt + '</b><i>' + (n > 1 ? 'différents sur la période' : 'comptes qui ont ouvert le site') + '</i></div>' +
+      '<div><small>Nouveaux inscrits</small><b class="frq-o">' + n0(k.s) + '</b><i>' + n0(k.f) + ' premier' + (k.f > 1 ? 's' : '') + ' dépôt' + (k.f > 1 ? 's' : '') + '</i></div>' +
+      '<div><small>Inscrits sans dépôt</small><b class="frq-r">' + n0(k.sn) + '</b><i>sur les ' + n0(k.s) + ' nouveaux</i></div></div>';
+    const show = per === 'd30' ? 30 : 7, rows = (j.rows || []).slice(0, show);
+    h += '<div class="ptx-h">Jour par jour</div><div class="ptx-tw"><table class="ptx-t frq-t"><thead><tr><th>Date</th><th>Visit.</th><th>Conn.</th><th>Inscr.</th><th>Sans dépôt</th><th>1ers dépôts</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td>' + dd(r.d) + '</td><td class="frq-b"><b>' + n0(r.v) + '</b></td><td class="frq-g"><b>' + (r.cMin ? '≥ ' : '') + n0(r.c) + '</b></td><td class="frq-o"><b>' + n0(r.s) + '</b></td><td class="frq-r">' + n0(r.sn) + '</td><td>' + n0(r.f) + '</td></tr>').join('') +
+      '</tbody></table></div>';
+    h += '<p class="muted" style="margin:8px 0 0">Visiteurs = téléphones ou ordinateurs qui ont ouvert le site (1 par appareil). Joueurs connectés = comptes inscrits qui ont ouvert le site. « ≥ » = jour d’avant le ' + j.actFrom.split('-').reverse().join('/') + ' : connu en partie seulement (au moins ce nombre).</p>';
+    $p('frqBody').innerHTML = h;
+    fit();
+  }
+  // Règle « tout tient » (propriétaire, 2026-11-29) : chaque rangée prend la PLUS GRANDE taille qui tient sur une ligne, même taille pour toute la rangée.
+  function fitRow(els, max, min) {
+    els = els.filter(Boolean); if (!els.length) return;
+    let f = max; els.forEach(x => x.style.fontSize = f + 'px');
+    while (f > min && els.some(x => x.scrollWidth > x.clientWidth + 0.5)) { f -= 0.5; els.forEach(x => x.style.fontSize = f + 'px'); }
+  }
+  function fit() {
+    fitRow([...document.querySelectorAll('#frqPer button')], 15, 9);
+    const K = [...document.querySelectorAll('#frqBody .frq-k > div')];
+    for (let i = 0; i < K.length; i += 2) {
+      const r = K.slice(i, i + 2);
+      fitRow(r.map(x => x.querySelector('small')), 12, 8);
+      fitRow(r.map(x => x.querySelector('b')), 25, 11);
+    }
+    const tw = document.querySelector('#frqBody .ptx-tw'), t = tw && tw.querySelector('table');
+    if (t) { let f = 13; t.style.fontSize = f + 'px'; while (f > 8 && t.scrollWidth > tw.clientWidth + 0.5) { f -= 0.5; t.style.fontSize = f + 'px'; } }
+  }
+  window.addEventListener('resize', () => { if ($p('frqModal').classList.contains('on')) fit(); });
+  async function load() {
+    $p('frqBody').innerHTML = '<p class="muted">Chargement…</p>';
+    let j = null; try { j = await ajax({action: 'freq'}); } catch (x) { j = null; }
+    data = j; paint();
+    if (j && j.ok && $p('frqTopN')) $p('frqTopN').textContent = n0(j.per.today.v);
+  }
+  document.querySelectorAll('#frqPer [data-fp]').forEach(b => b.onclick = () => { per = b.dataset.fp; document.querySelectorAll('#frqPer [data-fp]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+  $p('btnFrq').onclick = () => { $p('frqModal').classList.add('on'); load(); };
+  $p('closeFrq').onclick = () => { $p('frqModal').classList.remove('on'); };
+  setTimeout(async () => { try { const j = await ajax({action: 'freq'}); if (j && j.ok && $p('frqTopN')) $p('frqTopN').textContent = n0(j.per.today.v); } catch (x) {} }, 3500);
+})();
+</script>
   <div class="modal" id="paysModal">
     <div class="modal-box">
       <button class="mini" type="button" id="closePays">Retour</button>
