@@ -408,6 +408,7 @@ if ($action === 'presence') {
     // au début de la demande pouvait écraser un changement fait entre-temps sur la fiche du joueur).
     $uidSeen = (string) $me['id'];
     $seenAge = time() - (strtotime((string) ($me['lastSeen'] ?? '')) ?: 0);
+    if (function_exists('orolado_note_active')) orolado_note_active($uidSeen); // 2026-12-09 : « 📊 Fréquentation » (joueurs du jour)
     // 2026-12-07 (comptes liés) : l'appareil est aussi retenu ici, seulement s'il est NOUVEAU pour ce joueur (pas d'écriture sinon).
     $devSeen = orolado_req_dev(is_array($req) ? $req : []);
     $devNew = $devSeen !== '' && !in_array($devSeen, array_filter((array) ($me['devices'] ?? []), 'is_string'), true);
@@ -2786,6 +2787,7 @@ if ($action === 'me') {
   if (isset($db['users'][$uid]) && is_array($db['users'][$uid])) {
     $db['users'][$uid]['lastSeen'] = date('c');
   }
+  if (function_exists('orolado_note_active')) orolado_note_active((string) $uid); // 2026-12-09 : « 📊 Fréquentation »
   $jsonVault = $db['vault'][$uid] ?? ['demo' => 1000000, 'real' => 0];
   $jsonReal = orolado_money($jsonVault['real'] ?? 0);
   $officialReal = function_exists('orolado_sync_official_real')

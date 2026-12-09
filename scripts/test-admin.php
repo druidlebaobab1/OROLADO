@@ -438,5 +438,18 @@ check('« Joueurs du casino » : le vrai joueur, jamais les comptes admin', in_a
 $adm = (string) file_get_contents($tmp . '/admin.php');
 check('ligne « Dont vos comptes admin (tests) » retirée', !str_contains($adm, 'Dont vos comptes admin') && !str_contains($adm, "'adm' => \$adm"));
 
+// 2026-12-09 — « 📊 Fréquentation » : visiteurs (appareils uniques), joueurs connectés (carnet du jour + vu en ligne), inscrits
+$dd = $tmp . '/data'; $d0 = gmdate('Y-m-d'); $d1 = gmdate('Y-m-d', time() - 86400); $d3 = gmdate('Y-m-d', time() - 3 * 86400);
+foreach ([[$d0, ['aaaa1111bbbb2222', 'cccc3333dddd4444']], [$d1, ['aaaa1111bbbb2222', 'eeee5555ffff6666']], [$d3, ['9999888877776666']]] as [$dx, $vv]) { @mkdir("$dd/visits/$dx", 0755, true); foreach ($vv as $v) file_put_contents("$dd/visits/$dx/$v", 'CI'); }
+$fp0 = admin_freq_payload([]);
+$pid = (string) ($fp0['rows'] ? array_values(array_filter(admin_stat_people(admin_profiles()), static fn($p) => true))[0]['id'] : '');
+orolado_note_active($pid); orolado_note_active($pid); orolado_note_active('inconnu-xyz');
+$fp = admin_freq_payload([]);
+$u7 = []; for ($i = 0; $i < 7; $i++) foreach (glob("$dd/visits/" . gmdate('Y-m-d', time() - $i * 86400) . '/*') ?: [] as $f) $u7[basename($f)] = true;
+check('fréquentation : visiteurs aujourd’hui 2, hier 2, 7 jours = appareils différents (un appareil compté une fois)', ($fp['per']['today']['v'] ?? -1) === 2 && ($fp['per']['yesterday']['v'] ?? -1) === 2 && ($fp['per']['d7']['v'] ?? -1) === count($u7) && count($u7) < 2 + 2 + 1 + 1, json_encode([$fp['per'] ?? null, count($u7)]));
+check('fréquentation : joueur noté une seule fois, compte inconnu ignoré', count(glob("$dd/active/$d0/*")) === 2 && ($fp['rows'][0]['c'] ?? -1) >= 1 && !isset(array_flip(array_map('basename', glob("$dd/active/$d0/*")))['x']), json_encode($fp['rows'][0] ?? null));
+check('fréquentation : 30 jours, 4 périodes, inscrits sans dépôt ≤ joueurs', count($fp['rows'] ?? []) === 30 && isset($fp['per']['d30']) && ($fp['noDepAll'] ?? -1) >= 0 && $fp['noDepAll'] <= $fp['players'] && ($fp['per']['d30']['s'] ?? -1) >= ($fp['per']['today']['s'] ?? 0), json_encode([$fp['noDepAll'] ?? null, $fp['players'] ?? null, $fp['per']['d30'] ?? null]));
+check('fréquentation : connectés 7 j ≥ aujourd’hui, comptes admin exclus', ($fp['per']['d7']['c'] ?? -1) >= ($fp['per']['today']['c'] ?? 0) && $fp['players'] === count(admin_stat_people(admin_profiles())));
+
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

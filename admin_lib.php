@@ -3783,3 +3783,62 @@ function admin_pays_payload(array $req): array {
     'unknown' => $unknown,
   ];
 }
+
+/**
+ * 2026-12-09 (propriétaire, exemple 3 choisi) — page « 📊 Fréquentation » : Aujourd'hui / Hier / 7 jours / 30 jours + jour par jour.
+ *  - Visiteurs : appareils qui ont ouvert le site (inscrits ou non), data/visits/<jour>/ (gardé 90 jours, donc vrai aussi pour le passé).
+ *    Sur plusieurs jours, un même appareil n'est compté qu'UNE fois.
+ *  - Joueurs connectés : comptes inscrits qui ont ouvert le site (data/active/<jour>/, noté depuis le 09/12/2026) + « vu en ligne »
+ *    de leur fiche. Avant le début du carnet, un jour passé n'est connu qu'en partie (≥) : le carnet ne garde que la DERNIÈRE visite.
+ *  - Nouveaux inscrits, inscrits sans dépôt (parmi eux), 1ers dépôts payés. Comptes admin jamais comptés.
+ *  Journée = minuit en Côte d'Ivoire (UTC), comme le reste de l'admin.
+ */
+function admin_freq_payload(array $req): array {
+  $data = rtrim(orolado_data_dir(), DIRECTORY_SEPARATOR . '/');
+  $today = gmdate('Y-m-d');
+  $days = []; for ($i = 0; $i < 30; $i++) $days[] = gmdate('Y-m-d', time() - $i * 86400);
+  $people = admin_stat_people(admin_profiles());
+  $ids = []; foreach ($people as $p) { $id = (string) ($p['id'] ?? ''); if ($id !== '') $ids[$id] = true; }
+  $dayOf = static function ($iso): string { $t = admin_ts((string) $iso); return $t > 0 ? gmdate('Y-m-d', $t) : ''; };
+  // carnet des joueurs du jour : premier jour tenu
+  $actDays = array_values(array_filter((@scandir($data . '/active') ?: []), static fn($d) => (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $d)));
+  sort($actDays); $actFrom = $actDays[0] ?? $today;
+  $vis = []; $con = []; $sig = []; $sigNo = []; $ftd = [];
+  foreach ($days as $d) {
+    $vis[$d] = [];
+    foreach ((@scandir($data . '/visits/' . $d) ?: []) as $f) if (is_string($f) && $f !== '.' && $f !== '..' && $f !== '') $vis[$d][$f] = true; // jour sans dossier : rien (scandir = false)
+    $con[$d] = [];
+    foreach ((@scandir($data . '/active/' . $d) ?: []) as $f) if (is_string($f) && isset($ids[$f])) $con[$d][$f] = true;
+    $sig[$d] = 0; $sigNo[$d] = 0; $ftd[$d] = 0;
+  }
+  $seenAt = [];
+  foreach ($people as $p) {
+    $id = (string) ($p['id'] ?? ''); if ($id === '') continue;
+    $ls = admin_ts((string) ($p['lastSeen'] ?? ''));
+    if ($ls > 0) { $seenAt[$id] = $ls; $d = gmdate('Y-m-d', $ls); if (isset($con[$d])) $con[$d][$id] = true; }
+    $cd = $dayOf($p['createdAt'] ?? '');
+    if ($cd !== '' && isset($sig[$cd])) { $sig[$cd]++; if ((float) ($p['depositTotal'] ?? 0) <= 0.0001) $sigNo[$cd]++; }
+  }
+  $first = [];
+  foreach (admin_deposits() as $dp) {
+    if (!is_array($dp) || !admin_dep_is_paid($dp)) continue;
+    $u = (string) ($dp['userId'] ?? ''); if ($u === '' || !isset($ids[$u])) continue;
+    $t = admin_ts((string) ($dp['createdAt'] ?? '')); if ($t <= 0) continue;
+    if (!isset($first[$u]) || $t < $first[$u]) $first[$u] = $t;
+  }
+  foreach ($first as $t) { $d = gmdate('Y-m-d', $t); if (isset($ftd[$d])) $ftd[$d]++; }
+  $noDepAll = 0; foreach ($people as $p) if ((float) ($p['depositTotal'] ?? 0) <= 0.0001) $noDepAll++;
+  $rows = [];
+  foreach ($days as $d) $rows[] = ['d' => $d, 'v' => count($vis[$d]), 'c' => count($con[$d]), 'cMin' => $d < $actFrom, 's' => $sig[$d], 'sn' => $sigNo[$d], 'f' => $ftd[$d]];
+  $per = static function (int $n) use ($days, $vis, $con, $sig, $sigNo, $ftd, $seenAt, $actFrom): array {
+    $span = array_slice($days, 0, $n); $V = []; $C = []; $s = 0; $sn = 0; $f = 0;
+    foreach ($span as $d) { $V += $vis[$d]; $C += $con[$d]; $s += $sig[$d]; $sn += $sigNo[$d]; $f += $ftd[$d]; }
+    $from = strtotime(end($span) . ' 00:00:00 UTC');
+    foreach ($seenAt as $id => $t) if ($t >= $from) $C[$id] = true; // vu au moins une fois dans la période : exact
+    return ['v' => count($V), 'c' => count($C), 's' => $s, 'sn' => $sn, 'f' => $f, 'days' => $n];
+  };
+  $y = $rows[1];
+  return ['ok' => true, 'online' => function_exists('admin_online_now') ? admin_online_now() : 0, 'noDepAll' => $noDepAll, 'players' => count($people),
+    'actFrom' => $actFrom, 'rows' => $rows,
+    'per' => ['today' => $per(1), 'yesterday' => ['v' => $y['v'], 'c' => $y['c'], 'cMin' => $y['cMin'], 's' => $y['s'], 'sn' => $y['sn'], 'f' => $y['f'], 'days' => 1], 'd7' => $per(7), 'd30' => $per(30)]];
+}
