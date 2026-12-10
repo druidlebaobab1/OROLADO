@@ -442,6 +442,8 @@
    s'écrit lettre par lettre (étincelle dorée), 3 OVNI arrivent au-dessus et lui donnent leur force (rayons dorés + lueur).
    Seulement transform / opacity ; figé en mode léger. */
 #oroLoader .ol-wrap,#oroLoader>.ol-ufo{display:none!important}
+/* 2026-12-10 (propriétaire) : les 3 OVNI du chargement sont retirés (« ça ne fait pas sérieux ») */
+#oroLoader .ol-pu,#oroLoader .ol-ufo{display:none!important}
 #oroLoader .ol-brand{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;margin-top:90px}
 #oroLoader .ol-brand,#oroLoader .ol-word{direction:ltr} /* v2710 : en arabe le nom ne s’écrit plus à l’envers */
 #oroLoader .ol-word{position:relative;display:flex;font:800 clamp(44px,15vw,84px)/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.06em;
@@ -789,7 +791,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     // Version de CETTE page, lue au moment de la vérification (la ligne qui la porte est plus bas dans la page).
     function mine() {
       try {
-        var sc = document.querySelector('script[src*="js/app.js?v=3945"]');
+        var sc = document.querySelector('script[src*="js/app.js?v=3946"]');
         return sc ? parseInt(String(sc.getAttribute('src')).split('v=')[1], 10) || 0 : 0;
       } catch (e0) { return 0; }
     }
@@ -2480,7 +2482,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/receipt.js?v=3908"></script>
   <script src="/js/back.js?v=3909"></script>
   <script src="/js/push.js?v=3908"></script>
-  <script src="/js/app.js?v=3945"></script>
+  <script src="/js/app.js?v=3946"></script>
   <script src="/js/bb.js?v=3930" defer></script>
   <script src="/js/dep-crypto.js?v=3908"></script>
   <script src="/js/portal.js?v=3908"></script>
