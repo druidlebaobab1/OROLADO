@@ -155,7 +155,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Deal”: 3 cards turn over (A counts 11 or 1, J Q K count 10).\n2. The total of the 3 cards decides: 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. Three 7s pay ×100. Under 18 or over 21: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Distribuer » : 3 cartes se retournent (l’As vaut 11 ou 1, V D R valent 10).\n2. Le total des 3 cartes décide : 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. Trois 7 paient ×100. Moins de 18 ou plus de 21 : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Distribuer », 3 cartes se retournent (l’As vaut 11 ou 1, V D R valent 10).\n2. Le total des 3 cartes décide, 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. Trois 7 paient ×100. Moins de 18 ou plus de 21, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Repartir»: se voltean 3 cartas (el As vale 11 o 1, J Q K valen 10).\n2. El total de las 3 cartas decide: 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. Tres 7 pagan ×100. Menos de 18 o más de 21: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Distribuir»: 3 cartas viram (o Ás vale 11 ou 1, J Q K valem 10).\n2. O total das 3 cartas decide: 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. Três 7 pagam ×100. Menos de 18 ou mais de 21: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «وزّع»: تنقلب 3 أوراق (الآس 11 أو 1، والشاب والملكة والملك 10).\n2. مجموع الأوراق الثلاث يقرر: 18 ×0.6 · 19 ×2 · 20 ×3 · 21 ×5.4.\n3. ثلاث سبعات تربح ×100. أقل من 18 أو أكثر من 21: تخسر الرهان.',
@@ -214,7 +214,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Throw”: 3 darts fly at the wall of balloons.\n2. Each dart pops a balloon or misses. The more balloons you pop, the more you win.\n3. 1 balloon ×0.4 · 2 ×1.5 · 3 ×4 · 3 including the golden balloon ×25. No balloon: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : 3 fléchettes volent vers le mur de ballons.\n2. Chaque fléchette éclate un ballon ou le rate. Plus tu en éclates, plus tu gagnes.\n3. 1 ballon ×0.4 · 2 ×1.5 · 3 ×4 · 3 dont le ballon doré ×25. Aucun ballon : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », 3 fléchettes volent vers le mur de ballons.\n2. Chaque fléchette éclate un ballon ou le rate. Plus tu en éclates, plus tu gagnes.\n3. 1 ballon ×0.4 · 2 ×1.5 · 3 ×4 · 3 dont le ballon doré ×25. Aucun ballon, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar»: 3 dardos vuelan hacia el muro de globos.\n2. Cada dardo revienta un globo o falla. Cuantos más revientes, más ganas.\n3. 1 globo ×0.4 · 2 ×1.5 · 3 ×4 · 3 con el globo dorado ×25. Ningún globo: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Lançar»: 3 dardos voam para o muro de balões.\n2. Cada dardo estoura um balão ou erra. Quanto mais estourar, mais ganha.\n3. 1 balão ×0.4 · 2 ×1.5 · 3 ×4 · 3 com o balão dourado ×25. Nenhum balão: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «ارمِ»: تطير 3 سهام نحو جدار البالونات.\n2. كل سهم يفجّر بالونًا أو يخطئ. كلما فجّرت أكثر ربحت أكثر.\n3. بالون واحد ×0.4 · 2 ×1.5 · 3 ×4 · 3 منها البالون الذهبي ×25. لا بالون: تخسر الرهان.',
@@ -270,7 +270,7 @@
     },
     rules: {
       en: '1. Tap 3 bushes (or let luck choose), set your stake and tap “Search”.\n2. An egg hides under each bush you picked: plain, silver or gold.\n3. 1 silver ×0.5 · 2 silver ×1.5 · 3 silver ×5 · 1 gold ×2 · gold + silver ×3 · gold + 2 silver ×6 · 2 gold ×12 · 2 gold + silver ×20 · 3 gold ×100.',
-      fr: '1. Touche 3 buissons (ou laisse le hasard choisir), choisis ta mise et touche « Chercher ».\n2. Un œuf se cache sous chaque buisson choisi : simple, argent ou or.\n3. 1 argent ×0.5 · 2 argent ×1.5 · 3 argent ×5 · 1 or ×2 · or + argent ×3 · or + 2 argent ×6 · 2 or ×12 · 2 or + argent ×20 · 3 or ×100.',
+      fr: '1. Touche 3 buissons (ou laisse le hasard choisir), choisis ta mise et touche « Chercher ».\n2. Un œuf se cache sous chaque buisson choisi, simple, argent ou or.\n3. 1 argent ×0.5 · 2 argent ×1.5 · 3 argent ×5 · 1 or ×2 · or + argent ×3 · or + 2 argent ×6 · 2 or ×12 · 2 or + argent ×20 · 3 or ×100.',
       es: '1. Toca 3 arbustos (o deja que la suerte elija), elige tu apuesta y toca «Buscar».\n2. Bajo cada arbusto elegido hay un huevo: normal, de plata o de oro.\n3. 1 plata ×0.5 · 2 plata ×1.5 · 3 plata ×5 · 1 oro ×2 · oro + plata ×3 · oro + 2 plata ×6 · 2 oro ×12 · 2 oro + plata ×20 · 3 oro ×100.',
       pt: '1. Toque em 3 arbustos (ou deixe a sorte escolher), escolha o valor e toque em «Procurar».\n2. Sob cada arbusto escolhido há um ovo: comum, de prata ou de ouro.\n3. 1 prata ×0.5 · 2 prata ×1.5 · 3 prata ×5 · 1 ouro ×2 · ouro + prata ×3 · ouro + 2 prata ×6 · 2 ouro ×12 · 2 ouro + prata ×20 · 3 ouro ×100.',
       ar: '1. المس 3 شجيرات (أو دع الحظ يختار)، اختر رهانك والمس «ابحث».\n2. تحت كل شجيرة اخترتها بيضة: عادية أو فضية أو ذهبية.\n3. فضية واحدة ×0.5 · فضيتان ×1.5 · 3 فضية ×5 · ذهبية ×2 · ذهبية + فضية ×3 · ذهبية + فضيتان ×6 · ذهبيتان ×12 · ذهبيتان + فضية ×20 · 3 ذهبية ×100.',
@@ -334,7 +334,7 @@
     },
     rules: {
       en: '1. Pick the shell you think hides the pearl (1 to 4), set your stake and tap “Shuffle”.\n2. The crab shows the pearl, then shuffles the 4 shells.\n3. The pearl under your shell pays ×3.76. Another shell: the stake is lost.',
-      fr: '1. Choisis le coquillage qui cache la perle (1 à 4), ta mise, puis touche « Mélanger ».\n2. Le crabe montre la perle, puis mélange les 4 coquillages.\n3. La perle sous ton coquillage paie ×3.76. Sous un autre : la mise est perdue.',
+      fr: '1. Choisis le coquillage qui cache la perle (1 à 4), ta mise, puis touche « Mélanger ».\n2. Le crabe montre la perle, puis mélange les 4 coquillages.\n3. La perle sous ton coquillage paie ×3.76. Sous un autre, la mise est perdue.',
       es: '1. Elige la concha que crees que esconde la perla (1 a 4), tu apuesta, y toca «Mezclar».\n2. El cangrejo muestra la perla y luego mezcla las 4 conchas.\n3. La perla bajo tu concha paga ×3.76. Bajo otra: pierdes la apuesta.',
       pt: '1. Escolha a concha que esconde a pérola (1 a 4), o valor, e toque em «Embaralhar».\n2. O caranguejo mostra a pérola e depois embaralha as 4 conchas.\n3. A pérola sob sua concha paga ×3.76. Sob outra: a aposta é perdida.',
       ar: '1. اختر الصدفة التي تخفي اللؤلؤة (1 إلى 4)، ثم رهانك والمس «اخلط».\n2. يُظهر السلطعون اللؤلؤة ثم يخلط الصدفات الأربع.\n3. اللؤلؤة تحت صدفتك تربح ×3.76. تحت أخرى: تخسر الرهان.',
@@ -381,7 +381,7 @@
     },
     rules: {
       en: '1. Pick a colour (its chance and payout are on its button), set your stake and tap “Spin”.\n2. The wheel has 20 segments: 9 red, 6 blue, 4 green and 1 gold.\n3. If the arrow stops on your colour: red ×2.08 · blue ×3.13 · green ×4.69 · gold ×18.79. Another colour: the stake is lost.',
-      fr: '1. Choisis une couleur (sa chance et son gain sont sur son bouton), ta mise, puis touche « Tourner ».\n2. La roue a 20 cases : 9 rouges, 6 bleues, 4 vertes et 1 dorée.\n3. Si la flèche s’arrête sur ta couleur : rouge ×2.08 · bleu ×3.13 · vert ×4.69 · or ×18.79. Une autre couleur : la mise est perdue.',
+      fr: '1. Choisis une couleur (sa chance et son gain sont sur son bouton), ta mise, puis touche « Tourner ».\n2. La roue a 20 cases, 9 rouges, 6 bleues, 4 vertes et 1 dorée.\n3. Si la flèche s’arrête sur ta couleur, rouge ×2.08 · bleu ×3.13 · vert ×4.69 · or ×18.79. Une autre couleur, la mise est perdue.',
       es: '1. Elige un color (su probabilidad y su pago están en su botón), tu apuesta, y toca «Girar».\n2. La rueda tiene 20 casillas: 9 rojas, 6 azules, 4 verdes y 1 dorada.\n3. Si la flecha para en tu color: rojo ×2.08 · azul ×3.13 · verde ×4.69 · oro ×18.79. Otro color: pierdes la apuesta.',
       pt: '1. Escolha uma cor (a chance e o pagamento estão no botão), o valor, e toque em «Girar».\n2. A roda tem 20 casas: 9 vermelhas, 6 azuis, 4 verdes e 1 dourada.\n3. Se a seta parar na sua cor: vermelho ×2.08 · azul ×3.13 · verde ×4.69 · ouro ×18.79. Outra cor: a aposta é perdida.',
       ar: '1. اختر لونًا (فرصته وربحه على زره)، ثم رهانك والمس «دوّر».\n2. في العجلة 20 خانة: 9 حمراء و6 زرقاء و4 خضراء و1 ذهبية.\n3. إذا توقف السهم على لونك: أحمر ×2.08 · أزرق ×3.13 · أخضر ×4.69 · ذهبي ×18.79. لون آخر: تخسر الرهان.',
@@ -438,7 +438,7 @@
     },
     rules: {
       en: '1. Pick a number from 1 to 10, set your stake and tap “Draw”.\n2. The balls fly in the glass machine, then one ball drops out.\n3. If it is your number you win ×9.39. Another number: the stake is lost.',
-      fr: '1. Choisis un numéro de 1 à 10, ta mise, puis touche « Tirer ».\n2. Les boules volent dans la machine en verre, puis une boule sort.\n3. Si c’est ton numéro, tu gagnes ×9.39. Un autre numéro : la mise est perdue.',
+      fr: '1. Choisis un numéro de 1 à 10, ta mise, puis touche « Tirer ».\n2. Les boules volent dans la machine en verre, puis une boule sort.\n3. Si c’est ton numéro, tu gagnes ×9.39. Un autre numéro, la mise est perdue.',
       es: '1. Elige un número del 1 al 10, tu apuesta, y toca «Sortear».\n2. Las bolas vuelan en la máquina de cristal y luego sale una bola.\n3. Si es tu número ganas ×9.39. Otro número: pierdes la apuesta.',
       pt: '1. Escolha um número de 1 a 10, o valor, e toque em «Sortear».\n2. As bolas voam na máquina de vidro e depois uma bola sai.\n3. Se for o seu número, você ganha ×9.39. Outro número: a aposta é perdida.',
       ar: '1. اختر رقمًا من 1 إلى 10، ثم رهانك والمس «اسحب».\n2. تتطاير الكرات في الآلة الزجاجية ثم تخرج كرة واحدة.\n3. إذا كانت رقمك تربح ×9.39. رقم آخر: تخسر الرهان.',

@@ -12,7 +12,7 @@
   };
   var RULES = {
     en: '1. Set your stake and tap “Roll”: the ball rolls down the lane at the 10 pins.\n2. The more pins fall, the more you win: 6 pins ×0.3 · 7 ×0.8 · 8 ×1.2 · 9 ×1.8 · Strike (all 10) ×3.25.\n3. Golden strike (the head pin turns gold): ×15. 5 pins or fewer: the stake is lost.',
-    fr: '1. Choisis ta mise et touche « Lancer » : la boule roule vers les 10 quilles.\n2. Plus il tombe de quilles, plus tu gagnes : 6 quilles ×0,3 · 7 ×0,8 · 8 ×1,2 · 9 ×1,8 · Strike (les 10) ×3,25.\n3. Strike doré (la quille de tête devient dorée) : ×15. 5 quilles ou moins : la mise est perdue.',
+    fr: '1. Choisis ta mise et touche « Lancer », la boule roule vers les 10 quilles.\n2. Plus il tombe de quilles, plus tu gagnes, 6 quilles ×0,3 · 7 ×0,8 · 8 ×1,2 · 9 ×1,8 · Strike (les 10) ×3,25.\n3. Strike doré (la quille de tête devient dorée), ×15. 5 quilles ou moins, la mise est perdue.',
     es: '1. Elige tu apuesta y toca «Lanzar»: la bola rueda hacia los 10 bolos.\n2. Cuantos más bolos caen, más ganas: 6 bolos ×0,3 · 7 ×0,8 · 8 ×1,2 · 9 ×1,8 · Strike (los 10) ×3,25.\n3. Strike dorado (el bolo delantero se vuelve dorado): ×15. 5 bolos o menos: pierdes la apuesta.',
     pt: '1. Escolha o valor e toque em «Lançar»: a bola rola até os 10 pinos.\n2. Quanto mais pinos caem, mais você ganha: 6 pinos ×0,3 · 7 ×0,8 · 8 ×1,2 · 9 ×1,8 · Strike (os 10) ×3,25.\n3. Strike dourado (o pino da frente fica dourado): ×15. 5 pinos ou menos: a aposta é perdida.',
     ar: '1. اختر مبلغ الرهان والمس «ارمِ»: تتدحرج الكرة نحو القوارير العشر.\n2. كلما سقط عدد أكبر ربحت أكثر: 6 قوارير ×0.3 · 7 ×0.8 · 8 ×1.2 · 9 ×1.8 · سترايك (العشر كلها) ×3.25.\n3. سترايك ذهبي (تصبح القارورة الأمامية ذهبية): ×15. 5 قوارير أو أقل: تخسر الرهان.',

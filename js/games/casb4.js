@@ -178,7 +178,7 @@
     },
     rules: {
       en: '1. Pick a bet: both red, one of each, both black, or a zero; set your stake and tap “Spin”.\n2. Two balls are launched on a European wheel (0 to 36).\n3. Both red ×3.97 · one red + one black ×1.98 · both black ×3.97 · at least one zero ×17.62. Otherwise the stake is lost.',
-      fr: '1. Choisis : deux rouges, un de chaque, deux noirs ou un zéro ; ta mise, puis touche « Tourner ».\n2. Deux billes sont lancées sur une roue européenne (0 à 36).\n3. Deux rouges ×3.97 · un rouge + un noir ×1.98 · deux noirs ×3.97 · au moins un zéro ×17.62. Sinon, la mise est perdue.',
+      fr: '1. Choisis, deux rouges, un de chaque, deux noirs ou un zéro ; ta mise, puis touche « Tourner ».\n2. Deux billes sont lancées sur une roue européenne (0 à 36).\n3. Deux rouges ×3.97 · un rouge + un noir ×1.98 · deux noirs ×3.97 · au moins un zéro ×17.62. Sinon, la mise est perdue.',
       es: '1. Elige: dos rojos, uno de cada, dos negros o un cero; tu apuesta y toca «Girar».\n2. Se lanzan dos bolas en una ruleta europea (0 a 36).\n3. Dos rojos ×3.97 · un rojo + un negro ×1.98 · dos negros ×3.97 · al menos un cero ×17.62. Si no, pierdes la apuesta.',
       pt: '1. Escolha: dois vermelhos, um de cada, dois pretos ou um zero; o valor e toque em «Girar».\n2. Duas bolas são lançadas numa roleta europeia (0 a 36).\n3. Dois vermelhos ×3.97 · um vermelho + um preto ×1.98 · dois pretos ×3.97 · pelo menos um zero ×17.62. Senão, a aposta é perdida.',
       ar: '1. اختر: أحمران، واحد من كل لون، أسودان، أو صفر؛ والرهان ثم المس «أدر».\n2. تُطلق كرتان على عجلة روليت أوروبية (0 إلى 36).\n3. أحمران ×3.97 · أحمر + أسود ×1.98 · أسودان ×3.97 · صفر واحد على الأقل ×17.62. غير ذلك: تخسر الرهان.',
@@ -214,7 +214,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Spin”: the outer wheel and the inner wheel spin in opposite directions.\n2. Under the arrow you read one number on each wheel.\n3. Your win = stake × outer × inner (for example ×2 × ×1.5 = ×3; ×6 × ×2 = ×12). A 0 on the outer wheel: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Tourner » : la grande roue et la petite roue tournent en sens contraire.\n2. Sous la flèche, on lit un nombre sur chaque roue.\n3. Ton gain = mise × grande roue × petite roue (par exemple ×2 × ×1.5 = ×3 ; ×6 × ×2 = ×12). Un 0 sur la grande roue : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Tourner », la grande roue et la petite roue tournent en sens contraire.\n2. Sous la flèche, on lit un nombre sur chaque roue.\n3. Ton gain = mise × grande roue × petite roue (par exemple ×2 × ×1.5 = ×3 ; ×6 × ×2 = ×12). Un 0 sur la grande roue, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Girar»: la rueda exterior y la interior giran en sentidos opuestos.\n2. Bajo la flecha se lee un número en cada rueda.\n3. Tu premio = apuesta × exterior × interior (por ejemplo ×2 × ×1.5 = ×3; ×6 × ×2 = ×12). Un 0 en la rueda exterior: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Girar»: a roda externa e a interna giram em sentidos opostos.\n2. Sob a seta lê-se um número em cada roda.\n3. Seu ganho = aposta × externa × interna (por exemplo ×2 × ×1.5 = ×3; ×6 × ×2 = ×12). Um 0 na roda externa: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أدر»: تدور العجلة الخارجية والداخلية في اتجاهين متعاكسين.\n2. تحت السهم تقرأ رقمًا على كل عجلة.\n3. ربحك = الرهان × الخارجية × الداخلية (مثلًا ×2 × ×1.5 = ×3؛ ×6 × ×2 = ×12). صفر على العجلة الخارجية: تخسر الرهان.',
@@ -276,7 +276,7 @@
     reset: function (c) { tr(c.id('tuC0'), 126, 208); tr(c.id('tuC1'), 174, 208); [0, 1].forEach(function (j) { c.id('tuC' + j).classList.remove('tu-won'); var s = c.id('tuSh' + j); s.setAttribute('cx', j ? 174 : 126); s.setAttribute('cy', 214); s.setAttribute('rx', 18); s.setAttribute('opacity', '.3'); }); },
     rules: {
       en: '1. Pick Heads (two crowns), Odds (one of each) or Tails (two stars); set your stake and tap “Toss”.\n2. Two coins are thrown high from the wooden paddle and spin.\n3. Heads ×3.76 · Odds ×1.88 · Tails ×3.76. Another result: the stake is lost.',
-      fr: '1. Choisis Faces (deux couronnes), Mixte (une de chaque) ou Piles (deux étoiles) ; ta mise, puis touche « Lancer ».\n2. Deux pièces sont lancées haut depuis la palette en bois et tournoient.\n3. Faces ×3.76 · Mixte ×1.88 · Piles ×3.76. Autre résultat : la mise est perdue.',
+      fr: '1. Choisis Faces (deux couronnes), Mixte (une de chaque) ou Piles (deux étoiles) ; ta mise, puis touche « Lancer ».\n2. Deux pièces sont lancées haut depuis la palette en bois et tournoient.\n3. Faces ×3.76 · Mixte ×1.88 · Piles ×3.76. Autre résultat, la mise est perdue.',
       es: '1. Elige Caras (dos coronas), Mixto (una de cada) o Cruces (dos estrellas); tu apuesta y toca «Lanzar».\n2. Dos monedas salen altas de la paleta de madera y giran.\n3. Caras ×3.76 · Mixto ×1.88 · Cruces ×3.76. Otro resultado: pierdes la apuesta.',
       pt: '1. Escolha Caras (duas coroas), Misto (uma de cada) ou Coroas (duas estrelas); o valor e toque em «Lançar».\n2. Duas moedas são lançadas alto da palheta de madeira e giram.\n3. Caras ×3.76 · Misto ×1.88 · Coroas ×3.76. Outro resultado: a aposta é perdida.',
       ar: '1. اختر وجهين (تاجان) أو مختلط (واحد من كل) أو ظهرين (نجمتان)؛ والرهان ثم المس «اقذف».\n2. تُقذف قطعتان نقديتان عاليًا من المجداف الخشبي وتدوران.\n3. وجهان ×3.76 · مختلط ×1.88 · ظهران ×3.76. نتيجة أخرى: تخسر الرهان.',
@@ -338,7 +338,7 @@
     },
     rules: {
       en: '1. Pick 1, 2, 3 or 4, set your stake and tap “Play”.\n2. The bowl is lifted from a pile of beans and the croupier takes them away 4 at a time.\n3. When 1, 2, 3 or 4 beans are left, that is the number: yours ×3.76. Another number: the stake is lost.',
-      fr: '1. Choisis 1, 2, 3 ou 4, ta mise, puis touche « Jouer ».\n2. Le bol est soulevé d’un tas de haricots et le croupier les retire 4 par 4.\n3. Quand il en reste 1, 2, 3 ou 4, c’est le numéro gagnant : le tien ×3.76. Un autre : la mise est perdue.',
+      fr: '1. Choisis 1, 2, 3 ou 4, ta mise, puis touche « Jouer ».\n2. Le bol est soulevé d’un tas de haricots et le croupier les retire 4 par 4.\n3. Quand il en reste 1, 2, 3 ou 4, c’est le numéro gagnant, le tien ×3.76. Un autre, la mise est perdue.',
       es: '1. Elige 1, 2, 3 o 4, tu apuesta y toca «Jugar».\n2. Se levanta el cuenco de un montón de judías y el crupier las retira de 4 en 4.\n3. Cuando quedan 1, 2, 3 o 4 judías, ese es el número: el tuyo ×3.76. Otro número: pierdes la apuesta.',
       pt: '1. Escolha 1, 2, 3 ou 4, o valor e toque em «Jogar».\n2. A tigela é erguida de um monte de feijões e o crupiê os retira de 4 em 4.\n3. Quando restam 1, 2, 3 ou 4 feijões, esse é o número: o seu ×3.76. Outro número: a aposta é perdida.',
       ar: '1. اختر 1 أو 2 أو 3 أو 4 والرهان ثم المس «العب».\n2. يُرفع الوعاء عن كومة من الحبوب ويزيلها الموزّع 4 في كل مرة.\n3. عندما يبقى 1 أو 2 أو 3 أو 4 حبات يكون ذلك هو الرقم: رقمك ×3.76. رقم آخر: تخسر الرهان.',

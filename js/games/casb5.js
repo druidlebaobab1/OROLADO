@@ -184,7 +184,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Drop”: the ball is shot up the rail and falls through the pins.\n2. Pink tulip ×0.5 · blue side pocket ×2. The golden START pocket spins the 3 numbers.\n3. Three alike ×10 · 7-7-7 ×100. Other numbers, or the ball out at the bottom: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lâcher » : la bille monte par le rail et retombe entre les clous.\n2. Tulipe rose ×0.5 · poche bleue sur le côté ×2. La poche dorée START fait tourner les 3 chiffres.\n3. Trois pareils ×10 · 7-7-7 ×100. Autres chiffres, ou la bille sort en bas : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lâcher », la bille monte par le rail et retombe entre les clous.\n2. Tulipe rose ×0.5 · poche bleue sur le côté ×2. La poche dorée START fait tourner les 3 chiffres.\n3. Trois pareils ×10 · 7-7-7 ×100. Autres chiffres, ou la bille sort en bas, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Soltar»: la bola sube por el carril y cae entre los clavos.\n2. Tulipán rosa ×0.5 · bolsillo azul lateral ×2. El bolsillo dorado START hace girar los 3 números.\n3. Tres iguales ×10 · 7-7-7 ×100. Otros números, o la bola sale por abajo: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Soltar»: a bola sobe pelo trilho e cai entre os pinos.\n2. Tulipa rosa ×0.5 · bolso azul lateral ×2. O bolso dourado START gira os 3 números.\n3. Três iguais ×10 · 7-7-7 ×100. Outros números, ou a bola sai por baixo: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أسقط»: تُطلق الكرة على السكة ثم تسقط بين المسامير.\n2. الزهرة الوردية ×0.5 · الجيب الأزرق الجانبي ×2. الجيب الذهبي START يدير الأرقام الثلاثة.\n3. ثلاثة متشابهة ×10 · 7-7-7 ×100. أرقام أخرى أو خروج الكرة من الأسفل: تخسر الرهان.',
@@ -239,7 +239,7 @@
     },
     rules: {
       en: '1. Pick a starting post (1 to 5), set your stake and tap “Play”.\n2. Golden rungs appear at random; the ball goes down your post and crosses every rung it meets.\n3. It ends in one of the 5 pots: ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (each pot is equally likely, whatever post you pick).',
-      fr: '1. Choisis un montant de départ (1 à 5), ta mise, puis touche « Jouer ».\n2. Des barreaux dorés apparaissent au hasard ; la bille descend ton montant et traverse chaque barreau qu’elle rencontre.\n3. Elle finit dans un des 5 pots : ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (chaque pot a la même chance, quel que soit le montant choisi).',
+      fr: '1. Choisis un montant de départ (1 à 5), ta mise, puis touche « Jouer ».\n2. Des barreaux dorés apparaissent au hasard ; la bille descend ton montant et traverse chaque barreau qu’elle rencontre.\n3. Elle finit dans un des 5 pots, ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (chaque pot a la même chance, quel que soit le montant choisi).',
       es: '1. Elige un poste de salida (1 a 5), tu apuesta y toca «Jugar».\n2. Aparecen peldaños dorados al azar; la bola baja por tu poste y cruza cada peldaño que encuentra.\n3. Termina en uno de los 5 botes: ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (todos igual de probables, elijas el poste que elijas).',
       pt: '1. Escolha um poste de partida (1 a 5), o valor e toque em «Jogar».\n2. Degraus dourados aparecem ao acaso; a bola desce pelo seu poste e cruza cada degrau que encontra.\n3. Ela termina num dos 5 potes: ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (todos com a mesma chance, seja qual for o poste).',
       ar: '1. اختر عمود البداية (1 إلى 5) والرهان ثم المس «العب».\n2. تظهر درجات ذهبية عشوائيًا؛ تنزل الكرة في عمودك وتعبر كل درجة تصادفها.\n3. تنتهي في أحد الأوعية الخمسة: ×0 · ×0.3 · ×0.8 · ×1.6 · ×2 (لكل وعاء الفرصة نفسها أيًّا كان العمود).',
@@ -285,7 +285,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Roll”: 5 balls roll up the lane and jump into the rings.\n2. Rings are worth 10, 20, 30, 40, 50 and the two corner holes 100.\n3. Total 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. Under 150: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : 5 boules montent la piste et sautent dans les anneaux.\n2. Les anneaux valent 10, 20, 30, 40, 50 et les deux trous des coins 100.\n3. Total 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. Moins de 150 : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », 5 boules montent la piste et sautent dans les anneaux.\n2. Les anneaux valent 10, 20, 30, 40, 50 et les deux trous des coins 100.\n3. Total 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. Moins de 150, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Tirar»: 5 bolas suben la pista y saltan a los aros.\n2. Los aros valen 10, 20, 30, 40, 50 y los dos agujeros de las esquinas 100.\n3. Total 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. Menos de 150: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Rolar»: 5 bolas sobem a pista e saltam nos anéis.\n2. Os anéis valem 10, 20, 30, 40, 50 e os dois buracos dos cantos 100.\n3. Total 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. Menos de 150: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «ارمِ»: تصعد 5 كرات المسار وتقفز في الحلقات.\n2. الحلقات تساوي 10 و20 و30 و40 و50 وفتحتا الزاويتين 100.\n3. المجموع 150+ ×1.45 · 200+ ×2.6 · 250+ ×5.5 · 300+ ×20 · 350+ ×100. أقل من 150: تخسر الرهان.',
@@ -335,7 +335,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Fish”: the ducks swim round the pond and the line hooks one.\n2. The duck is turned over: the prize is written underneath.\n3. Nothing · ×0.5 · ×1 · ×2 · ×5 · ×20 · the golden duck ×100.',
-      fr: '1. Choisis ta mise et touche « Pêcher » : les canards tournent dans le bassin et la canne en attrape un.\n2. Le canard est retourné : le lot est écrit dessous.\n3. Rien · ×0.5 · ×1 · ×2 · ×5 · ×20 · le canard d’or ×100.',
+      fr: '1. Choisis ta mise et touche « Pêcher », les canards tournent dans le bassin et la canne en attrape un.\n2. Le canard est retourné, le lot est écrit dessous.\n3. Rien · ×0.5 · ×1 · ×2 · ×5 · ×20 · le canard d’or ×100.',
       es: '1. Elige tu apuesta y toca «Pescar»: los patos nadan en el estanque y la caña engancha uno.\n2. Se da la vuelta al pato: el premio está escrito debajo.\n3. Nada · ×0.5 · ×1 · ×2 · ×5 · ×20 · el pato dorado ×100.',
       pt: '1. Escolha o valor e toque em «Pescar»: os patos nadam no lago e a vara fisga um.\n2. O pato é virado: o prêmio está escrito embaixo.\n3. Nada · ×0.5 · ×1 · ×2 · ×5 · ×20 · o pato dourado ×100.',
       ar: '1. اختر الرهان والمس «اصطد»: تسبح البطات في الحوض وتعلق إحداها بالصنارة.\n2. تُقلب البطة: الجائزة مكتوبة تحتها.\n3. لا شيء · ×0.5 · ×1 · ×2 · ×5 · ×20 · البطة الذهبية ×100.',

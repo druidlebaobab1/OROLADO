@@ -114,41 +114,41 @@
       ui: { pay: 'Você paga', get: 'Recebe', buy: 'Comprar', mail: 'E-mail', code: 'Código', cont: 'Continuar', wal: 'Endereço da carteira USDT (TRC20)', exact: 'Valor exato', card: 'Cartão', paid: 'Pagamento recebido', sent: 'Enviado', photo: 'Foto do seu', take: 'Tirar foto', create: 'Criar conta', wallet: 'Carteira', have: 'Tenho', want: 'Quero', ops: 'operações', payTo: 'Pague por {m} para', amount: 'Valor', paidB: 'Pago', withdraw: 'Sacar', addr: 'Endereço', net: 'Rede', confirm: 'Confirmar', mailEx: 'voce@email.com' }
     },
     fr: {
-      amtW: 'ton montant + 2 USDT', nowB: 'Maintenant', cpd: 'Adresse copiée', paste: 'Elle est copiée : colle-la sur {s}', paidQ: 'Tu as payé ? Ton solde monte tout seul en quelques minutes. Un doute ? Regarde la vidéo.',
-      dep: 'Déposer', howMuch: 'Combien veux-tu déposer ?', rec: 'Conseillé 20 $ ou plus : les frais pèsent moins.',
-      s1t: 'Copie ton adresse OROLADO', s1p: 'Elle est à toi seul. Valable 24 heures.', making: 'Création de ton adresse…',
+      amtW: 'ton montant + 2 USDT', nowB: 'Maintenant', cpd: 'Adresse copiée', paste: 'Elle est copiée. Colle-la sur {s}', paidQ: 'Vous avez payé ? Votre solde monte tout seul en quelques minutes. Un doute ? Regardez la vidéo.',
+      dep: 'Déposer', howMuch: 'Combien voulez-vous déposer ?', rec: 'Conseillé 20 $ ou plus, les frais pèsent moins.',
+      s1t: 'Copie ton adresse OROLADO', s1p: 'Elle est à vous seul. Valable 24 heures.', making: 'Création de votre adresse…',
       copy: 'Copier', copied: 'Copié ✓', toastCopy: 'Adresse copiée', retry: 'Réessayer',
-      net: 'Utilise toujours le réseau <b>Tron (TRC-20)</b>. Autre réseau = argent perdu.',
-      s2tG: 'Paie en pesos avec {m}', s2tGc: 'Paie avec ta carte', s2tE: 'Paie avec {m}',
+      net: 'Utilisez toujours le réseau <b>Tron (TRC-20)</b>. Autre réseau = argent perdu.',
+      s2tG: 'Paie en pesos avec {m}', s2tGc: 'Payez avec votre carte', s2tE: 'Paie avec {m}',
       s2pG: '<b>Guardarian</b> s\'ouvre. Tu achètes <b>USDT</b> et tu colles ton adresse. Juste ton e-mail, sans compte.',
       s2pE: '<b>El Dorado</b> s\'ouvre. Tu achètes <b>USDT</b> avec {m} et tu les envoies à ton adresse.',
       goG: 'Payer avec {m}', goGc: 'Payer par carte', goE: 'Ouvrir El Dorado',
-      tagG: 'Sans compte · sans appli', tagE: '1re fois : inscription de 2 minutes avec ta {id}',
+      tagG: 'Sans compte · sans appli', tagE: '1re fois, inscription de 2 minutes avec votre {id}',
       video: 'Voir la vidéo', steps: 'Étape par étape',
-      s3t: 'C\'est fini : crédit automatique', s3p: 'Ton solde monte tout seul en quelques minutes. Pas de capture à envoyer.',
-      wait: 'En attente de ton dépôt…', alt: 'Autres méthodes',
+      s3t: 'C\'est fini, crédit automatique', s3p: 'Votre solde monte tout seul en quelques minutes. Pas de capture à envoyer.',
+      wait: 'En attente de votre dépôt…', alt: 'Autres méthodes',
       step: 'Étape {i} sur {n}', back: 'Retour', next: 'Suivant', finish: 'Compris',
       fee: 'Coût environ : {f}', feeE: '≈ 1,5 $ (0,49 $ P2P + 0,99 $ envoi)', feeG: 'inclus dans le prix Guardarian',
       pause: 'Pause', play: 'Voir', again: 'Revoir', yourCur: 'ta monnaie',
       G: [
-        ['Touche « {go} »', '<b>Guardarian</b> s\'ouvre dans le navigateur. Rien à télécharger.', 'Si ça ne s\'ouvre pas : tape guardarian.com dans le navigateur.'],
-        ['Choisis ce que tu achètes', 'En haut : <b>tu paies en {cur}</b>. En bas : <b>tu reçois USDT · TRC20</b>. Mets le montant et touche <b>Acheter</b>.', 'Vérifie bien qu\'il y a <b>TRC20</b> à côté de USDT.'],
-        ['Mets ton e-mail', 'Ton e-mail, puis le code à 6 chiffres reçu. Pas de téléphone demandé.', 'Regarde aussi dans les spams.'],
-        ['Colle ton adresse OROLADO', 'Dans « Adresse du portefeuille », appuie longtemps puis <b>Coller</b>. Elle commence par <b>T</b>.', 'Si elle n\'est pas copiée : reviens sur OROLADO et touche Copier.'],
+        ['Touche « {go} »', '<b>Guardarian</b> s\'ouvre dans le navigateur. Rien à télécharger.', 'Si ça ne s\'ouvre pas, tapez guardarian.com dans le navigateur.'],
+        ['Choisissez ce que vous achetez', 'En haut, <b>vous payez en {cur}</b>. En bas, <b>vous recevez USDT · TRC20</b>. Mettez le montant et touchez <b>Acheter</b>.', 'Vérifie bien qu\'il y a <b>TRC20</b> à côté de USDT.'],
+        ['Mets ton e-mail', 'Votre e-mail, puis le code à 6 chiffres reçu. Pas de téléphone demandé.', 'Regardez aussi dans les spams.'],
+        ['Colle ton adresse OROLADO', 'Dans « Adresse du portefeuille », appuie longtemps puis <b>Coller</b>. Elle commence par <b>T</b>.', 'Si elle n\'est pas copiée, revenez sur OROLADO et touchez Copier.'],
         ['Paie avec {m}', '{payG}', 'Parfois Guardarian demande une photo de la pièce d\'identité. C\'est normal, une seule fois.'],
-        ['Fini', 'Guardarian envoie les USDT à OROLADO. En quelques minutes le solde monte tout seul.', 'Tu peux fermer Guardarian. OROLADO te prévient quand ça arrive.']
+        ['Fini', 'Guardarian envoie les USDT à OROLADO. En quelques minutes le solde monte tout seul.', 'Vous pouvez fermer Guardarian. OROLADO vous prévient quand ça arrive.']
       ],
-      payGspei: 'Guardarian affiche une <b>CLABE</b> (numéro de compte) et le montant exact. Ouvre l\'appli de ta banque et fais le virement SPEI de ce montant exact.',
-      payGcard: 'Tape les chiffres de ta carte, ou touche Apple Pay / Google Pay, et confirme.',
+      payGspei: 'Guardarian affiche une <b>CLABE</b> (numéro de compte) et le montant exact. Ouvrez l\'appli de votre banque et faites le virement SPEI de ce montant exact.',
+      payGcard: 'Tapez les chiffres de votre carte, ou touchez Apple Pay / Google Pay, et confirmez.',
       E: [
-        ['Crée ton compte (1re fois seulement)', 'Touche « Ouvrir El Dorado ». Inscris-toi avec ton e-mail et une photo de ta <b>{id}</b>. Environ 2 minutes.', 'Ensuite plus besoin de le refaire.'],
-        ['Va dans P2P', 'Touche <b>P2P</b> et choisis : <b>j\'ai des {cur}, je veux des USDT</b>. Mets : <b>{a2}</b>.', 'Achète {a2} : ça couvre les frais d\'envoi.'],
-        ['Choisis {m} et un vendeur', 'Choisis <b>{m}</b>. Touche un vendeur avec beaucoup de ventes et une bonne note (★), puis <b>Acheter USDT</b>.', 'Prends un vendeur avec beaucoup d\'opérations.'],
+        ['Créez votre compte (1re fois seulement)', 'Touche « Ouvrir El Dorado ». Inscris-toi avec ton e-mail et une photo de ta <b>{id}</b>. Environ 2 minutes.', 'Ensuite plus besoin de le refaire.'],
+        ['Allez dans P2P', 'Touchez <b>P2P</b> et choisissez <b>j\'ai des {cur}, je veux des USDT</b>. Mettez <b>{a2}</b>.', 'Achetez {a2}, cela couvre les frais d\'envoi.'],
+        ['Choisis {m} et un vendeur', 'Choisissez <b>{m}</b>. Touchez un vendeur avec beaucoup de ventes et une bonne note (★), puis <b>Acheter USDT</b>.', 'Prenez un vendeur avec beaucoup d\'opérations.'],
         ['Paie et touche « Payé »', 'Paie avec <b>{m}</b> le compte affiché par El Dorado. Reviens et touche <b>Payé</b>.', 'Paie seulement le compte affiché dans El Dorado.'],
-        ['Envoie à OROLADO', 'Quand les USDT arrivent : <b>Portefeuille → Retirer</b>. Colle ton adresse OROLADO, choisis le réseau <b>Tron (TRC-20)</b> et confirme.', 'Le réseau doit être Tron (TRC-20). Autre réseau = argent perdu.'],
-        ['Fini', 'En quelques minutes ton solde OROLADO monte tout seul.', 'La prochaine fois : seulement les étapes 2 à 5.']
+        ['Envoie à OROLADO', 'Quand les USDT arrivent, <b>Portefeuille → Retirer</b>. Collez votre adresse OROLADO, choisissez le réseau <b>Tron (TRC-20)</b> et confirmez.', 'Le réseau doit être Tron (TRC-20). Autre réseau = argent perdu.'],
+        ['Fini', 'En quelques minutes ton solde OROLADO monte tout seul.', 'La prochaine fois, seulement les étapes 2 à 5.']
       ],
-      ui: { pay: 'Tu paies', get: 'Tu reçois', buy: 'Acheter', mail: 'E-mail', code: 'Code', cont: 'Continuer', wal: 'Adresse du portefeuille USDT (TRC20)', exact: 'Montant exact', card: 'Carte', paid: 'Paiement reçu', sent: 'Envoyé', photo: 'Photo de ta', take: 'Prendre la photo', create: 'Créer le compte', wallet: 'Portefeuille', have: 'J\'ai', want: 'Je veux', ops: 'opérations', payTo: 'Paie avec {m} à', amount: 'Montant', paidB: 'Payé', withdraw: 'Retirer', addr: 'Adresse', net: 'Réseau', confirm: 'Confirmer', mailEx: 'toi@mail.com' }
+      ui: { pay: 'Tu paies', get: 'Vous recevez', buy: 'Acheter', mail: 'E-mail', code: 'Code', cont: 'Continuer', wal: 'Adresse du portefeuille USDT (TRC20)', exact: 'Montant exact', card: 'Carte', paid: 'Paiement reçu', sent: 'Envoyé', photo: 'Photo de ta', take: 'Prendre la photo', create: 'Créer le compte', wallet: 'Portefeuille', have: 'J\'ai', want: 'Je veux', ops: 'opérations', payTo: 'Paie avec {m} à', amount: 'Montant', paidB: 'Payé', withdraw: 'Retirer', addr: 'Adresse', net: 'Réseau', confirm: 'Confirmer', mailEx: 'toi@mail.com' }
     },
     en: {
       amtW: 'your amount + 2 USDT', nowB: 'Now', cpd: 'Address copied', paste: 'Already copied: paste it on {s}', paidQ: 'Paid already? Your balance goes up by itself in a few minutes. Unsure? Watch the video.',

@@ -221,7 +221,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Brew”: two ingredients fall into the cauldron.\n2. The brew bubbles and changes colour, then becomes a potion.\n3. Red ×0.5 · blue ×1.2 · green ×2 · purple ×5 · rainbow ×20 · golden elixir ×100. Grey smoke: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Préparer » : deux ingrédients tombent dans le chaudron.\n2. La potion bouillonne et change de couleur, puis elle est prête.\n3. Rouge ×0.5 · bleue ×1.2 · verte ×2 · violette ×5 · arc-en-ciel ×20 · élixir d’or ×100. Fumée grise : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Préparer », deux ingrédients tombent dans le chaudron.\n2. La potion bouillonne et change de couleur, puis elle est prête.\n3. Rouge ×0.5 · bleue ×1.2 · verte ×2 · violette ×5 · arc-en-ciel ×20 · élixir d’or ×100. Fumée grise, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Preparar»: dos ingredientes caen en el caldero.\n2. La mezcla burbujea y cambia de color, luego se vuelve una poción.\n3. Roja ×0.5 · azul ×1.2 · verde ×2 · morada ×5 · arcoíris ×20 · elixir dorado ×100. Humo gris: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Preparar»: dois ingredientes caem no caldeirão.\n2. A mistura borbulha e muda de cor, depois vira uma poção.\n3. Vermelha ×0.5 · azul ×1.2 · verde ×2 · roxa ×5 · arco-íris ×20 · elixir dourado ×100. Fumaça cinza: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «حضّر»: يسقط مكوّنان في القدر.\n2. يغلي الخليط ويتغيّر لونه ثم يصبح جرعة.\n3. حمراء ×0.5 · زرقاء ×1.2 · خضراء ×2 · بنفسجية ×5 · قوس قزح ×20 · إكسير ذهبي ×100. دخان رمادي: تخسر الرهان.',
@@ -308,7 +308,7 @@
     },
     rules: rules({
       en: '1. Pick the wire you think stops the timer (its chance and payout are on its button), set your stake and tap “Cut”.\n2. The pliers cut your wire while the timer runs.\n3. Right wire: 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. Wrong wire: the confetti bomb pops and the stake is lost.',
-      fr: '1. Choisis le fil qui arrête le minuteur (sa chance et son gain sont sur son bouton), ta mise, puis touche « Couper ».\n2. La pince coupe ton fil pendant que le minuteur tourne.\n3. Bon fil : 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. Mauvais fil : la bombe à confettis éclate, la mise est perdue.',
+      fr: '1. Choisis le fil qui arrête le minuteur (sa chance et son gain sont sur son bouton), ta mise, puis touche « Couper ».\n2. La pince coupe ton fil pendant que le minuteur tourne.\n3. Bon fil, 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. Mauvais fil, la bombe à confettis éclate, la mise est perdue.',
       es: '1. Elige el cable que crees que detiene el temporizador (su probabilidad y pago están en su botón), tu apuesta, y toca «Cortar».\n2. La pinza corta tu cable mientras corre el tiempo.\n3. Cable correcto: 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. Cable incorrecto: la bomba de confeti estalla y pierdes la apuesta.',
       pt: '1. Escolha o fio que acha que para o cronômetro (a chance e o pagamento estão no botão), o valor, e toque em «Cortar».\n2. O alicate corta o seu fio enquanto o tempo corre.\n3. Fio certo: 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. Fio errado: a bomba de confete estoura e a aposta é perdida.',
       ar: '1. اختر السلك الذي تظن أنه يوقف المؤقت (فرصته وربحه على زره)، ثم رهانك والمس «اقطع».\n2. تقطع الكمّاشة سلكك بينما يعدّ المؤقت.\n3. السلك الصحيح: 30 % ×3.13 · 25 % ×3.76 · 20 % ×4.69 · 15 % ×6.26 · 10 % ×9.39. سلك خاطئ: تنفجر قنبلة القصاصات الملونة وتخسر الرهان.',
@@ -374,7 +374,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Throw”: the stone skips across the lake.\n2. Count the skips before it sinks.\n3. 2 skips ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 or more ×50. 0 or 1 skip: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : le galet ricoche sur le lac.\n2. Compte les ricochets avant qu’il coule.\n3. 2 ricochets ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 ou plus ×50. 0 ou 1 ricochet : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », le galet ricoche sur le lac.\n2. Compte les ricochets avant qu’il coule.\n3. 2 ricochets ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 ou plus ×50. 0 ou 1 ricochet, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar»: la piedra rebota sobre el lago.\n2. Cuenta los rebotes antes de que se hunda.\n3. 2 rebotes ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 o más ×50. 0 o 1 rebote: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Lançar»: a pedra quica sobre o lago.\n2. Conte os quiques antes de ela afundar.\n3. 2 quiques ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 ou mais ×50. 0 ou 1 quique: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «ارمِ»: يقفز الحجر فوق البحيرة.\n2. عُدّ القفزات قبل أن يغرق.\n3. قفزتان ×0.5 · 3 ×1 · 4 ×1.6 · 5 ×2.6 · 6 ×4 · 7 ×7 · 8 ×12 · 9 ×20 · 10 أو أكثر ×50. صفر أو قفزة واحدة: تخسر الرهان.',
@@ -456,7 +456,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Draw”: 3 cards of the 22 major arcana are turned over.\n2. Lucky cards: the Sun, the Moon, the Star and the World (gold cards).\n3. 1 lucky card ×1.6 · 2 lucky cards ×3.55 · 3 lucky cards ×20. No lucky card: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Tirer » : 3 cartes des 22 arcanes majeurs sont retournées.\n2. Cartes chance : le Soleil, la Lune, l’Étoile et le Monde (cartes dorées).\n3. 1 carte chance ×1.6 · 2 cartes chance ×3.55 · 3 cartes chance ×20. Aucune carte chance : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Tirer », 3 cartes des 22 arcanes majeurs sont retournées.\n2. Cartes chance, le Soleil, la Lune, l’Étoile et le Monde (cartes dorées).\n3. 1 carte chance ×1.6 · 2 cartes chance ×3.55 · 3 cartes chance ×20. Aucune carte chance, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Sacar»: se giran 3 cartas de los 22 arcanos mayores.\n2. Cartas de la suerte: el Sol, la Luna, la Estrella y el Mundo (cartas doradas).\n3. 1 carta de la suerte ×1.6 · 2 cartas ×3.55 · 3 cartas ×20. Ninguna: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Tirar»: 3 cartas dos 22 arcanos maiores são viradas.\n2. Cartas da sorte: o Sol, a Lua, a Estrela e o Mundo (cartas douradas).\n3. 1 carta da sorte ×1.6 · 2 cartas ×3.55 · 3 cartas ×20. Nenhuma: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «اسحب»: تُقلب 3 بطاقات من الأركانا الكبرى الـ22.\n2. بطاقات الحظ: الشمس والقمر والنجمة والعالم (البطاقات الذهبية).\n3. بطاقة حظ واحدة ×1.6 · بطاقتان ×3.55 · 3 بطاقات ×20. لا بطاقة حظ: تخسر الرهان.',
@@ -542,7 +542,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Flip”: the bottle spins through the air and lands on the table.\n2. Upright ×0.6 · upright after a double flip ×1.5 · on its cap ×4 · on its cap after a triple flip ×15 · on top of the green bottle ×100.\n3. Falls on its side or rolls off the table: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : la bouteille tourne en l’air et retombe sur la table.\n2. Debout ×0.6 · debout après un double salto ×1.5 · sur le bouchon ×4 · sur le bouchon après un triple salto ×15 · sur la bouteille verte ×100.\n3. Couchée ou tombée de la table : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », la bouteille tourne en l’air et retombe sur la table.\n2. Debout ×0.6 · debout après un double salto ×1.5 · sur le bouchon ×4 · sur le bouchon après un triple salto ×15 · sur la bouteille verte ×100.\n3. Couchée ou tombée de la table, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Voltear»: la botella gira en el aire y cae sobre la mesa.\n2. De pie ×0.6 · de pie tras doble vuelta ×1.5 · sobre la tapa ×4 · sobre la tapa tras triple vuelta ×15 · encima de la botella verde ×100.\n3. Cae de lado o rueda fuera de la mesa: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Virar»: a garrafa gira no ar e cai na mesa.\n2. Em pé ×0.6 · em pé após giro duplo ×1.5 · sobre a tampa ×4 · sobre a tampa após giro triplo ×15 · em cima da garrafa verde ×100.\n3. Cai deitada ou rola para fora da mesa: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «اقلب»: تدور الزجاجة في الهواء وتسقط على الطاولة.\n2. واقفة ×0.6 · واقفة بعد دورتين ×1.5 · على غطائها ×4 · على غطائها بعد 3 دورات ×15 · فوق الزجاجة الخضراء ×100.\n3. تسقط على جانبها أو تتدحرج خارج الطاولة: تخسر الرهان.',
@@ -625,7 +625,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Fuse”: the 4 gems merge two by two, then into one final gem.\n2. The final gem pays: amethyst ×0.5 · sapphire ×1.2 · emerald ×2.5 · ruby ×6 · diamond ×20 · rainbow gem ×150.\n3. If the fusion fails, the gem turns to dust and the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Fusionner » : les 4 gemmes fusionnent deux par deux, puis en une gemme finale.\n2. La gemme finale paie : améthyste ×0.5 · saphir ×1.2 · émeraude ×2.5 · rubis ×6 · diamant ×20 · gemme arc-en-ciel ×150.\n3. Si la fusion rate, la gemme tombe en poussière et la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Fusionner », les 4 gemmes fusionnent deux par deux, puis en une gemme finale.\n2. La gemme finale paie, améthyste ×0.5 · saphir ×1.2 · émeraude ×2.5 · rubis ×6 · diamant ×20 · gemme arc-en-ciel ×150.\n3. Si la fusion rate, la gemme tombe en poussière et la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Fusionar»: las 4 gemas se fusionan de dos en dos y luego en una gema final.\n2. La gema final paga: amatista ×0.5 · zafiro ×1.2 · esmeralda ×2.5 · rubí ×6 · diamante ×20 · gema arcoíris ×150.\n3. Si la fusión falla, la gema se vuelve polvo y pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Fundir»: as 4 gemas se fundem de duas em duas e depois numa gema final.\n2. A gema final paga: ametista ×0.5 · safira ×1.2 · esmeralda ×2.5 · rubi ×6 · diamante ×20 · gema arco-íris ×150.\n3. Se a fusão falhar, a gema vira pó e a aposta é perdida.',
       ar: '1. اختر رهانك والمس «ادمج»: تندمج الجواهر الأربع كل اثنتين معًا ثم في جوهرة نهائية.\n2. الجوهرة النهائية تدفع: جمشت ×0.5 · ياقوت أزرق ×1.2 · زمرد ×2.5 · ياقوت أحمر ×6 · ألماس ×20 · جوهرة قوس قزح ×150.\n3. إذا فشل الدمج تتحول الجوهرة إلى غبار وتخسر الرهان.',

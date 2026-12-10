@@ -262,7 +262,7 @@
   var RULES = {
     dragon: {
       en: '1. Tap Dragon, Tiger (×1.75) or Tie (×11) to place your chip, then tap “Deal”.\n2. One card is dealt to Dragon, one to Tiger (A = 1 … K = 13).\n3. The higher card wins. Tie: half of a Dragon / Tiger bet is returned.',
-      fr: '1. Touche Dragon, Tigre (×1,75) ou Égalité (×11) pour poser ton jeton, puis « Distribuer ».\n2. Une carte pour le Dragon, une pour le Tigre (A = 1 … R = 13).\n3. La plus forte gagne. Égalité : la moitié d’une mise Dragon / Tigre est rendue.',
+      fr: '1. Touche Dragon, Tigre (×1,75) ou Égalité (×11) pour poser ton jeton, puis « Distribuer ».\n2. Une carte pour le Dragon, une pour le Tigre (A = 1 … R = 13).\n3. La plus forte gagne. Égalité, la moitié d’une mise Dragon / Tigre est rendue.',
       es: '1. Toca Dragón, Tigre (×1,75) o Empate (×11) para poner tu ficha y luego “Repartir”.\n2. Una carta para el Dragón y otra para el Tigre (A = 1 … K = 13).\n3. Gana la carta más alta. Empate: se devuelve la mitad de una apuesta Dragón / Tigre.',
       pt: '1. Toque em Dragão, Tigre (×1,75) ou Empate (×11) para colocar sua ficha e depois “Distribuir”.\n2. Uma carta para o Dragão e outra para o Tigre (A = 1 … K = 13).\n3. A carta mais alta vence. Empate: metade da aposta Dragão / Tigre é devolvida.',
       ar: '1. المس التنين أو النمر (×1.75) أو تعادل (×11) لوضع رقاقتك، ثم «وزّع».\n2. ورقة للتنين وورقة للنمر (A = 1 … K = 13).\n3. الورقة الأعلى تربح. عند التعادل يُعاد نصف رهان التنين / النمر.',
@@ -276,7 +276,7 @@
     },
     baccarat: {
       en: '1. Tap Player (×1.69), Banker (×1.64) or Tie (×8.9) to place your chip, then tap “Deal”.\n2. Two or three cards per hand (10, J, Q, K = 0; only the last digit counts).\n3. The hand closest to 9 wins. Tie: Player / Banker bets are returned.',
-      fr: '1. Touche Joueur (×1,69), Banque (×1,64) ou Égalité (×8,9) pour poser ton jeton, puis « Distribuer ».\n2. Deux ou trois cartes par main (10, V, D, R = 0 ; seul le dernier chiffre compte).\n3. La main la plus proche de 9 gagne. Égalité : mises Joueur / Banque rendues.',
+      fr: '1. Touche Joueur (×1,69), Banque (×1,64) ou Égalité (×8,9) pour poser ton jeton, puis « Distribuer ».\n2. Deux ou trois cartes par main (10, V, D, R = 0 ; seul le dernier chiffre compte).\n3. La main la plus proche de 9 gagne. Égalité, mises Joueur / Banque rendues.',
       es: '1. Toca Jugador (×1,69), Banca (×1,64) o Empate (×8,9) para poner tu ficha y luego “Repartir”.\n2. Dos o tres cartas por mano (10, J, Q, K = 0; solo cuenta la última cifra).\n3. Gana la mano más cercana a 9. Empate: se devuelven las apuestas Jugador / Banca.',
       pt: '1. Toque em Jogador (×1,69), Banca (×1,64) ou Empate (×8,9) para colocar sua ficha e depois “Distribuir”.\n2. Duas ou três cartas por mão (10, J, Q, K = 0; só conta o último dígito).\n3. A mão mais próxima de 9 vence. Empate: apostas Jogador / Banca devolvidas.',
       ar: '1. المس اللاعب (×1.69) أو المصرف (×1.64) أو تعادل (×8.9) لوضع رقاقتك، ثم «وزّع».\n2. ورقتان أو ثلاث لكل يد (10 وJ وQ وK = 0، يُحسب الرقم الأخير فقط).\n3. اليد الأقرب إلى 9 تربح. عند التعادل تُعاد رهانات اللاعب / المصرف.',
@@ -290,7 +290,7 @@
     },
     sicbo: {
       en: '1. Tap Small (total 4–10) or Big (total 11–17) to place your chip, then tap “Roll”.\n2. The 3 dice are shaken in the glass dome, then the total lights up on the band.\n3. Total on your side: ×1.74. A triple (3 same dice) loses both.',
-      fr: '1. Touche Petit (total 4–10) ou Grand (total 11–17) pour poser ton jeton, puis « Lancer ».\n2. Les 3 dés sont secoués sous le dôme de verre, puis le total s’allume sur la bande.\n3. Total de ton côté : ×1,74. Un triple (3 dés pareils) fait perdre les deux.',
+      fr: '1. Touche Petit (total 4–10) ou Grand (total 11–17) pour poser ton jeton, puis « Lancer ».\n2. Les 3 dés sont secoués sous le dôme de verre, puis le total s’allume sur la bande.\n3. Total de ton côté, ×1,74. Un triple (3 dés pareils) fait perdre les deux.',
       es: '1. Toca Pequeño (total 4–10) o Grande (total 11–17) para poner tu ficha y luego “Lanzar”.\n2. Los 3 dados se agitan en la cúpula de cristal y el total se ilumina en la banda.\n3. Total de tu lado: ×1,74. Un trío (3 dados iguales) pierde ambos.',
       pt: '1. Toque em Pequeno (total 4–10) ou Grande (total 11–17) para colocar sua ficha e depois “Lançar”.\n2. Os 3 dados são agitados na cúpula de vidro e o total acende na faixa.\n3. Total do seu lado: ×1,74. Uma trinca (3 dados iguais) perde os dois.',
       ar: '1. المس صغير (المجموع 4–10) أو كبير (11–17) لوضع رقاقتك، ثم «ارمِ».\n2. تُهزّ النرود الثلاثة داخل القبة الزجاجية، ثم يضيء المجموع على الشريط.\n3. المجموع في جهتك: ×1.74. الثلاثية (3 نرود متماثلة) تخسر الجهتين.',

@@ -15,7 +15,7 @@
   /* ------------------------------------------------------------------ texts (12 languages) */
   var C = {
     en: { go: 'Place a bet to start', bet: 'Bet', cash: 'Cash out', won: 'Cashed out', r1: 'Bet and play: the multiplier grows while you play.', r3: 'The round can also end at any random moment (like Aviator): cash out before!' },
-    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue : le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator) : encaisse avant !' },
+    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue, le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator), encaisse avant !' },
     es: { go: 'Haz una apuesta para empezar', bet: 'Apostar', cash: 'Retirar', won: 'Retirado', r1: 'Apuesta y juega: el multiplicador sube mientras juegas.', r3: 'La ronda también puede terminar en cualquier momento al azar (como Aviator): ¡retira antes!' },
     pt: { go: 'Faça uma aposta para começar', bet: 'Apostar', cash: 'Sacar', won: 'Sacado', r1: 'Aposte e jogue: o multiplicador sobe enquanto você joga.', r3: 'A rodada também pode terminar a qualquer momento, ao acaso (como no Aviator): saque antes!' },
     ar: { go: 'ضع رهانًا للبدء', bet: 'راهن', cash: 'اسحب', won: 'تم السحب', r1: 'راهن والعب: يرتفع المضاعف أثناء لعبك.', r3: 'قد تنتهي الجولة أيضًا في أي لحظة عشوائية (مثل Aviator): اسحب قبلها!' },
@@ -31,7 +31,7 @@
   var G = {
     airstrike: {
       en: ['Drag to steer your fighter', 'Shot down!', 'Missile barrage!', 'Drag left or right to steer your fighter — it fires on its own. Dodge enemy planes and their bullets: one hit ends the round.'],
-      fr: ['Glisse pour piloter ton avion', 'Abattu !', 'Pluie de missiles !', 'Glisse à gauche ou à droite pour piloter ton chasseur — il tire tout seul. Évite les avions ennemis et leurs balles : un seul impact termine la partie.'],
+      fr: ['Glisse pour piloter ton avion', 'Abattu !', 'Pluie de missiles !', 'Glisse à gauche ou à droite pour piloter ton chasseur — il tire tout seul. Évite les avions ennemis et leurs balles, un seul impact termine la partie.'],
       es: ['Desliza para pilotar tu caza', '¡Derribado!', '¡Lluvia de misiles!', 'Desliza a la izquierda o a la derecha para pilotar tu caza: dispara solo. Esquiva los aviones enemigos y sus balas: un impacto termina la ronda.'],
       pt: ['Deslize para pilotar seu caça', 'Abatido!', 'Chuva de mísseis!', 'Deslize para a esquerda ou direita para pilotar seu caça — ele atira sozinho. Desvie dos aviões inimigos e das balas: um impacto encerra a rodada.'],
       ar: ['اسحب لتوجيه طائرتك', 'أُسقطت!', 'وابل صواريخ!', 'اسحب يسارًا أو يمينًا لتوجيه طائرتك المقاتلة — تطلق النار وحدها. تفادَ طائرات العدو ورصاصها: إصابة واحدة تنهي الجولة.'],

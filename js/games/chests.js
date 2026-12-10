@@ -106,7 +106,7 @@
   }, {
     rules: {
       en: '1. Tap one of the 3 chests on the island.\n2. Choose your stake and tap “Bet”: your chest opens.\n3. If it holds the gold you win ×2.55. The other chests then open to show where the gold was.',
-      fr: '1. Touche un des 3 coffres de l’île.\n2. Choisis ta mise et touche « Miser » : ton coffre s’ouvre.\n3. S’il contient l’or, tu gagnes ×2,55. Les autres coffres s’ouvrent ensuite pour montrer où était l’or.',
+      fr: '1. Touche un des 3 coffres de l’île.\n2. Choisis ta mise et touche « Miser », ton coffre s’ouvre.\n3. S’il contient l’or, tu gagnes ×2,55. Les autres coffres s’ouvrent ensuite pour montrer où était l’or.',
       es: '1. Toca uno de los 3 cofres de la isla.\n2. Elige tu apuesta y toca «Apostar»: tu cofre se abre.\n3. Si tiene el oro ganas ×2,55. Luego se abren los otros para mostrar dónde estaba el oro.',
       pt: '1. Toque em um dos 3 baús da ilha.\n2. Escolha a aposta e toque em «Apostar»: seu baú se abre.\n3. Se tiver o ouro, você ganha ×2,55. Depois os outros abrem para mostrar onde estava o ouro.',
       ar: '1. اضغط على أحد الصناديق الثلاثة في الجزيرة.\n2. اختر رهانك واضغط «راهن»: يُفتح صندوقك.\n3. إذا كان فيه الذهب تربح ×2.55. ثم تُفتح الصناديق الأخرى لترى أين كان الذهب.',

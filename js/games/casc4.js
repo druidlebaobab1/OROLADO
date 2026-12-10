@@ -153,7 +153,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Launch”.\n2. The rocket climbs the gauge and stops on a tier.\n3. Win: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Lowest tier: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer ».\n2. La fusée grimpe la jauge et s’arrête sur un palier.\n3. Gain : ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Palier le plus bas : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer ».\n2. La fusée grimpe la jauge et s’arrête sur un palier.\n3. Gain ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Palier le plus bas, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar».\n2. El cohete sube el medidor y se detiene en un nivel.\n3. Premio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Nivel más bajo: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Lançar».\n2. O foguete sobe o medidor e para num nível.\n3. Prémio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Nível mais baixo: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «أطلق».\n2. يصعد الصاروخ المقياس ويتوقف عند مستوى.\n3. الربح: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. أدنى مستوى: تخسر الرهان.',
@@ -191,7 +191,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Dig”.\n2. The pickaxe strikes the rock until it cracks open.\n3. Win: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Empty rock: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Creuser ».\n2. La pioche frappe le rocher jusqu’à le fendre.\n3. Gain : ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Rocher vide : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Creuser ».\n2. La pioche frappe le rocher jusqu’à le fendre.\n3. Gain ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Rocher vide, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Cavar».\n2. El pico golpea la roca hasta partirla.\n3. Premio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Roca vacía: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Cavar».\n2. A picareta bate na rocha até rachá-la.\n3. Prémio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Rocha vazia: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «احفر».\n2. يضرب المعول الصخرة حتى تنشق.\n3. الربح: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. صخرة فارغة: تخسر الرهان.',
@@ -224,7 +224,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Open”.\n2. The gift drops, the lid pops and the prize rises out.\n3. Win: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Empty gift: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Ouvrir ».\n2. Le cadeau tombe, le couvercle saute et le lot sort.\n3. Gain : ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Cadeau vide : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Ouvrir ».\n2. Le cadeau tombe, le couvercle saute et le lot sort.\n3. Gain ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Cadeau vide, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Abrir».\n2. El regalo cae, la tapa salta y el premio sale.\n3. Premio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Regalo vacío: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Abrir».\n2. O presente cai, a tampa salta e o prémio sobe.\n3. Prémio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Presente vazio: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «افتح».\n2. تسقط الهدية، يقفز الغطاء وتخرج الجائزة.\n3. الربح: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. هدية فارغة: تخسر الرهان.',
@@ -258,7 +258,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Fire”.\n2. The cannon fires a ball that bursts in the sky.\n3. Win: ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. A dud: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Tirer ».\n2. Le canon envoie une boule qui éclate dans le ciel.\n3. Gain : ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. Un raté : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Tirer ».\n2. Le canon envoie une boule qui éclate dans le ciel.\n3. Gain ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. Un raté, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Disparar».\n2. El cañón lanza una bola que estalla en el cielo.\n3. Premio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. Un fallo: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Disparar».\n2. O canhão lança uma bola que explode no céu.\n3. Prémio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. Uma falha: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «أطلق».\n2. يطلق المدفع كرة تنفجر في السماء.\n3. الربح: ×0.5 · ×1.2 · ×2.5 · ×6 · ×25 · ×100. طلقة فاشلة: تخسر الرهان.',
@@ -295,7 +295,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Ride”.\n2. The lift rises and the doors open on a floor.\n3. Win: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Ground floor: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Monter ».\n2. L’ascenseur monte et les portes s’ouvrent à un étage.\n3. Gain : ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Rez-de-chaussée : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Monter ».\n2. L’ascenseur monte et les portes s’ouvrent à un étage.\n3. Gain ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Rez-de-chaussée, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Subir».\n2. El ascensor sube y las puertas se abren en un piso.\n3. Premio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Planta baja: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Subir».\n2. O elevador sobe e as portas abrem num andar.\n3. Prémio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Rés-do-chão: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «اصعد».\n2. يصعد المصعد وتُفتح الأبواب عند طابق.\n3. الربح: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. الطابق الأرضي: تخسر الرهان.',
@@ -331,7 +331,7 @@
     },
     rules: rules({
       en: '1. Set your stake and tap “Tap”.\n2. The wand taps the hat and a prize floats out.\n3. Win: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Empty hat: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Toucher ».\n2. La baguette touche le chapeau et un lot en sort.\n3. Gain : ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Chapeau vide : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Toucher ».\n2. La baguette touche le chapeau et un lot en sort.\n3. Gain ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Chapeau vide, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Tocar».\n2. La varita toca el sombrero y sale un premio.\n3. Premio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Sombrero vacío: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Tocar».\n2. A varinha toca a cartola e um prémio sai.\n3. Prémio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Cartola vazia: a aposta é perdida.',
       ar: '1. اختر رهانك والمس «المس».\n2. تلمس العصا القبعة فتخرج جائزة.\n3. الربح: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. قبعة فارغة: تخسر الرهان.',
@@ -350,7 +350,7 @@
      tiré (view.i). Marge 6 %, mêmes tables que casc.php (cascFill). Style adulte (or, gemmes, velours) — pas enfantin. */
   var REVEAL_RA = rules({
     en: '1. Set your stake and tap the button.\n2. The round plays and lands on a prize tier.\n3. Win: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Lowest tier: the stake is lost.',
-    fr: '1. Choisis ta mise et touche le bouton.\n2. La partie se joue et s’arrête sur un palier.\n3. Gain : ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Palier le plus bas : la mise est perdue.',
+    fr: '1. Choisis ta mise et touche le bouton.\n2. La partie se joue et s’arrête sur un palier.\n3. Gain ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Palier le plus bas, la mise est perdue.',
     es: '1. Elige tu apuesta y toca el botón.\n2. La ronda se juega y se detiene en un nivel.\n3. Premio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Nivel más bajo: pierdes la apuesta.',
     pt: '1. Escolha o valor e toque no botão.\n2. A rodada joga e para num nível.\n3. Prémio: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. Nível mais baixo: a aposta é perdida.',
     ar: '1. اختر رهانك والمس الزر.\n2. تُلعب الجولة وتتوقف عند مستوى.\n3. الربح: ×0.5 · ×1.2 · ×2 · ×5 · ×20 · ×100. أدنى مستوى: تخسر الرهان.',
@@ -364,7 +364,7 @@
   });
   var REVEAL_RB = rules({
     en: '1. Set your stake and tap the button.\n2. The round plays and lands on a prize tier.\n3. Win: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Lowest tier: the stake is lost.',
-    fr: '1. Choisis ta mise et touche le bouton.\n2. La partie se joue et s’arrête sur un palier.\n3. Gain : ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Palier le plus bas : la mise est perdue.',
+    fr: '1. Choisis ta mise et touche le bouton.\n2. La partie se joue et s’arrête sur un palier.\n3. Gain ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Palier le plus bas, la mise est perdue.',
     es: '1. Elige tu apuesta y toca el botón.\n2. La ronda se juega y se detiene en un nivel.\n3. Premio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Nivel más bajo: pierdes la apuesta.',
     pt: '1. Escolha o valor e toque no botão.\n2. A rodada joga e para num nível.\n3. Prémio: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. Nível mais baixo: a aposta é perdida.',
     ar: '1. اختر رهانك والمس الزر.\n2. تُلعب الجولة وتتوقف عند مستوى.\n3. الربح: ×0.5 · ×1.2 · ×2.5 · ×6 · ×20 · ×150. أدنى مستوى: تخسر الرهان.',

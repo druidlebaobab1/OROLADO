@@ -143,7 +143,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Launch”: the ball shoots up into the cosmic pinball table.\n2. Every bumper or target it hits lights a star — the stars lit decide your win.\n3. 2 stars ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · ball in the star hole: jackpot ×100. 0 or 1 star: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : la bille file dans le flipper cosmique.\n2. Chaque bumper ou cible touché allume une étoile : les étoiles allumées décident du gain.\n3. 2 étoiles ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · bille dans le trou étoile : jackpot ×100. 0 ou 1 étoile : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », la bille file dans le flipper cosmique.\n2. Chaque bumper ou cible touché allume une étoile, les étoiles allumées décident du gain.\n3. 2 étoiles ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · bille dans le trou étoile, jackpot ×100. 0 ou 1 étoile, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar»: la bola sale disparada a la mesa de pinball cósmica.\n2. Cada bumper o diana que golpea enciende una estrella: las estrellas encendidas deciden tu premio.\n3. 2 estrellas ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · bola en el agujero estrella: jackpot ×100. 0 o 1 estrella: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Lançar»: a bola dispara para a mesa de pinball cósmica.\n2. Cada bumper ou alvo atingido acende uma estrela: as estrelas acesas decidem o prêmio.\n3. 2 estrelas ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · bola no buraco estrela: jackpot ×100. 0 ou 1 estrela: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أطلِق»: تنطلق الكرة إلى طاولة البنبول الكونية.\n2. كل مصد أو هدف تصيبه يضيء نجمة: النجوم المضاءة تحدد ربحك.\n3. نجمتان ×0.5 · 3 ×1 · 4 ×2 · 5 ×5 · 6 ×15 · الكرة في فتحة النجمة: جائزة كبرى ×100. 0 أو نجمة واحدة: تخسر الرهان.',
@@ -198,7 +198,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Throw”: 3 horseshoes fly at the stake.\n2. Each one scores: ringer (around the stake) 3 points · leaner (touching it) 1 point · miss 0.\n3. Total 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (three ringers) ×14. Total 0 to 2: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : 3 fers à cheval volent vers le piquet.\n2. Chaque fer marque : ceinture (autour du piquet) 3 points · appuyé (contre le piquet) 1 point · raté 0.\n3. Total 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (trois ceintures) ×14. Total 0 à 2 : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », 3 fers à cheval volent vers le piquet.\n2. Chaque fer marque, ceinture (autour du piquet) 3 points · appuyé (contre le piquet) 1 point · raté 0.\n3. Total 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (trois ceintures) ×14. Total 0 à 2, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar»: 3 herraduras vuelan hacia la estaca.\n2. Cada una puntúa: anillo (alrededor de la estaca) 3 puntos · apoyada (tocándola) 1 punto · fallo 0.\n3. Total 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (tres anillos) ×14. Total de 0 a 2: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Arremessar»: 3 ferraduras voam até a estaca.\n2. Cada uma pontua: anel (em volta da estaca) 3 pontos · encostada 1 ponto · erro 0.\n3. Total 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (três anéis) ×14. Total de 0 a 2: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «ارمِ»: تطير 3 حدوات نحو الوتد.\n2. كل حدوة تسجل: حول الوتد 3 نقاط · مستندة إليه نقطة واحدة · خطأ 0.\n3. المجموع 3 ×0.8 · 4 ×1.2 · 5 ×2 · 6 ×3 · 7 ×5 · 9 (ثلاث حول الوتد) ×14. مجموع من 0 إلى 2: تخسر الرهان.',
@@ -257,7 +257,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Strike”: the hammer slams the pad and the puck flies up the tower.\n2. The height it reaches decides your win.\n3. Level 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · bell ×20 · golden bell ×150. Level 1 to 4: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Frapper » : le marteau frappe la cible et le palet monte dans la tour.\n2. La hauteur atteinte décide du gain.\n3. Niveau 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · cloche ×20 · cloche d’or ×150. Niveau 1 à 4 : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Frapper », le marteau frappe la cible et le palet monte dans la tour.\n2. La hauteur atteinte décide du gain.\n3. Niveau 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · cloche ×20 · cloche d’or ×150. Niveau 1 à 4, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Golpear»: el mazo golpea la base y el disco sube por la torre.\n2. La altura que alcanza decide tu premio.\n3. Nivel 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · campana ×20 · campana de oro ×150. Nivel 1 a 4: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Bater»: o martelo acerta a base e o disco sobe pela torre.\n2. A altura alcançada decide o prêmio.\n3. Nível 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · sino ×20 · sino de ouro ×150. Nível 1 a 4: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اضرب»: تضرب المطرقة القاعدة فيصعد القرص في البرج.\n2. الارتفاع الذي يبلغه يحدد ربحك.\n3. المستوى 5 ×0.4 · 6 ×0.8 · 7 ×1.5 · 8 ×3 · 9 ×6 · الجرس ×20 · الجرس الذهبي ×150. المستوى 1 إلى 4: تخسر الرهان.',
@@ -317,7 +317,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Play”: 5 moles pop up one after another and the hammer strikes each one.\n2. Every mole hit lights a dot — the number of hits decides your win.\n3. 2 hits ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 or 1 hit: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Jouer » : 5 taupes sortent l’une après l’autre et le marteau frappe chacune.\n2. Chaque taupe touchée allume un point : le nombre de touches décide du gain.\n3. 2 touches ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 ou 1 touche : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Jouer », 5 taupes sortent l’une après l’autre et le marteau frappe chacune.\n2. Chaque taupe touchée allume un point, le nombre de touches décide du gain.\n3. 2 touches ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 ou 1 touche, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Jugar»: salen 5 topos uno tras otro y el mazo golpea a cada uno.\n2. Cada topo golpeado enciende un punto: el número de aciertos decide tu premio.\n3. 2 aciertos ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 o 1 acierto: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Jogar»: 5 toupeiras surgem uma após a outra e o martelo bate em cada uma.\n2. Cada toupeira atingida acende um ponto: o número de acertos decide o prêmio.\n3. 2 acertos ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 ou 1 acerto: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «العب»: تخرج 5 خلدان واحدًا تلو الآخر وتضرب المطرقة كل واحد.\n2. كل خلد مصاب يضيء نقطة: عدد الإصابات يحدد ربحك.\n3. إصابتان ×0.6 · 3 ×1.5 · 4 ×3.5 · 5 ×11.5. 0 أو إصابة واحدة: تخسر الرهان.',
@@ -386,7 +386,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Push”: the first of 40 dominoes tips over and the chain starts.\n2. A gap can stop the chain — the number of dominoes that fall decides your win.\n3. 10+ ×0.5 · 20+ ×1.2 · 30+ ×2.5 · all 40 ring the bell ×6 · golden domino ×30. Fewer than 10: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Pousser » : le premier des 40 dominos bascule et la chaîne démarre.\n2. Un écart peut arrêter la chaîne : le nombre de dominos tombés décide du gain.\n3. 10 et plus ×0.5 · 20+ ×1.2 · 30+ ×2.5 · les 40 font sonner la cloche ×6 · domino d’or ×30. Moins de 10 : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Pousser », le premier des 40 dominos bascule et la chaîne démarre.\n2. Un écart peut arrêter la chaîne, le nombre de dominos tombés décide du gain.\n3. 10 et plus ×0.5 · 20+ ×1.2 · 30+ ×2.5 · les 40 font sonner la cloche ×6 · domino d’or ×30. Moins de 10, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Empujar»: cae la primera de 40 fichas de dominó y empieza la cadena.\n2. Un hueco puede parar la cadena: el número de fichas caídas decide tu premio.\n3. 10+ ×0.5 · 20+ ×1.2 · 30+ ×2.5 · las 40 tocan la campana ×6 · dominó de oro ×30. Menos de 10: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Empurrar»: a primeira de 40 peças de dominó cai e a corrente começa.\n2. Um espaço pode parar a corrente: o número de peças derrubadas decide o prêmio.\n3. 10+ ×0.5 · 20+ ×1.2 · 30+ ×2.5 · as 40 tocam o sino ×6 · dominó dourado ×30. Menos de 10: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «ادفع»: تسقط أول قطعة من 40 قطعة دومينو وتبدأ السلسلة.\n2. قد توقف فجوةٌ السلسلة: عدد القطع التي تسقط يحدد ربحك.\n3. 10 فأكثر ×0.5 · 20+ ×1.2 · 30+ ×2.5 · الأربعون تقرع الجرس ×6 · الدومينو الذهبي ×30. أقل من 10: تخسر الرهان.',

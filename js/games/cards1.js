@@ -171,7 +171,7 @@
     });
   }, { rules: {
     en: '1. A 7 is on the table. Bet Lower (A–6) or Higher (8–K) — the Ace is low.\n2. Tap “Bet”: the next card is dealt.\n3. Right guess = ×2.03 your stake; another 7 = lost.',
-    fr: '1. Un 7 est sur la table. Parie Plus bas (A–6) ou Plus haut (8–K) — l’As est bas.\n2. Touche « Miser » : la carte suivante est donnée.\n3. Bonne réponse = ×2,03 ta mise ; un autre 7 = perdu.',
+    fr: '1. Un 7 est sur la table. Parie Plus bas (A–6) ou Plus haut (8–K) — l’As est bas.\n2. Touche « Miser », la carte suivante est donnée.\n3. Bonne réponse = ×2,03 ta mise ; un autre 7 = perdu.',
     es: '1. Hay un 7 en la mesa. Apuesta Menor (A–6) o Mayor (8–K): el As es bajo.\n2. Toca «Apostar»: se reparte la siguiente carta.\n3. Acierto = ×2,03 tu apuesta; otro 7 = pierdes.',
     pt: '1. Há um 7 na mesa. Aposte Menor (A–6) ou Maior (8–K) — o Ás é baixo.\n2. Toque em «Apostar»: a próxima carta é dada.\n3. Acerto = ×2,03 a aposta; outro 7 = perdeu.',
     ar: '1. على الطاولة ورقة 7. راهن أقل (A–6) أو أعلى (8–K) — الآس هو الأصغر.\n2. اضغط «راهن»: تُوزَّع الورقة التالية.\n3. التخمين الصحيح = ×2.03 من رهانك؛ 7 أخرى = خسارة.',
@@ -215,7 +215,7 @@
     });
   }, { rules: {
     en: '1. Bet Player ×1.99, Dealer ×1.99 or Tie ×15.97.\n2. Tap “Bet”: one card each (Ace high).\n3. The higher card wins; Tie pays when both cards have the same rank.',
-    fr: '1. Parie Joueur ×1,99, Croupier ×1,99 ou Égalité ×15,97.\n2. Touche « Miser » : une carte chacun (l’As est le plus fort).\n3. La plus forte carte gagne ; Égalité paie si les deux cartes ont la même valeur.',
+    fr: '1. Parie Joueur ×1,99, Croupier ×1,99 ou Égalité ×15,97.\n2. Touche « Miser », une carte chacun (l’As est le plus fort).\n3. La plus forte carte gagne ; Égalité paie si les deux cartes ont la même valeur.',
     es: '1. Apuesta Jugador ×1,99, Crupier ×1,99 o Empate ×15,97.\n2. Toca «Apostar»: una carta cada uno (el As es alto).\n3. Gana la carta más alta; Empate paga si ambas tienen el mismo valor.',
     pt: '1. Aposte Jogador ×1,99, Banca ×1,99 ou Empate ×15,97.\n2. Toque em «Apostar»: uma carta para cada (o Ás é alto).\n3. A carta mais alta vence; Empate paga se as duas tiverem o mesmo valor.',
     ar: '1. راهن على اللاعب ×1.99 أو الموزّع ×1.99 أو التعادل ×15.97.\n2. اضغط «راهن»: ورقة لكل طرف (الآس هو الأعلى).\n3. الورقة الأعلى تفوز؛ التعادل يدفع إذا تساوت القيمتان.',
@@ -276,7 +276,7 @@
     });
   }, { rules: {
     en: '1. Bet Andar (A) or Bahar (B), ×1.88.\n2. Tap “Bet”: a joker card is shown, then cards are dealt to Andar and Bahar in turn.\n3. The side that gets the first card of the joker’s rank wins.',
-    fr: '1. Parie Andar (A) ou Bahar (B), ×1,88.\n2. Touche « Miser » : une carte joker est montrée, puis les cartes sont données à Andar et Bahar à tour de rôle.\n3. Le côté qui reçoit la 1re carte de la même valeur que le joker gagne.',
+    fr: '1. Parie Andar (A) ou Bahar (B), ×1,88.\n2. Touche « Miser », une carte joker est montrée, puis les cartes sont données à Andar et Bahar à tour de rôle.\n3. Le côté qui reçoit la 1re carte de la même valeur que le joker gagne.',
     es: '1. Apuesta Andar (A) o Bahar (B), ×1,88.\n2. Toca «Apostar»: se muestra un comodín y se reparten cartas a Andar y Bahar por turnos.\n3. Gana el lado que recibe la 1.ª carta del mismo valor que el comodín.',
     pt: '1. Aposte Andar (A) ou Bahar (B), ×1,88.\n2. Toque em «Apostar»: um coringa é mostrado e as cartas vão para Andar e Bahar alternadamente.\n3. Vence o lado que recebe a 1.ª carta do mesmo valor do coringa.',
     ar: '1. راهن على أندر (A) أو باهر (B)، ×1.88.\n2. اضغط «راهن»: تظهر ورقة الجوكر، ثم تُوزَّع الأوراق على أندر وباهر بالتناوب.\n3. يفوز الجانب الذي يتلقى أول ورقة بنفس قيمة الجوكر.',
@@ -332,7 +332,7 @@
     });
   }, { rules: {
     en: '1. Tap “Bet”: two cards are dealt; the spread is the number of ranks between them (Ace high).\n2. A third card is dealt: if it falls between them you win — spread 1 ×8, 2 ×5.5, 3 ×3, 4+ ×2.\n3. Consecutive cards or a pair = stake back; a pair + same third card = ×12.',
-    fr: '1. Touche « Miser » : deux cartes sont données ; l’écart = nombre de valeurs entre elles (As fort).\n2. Une 3e carte est donnée : si elle tombe entre les deux, tu gagnes — écart 1 ×8, 2 ×5,5, 3 ×3, 4+ ×2.\n3. Cartes qui se suivent ou paire = mise rendue ; paire + même 3e carte = ×12.',
+    fr: '1. Touche « Miser », deux cartes sont données ; l’écart = nombre de valeurs entre elles (As fort).\n2. Une 3e carte est donnée, si elle tombe entre les deux, tu gagnes — écart 1 ×8, 2 ×5,5, 3 ×3, 4+ ×2.\n3. Cartes qui se suivent ou paire = mise rendue ; paire + même 3e carte = ×12.',
     es: '1. Toca «Apostar»: se reparten dos cartas; la diferencia es el número de valores entre ellas (As alto).\n2. Sale una 3.ª carta: si cae entre ambas ganas — diferencia 1 ×8, 2 ×5,5, 3 ×3, 4+ ×2.\n3. Cartas seguidas o pareja = recuperas la apuesta; pareja + 3.ª igual = ×12.',
     pt: '1. Toque em «Apostar»: duas cartas são dadas; a diferença é o número de valores entre elas (Ás alto).\n2. Sai uma 3.ª carta: se cair entre as duas você ganha — diferença 1 ×8, 2 ×5,5, 3 ×3, 4+ ×2.\n3. Cartas seguidas ou par = aposta devolvida; par + 3.ª igual = ×12.',
     ar: '1. اضغط «راهن»: تُوزَّع ورقتان؛ الفارق هو عدد القيم بينهما (الآس أعلى).\n2. تُوزَّع ورقة ثالثة: إذا وقعت بينهما تربح — فارق 1 ×8، 2 ×5.5، 3 ×3، 4+ ×2.\n3. ورقتان متتاليتان أو زوج = يُعاد رهانك؛ زوج + ثالثة مماثلة = ×12.',
@@ -383,7 +383,7 @@
     });
   }, { rules: {
     en: '1. Tap “Bet”: you get 3 cards.\n2. Your hand pays by its rank: Trail ×40, Pure Sequence ×36, Sequence ×7, Color ×4, Pair ×2.\n3. High card only = lost. A-2-3 and Q-K-A are sequences.',
-    fr: '1. Touche « Miser » : tu reçois 3 cartes.\n2. Ta main paie selon sa force : Brelan ×40, Suite couleur ×36, Suite ×7, Couleur ×4, Paire ×2.\n3. Carte haute seule = perdu. A-2-3 et D-R-A sont des suites.',
+    fr: '1. Touche « Miser », tu reçois 3 cartes.\n2. Ta main paie selon sa force. Brelan ×40, Suite couleur ×36, Suite ×7, Couleur ×4, Paire ×2.\n3. Carte haute seule = perdu. A-2-3 et D-R-A sont des suites.',
     es: '1. Toca «Apostar»: recibes 3 cartas.\n2. Tu mano paga según su rango: Trío ×40, Escalera de color ×36, Escalera ×7, Color ×4, Pareja ×2.\n3. Solo carta alta = pierdes. A-2-3 y Q-K-A son escaleras.',
     pt: '1. Toque em «Apostar»: você recebe 3 cartas.\n2. A mão paga pela força: Trinca ×40, Sequência de naipe ×36, Sequência ×7, Cor ×4, Par ×2.\n3. Só carta alta = perdeu. A-2-3 e Q-K-A são sequências.',
     ar: '1. اضغط «راهن»: تحصل على 3 أوراق.\n2. تُدفع يدك حسب قوتها: ثلاثية ×40، تسلسل نقي ×36، تسلسل ×7، لون ×4، زوج ×2.\n3. ورقة عالية فقط = خسارة. A-2-3 وQ-K-A تسلسلات.',
@@ -443,7 +443,7 @@
     });
   }, { rules: {
     en: '1. Tap “Bet”: 5 cards are dealt from a 52-card deck.\n2. Your hand pays by the table: from Jacks or Better ×2.8 up to Royal Flush ×1000.\n3. A pair of 10s or lower, or nothing = lost.',
-    fr: '1. Touche « Miser » : 5 cartes sont données (jeu de 52).\n2. Ta main paie selon le tableau : de Valets ou mieux ×2,8 à la Quinte flush royale ×1000.\n3. Une paire de 10 ou moins, ou rien = perdu.',
+    fr: '1. Touche « Miser », 5 cartes sont données (jeu de 52).\n2. Ta main paie selon le tableau, de Valets ou mieux ×2,8 à la Quinte flush royale ×1000.\n3. Une paire de 10 ou moins, ou rien = perdu.',
     es: '1. Toca «Apostar»: se reparten 5 cartas de una baraja de 52.\n2. Tu mano paga según la tabla: de Jotas o más ×2,8 a Escalera real ×1000.\n3. Pareja de 10 o menos, o nada = pierdes.',
     pt: '1. Toque em «Apostar»: 5 cartas são dadas de um baralho de 52.\n2. A mão paga pela tabela: de Valetes ou mais ×2,8 até Royal Flush ×1000.\n3. Par de 10 ou menor, ou nada = perdeu.',
     ar: '1. اضغط «راهن»: تُوزَّع 5 أوراق من 52 ورقة.\n2. تُدفع يدك حسب الجدول: من شباب أو أعلى ×2.8 حتى رويال فلاش ×1000.\n3. زوج 10 أو أقل، أو لا شيء = خسارة.',

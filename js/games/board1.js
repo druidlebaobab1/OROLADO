@@ -100,7 +100,7 @@
     });
   }, { rules: {
     en: '1. Tap “Bet”: a ball drops through 12 rows of pegs (you can drop several).\n2. It lands in one of 13 boxes: ×0.3 in the middle up to ×29 on the edges.\n3. You win your stake × the box where it lands.',
-    fr: '1. Touche « Miser » : une bille tombe à travers 12 rangées de clous (tu peux en lancer plusieurs).\n2. Elle finit dans une des 13 cases : ×0,3 au milieu jusqu’à ×29 sur les bords.\n3. Tu gagnes ta mise × la case où elle tombe.',
+    fr: '1. Touche « Miser », une bille tombe à travers 12 rangées de clous (tu peux en lancer plusieurs).\n2. Elle finit dans une des 13 cases, ×0,3 au milieu jusqu’à ×29 sur les bords.\n3. Tu gagnes ta mise × la case où elle tombe.',
     es: '1. Toca «Apostar»: una bola cae por 12 filas de clavos (puedes lanzar varias).\n2. Cae en una de 13 casillas: ×0,3 en el centro hasta ×29 en los bordes.\n3. Ganas tu apuesta × la casilla donde cae.',
     pt: '1. Toque em «Apostar»: uma bola cai por 12 fileiras de pinos (pode lançar várias).\n2. Ela cai numa das 13 casas: ×0,3 no meio até ×29 nas bordas.\n3. Você ganha a aposta × a casa onde ela cai.',
     ar: '1. اضغط «راهن»: تسقط كرة عبر 12 صفًا من المسامير (يمكنك رمي عدة كرات).\n2. تقع في إحدى 13 خانة: ×0.3 في الوسط حتى ×29 على الأطراف.\n3. تربح رهانك × الخانة التي تقع فيها.',
@@ -170,7 +170,7 @@
     });
   }, { rules: {
     en: '1. Choose a number from 0 to 12.\n2. Tap “Bet”: the wheel spins and the ball drops into a pocket.\n3. If it lands on your number you win ×12.22 your stake.',
-    fr: '1. Choisis un numéro de 0 à 12.\n2. Touche « Miser » : la roue tourne, la bille tombe dans une case.\n3. Si elle s’arrête sur ton numéro, tu gagnes ×12,22 ta mise.',
+    fr: '1. Choisis un numéro de 0 à 12.\n2. Touche « Miser », la roue tourne, la bille tombe dans une case.\n3. Si elle s’arrête sur ton numéro, tu gagnes ×12,22 ta mise.',
     es: '1. Elige un número del 0 al 12.\n2. Toca «Apostar»: la rueda gira y la bola cae en una casilla.\n3. Si cae en tu número ganas ×12,22 tu apuesta.',
     pt: '1. Escolha um número de 0 a 12.\n2. Toque em «Apostar»: a roda gira e a bola cai numa casa.\n3. Se cair no seu número, você ganha ×12,22 a aposta.',
     ar: '1. اختر رقمًا من 0 إلى 12.\n2. اضغط «راهن»: تدور العجلة وتسقط الكرة في خانة.\n3. إذا وقعت على رقمك تربح ×12.22 من رهانك.',
@@ -237,7 +237,7 @@
     });
   }, { rules: {
     en: '1. Choose 5 numbers out of 80 (or tap the dice for a random pick).\n2. Tap “Bet”: 20 balls are drawn.\n3. 2 hits ×1 · 3 hits ×3 · 4 hits ×17 · 5 hits ×325.',
-    fr: '1. Choisis 5 numéros sur 80 (ou touche le dé pour un choix au hasard).\n2. Touche « Miser » : 20 boules sont tirées.\n3. 2 bons ×1 · 3 bons ×3 · 4 bons ×17 · 5 bons ×325.',
+    fr: '1. Choisis 5 numéros sur 80 (ou touche le dé pour un choix au hasard).\n2. Touche « Miser », 20 boules sont tirées.\n3. 2 bons ×1 · 3 bons ×3 · 4 bons ×17 · 5 bons ×325.',
     es: '1. Elige 5 números de 80 (o toca el dado para elegir al azar).\n2. Toca «Apostar»: se sortean 20 bolas.\n3. 2 aciertos ×1 · 3 ×3 · 4 ×17 · 5 ×325.',
     pt: '1. Escolha 5 números de 80 (ou toque no dado para sortear).\n2. Toque em «Apostar»: 20 bolas são sorteadas.\n3. 2 acertos ×1 · 3 ×3 · 4 ×17 · 5 ×325.',
     ar: '1. اختر 5 أرقام من 80 (أو اضغط النرد لاختيار عشوائي).\n2. اضغط «راهن»: تُسحب 20 كرة.\n3. إصابتان ×1 · 3 إصابات ×3 · 4 إصابات ×17 · 5 إصابات ×325.',
@@ -309,7 +309,7 @@
     });
   }, { rules: {
     en: '1. Bet on a symbol: 1 ×2.11 · 2 ×3.17 · 5 ×7.25 · 10 ×12.69 · 20 ×25.38 · 40 ×50.76.\n2. Tap “Bet”: the 54-segment wheel spins.\n3. If it stops on your symbol you win.',
-    fr: '1. Mise sur un symbole : 1 ×2,11 · 2 ×3,17 · 5 ×7,25 · 10 ×12,69 · 20 ×25,38 · 40 ×50,76.\n2. Touche « Miser » : la roue de 54 cases tourne.\n3. Si elle s’arrête sur ton symbole, tu gagnes.',
+    fr: '1. Mise sur un symbole, 1 ×2,11 · 2 ×3,17 · 5 ×7,25 · 10 ×12,69 · 20 ×25,38 · 40 ×50,76.\n2. Touche « Miser », la roue de 54 cases tourne.\n3. Si elle s’arrête sur ton symbole, tu gagnes.',
     es: '1. Apuesta a un símbolo: 1 ×2,11 · 2 ×3,17 · 5 ×7,25 · 10 ×12,69 · 20 ×25,38 · 40 ×50,76.\n2. Toca «Apostar»: gira la rueda de 54 casillas.\n3. Si para en tu símbolo, ganas.',
     pt: '1. Aposte num símbolo: 1 ×2,11 · 2 ×3,17 · 5 ×7,25 · 10 ×12,69 · 20 ×25,38 · 40 ×50,76.\n2. Toque em «Apostar»: a roda de 54 casas gira.\n3. Se parar no seu símbolo, você ganha.',
     ar: '1. راهن على رمز: 1 ×2.11 · 2 ×3.17 · 5 ×7.25 · 10 ×12.69 · 20 ×25.38 · 40 ×50.76.\n2. اضغط «راهن»: تدور العجلة ذات 54 خانة.\n3. إذا توقفت على رمزك تربح.',

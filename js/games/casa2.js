@@ -151,7 +151,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Scratch”: the card is scratched for you.\n2. At the top, 2 lucky numbers. Below, 6 numbers, each with its prize.\n3. If one of your numbers matches a lucky number, you win its prize: ×0.5 up to ×200.',
-      fr: '1. Choisis ta mise et touche « Gratter » : le ticket se gratte tout seul.\n2. En haut, 2 numéros gagnants. En dessous, 6 numéros, chacun avec son lot.\n3. Si un de tes numéros est un numéro gagnant, tu gagnes son lot : de ×0.5 à ×200.',
+      fr: '1. Choisis ta mise et touche « Gratter », le ticket se gratte tout seul.\n2. En haut, 2 numéros gagnants. En dessous, 6 numéros, chacun avec son lot.\n3. Si un de tes numéros est un numéro gagnant, tu gagnes son lot, de ×0.5 à ×200.',
       es: '1. Elige tu apuesta y toca «Raspar»: el boleto se raspa solo.\n2. Arriba, 2 números de la suerte. Abajo, 6 números, cada uno con su premio.\n3. Si uno de tus números coincide con un número de la suerte, ganas su premio: de ×0.5 a ×200.',
       pt: '1. Escolha o valor e toque em «Raspar»: o bilhete é raspado sozinho.\n2. Em cima, 2 números da sorte. Embaixo, 6 números, cada um com seu prêmio.\n3. Se um dos seus números for um número da sorte, você ganha o prêmio dele: de ×0.5 a ×200.',
       ar: '1. اختر رهانك والمس «اكشط»: تُكشط البطاقة تلقائيًا.\n2. في الأعلى رقمان محظوظان. وفي الأسفل 6 أرقام، لكل منها جائزته.\n3. إذا طابق أحد أرقامك رقمًا محظوظًا تربح جائزته: من ×0.5 إلى ×200.',
@@ -202,7 +202,7 @@
     },
     rules: {
       en: '1. Tap the gift box you want (it shines), set your stake and tap “Open”.\n2. Your box opens: empty, ×0.5, ×1.2, ×2, ×5, ×15 or the jackpot ×100.\n3. Then the other boxes open too, just to show what they held.',
-      fr: '1. Touche la boîte cadeau que tu veux (elle brille), choisis ta mise et touche « Ouvrir ».\n2. Ta boîte s’ouvre : vide, ×0.5, ×1.2, ×2, ×5, ×15 ou le gros lot ×100.\n3. Les autres boîtes s’ouvrent ensuite, juste pour montrer ce qu’elles cachaient.',
+      fr: '1. Touche la boîte cadeau que tu veux (elle brille), choisis ta mise et touche « Ouvrir ».\n2. Ta boîte s’ouvre, vide, ×0.5, ×1.2, ×2, ×5, ×15 ou le gros lot ×100.\n3. Les autres boîtes s’ouvrent ensuite, juste pour montrer ce qu’elles cachaient.',
       es: '1. Toca la caja de regalo que quieras (brilla), elige tu apuesta y toca «Abrir».\n2. Tu caja se abre: vacía, ×0.5, ×1.2, ×2, ×5, ×15 o el premio mayor ×100.\n3. Luego se abren las demás, solo para mostrar lo que tenían.',
       pt: '1. Toque na caixa de presente que quiser (ela brilha), escolha o valor e toque em «Abrir».\n2. Sua caixa abre: vazia, ×0.5, ×1.2, ×2, ×5, ×15 ou o prêmio máximo ×100.\n3. Depois as outras abrem, só para mostrar o que tinham.',
       ar: '1. المس صندوق الهدايا الذي تريده (يلمع)، اختر رهانك والمس «افتح».\n2. يُفتح صندوقك: فارغ، ×0.5، ×1.2، ×2، ×5، ×15 أو الجائزة الكبرى ×100.\n3. ثم تُفتح الصناديق الأخرى لترى ما كان فيها فقط.',
@@ -251,7 +251,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Climb”: the climber goes up the ladder rung after rung.\n2. He stops where a rung breaks. The rung he reaches pays the amount written next to it.\n3. Rungs 1–2 ×0, 3 ×0.5, 4 ×1, 5 ×1.5, 6 ×2.5, 7 ×4, 8 ×8, 9 ×20, the star on top ×100.',
-      fr: '1. Choisis ta mise et touche « Grimper » : le grimpeur monte l’échelle barreau après barreau.\n2. Il s’arrête là où un barreau casse. Le barreau atteint paie le gain écrit à côté.\n3. Barreaux 1–2 ×0, 3 ×0.5, 4 ×1, 5 ×1.5, 6 ×2.5, 7 ×4, 8 ×8, 9 ×20, l’étoile en haut ×100.',
+      fr: '1. Choisis ta mise et touche « Grimper », le grimpeur monte l’échelle barreau après barreau.\n2. Il s’arrête là où un barreau casse. Le barreau atteint paie le gain écrit à côté.\n3. Barreaux 1–2 ×0, 3 ×0.5, 4 ×1, 5 ×1.5, 6 ×2.5, 7 ×4, 8 ×8, 9 ×20, l’étoile en haut ×100.',
       es: '1. Elige tu apuesta y toca «Subir»: el escalador sube la escalera peldaño a peldaño.\n2. Se detiene donde un peldaño se rompe. El peldaño alcanzado paga lo escrito a su lado.\n3. Peldaños 1–2 ×0, 3 ×0.5, 4 ×1, 5 ×1.5, 6 ×2.5, 7 ×4, 8 ×8, 9 ×20, la estrella de arriba ×100.',
       pt: '1. Escolha o valor e toque em «Subir»: o alpinista sobe a escada degrau por degrau.\n2. Ele para onde um degrau quebra. O degrau alcançado paga o valor escrito ao lado.\n3. Degraus 1–2 ×0, 3 ×0.5, 4 ×1, 5 ×1.5, 6 ×2.5, 7 ×4, 8 ×8, 9 ×20, a estrela no topo ×100.',
       ar: '1. اختر رهانك والمس «اصعد»: يصعد المتسلق السلم درجة بعد درجة.\n2. يتوقف حيث تنكسر درجة. الدرجة التي يبلغها تربح المبلغ المكتوب بجانبها.\n3. الدرجتان 1–2 ×0، 3 ×0.5، 4 ×1، 5 ×1.5، 6 ×2.5، 7 ×4، 8 ×8، 9 ×20، النجمة في الأعلى ×100.',
@@ -309,7 +309,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Deal”: 6 cards turn over one by one (A is the lowest, K the highest).\n2. Each card higher than the one before extends your run; a lower or equal card stops it.\n3. Run of 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (all 6 rising) ×400.',
-      fr: '1. Choisis ta mise et touche « Distribuer » : 6 cartes se retournent une à une (l’As est la plus basse, le Roi la plus haute).\n2. Chaque carte plus haute que la précédente allonge ta série ; une carte plus basse ou égale l’arrête.\n3. Série de 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (les 6 montent) ×400.',
+      fr: '1. Choisis ta mise et touche « Distribuer », 6 cartes se retournent une à une (l’As est la plus basse, le Roi la plus haute).\n2. Chaque carte plus haute que la précédente allonge ta série ; une carte plus basse ou égale l’arrête.\n3. Série de 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (les 6 montent) ×400.',
       es: '1. Elige tu apuesta y toca «Repartir»: 6 cartas se voltean una a una (el As es la más baja, el Rey la más alta).\n2. Cada carta más alta que la anterior alarga tu racha; una más baja o igual la detiene.\n3. Racha de 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (las 6 suben) ×400.',
       pt: '1. Escolha o valor e toque em «Distribuir»: 6 cartas viram uma a uma (o Ás é a mais baixa, o Rei a mais alta).\n2. Cada carta mais alta que a anterior aumenta sua sequência; uma mais baixa ou igual a interrompe.\n3. Sequência de 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (as 6 sobem) ×400.',
       ar: '1. اختر رهانك والمس «وزّع»: تنقلب 6 أوراق واحدة تلو الأخرى (الآس الأدنى والملك الأعلى).\n2. كل ورقة أعلى من السابقة تطيل سلسلتك؛ والورقة الأدنى أو المساوية توقفها.\n3. سلسلة 1 ×0.6 · 2 ×2.3 · 3 ×9.2 · 4 ×50 · 5 (الست كلها صاعدة) ×400.',
@@ -423,7 +423,7 @@
     },
     rules: {
       en: '1. Pick the island where you think the treasure is (its chance and payout are on its button), set your stake and tap “Sail”.\n2. The ship sails around the map and stops at the treasure.\n3. Right island: 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. Another island: the stake is lost.',
-      fr: '1. Choisis l’île où se cache le trésor (sa chance et son gain sont sur son bouton), ta mise, puis touche « Naviguer ».\n2. Le bateau navigue sur la carte et s’arrête au trésor.\n3. Bonne île : 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. Une autre île : la mise est perdue.',
+      fr: '1. Choisis l’île où se cache le trésor (sa chance et son gain sont sur son bouton), ta mise, puis touche « Naviguer ».\n2. Le bateau navigue sur la carte et s’arrête au trésor.\n3. Bonne île, 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. Une autre île, la mise est perdue.',
       es: '1. Elige la isla donde crees que está el tesoro (su probabilidad y su pago están en su botón), tu apuesta, y toca «Navegar».\n2. El barco navega por el mapa y se detiene en el tesoro.\n3. Isla correcta: 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. Otra isla: pierdes la apuesta.',
       pt: '1. Escolha a ilha onde acha que está o tesouro (a chance e o pagamento estão no botão), o valor, e toque em «Navegar».\n2. O navio navega pelo mapa e para no tesouro.\n3. Ilha certa: 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. Outra ilha: a aposta é perdida.',
       ar: '1. اختر الجزيرة التي تظن أن الكنز فيها (فرصتها وربحها على زرها)، ثم رهانك والمس «أبحر».\n2. تبحر السفينة على الخريطة وتتوقف عند الكنز.\n3. الجزيرة الصحيحة: 40 % ×2.34 · 30 % ×3.13 · 20 % ×4.69 · 10 % ×9.39. جزيرة أخرى: تخسر الرهان.',

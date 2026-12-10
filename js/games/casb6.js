@@ -194,7 +194,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Spin”: the dreidel spins, wobbles and stops.\n2. The letter facing you is the result; each of the 4 sides is equally likely.\n3. Gimel (ג) ×2.06 · Nun (נ) ×1 · Hei (ה) ×0.7 · Shin (ש): the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Tourner » : la toupie tourne, vacille et s’arrête.\n2. La lettre tournée vers toi donne le résultat ; les 4 faces ont la même chance.\n3. Guimel (ג) ×2.06 · Noun (נ) ×1 · Hé (ה) ×0.7 · Shin (ש) : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Tourner », la toupie tourne, vacille et s’arrête.\n2. La lettre tournée vers toi donne le résultat ; les 4 faces ont la même chance.\n3. Guimel (ג) ×2.06 · Noun (נ) ×1 · Hé (ה) ×0.7 · Shin (ש), la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Girar»: la perinola gira, se tambalea y se detiene.\n2. La letra que queda de frente es el resultado; las 4 caras tienen la misma probabilidad.\n3. Guímel (ג) ×2.06 · Nun (נ) ×1 · He (ה) ×0.7 · Shin (ש): pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Girar»: o pião gira, balança e para.\n2. A letra virada para você é o resultado; as 4 faces têm a mesma chance.\n3. Guímel (ג) ×2.06 · Nun (נ) ×1 · Hê (ה) ×0.7 · Shin (ש): a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أدر»: تدور الدوّامة وتتمايل ثم تتوقف.\n2. الحرف المواجه لك هو النتيجة؛ للأوجه الأربعة الفرصة نفسها.\n3. جيمل (ג) ×2.06 · نون (נ) ×1 · هي (ה) ×0.7 · شين (ש): تخسر الرهان.',
@@ -235,7 +235,7 @@
     },
     rules: {
       en: '1. Pick the answer you expect — Yes, Maybe or No — set your stake and tap “Shake”.\n2. The ball is shaken and the 20-sided die inside floats up: 10 sides say Yes, 5 Maybe, 5 No.\n3. Right answer: Yes ×1.88 · Maybe ×3.76 · No ×3.76. Wrong answer: the stake is lost.',
-      fr: '1. Choisis la réponse que tu attends — Oui, Peut-être ou Non — ta mise, puis touche « Secouer ».\n2. La boule est secouée et le dé à 20 faces remonte : 10 faces disent Oui, 5 Peut-être, 5 Non.\n3. Bonne réponse : Oui ×1.88 · Peut-être ×3.76 · Non ×3.76. Mauvaise réponse : la mise est perdue.',
+      fr: '1. Choisis la réponse que tu attends — Oui, Peut-être ou Non — ta mise, puis touche « Secouer ».\n2. La boule est secouée et le dé à 20 faces remonte, 10 faces disent Oui, 5 Peut-être, 5 Non.\n3. Bonne réponse. Oui ×1.88 · Peut-être ×3.76 · Non ×3.76. Mauvaise réponse, la mise est perdue.',
       es: '1. Elige la respuesta que esperas — Sí, Quizás o No —, tu apuesta y toca «Agitar».\n2. Se agita la bola y sube el dado de 20 caras: 10 caras dicen Sí, 5 Quizás, 5 No.\n3. Respuesta correcta: Sí ×1.88 · Quizás ×3.76 · No ×3.76. Incorrecta: pierdes la apuesta.',
       pt: '1. Escolha a resposta que espera — Sim, Talvez ou Não —, o valor e toque em «Agitar».\n2. A bola é agitada e o dado de 20 faces sobe: 10 faces dizem Sim, 5 Talvez, 5 Não.\n3. Resposta certa: Sim ×1.88 · Talvez ×3.76 · Não ×3.76. Errada: a aposta é perdida.',
       ar: '1. اختر الإجابة التي تتوقعها — نعم أو ربما أو لا — والرهان ثم المس «هزّ».\n2. تُهزّ الكرة ويطفو النرد ذو العشرين وجهًا: 10 أوجه تقول نعم و5 ربما و5 لا.\n3. إجابة صحيحة: نعم ×1.88 · ربما ×3.76 · لا ×3.76. إجابة خاطئة: تخسر الرهان.',
@@ -276,7 +276,7 @@
     },
     rules: {
       en: '1. Pick rock, paper or scissors, set your stake and tap “Play”.\n2. You and the robot shake 3 times, then both hands show at once. Rock beats scissors, scissors beat paper, paper beats rock.\n3. You win ×1.82 · same hand: stake back · the robot wins: the stake is lost.',
-      fr: '1. Choisis pierre, feuille ou ciseaux, ta mise, puis touche « Jouer ».\n2. Toi et le robot secouez 3 fois, puis les deux mains s’ouvrent ensemble. La pierre bat les ciseaux, les ciseaux battent la feuille, la feuille bat la pierre.\n3. Tu gagnes ×1.82 · même main : mise rendue · le robot gagne : la mise est perdue.',
+      fr: '1. Choisis pierre, feuille ou ciseaux, ta mise, puis touche « Jouer ».\n2. Toi et le robot secouez 3 fois, puis les deux mains s’ouvrent ensemble. La pierre bat les ciseaux, les ciseaux battent la feuille, la feuille bat la pierre.\n3. Tu gagnes ×1.82 · même main, mise rendue · le robot gagne, la mise est perdue.',
       es: '1. Elige piedra, papel o tijera, tu apuesta y toca «Jugar».\n2. Tú y el robot agitáis 3 veces y luego mostráis la mano a la vez. Piedra gana a tijera, tijera a papel, papel a piedra.\n3. Ganas ×1.82 · misma mano: se devuelve la apuesta · gana el robot: pierdes la apuesta.',
       pt: '1. Escolha pedra, papel ou tesoura, o valor e toque em «Jogar».\n2. Você e o robô balançam 3 vezes e mostram a mão ao mesmo tempo. Pedra vence tesoura, tesoura vence papel, papel vence pedra.\n3. Você ganha ×1.82 · mesma mão: aposta devolvida · o robô ganha: a aposta é perdida.',
       ar: '1. اختر حجرًا أو ورقة أو مقصًا والرهان ثم المس «العب».\n2. تهز أنت والروبوت يديكما 3 مرات ثم تظهر اليدان معًا. الحجر يغلب المقص، والمقص يغلب الورقة، والورقة تغلب الحجر.\n3. تفوز ×1.82 · اليد نفسها: يُعاد الرهان · يفوز الروبوت: تخسر الرهان.',

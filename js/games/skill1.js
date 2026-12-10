@@ -42,7 +42,7 @@
   /* ---------- rules (3 short honest steps, 12 languages) ---------- */
   var R1 = {
     en: '1. Bet to start: the multiplier grows while you play.',
-    fr: '1. Mise pour commencer : le multiplicateur monte pendant que tu joues.',
+    fr: '1. Mise pour commencer, le multiplicateur monte pendant que tu joues.',
     es: '1. Apuesta para empezar: el multiplicador sube mientras juegas.',
     pt: '1. Aposte para começar: o multiplicador sobe enquanto você joga.',
     ar: '1. راهن لتبدأ: يرتفع المضاعف أثناء لعبك.',
@@ -56,7 +56,7 @@
   };
   var R3 = {
     en: '3. The round can also end at any random moment (a meteor, like the plane in Aviator): cash out before it hits to win your bet × the multiplier!',
-    fr: '3. La partie peut aussi s’arrêter à tout moment au hasard (une météorite, comme l’avion d’Aviator) : encaisse avant pour gagner ta mise × le multiplicateur !',
+    fr: '3. La partie peut aussi s’arrêter à tout moment au hasard (une météorite, comme l’avion d’Aviator), encaisse avant pour gagner ta mise × le multiplicateur !',
     es: '3. La ronda también puede terminar en cualquier momento al azar (un meteorito, como el avión de Aviator): ¡retira antes para ganar tu apuesta × el multiplicador!',
     pt: '3. A rodada também pode acabar a qualquer momento aleatório (um meteoro, como o avião do Aviator): saque antes para ganhar sua aposta × o multiplicador!',
     ar: '3. قد تنتهي الجولة أيضًا في أي لحظة عشوائية (نيزك، مثل الطائرة في Aviator): اسحب قبلها لتربح رهانك × المضاعف!',
@@ -99,7 +99,7 @@
     },
     stack: {
       en: '2. Tap to drop each block on the tower: the overhang is cut off; missing the tower ends the round.',
-      fr: '2. Touche pour poser chaque bloc sur la tour : ce qui dépasse est coupé ; rater la tour termine la partie.',
+      fr: '2. Touche pour poser chaque bloc sur la tour, ce qui dépasse est coupé ; rater la tour termine la partie.',
       es: '2. Toca para soltar cada bloque sobre la torre: lo que sobresale se corta; fallar la torre termina la ronda.',
       pt: '2. Toque para soltar cada bloco na torre: o que sobra é cortado; errar a torre encerra a rodada.',
       ar: '2. المس لإسقاط كل كتلة على البرج: يُقطع الجزء الزائد؛ إخطاء البرج ينهي الجولة.',
