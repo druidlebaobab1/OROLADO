@@ -451,5 +451,14 @@ check('fréquentation : joueur noté une seule fois, compte inconnu ignoré', co
 check('fréquentation : 30 jours, 4 périodes, inscrits sans dépôt ≤ joueurs', count($fp['rows'] ?? []) === 30 && isset($fp['per']['d30']) && ($fp['noDepAll'] ?? -1) >= 0 && $fp['noDepAll'] <= $fp['players'] && ($fp['per']['d30']['s'] ?? -1) >= ($fp['per']['today']['s'] ?? 0), json_encode([$fp['noDepAll'] ?? null, $fp['players'] ?? null, $fp['per']['d30'] ?? null]));
 check('fréquentation : connectés 7 j ≥ aujourd’hui, comptes admin exclus', ($fp['per']['d7']['c'] ?? -1) >= ($fp['per']['today']['c'] ?? 0) && $fp['players'] === count(admin_stat_people(admin_profiles())));
 
+// 2026-12-10 — « Vu » de la fiche = dernière trace (carnet du jour, dépôts…), jamais une vieille date
+$pv = array_values(admin_stat_people(admin_profiles()))[1] ?? null;
+if ($pv) {
+  $vid = (string) $pv['id']; @mkdir("$dd/active/" . gmdate('Y-m-d'), 0755, true); touch("$dd/active/" . gmdate('Y-m-d') . "/$vid", time() - 60);
+  $pp = admin_profile_payload($vid); $vt = strtotime((string) ($pp['user']['lastSeen'] ?? '')) ?: 0;
+  check('fiche : « Vu » = dernière visite du jour (il y a ~1 min), pas une vieille date', abs($vt - (time() - 60)) <= 5 || $vt > time() - 60, (string) ($pp['user']['lastSeen'] ?? ''));
+  check('dernière trace : la date la plus récente gagne', admin_seen_latest(['x-inconnu'], ['2026-01-01T00:00:00Z', gmdate('c', time() - 30), '']) === gmdate('c', time() - 30));
+}
+
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);

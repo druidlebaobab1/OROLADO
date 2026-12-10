@@ -3842,3 +3842,29 @@ function admin_freq_payload(array $req): array {
     'actFrom' => $actFrom, 'rows' => $rows,
     'per' => ['today' => $per(1), 'yesterday' => ['v' => $y['v'], 'c' => $y['c'], 'cMin' => $y['cMin'], 's' => $y['s'], 'sn' => $y['sn'], 'f' => $y['f'], 'days' => 1], 'd7' => $per(7), 'd30' => $per(30)]];
 }
+
+/**
+ * 2026-12-10 (propriétaire : « Vu aujourd'hui affiche souvent une ancienne date ») — dernière trace d'un joueur (ISO) : la plus récente
+ * des dates données ($stamps : vu en ligne, dépôts, retraits, trades…), de « vu en ligne » de ses fiches locales, et du carnet des
+ * joueurs du jour (data/active/<jour>/<id>, heure du fichier). '' si rien.
+ */
+function admin_seen_latest(array $ids, array $stamps): string {
+  $best = 0;
+  foreach ($stamps as $s) { $t = admin_ts((string) $s); if ($t > $best && $t <= time() + 300) $best = $t; }
+  $local = admin_local_db();
+  $base = rtrim(orolado_data_dir(), DIRECTORY_SEPARATOR . '/') . '/active/';
+  foreach ($ids as $id) {
+    $id = (string) $id; if ($id === '') continue;
+    $u = $local['users'][$id] ?? null;
+    if (is_array($u)) { $t = admin_ts((string) ($u['lastSeen'] ?? '')); if ($t > $best) $best = $t; }
+    $safe = preg_replace('/[^A-Za-z0-9_-]/', '', $id) ?? '';
+    if ($safe === '') continue;
+    for ($i = 0; $i < 90; $i++) {
+      $f = $base . gmdate('Y-m-d', time() - $i * 86400) . '/' . $safe;
+      if (!is_file($f)) continue;
+      $t = (int) @filemtime($f); if ($t > $best) $best = $t;
+      break; // le jour le plus récent suffit
+    }
+  }
+  return $best > 0 ? gmdate('c', $best) : '';
+}
