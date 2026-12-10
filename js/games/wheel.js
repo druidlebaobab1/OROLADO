@@ -103,7 +103,7 @@
   }, {
     rules: {
       en: '1. Choose your stake and tap “Spin”.\n2. The wheel spins and stops under the arrow. Each segment is drawn at the size of its real chance.\n3. You win stake × the segment: ×0 · ×0.5 · ×1.2 · ×1.5 · ×2 · ×3 · ×5 · ×10 · ×50 (the thin gold one is very rare).',
-      fr: '1. Choisis ta mise et touche « Lancer ».\n2. La roue tourne et s’arrête sous la flèche. Chaque case est dessinée à la taille de sa vraie chance.\n3. Tu gagnes mise × la case : ×0 · ×0,5 · ×1,2 · ×1,5 · ×2 · ×3 · ×5 · ×10 · ×50 (la fine case dorée est très rare).',
+      fr: '1. Choisis ta mise et touche « Lancer ».\n2. La roue tourne et s’arrête sous la flèche. Chaque case est dessinée à la taille de sa vraie chance.\n3. Tu gagnes mise × la case, ×0 · ×0,5 · ×1,2 · ×1,5 · ×2 · ×3 · ×5 · ×10 · ×50 (la fine case dorée est très rare).',
       es: '1. Elige tu apuesta y toca «Girar».\n2. La rueda gira y se para bajo la flecha. Cada casilla tiene el tamaño de su probabilidad real.\n3. Ganas apuesta × la casilla: ×0 · ×0,5 · ×1,2 · ×1,5 · ×2 · ×3 · ×5 · ×10 · ×50 (la fina dorada es muy rara).',
       pt: '1. Escolha a aposta e toque em «Girar».\n2. A roda gira e para sob a seta. Cada casa é desenhada do tamanho da sua chance real.\n3. Você ganha aposta × a casa: ×0 · ×0,5 · ×1,2 · ×1,5 · ×2 · ×3 · ×5 · ×10 · ×50 (a fina dourada é muito rara).',
       ar: '1. اختر رهانك واضغط «دوران».\n2. تدور العجلة وتتوقف تحت السهم. كل خانة مرسومة بحجم فرصتها الحقيقية.\n3. تربح الرهان × الخانة: ×0 · ×0.5 · ×1.2 · ×1.5 · ×2 · ×3 · ×5 · ×10 · ×50 (الخانة الذهبية الرفيعة نادرة جدًا).',

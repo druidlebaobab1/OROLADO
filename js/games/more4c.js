@@ -132,7 +132,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Swing”: the ball flies from the tee towards the flag.\n2. Where it stops decides your win — the closer to the hole, the bigger.\n3. Fringe ×0.4 · green ×1.2 · close to the pin ×3 · tap-in ×8 · hole in one ×100. Water or bunker: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Frapper » : la balle part du départ vers le drapeau.\n2. L’endroit où elle s’arrête décide du gain : plus elle est près du trou, plus tu gagnes.\n3. Avant-green ×0.4 · green ×1.2 · près du drapeau ×3 · putt donné ×8 · trou en un ×100. Eau ou bunker : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Frapper », la balle part du départ vers le drapeau.\n2. L’endroit où elle s’arrête décide du gain, plus elle est près du trou, plus tu gagnes.\n3. Avant-green ×0.4 · green ×1.2 · près du drapeau ×3 · putt donné ×8 · trou en un ×100. Eau ou bunker, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Golpear»: la bola vuela del tee hacia la bandera.\n2. Donde se para decide tu premio: cuanto más cerca del hoyo, más ganas.\n3. Antegreen ×0.4 · green ×1.2 · cerca de la bandera ×3 · putt dado ×8 · hoyo en uno ×100. Agua o búnker: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Tacar»: a bola voa do tee até a bandeira.\n2. Onde ela para decide o prêmio: quanto mais perto do buraco, mais você ganha.\n3. Franja ×0.4 · green ×1.2 · perto da bandeira ×3 · tap-in ×8 · hole in one ×100. Água ou bunker: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اضرب»: تطير الكرة من نقطة البداية نحو العلم.\n2. مكان توقفها يحدد ربحك: كلما اقتربت من الحفرة ربحت أكثر.\n3. حافة الغرين ×0.4 · الغرين ×1.2 · قرب العلم ×3 · على حافة الحفرة ×8 · حفرة من ضربة واحدة ×100. الماء أو الرمل: تخسر الرهان.',
@@ -191,7 +191,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Jump”: the jumper races down the ramp and takes off.\n2. The distance of the landing decides your win.\n3. 95 m ×0.5 · 105 m ×1.2 · 115 m ×2.5 · 125 m ×6 · 135 m ×20 · hill record 145 m ×150. Under 95 m or a fall: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Sauter » : le sauteur dévale le tremplin et s’envole.\n2. La distance à l’atterrissage décide du gain.\n3. 95 m ×0.5 · 105 m ×1.2 · 115 m ×2.5 · 125 m ×6 · 135 m ×20 · record du tremplin 145 m ×150. Moins de 95 m ou chute : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Sauter », le sauteur dévale le tremplin et s’envole.\n2. La distance à l’atterrissage décide du gain.\n3. 95 m ×0.5 · 105 m ×1.2 · 115 m ×2.5 · 125 m ×6 · 135 m ×20 · record du tremplin 145 m ×150. Moins de 95 m ou chute, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Saltar»: el saltador baja por la rampa y despega.\n2. La distancia del aterrizaje decide tu premio.\n3. 95 m ×0.5 · 105 m ×1.2 · 115 m ×2.5 · 125 m ×6 · 135 m ×20 · récord del trampolín 145 m ×150. Menos de 95 m o caída: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Saltar»: o saltador desce a rampa e decola.\n2. A distância do pouso decide o prêmio.\n3. 95 m ×0.5 · 105 m ×1.2 · 115 m ×2.5 · 125 m ×6 · 135 m ×20 · recorde da rampa 145 m ×150. Menos de 95 m ou queda: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اقفز»: ينزلق القافز على المنحدر ثم يطير.\n2. مسافة الهبوط تحدد ربحك.\n3. 95 م ×0.5 · 105 م ×1.2 · 115 م ×2.5 · 125 م ×6 · 135 م ×20 · رقم المنصة القياسي 145 م ×150. أقل من 95 م أو سقوط: تخسر الرهان.',
@@ -268,7 +268,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Bat”: the bowler delivers and your batter plays the shot.\n2. The result of the ball decides your win.\n3. 1 run ×0.5 · 2 runs ×1 · four ×2.5 · six ×6 · golden six (out of the stadium) ×50. Bowled or dot ball: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Frapper » : le lanceur envoie la balle et ton batteur joue le coup.\n2. Le résultat de la balle décide du gain.\n3. 1 run ×0.5 · 2 runs ×1 · quatre ×2.5 · six ×6 · six d’or (hors du stade) ×50. Guichet tombé ou balle morte : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Frapper », le lanceur envoie la balle et ton batteur joue le coup.\n2. Le résultat de la balle décide du gain.\n3. 1 run ×0.5 · 2 runs ×1 · quatre ×2.5 · six ×6 · six d’or (hors du stade) ×50. Guichet tombé ou balle morte, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Batear»: el lanzador envía la bola y tu bateador golpea.\n2. El resultado de la bola decide tu premio.\n3. 1 carrera ×0.5 · 2 carreras ×1 · cuatro ×2.5 · seis ×6 · seis de oro (fuera del estadio) ×50. Eliminado o bola muerta: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Rebater»: o arremessador lança e seu rebatedor joga.\n2. O resultado da bola decide o prêmio.\n3. 1 corrida ×0.5 · 2 corridas ×1 · quatro ×2.5 · seis ×6 · seis dourado (fora do estádio) ×50. Eliminado ou bola morta: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اضرب»: يرمي الرامي الكرة ويضربها ضاربك.\n2. نتيجة الكرة تحدد ربحك.\n3. شوط واحد ×0.5 · شوطان ×1 · أربعة ×2.5 · ستة ×6 · ستة ذهبية (خارج الملعب) ×50. سقوط الويكيت أو كرة بلا نقاط: تخسر الرهان.',
@@ -330,7 +330,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Break”: the cue ball smashes into the rack of 15 balls.\n2. The number of balls potted on the break decides your win.\n3. 1 ball ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · the black 8-ball potted ×100. No ball potted: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Casser » : la blanche frappe le triangle de 15 billes.\n2. Le nombre de billes empochées à la casse décide du gain.\n3. 1 bille ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · la noire (8) empochée ×100. Aucune bille empochée : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Casser », la blanche frappe le triangle de 15 billes.\n2. Le nombre de billes empochées à la casse décide du gain.\n3. 1 bille ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · la noire (8) empochée ×100. Aucune bille empochée, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Romper»: la bola blanca golpea el triángulo de 15 bolas.\n2. El número de bolas metidas en la salida decide tu premio.\n3. 1 bola ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · la bola 8 negra metida ×100. Ninguna bola: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Quebrar»: a bola branca atinge o triângulo de 15 bolas.\n2. O número de bolas encaçapadas na saída decide o prêmio.\n3. 1 bola ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · a bola 8 preta encaçapada ×100. Nenhuma bola: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اكسر»: تضرب الكرة البيضاء مثلث الكرات الخمس عشرة.\n2. عدد الكرات التي تدخل الجيوب في الضربة الأولى يحدد ربحك.\n3. كرة واحدة ×0.5 · 2 ×1.2 · 3 ×2.5 · 4 ×6 · 5 ×15 · دخول الكرة السوداء 8 ×100. لا كرة: تخسر الرهان.',
@@ -409,7 +409,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Serve”: your player tosses the ball and serves.\n2. How the point ends decides your win.\n3. Rally won ×0.6 · service winner ×1.5 · ace ×3 · ace at 220 km/h or more ×12 · golden ace ×100. Double fault or point lost: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Servir » : ton joueur lance la balle et sert.\n2. La fin du point décide du gain.\n3. Échange gagné ×0.6 · service gagnant ×1.5 · ace ×3 · ace à 220 km/h ou plus ×12 · ace d’or ×100. Double faute ou point perdu : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Servir », ton joueur lance la balle et sert.\n2. La fin du point décide du gain.\n3. Échange gagné ×0.6 · service gagnant ×1.5 · ace ×3 · ace à 220 km/h ou plus ×12 · ace d’or ×100. Double faute ou point perdu, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Sacar»: tu jugador lanza la bola y saca.\n2. Cómo termina el punto decide tu premio.\n3. Peloteo ganado ×0.6 · saque ganador ×1.5 · ace ×3 · ace a 220 km/h o más ×12 · ace de oro ×100. Doble falta o punto perdido: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Sacar»: seu jogador lança a bola e saca.\n2. Como o ponto termina decide o prêmio.\n3. Troca de bolas vencida ×0.6 · saque vencedor ×1.5 · ace ×3 · ace a 220 km/h ou mais ×12 · ace dourado ×100. Dupla falta ou ponto perdido: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أرسل»: يرمي لاعبك الكرة ويرسلها.\n2. طريقة انتهاء النقطة تحدد ربحك.\n3. الفوز بالتبادل ×0.6 · إرسال رابح ×1.5 · إرسال ساحق ×3 · إرسال ساحق بسرعة 220 كم/س أو أكثر ×12 · إرسال ذهبي ×100. خطأ مزدوج أو خسارة النقطة: تخسر الرهان.',

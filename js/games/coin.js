@@ -94,7 +94,7 @@
     paintPick(); paintHist();
   }, { rules: {
     en: '1. Choose Heads (gold) or Tails (silver).\n2. Tap “Bet”: the coin is tossed.\n3. If it lands on your side you win ×1.70 your stake.',
-    fr: '1. Choisis Face (or) ou Pile (argent).\n2. Touche « Miser » : la pièce est lancée.\n3. Si elle tombe sur ton côté, tu gagnes ×1,70 ta mise.',
+    fr: '1. Choisis Face (or) ou Pile (argent).\n2. Touche « Miser », la pièce est lancée.\n3. Si elle tombe sur ton côté, tu gagnes ×1,70 ta mise.',
     es: '1. Elige Cara (oro) o Cruz (plata).\n2. Toca «Apostar»: se lanza la moneda.\n3. Si cae de tu lado ganas ×1,70 tu apuesta.',
     pt: '1. Escolha Cara (ouro) ou Coroa (prata).\n2. Toque em «Apostar»: a moeda é lançada.\n3. Se cair no seu lado, você ganha ×1,70 a aposta.',
     ar: '1. اختر وجه (ذهبي) أو كتابة (فضي).\n2. اضغط «راهن»: تُرمى العملة.\n3. إذا وقعت على جهتك تربح ×1.70 من رهانك.',

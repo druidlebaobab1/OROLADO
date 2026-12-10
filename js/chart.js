@@ -6607,7 +6607,7 @@
       histMsgEl.setAttribute('aria-hidden', 'true');
       stage.appendChild(histMsgEl);
     }
-    histMsgEl.textContent = '🔒 ' + tt('histLimit', 'Historique : 10 dernières min');
+    histMsgEl.textContent = '🔒 ' + tt('histLimit', 'Historique des 10 dernières min');
     histMsgEl.classList.add('on');
     clearTimeout(histMsgTimer);
     histMsgTimer = setTimeout(function () { if (histMsgEl) histMsgEl.classList.remove('on'); }, 1200);

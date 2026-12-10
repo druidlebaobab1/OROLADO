@@ -825,7 +825,7 @@
   // le compte Démo offert, bouton « Commencer ». Elle se ferme d'un toucher (bouton, croix ou à côté) et seule après 9 s.
   var WELCOME_T = {
     en: ['Welcome!', '{n}, your account is ready', 'Everything in one place: 24/7 trading, games, sports betting, chat with friends, challenges and transfers.', 'DEMO', 'Your practice account for trading', 'Free trading practice, no risk', 'Fast deposits & withdrawals', 'More than {g} games: Casino, Live and Action', 'Start', 'Sports betting on the big matches', 'Chat, challenge and send money to friends'],
-    fr: ['Bienvenue !', '{n}, ton compte est prêt', 'Tout au même endroit : trading 24h/24, jeux, paris sportifs, messagerie avec tes amis, défis et transferts.', 'DÉMO', 'Ton compte pour t\u2019entraîner au trading', 'Entraînement au trading gratuit, sans risque', 'Dépôts et retraits rapides', 'Plus de {g} jeux : Casino, Live et Action', 'Commencer', 'Paris sportifs sur les grands matchs', 'Discute, défie et envoie de l\u2019argent à tes amis'],
+    fr: ['Bienvenue !', '{n}, ton compte est prêt', 'Tout au même endroit, trading 24h/24, jeux, paris sportifs, messagerie avec vos amis, défis et transferts.', 'DÉMO', 'Votre compte pour vous entraîner au trading', 'Entraînement au trading gratuit, sans risque', 'Dépôts et retraits rapides', 'Plus de {g} jeux, Casino, Live et Action', 'Commencer', 'Paris sportifs sur les grands matchs', 'Discutez, défiez et envoyez de l’argent à vos amis'],
     es: ['¡Bienvenido!', '{n}, tu cuenta está lista', 'Todo en un solo lugar: trading 24/7, juegos, apuestas deportivas, chat con amigos, desafíos y transferencias.', 'DEMO', 'Tu cuenta para practicar trading', 'Práctica de trading gratis, sin riesgo', 'Depósitos y retiros rápidos', 'Más de {g} juegos: Casino, Live y Acción', 'Empezar', 'Apuestas deportivas en los grandes partidos', 'Chatea, reta y envía dinero a tus amigos'],
     pt: ['Bem-vindo!', '{n}, sua conta está pronta', 'Tudo num só lugar: trading 24h, jogos, apostas esportivas, chat com amigos, desafios e transferências.', 'DEMO', 'Sua conta para treinar trading', 'Treino de trading grátis, sem risco', 'Depósitos e saques rápidos', 'Mais de {g} jogos: Cassino, Live e Ação', 'Começar', 'Apostas esportivas nos grandes jogos', 'Converse, desafie e envie dinheiro aos amigos'],
     ar: ['أهلاً بك!', '{n}، حسابك جاهز', 'كل شيء في مكان واحد: تداول على مدار الساعة، ألعاب، رهانات رياضية، دردشة مع الأصدقاء، تحديات وتحويلات.', 'تجريبي', 'حسابك للتدرّب على التداول', 'تدرّب على التداول مجاناً بلا مخاطرة', 'إيداع وسحب سريعان', 'أكثر من {g} لعبة: كازينو، مباشر وأكشن', 'ابدأ', 'رهانات رياضية على أكبر المباريات', 'دردش وتحدَّ وأرسل المال لأصدقائك'],
@@ -883,7 +883,7 @@
   // 2026-10-21 (propriétaire) : juste après la carte de bienvenue (inscription), grande carte « Installer OROLADO »,
   // même famille (étincelles, rayons). « Installer » = même effet que la bannière ; « Plus tard » ferme.
   var INSTASK_T = {
-    fr: ['Installe OROLADO', 'Ouvre OROLADO en une touche depuis ton écran d\u2019accueil.', 'Installer', 'Plus tard'],
+    fr: ['Installe OROLADO', 'Ouvrez OROLADO en une touche depuis votre écran d’accueil.', 'Installer', 'Plus tard'],
     en: ['Install OROLADO', 'Open OROLADO in one tap from your home screen.', 'Install', 'Later'],
     es: ['Instala OROLADO', 'Abre OROLADO con un toque desde tu pantalla de inicio.', 'Instalar', 'Más tarde'],
     pt: ['Instala o OROLADO', 'Abre o OROLADO com um toque no ecrã inicial.', 'Instalar', 'Mais tarde'],
@@ -899,7 +899,7 @@
   // 2026-10-22 : navigateur intégré (Facebook, Instagram, TikTok, Messenger…) : l'installation n'y est pas possible
   function inAppBrowser() { return /FBAN|FBAV|FB_IAB|FBIOS|FBSS|Instagram|Messenger|Line\/|TikTok|musical_ly|Bytedance|Snapchat|Twitter/i.test(navigator.userAgent || ''); }
   var INAPP_T = {
-    fr: ['Tu es dans Facebook : ouvre d\u2019abord le site dans Safari.', 'Touche les trois points \u2022\u2022\u2022 (en haut ou en bas \u00e0 droite).', 'Choisis \u00ab Ouvrir dans Safari \u00bb (ou \u00ab Ouvrir dans le navigateur \u00bb).', 'Dans Safari, touche \u00ab Installer OROLADO \u00bb.'],
+    fr: ['Vous êtes dans Facebook, ouvrez d’abord le site dans Safari.', 'Touchez les trois points ••• (en haut ou en bas à droite).', 'Choisissez « Ouvrir dans Safari » (ou « Ouvrir dans le navigateur »).', 'Dans Safari, touche \u00ab Installer OROLADO \u00bb.'],
     en: ['You are inside Facebook: open the site in Safari first.', 'Tap the three dots \u2022\u2022\u2022 (top or bottom right).', 'Choose \u201cOpen in Safari\u201d (or \u201cOpen in browser\u201d).', 'In Safari, tap \u201cInstall OROLADO\u201d.'],
     es: ['Est\u00e1s dentro de Facebook: abre primero el sitio en Safari.', 'Toca los tres puntos \u2022\u2022\u2022 (arriba o abajo a la derecha).', 'Elige \u201cAbrir en Safari\u201d (o \u201cAbrir en el navegador\u201d).', 'En Safari, toca \u201cInstalar OROLADO\u201d.'],
     pt: ['Voc\u00ea est\u00e1 dentro do Facebook: abra primeiro o site no Safari.', 'Toque nos tr\u00eas pontos \u2022\u2022\u2022 (em cima ou embaixo \u00e0 direita).', 'Escolha \u201cAbrir no Safari\u201d (ou \u201cAbrir no navegador\u201d).', 'No Safari, toque em \u201cInstalar OROLADO\u201d.'],
@@ -967,7 +967,7 @@
   // 2026-10-25 (propriétaire : « un compte qui n'a jamais déposé ne peut pas retirer : un joli message, comme Installer ») :
   // carte montrée quand le joueur LANCE son retrait (le serveur répond needDep). « Déposer maintenant » ouvre Recharger.
   var NEEDDEP_T = {
-    fr: ['Retrait pas encore activé', 'Ton compte n’a encore jamais fait de dépôt. Fais un premier dépôt — n’importe quel montant — et tes retraits seront activés, bonus et gains compris.', 'Déposer maintenant', 'Plus tard'],
+    fr: ['Retrait pas encore activé', 'Votre compte n’a encore jamais fait de dépôt. Faites un premier dépôt, de n’importe quel montant, et vos retraits seront activés, bonus et gains compris.', 'Déposer maintenant', 'Plus tard'],
     en: ['Withdrawals not activated yet', 'Your account has never made a deposit. Make a first deposit — any amount — and withdrawals unlock, bonuses and winnings included.', 'Deposit now', 'Later'],
     es: ['Retiros aún no activados', 'Tu cuenta nunca ha hecho un depósito. Haz un primer depósito — cualquier monto — y tus retiros se activan, bonos y ganancias incluidos.', 'Depositar ahora', 'Más tarde'],
     pt: ['Saques ainda não ativados', 'Sua conta nunca fez um depósito. Faça um primeiro depósito — qualquer valor — e seus saques são ativados, bônus e ganhos incluídos.', 'Depositar agora', 'Mais tarde'],

@@ -172,7 +172,7 @@
   }, {
     rules: {
       en: '1. Choose your stake and tap “Buy card”.\n2. Scratch the gold foil with your finger (or the mouse), or tap “Reveal all”.\n3. 3 same symbols on the card win: crowns ×20 · diamonds ×5 · stars ×2 · clovers ×1.',
-      fr: '1. Choisis ta mise et touche « Acheter ».\n2. Gratte la feuille dorée avec ton doigt (ou la souris), ou touche « Tout découvrir ».\n3. 3 symboles pareils sur le ticket gagnent : couronnes ×20 · diamants ×5 · étoiles ×2 · trèfles ×1.',
+      fr: '1. Choisis ta mise et touche « Acheter ».\n2. Gratte la feuille dorée avec ton doigt (ou la souris), ou touche « Tout découvrir ».\n3. 3 symboles pareils sur le ticket gagnent, couronnes ×20 · diamants ×5 · étoiles ×2 · trèfles ×1.',
       es: '1. Elige tu apuesta y toca «Comprar».\n2. Rasca la capa dorada con el dedo (o el ratón), o toca «Revelar todo».\n3. 3 símbolos iguales en el boleto ganan: coronas ×20 · diamantes ×5 · estrellas ×2 · tréboles ×1.',
       pt: '1. Escolha a aposta e toque em «Comprar».\n2. Raspe a camada dourada com o dedo (ou o mouse), ou toque em «Revelar tudo».\n3. 3 símbolos iguais no bilhete ganham: coroas ×20 · diamantes ×5 · estrelas ×2 · trevos ×1.',
       ar: '1. اختر رهانك واضغط «اشترِ بطاقة».\n2. اكشط الطبقة الذهبية بإصبعك (أو بالفأرة)، أو اضغط «اكشف الكل».\n3. ثلاثة رموز متشابهة على البطاقة تربح: التيجان ×20 · الماس ×5 · النجوم ×2 · البرسيم ×1.',

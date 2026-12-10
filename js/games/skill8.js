@@ -14,7 +14,7 @@
   /* ------------------------------------------------------------------ texts (12 languages) */
   var C = {
     en: { go: 'Place a bet to start', bet: 'Bet', cash: 'Cash out', won: 'Cashed out', r1: 'Bet and play: the multiplier grows while you play.', r3: 'The round can also end at any random moment (like Aviator): cash out before!' },
-    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue : le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator) : encaisse avant !' },
+    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue, le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator), encaisse avant !' },
     es: { go: 'Haz una apuesta para empezar', bet: 'Apostar', cash: 'Retirar', won: 'Retirado', r1: 'Apuesta y juega: el multiplicador sube mientras juegas.', r3: 'La ronda también puede terminar en cualquier momento al azar (como Aviator): ¡retira antes!' },
     pt: { go: 'Faça uma aposta para começar', bet: 'Apostar', cash: 'Sacar', won: 'Sacado', r1: 'Aposte e jogue: o multiplicador sobe enquanto você joga.', r3: 'A rodada também pode terminar a qualquer momento, ao acaso (como no Aviator): saque antes!' },
     ar: { go: 'ضع رهانًا للبدء', bet: 'راهن', cash: 'اسحب', won: 'تم السحب', r1: 'راهن والعب: يرتفع المضاعف أثناء لعبك.', r3: 'قد تنتهي الجولة أيضًا في أي لحظة عشوائية (مثل Aviator): اسحب قبلها!' },
@@ -44,7 +44,7 @@
     },
     meteorblast: {
       en: ['Tap a meteor to shoot it', 'Ship destroyed!', 'Comet impact!', 'Your ship sits in the middle: tap where to shoot. Big meteors split into smaller ones. They come from every side, faster and faster. A meteor touching your ship ends the round.'],
-      fr: ['Touche un météore pour tirer', 'Vaisseau détruit !', 'Impact de comète !', 'Ton vaisseau est au centre : touche où tirer. Les gros météores se cassent en plus petits. Ils arrivent de tous les côtés, de plus en plus vite. Un météore qui touche ton vaisseau termine la partie.'],
+      fr: ['Touche un météore pour tirer', 'Vaisseau détruit !', 'Impact de comète !', 'Ton vaisseau est au centre, touche où tirer. Les gros météores se cassent en plus petits. Ils arrivent de tous les côtés, de plus en plus vite. Un météore qui touche ton vaisseau termine la partie.'],
       es: ['Toca un meteoro para disparar', '¡Nave destruida!', '¡Impacto de cometa!', 'Tu nave está en el centro: toca dónde disparar. Los meteoros grandes se rompen en otros más pequeños. Llegan por todos lados, cada vez más rápido. Un meteoro que toca tu nave termina la ronda.'],
       pt: ['Toque um meteoro para atirar', 'Nave destruída!', 'Impacto de cometa!', 'Sua nave fica no centro: toque onde atirar. Meteoros grandes se partem em menores. Eles vêm de todos os lados, cada vez mais rápido. Um meteoro tocando sua nave encerra a rodada.'],
       ar: ['المس نيزكًا لإطلاق النار', 'تحطمت السفينة!', 'اصطدام مذنب!', 'سفينتك في المنتصف: المس مكان الإطلاق. تنقسم النيازك الكبيرة إلى أصغر. تأتي من كل الجهات وبسرعة متزايدة. نيزك يلمس سفينتك ينهي الجولة.'],
@@ -58,7 +58,7 @@
     },
     skyhopper: {
       en: ['Drag left or right to steer', 'Fell!', 'Storm strike!', 'Your hopper bounces by itself: drag left or right to land on the platforms and climb. Cracked platforms break, springs launch you high. The gaps grow with time. Falling off the screen ends the round.'],
-      fr: ['Glisse à gauche ou à droite', 'Chute !', 'Coup de tonnerre !', 'Ton sauteur rebondit tout seul : glisse à gauche ou à droite pour atterrir sur les plateformes et monter. Les plateformes fissurées cassent, les ressorts t’envoient haut. Les écarts grandissent avec le temps. Tomber en bas termine la partie.'],
+      fr: ['Glisse à gauche ou à droite', 'Chute !', 'Coup de tonnerre !', 'Ton sauteur rebondit tout seul, glisse à gauche ou à droite pour atterrir sur les plateformes et monter. Les plateformes fissurées cassent, les ressorts t’envoient haut. Les écarts grandissent avec le temps. Tomber en bas termine la partie.'],
       es: ['Desliza a izquierda o derecha', '¡Caída!', '¡Rayo de tormenta!', 'Tu saltarín rebota solo: desliza a la izquierda o derecha para caer en las plataformas y subir. Las agrietadas se rompen, los muelles te lanzan alto. Los huecos crecen con el tiempo. Caer por abajo termina la ronda.'],
       pt: ['Deslize para esquerda ou direita', 'Caiu!', 'Raio da tempestade!', 'Seu saltador quica sozinho: deslize para a esquerda ou direita para cair nas plataformas e subir. As rachadas quebram, as molas te lançam alto. Os vãos aumentam com o tempo. Cair pela parte de baixo encerra a rodada.'],
       ar: ['اسحب يسارًا أو يمينًا للتوجيه', 'سقطت!', 'صاعقة العاصفة!', 'يقفز القافز وحده: اسحب يسارًا أو يمينًا للهبوط على المنصات والصعود. المنصات المتشققة تنكسر، والنوابض تقذفك عاليًا. تتسع الفجوات مع الوقت. السقوط من الشاشة ينهي الجولة.'],
@@ -86,7 +86,7 @@
     },
     beattap: {
       en: ['Tap a lane when the note hits the line', 'Off beat!', 'Speaker blown!', 'Notes slide down three lanes: tap the lane when a note reaches the glowing line. The tempo rises. A missed note, or tapping a lane with no note near the line, ends the round.', 'Missed a note!'],
-      fr: ['Touche le couloir quand la note est sur la ligne', 'À contretemps !', 'Enceinte grillée !', 'Les notes descendent sur trois couloirs : touche le couloir quand une note atteint la ligne lumineuse. Le tempo augmente. Une note ratée, ou un couloir touché sans note près de la ligne, termine la partie.', 'Note ratée !'],
+      fr: ['Touche le couloir quand la note est sur la ligne', 'À contretemps !', 'Enceinte grillée !', 'Les notes descendent sur trois couloirs, touche le couloir quand une note atteint la ligne lumineuse. Le tempo augmente. Une note ratée, ou un couloir touché sans note près de la ligne, termine la partie.', 'Note ratée !'],
       es: ['Toca el carril cuando la nota llegue a la línea', '¡Fuera de ritmo!', '¡Altavoz quemado!', 'Las notas bajan por tres carriles: toca el carril cuando una nota llegue a la línea brillante. El tempo sube. Una nota fallada, o tocar un carril sin nota cerca de la línea, termina la ronda.', '¡Nota fallada!'],
       pt: ['Toque a pista quando a nota chegar à linha', 'Fora do ritmo!', 'Alto-falante queimado!', 'As notas descem por três pistas: toque a pista quando uma nota chegar à linha brilhante. O ritmo acelera. Uma nota perdida, ou tocar uma pista sem nota perto da linha, encerra a rodada.', 'Nota perdida!'],
       ar: ['المس المسار عندما تصل النغمة إلى الخط', 'خارج الإيقاع!', 'احترق مكبر الصوت!', 'تنزل النغمات في ثلاثة مسارات: المس المسار عندما تصل النغمة إلى الخط المضيء. يتسارع الإيقاع. نغمة فائتة أو لمس مسار بلا نغمة قرب الخط ينهي الجولة.', 'فاتتك نغمة!'],
@@ -100,7 +100,7 @@
     },
     ropeswing: {
       en: ['Hold to grab a hook, release to fly', 'Fell!', 'The rope snaps!', 'Hold your finger down: your hero grabs the nearest hook ahead and swings. Release to let go and fly forward. Keep swinging from hook to hook; the hooks get further apart. Falling to the ground ends the round.'],
-      fr: ['Maintiens pour t’accrocher, lâche pour voler', 'Chute !', 'La corde casse !', 'Garde le doigt posé : ton héros s’accroche au crochet le plus proche devant lui et se balance. Lâche pour voler en avant. Enchaîne les crochets ; ils s’éloignent avec le temps. Toucher le sol termine la partie.'],
+      fr: ['Maintiens pour t’accrocher, lâche pour voler', 'Chute !', 'La corde casse !', 'Garde le doigt posé, ton héros s’accroche au crochet le plus proche devant lui et se balance. Lâche pour voler en avant. Enchaîne les crochets ; ils s’éloignent avec le temps. Toucher le sol termine la partie.'],
       es: ['Mantén para engancharte, suelta para volar', '¡Caída!', '¡Se rompe la cuerda!', 'Mantén el dedo: tu héroe se engancha al gancho más cercano por delante y se balancea. Suelta para volar hacia delante. Ve de gancho en gancho; cada vez están más lejos. Caer al suelo termina la ronda.'],
       pt: ['Segure para agarrar, solte para voar', 'Caiu!', 'A corda arrebenta!', 'Segure o dedo: seu herói agarra o gancho mais próximo à frente e balança. Solte para voar para a frente. Vá de gancho em gancho; eles ficam mais distantes. Cair no chão encerra a rodada.'],
       ar: ['اضغط للإمساك وأفلت للطيران', 'سقطت!', 'انقطع الحبل!', 'أبقِ إصبعك مضغوطًا: يمسك بطلك أقرب خطاف أمامه ويتأرجح. أفلت لينطلق إلى الأمام. تنقّل من خطاف إلى آخر؛ تتباعد الخطافات مع الوقت. السقوط على الأرض ينهي الجولة.'],
@@ -128,7 +128,7 @@
     },
     skislalom: {
       en: ['Drag to steer the skier', 'Crash!', 'Avalanche!', 'Drag left or right: the skier carves toward your finger. Pass between the two flags of every gate and avoid the trees and rocks. The slope gets steeper and faster. Missing a gate or hitting an obstacle ends the round.', 'Missed a gate!'],
-      fr: ['Glisse pour diriger le skieur', 'Chute !', 'Avalanche !', 'Glisse à gauche ou à droite : le skieur tourne vers ton doigt. Passe entre les deux drapeaux de chaque porte et évite les sapins et les rochers. La pente devient plus raide et plus rapide. Rater une porte ou heurter un obstacle termine la partie.', 'Porte ratée !'],
+      fr: ['Glisse pour diriger le skieur', 'Chute !', 'Avalanche !', 'Glisse à gauche ou à droite, le skieur tourne vers ton doigt. Passe entre les deux drapeaux de chaque porte et évite les sapins et les rochers. La pente devient plus raide et plus rapide. Rater une porte ou heurter un obstacle termine la partie.', 'Porte ratée !'],
       es: ['Desliza para guiar al esquiador', '¡Choque!', '¡Avalancha!', 'Desliza a la izquierda o derecha: el esquiador gira hacia tu dedo. Pasa entre las dos banderas de cada puerta y evita árboles y rocas. La pista se vuelve más empinada y rápida. Saltarte una puerta o chocar termina la ronda.', '¡Puerta fallada!'],
       pt: ['Deslize para guiar o esquiador', 'Batida!', 'Avalanche!', 'Deslize para a esquerda ou direita: o esquiador vira na direção do dedo. Passe entre as duas bandeiras de cada porta e evite árvores e pedras. A pista fica mais íngreme e rápida. Perder uma porta ou bater encerra a rodada.', 'Perdeu a porta!'],
       ar: ['اسحب لتوجيه المتزلج', 'اصطدام!', 'انهيار ثلجي!', 'اسحب يسارًا أو يمينًا: ينعطف المتزلج نحو إصبعك. مرّ بين علمي كل بوابة وتجنب الأشجار والصخور. يصبح المنحدر أشد وأسرع. تفويت بوابة أو الاصطدام بعائق ينهي الجولة.', 'فاتتك بوابة!'],
@@ -170,7 +170,7 @@
     },
     cupidaim: {
       en: ['Tap a heart to shoot an arrow', 'A heart got away!', 'Heartbreak!', 'You are Cupid at the bottom: tap a floating heart to fire an arrow and match it into a couple. The hearts drift by faster and in greater numbers. A heart that floats off the top of the screen unmatched ends the round.'],
-      fr: ['Touche un cœur pour tirer une flèche', 'Un cœur s’est échappé !', 'Chagrin d’amour !', 'Tu es Cupidon en bas : touche un cœur qui flotte pour tirer une flèche et former un couple. Les cœurs passent de plus en plus vite et nombreux. Un cœur qui s’envole en haut de l’écran sans couple termine la partie.'],
+      fr: ['Touche un cœur pour tirer une flèche', 'Un cœur s’est échappé !', 'Chagrin d’amour !', 'Tu es Cupidon en bas, touche un cœur qui flotte pour tirer une flèche et former un couple. Les cœurs passent de plus en plus vite et nombreux. Un cœur qui s’envole en haut de l’écran sans couple termine la partie.'],
       es: ['Toca un corazón para lanzar una flecha', '¡Se escapó un corazón!', '¡Desamor!', 'Eres Cupido abajo: toca un corazón flotante para lanzar una flecha y formar una pareja. Los corazones pasan más rápido y en mayor número. Un corazón que se va por arriba sin pareja termina la ronda.'],
       pt: ['Toque num coração para lançar a flecha', 'Um coração escapou!', 'Desgosto!', 'Você é o Cupido embaixo: toque num coração flutuante para lançar uma flecha e formar um casal. Os corações passam mais rápido e em maior número. Um coração que sobe para fora da tela sem par encerra a rodada.'],
       ar: ['المس قلبًا لإطلاق سهم', 'أفلت قلب!', 'انكسار القلب!', 'أنت كيوبيد في الأسفل: المس قلبًا عائمًا لإطلاق سهم وتكوين ثنائي. تمرّ القلوب أسرع وأكثر عددًا. قلب يطير خارج أعلى الشاشة دون شريك ينهي الجولة.'],
@@ -198,7 +198,7 @@
     },
     grenade: {
       en: ['Tap to throw a grenade', 'They broke through!', 'Artillery barrage!', 'You hold the trench on the left: tap where to lob a grenade — it explodes where it lands and clears the soldiers nearby. They advance faster and in greater numbers. A soldier reaching your trench ends the round.'],
-      fr: ['Touche pour lancer une grenade', 'Ils ont percé !', 'Tir d’artillerie !', 'Tu tiens la tranchée à gauche : touche où lancer une grenade — elle explose là où elle tombe et élimine les soldats autour. Ils avancent plus vite et plus nombreux. Un soldat qui atteint ta tranchée termine la partie.'],
+      fr: ['Touche pour lancer une grenade', 'Ils ont percé !', 'Tir d’artillerie !', 'Tu tiens la tranchée à gauche, touche où lancer une grenade — elle explose là où elle tombe et élimine les soldats autour. Ils avancent plus vite et plus nombreux. Un soldat qui atteint ta tranchée termine la partie.'],
       es: ['Toca para lanzar una granada', '¡Rompieron la línea!', '¡Bombardeo de artillería!', 'Defiendes la trinchera a la izquierda: toca dónde lanzar una granada — explota donde cae y elimina a los soldados cercanos. Avanzan más rápido y en mayor número. Un soldado que llega a tu trinchera termina la ronda.'],
       pt: ['Toque para lançar uma granada', 'Eles romperam!', 'Bombardeio de artilharia!', 'Você defende a trincheira à esquerda: toque onde lançar uma granada — ela explode onde cai e elimina os soldados por perto. Eles avançam mais rápido e em maior número. Um soldado que chega à sua trincheira encerra a rodada.'],
       ar: ['المس لرمي قنبلة يدوية', 'لقد اخترقوا الخط!', 'قصف مدفعي!', 'تدافع عن الخندق على اليسار: المس مكان رمي القنبلة — تنفجر حيث تسقط وتقضي على الجنود القريبين. يتقدمون أسرع وأكثر عددًا. جندي يصل إلى خندقك ينهي الجولة.'],

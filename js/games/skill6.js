@@ -15,7 +15,7 @@
   /* ------------------------------------------------------------------ texts (12 languages) */
   var C = {
     en: { go: 'Place a bet to start', bet: 'Bet', cash: 'Cash out', won: 'Cashed out', r1: 'Bet and play: the multiplier grows while you play.', r3: 'The round can also end at any random moment (like Aviator): cash out before!' },
-    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue : le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator) : encaisse avant !' },
+    fr: { go: 'Placez une mise pour commencer', bet: 'Miser', cash: 'Encaisser', won: 'Encaissé', r1: 'Mise et joue, le multiplicateur monte pendant que tu joues.', r3: 'La partie peut aussi s’arrêter à tout moment, au hasard (comme Aviator), encaisse avant !' },
     es: { go: 'Haz una apuesta para empezar', bet: 'Apostar', cash: 'Retirar', won: 'Retirado', r1: 'Apuesta y juega: el multiplicador sube mientras juegas.', r3: 'La ronda también puede terminar en cualquier momento al azar (como Aviator): ¡retira antes!' },
     pt: { go: 'Faça uma aposta para começar', bet: 'Apostar', cash: 'Sacar', won: 'Sacado', r1: 'Aposte e jogue: o multiplicador sobe enquanto você joga.', r3: 'A rodada também pode terminar a qualquer momento, ao acaso (como no Aviator): saque antes!' },
     ar: { go: 'ضع رهانًا للبدء', bet: 'راهن', cash: 'اسحب', won: 'تم السحب', r1: 'راهن والعب: يرتفع المضاعف أثناء لعبك.', r3: 'قد تنتهي الجولة أيضًا في أي لحظة عشوائية (مثل Aviator): اسحب قبلها!' },
@@ -101,7 +101,7 @@
     },
     memoflip: {
       en: ['Tap two cards to find a pair', 'Time’s up!', 'Whirlwind!', 'Look at the cards, then tap two cards: if they match they stay open. Find every pair before the time bar runs out; a wrong pair costs time. Each new board is bigger.'],
-      fr: ['Touche deux cartes pour une paire', 'Temps écoulé !', 'Tourbillon !', 'Regarde les cartes, puis touche deux cartes : si elles sont pareilles, elles restent ouvertes. Trouve toutes les paires avant la fin de la barre de temps ; une mauvaise paire coûte du temps. Chaque nouveau plateau est plus grand.'],
+      fr: ['Touche deux cartes pour une paire', 'Temps écoulé !', 'Tourbillon !', 'Regarde les cartes, puis touche deux cartes, si elles sont pareilles, elles restent ouvertes. Trouve toutes les paires avant la fin de la barre de temps ; une mauvaise paire coûte du temps. Chaque nouveau plateau est plus grand.'],
       es: ['Toca dos cartas para una pareja', '¡Se acabó el tiempo!', '¡Torbellino!', 'Mira las cartas y toca dos: si son iguales, quedan abiertas. Encuentra todas las parejas antes de que se acabe la barra de tiempo; una pareja equivocada cuesta tiempo. Cada tablero nuevo es más grande.'],
       pt: ['Toque duas cartas para um par', 'Tempo esgotado!', 'Redemoinho!', 'Olhe as cartas e toque duas: se forem iguais, ficam abertas. Encontre todos os pares antes que a barra de tempo acabe; um par errado custa tempo. Cada novo tabuleiro é maior.'],
       ar: ['المس بطاقتين لإيجاد زوج', 'انتهى الوقت!', 'زوبعة!', 'انظر إلى البطاقات ثم المس بطاقتين: إذا تطابقتا تبقيان مفتوحتين. جد كل الأزواج قبل نفاد شريط الوقت؛ الزوج الخاطئ يكلّف وقتًا. كل لوحة جديدة أكبر.'],

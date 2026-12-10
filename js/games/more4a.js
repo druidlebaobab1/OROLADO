@@ -172,7 +172,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Drop”: your coin falls onto the moving shelf.\n2. The pusher shoves the coins forward: whatever falls over the edge is your win.\n3. 1 coin ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · gold bar ×50. Nothing falls: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lâcher » : ta pièce tombe sur le plateau mobile.\n2. Le poussoir avance : tout ce qui tombe du bord est pour toi.\n3. 1 pièce ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · lingot d’or ×50. Rien ne tombe : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lâcher », ta pièce tombe sur le plateau mobile.\n2. Le poussoir avance, tout ce qui tombe du bord est pour toi.\n3. 1 pièce ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · lingot d’or ×50. Rien ne tombe, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Soltar»: tu moneda cae sobre la bandeja móvil.\n2. El empujador mueve las monedas: lo que cae por el borde es tu premio.\n3. 1 moneda ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · lingote de oro ×50. Si no cae nada, pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Soltar»: sua moeda cai na bandeja móvel.\n2. O empurrador avança: o que cair pela borda é o seu prêmio.\n3. 1 moeda ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · barra de ouro ×50. Se nada cair, a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أسقِط»: تسقط عملتك على الرف المتحرك.\n2. يدفع الدافع العملات إلى الأمام: كل ما يسقط من الحافة لك.\n3. عملة واحدة ×0.4 · 2 ×1 · 3 ×2 · 4 ×4 · 5 ×10 · سبيكة ذهب ×50. إن لم يسقط شيء تخسر الرهان.',
@@ -252,7 +252,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Cast”: the line flies out and the float lands on the lake.\n2. Wait for the bite: the fish you reel in decides your win.\n3. Sardine ×0.5 · perch ×1.2 · bass ×2.5 · salmon ×6 · swordfish ×20 · golden fish ×200. Empty hook or old boot: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Lancer » : la ligne part et le bouchon se pose sur le lac.\n2. Attends la touche : le poisson que tu remontes décide du gain.\n3. Sardine ×0.5 · perche ×1.2 · bar ×2.5 · saumon ×6 · espadon ×20 · poisson d’or ×200. Hameçon vide ou vieille botte : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Lancer », la ligne part et le bouchon se pose sur le lac.\n2. Attends la touche, le poisson que tu remontes décide du gain.\n3. Sardine ×0.5 · perche ×1.2 · bar ×2.5 · saumon ×6 · espadon ×20 · poisson d’or ×200. Hameçon vide ou vieille botte, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Lanzar»: el sedal vuela y el corcho cae en el lago.\n2. Espera la picada: el pez que sacas decide tu premio.\n3. Sardina ×0.5 · perca ×1.2 · lubina ×2.5 · salmón ×6 · pez espada ×20 · pez dorado ×200. Anzuelo vacío o bota vieja: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Lançar»: a linha voa e a boia cai no lago.\n2. Espere a fisgada: o peixe que você puxa decide o prêmio.\n3. Sardinha ×0.5 · perca ×1.2 · robalo ×2.5 · salmão ×6 · peixe-espada ×20 · peixe dourado ×200. Anzol vazio ou bota velha: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «ارمِ»: ينطلق الخيط وتستقر العوامة على البحيرة.\n2. انتظر العضّة: السمكة التي تسحبها تحدد ربحك.\n3. سردين ×0.5 · فرخ ×1.2 · قاروص ×2.5 · سلمون ×6 · سمك أبو سيف ×20 · سمكة ذهبية ×200. صنارة فارغة أو حذاء قديم: تخسر الرهان.',
@@ -312,7 +312,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Turn”: the crank turns and one gumball rolls out.\n2. Its colour decides your win.\n3. Blue ×0.5 · green ×1.2 · red ×2.5 · purple ×6 · rainbow ×20 · gold ×150. White: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Tourner » : la manivelle tourne et une boule sort.\n2. Sa couleur décide du gain.\n3. Bleue ×0.5 · verte ×1.2 · rouge ×2.5 · violette ×6 · arc-en-ciel ×20 · or ×150. Blanche : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Tourner », la manivelle tourne et une boule sort.\n2. Sa couleur décide du gain.\n3. Bleue ×0.5 · verte ×1.2 · rouge ×2.5 · violette ×6 · arc-en-ciel ×20 · or ×150. Blanche, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Girar»: la manivela gira y sale un chicle.\n2. Su color decide tu premio.\n3. Azul ×0.5 · verde ×1.2 · rojo ×2.5 · morado ×6 · arcoíris ×20 · oro ×150. Blanco: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Girar»: a manivela gira e sai uma bola de chiclete.\n2. A cor decide o prêmio.\n3. Azul ×0.5 · verde ×1.2 · vermelha ×2.5 · roxa ×6 · arco-íris ×20 · ouro ×150. Branca: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «أدِر»: يدور المقبض وتخرج كرة علكة.\n2. لونها يحدد ربحك.\n3. أزرق ×0.5 · أخضر ×1.2 · أحمر ×2.5 · بنفسجي ×6 · قوس قزح ×20 · ذهبي ×150. أبيض: تخسر الرهان.',
@@ -377,7 +377,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Open”: the ribbon unties and the gift box opens.\n2. The jewel inside decides your win.\n3. Earrings ×0.5 · bracelet ×1.2 · necklace ×2.5 · ring ×6 · tiara ×20 · royal crown ×150. Empty box: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Ouvrir » : le ruban se dénoue et l’écrin s’ouvre.\n2. Le bijou à l’intérieur décide du gain.\n3. Boucles d’oreilles ×0.5 · bracelet ×1.2 · collier ×2.5 · bague ×6 · diadème ×20 · couronne royale ×150. Écrin vide : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Ouvrir », le ruban se dénoue et l’écrin s’ouvre.\n2. Le bijou à l’intérieur décide du gain.\n3. Boucles d’oreilles ×0.5 · bracelet ×1.2 · collier ×2.5 · bague ×6 · diadème ×20 · couronne royale ×150. Écrin vide, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Abrir»: el lazo se deshace y la caja se abre.\n2. La joya de dentro decide tu premio.\n3. Pendientes ×0.5 · pulsera ×1.2 · collar ×2.5 · anillo ×6 · tiara ×20 · corona real ×150. Caja vacía: pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Abrir»: a fita se desfaz e a caixa se abre.\n2. A joia lá dentro decide o prêmio.\n3. Brincos ×0.5 · pulseira ×1.2 · colar ×2.5 · anel ×6 · tiara ×20 · coroa real ×150. Caixa vazia: a aposta é perdida.',
       ar: '1. اختر الرهان والمس «افتح»: ينحل الشريط وتنفتح علبة الهدية.\n2. الجوهرة التي بداخلها تحدد ربحك.\n3. أقراط ×0.5 · سوار ×1.2 · قلادة ×2.5 · خاتم ×6 · تاج صغير ×20 · تاج ملكي ×150. علبة فارغة: تخسر الرهان.',
@@ -453,7 +453,7 @@
     },
     rules: {
       en: '1. Set your stake and tap “Hit”: the stick swings at the piñata (up to 3 hits).\n2. If it breaks, the treats that rain down decide your win.\n3. Candies ×0.4 · lollipops ×1 · coins ×2 · gems ×5 · gold bars ×15 · golden star ×100. It does not break: the stake is lost.',
-      fr: '1. Choisis ta mise et touche « Frapper » : le bâton frappe la piñata (jusqu’à 3 coups).\n2. Si elle casse, les friandises qui tombent décident du gain.\n3. Bonbons ×0.4 · sucettes ×1 · pièces ×2 · pierres ×5 · lingots ×15 · étoile d’or ×100. Elle ne casse pas : la mise est perdue.',
+      fr: '1. Choisis ta mise et touche « Frapper », le bâton frappe la piñata (jusqu’à 3 coups).\n2. Si elle casse, les friandises qui tombent décident du gain.\n3. Bonbons ×0.4 · sucettes ×1 · pièces ×2 · pierres ×5 · lingots ×15 · étoile d’or ×100. Elle ne casse pas, la mise est perdue.',
       es: '1. Elige tu apuesta y toca «Golpear»: el palo golpea la piñata (hasta 3 golpes).\n2. Si se rompe, los premios que caen deciden tu ganancia.\n3. Caramelos ×0.4 · piruletas ×1 · monedas ×2 · gemas ×5 · lingotes ×15 · estrella de oro ×100. Si no se rompe, pierdes la apuesta.',
       pt: '1. Escolha o valor e toque em «Bater»: o bastão acerta a piñata (até 3 golpes).\n2. Se ela quebrar, as guloseimas que caem decidem o prêmio.\n3. Balas ×0.4 · pirulitos ×1 · moedas ×2 · gemas ×5 · barras de ouro ×15 · estrela dourada ×100. Se não quebrar, a aposta é perdida.',
       ar: '1. اختر الرهان والمس «اضرب»: تضرب العصا البينياتا (حتى 3 ضربات).\n2. إذا انكسرت، فالحلوى التي تتساقط تحدد ربحك.\n3. حلوى ×0.4 · مصاصات ×1 · عملات ×2 · أحجار كريمة ×5 · سبائك ×15 · نجمة ذهبية ×100. لم تنكسر: تخسر الرهان.',

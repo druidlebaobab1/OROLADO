@@ -418,7 +418,7 @@
   var RT = {
     L5: {
       en: '1. Set your stake and tap “Spin”: 5 reels, 3 rows, 10 lines.\n2. 3, 4 or 5 same symbols on a line, starting from the left reel, win. 3 golden symbols anywhere ×{s3}, 4 ×{s4}.\n3. Tap the pay table above the reels to see every symbol (up to ×{max}).',
-      fr: '1. Choisis ta mise et touche « Tourner » : 5 rouleaux, 3 rangées, 10 lignes.\n2. 3, 4 ou 5 symboles pareils sur une ligne, depuis le rouleau de gauche, gagnent. 3 symboles dorés n’importe où ×{s3}, 4 ×{s4}.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
+      fr: '1. Choisis ta mise et touche « Tourner », 5 rouleaux, 3 rangées, 10 lignes.\n2. 3, 4 ou 5 symboles pareils sur une ligne, depuis le rouleau de gauche, gagnent. 3 symboles dorés n’importe où ×{s3}, 4 ×{s4}.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
       es: '1. Elige tu apuesta y toca «Girar»: 5 rodillos, 3 filas, 10 líneas.\n2. 3, 4 o 5 símbolos iguales en una línea, desde el rodillo izquierdo, ganan. 3 símbolos dorados en cualquier lugar ×{s3}, 4 ×{s4}.\n3. Toca la tabla sobre los rodillos para ver cada símbolo (hasta ×{max}).',
       pt: '1. Escolha o valor e toque em «Girar»: 5 rolos, 3 linhas, 10 linhas de pagamento.\n2. 3, 4 ou 5 símbolos iguais numa linha, a partir do rolo esquerdo, ganham. 3 símbolos dourados em qualquer lugar ×{s3}, 4 ×{s4}.\n3. Toque na tabela acima dos rolos para ver cada símbolo (até ×{max}).',
       ar: '1. اختر رهانك والمس «دوّر»: 5 بكرات و3 صفوف و10 خطوط.\n2. 3 أو 4 أو 5 رموز متطابقة على خط، بدءًا من البكرة اليسرى، تربح. 3 رموز ذهبية في أي مكان ×{s3}، و4 ×{s4}.\n3. المس جدول الأرباح فوق البكرات لرؤية كل رمز (حتى ×{max}).',
@@ -432,7 +432,7 @@
     },
     W5: {
       en: '1. Set your stake and tap “Spin”: 5 reels, 3 rows, 243 ways — no lines.\n2. The same symbol on 3, 4 or 5 neighbouring reels from the left wins, anywhere on each reel. 2 of it on a reel doubles the win.\n3. Tap the pay table above the reels to see every symbol (up to ×{max}).',
-      fr: '1. Choisis ta mise et touche « Tourner » : 5 rouleaux, 3 rangées, 243 façons de gagner — pas de lignes.\n2. Le même symbole sur 3, 4 ou 5 rouleaux voisins depuis la gauche gagne, à n’importe quelle place du rouleau. 2 fois sur un rouleau = gain doublé.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
+      fr: '1. Choisis ta mise et touche « Tourner », 5 rouleaux, 3 rangées, 243 façons de gagner — pas de lignes.\n2. Le même symbole sur 3, 4 ou 5 rouleaux voisins depuis la gauche gagne, à n’importe quelle place du rouleau. 2 fois sur un rouleau = gain doublé.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
       es: '1. Elige tu apuesta y toca «Girar»: 5 rodillos, 3 filas, 243 formas — sin líneas.\n2. El mismo símbolo en 3, 4 o 5 rodillos vecinos desde la izquierda gana, en cualquier posición del rodillo. 2 en un rodillo duplican el premio.\n3. Toca la tabla sobre los rodillos para ver cada símbolo (hasta ×{max}).',
       pt: '1. Escolha o valor e toque em «Girar»: 5 rolos, 3 linhas, 243 maneiras — sem linhas fixas.\n2. O mesmo símbolo em 3, 4 ou 5 rolos vizinhos a partir da esquerda ganha, em qualquer posição. 2 num rolo dobram o prêmio.\n3. Toque na tabela acima dos rolos para ver cada símbolo (até ×{max}).',
       ar: '1. اختر رهانك والمس «دوّر»: 5 بكرات و3 صفوف و243 طريقة للفوز — بدون خطوط.\n2. الرمز نفسه على 3 أو 4 أو 5 بكرات متجاورة من اليسار يربح، في أي مكان على البكرة. رمزان على بكرة واحدة يضاعفان الربح.\n3. المس جدول الأرباح فوق البكرات لرؤية كل رمز (حتى ×{max}).',
@@ -446,7 +446,7 @@
     },
     A: {
       en: '1. Set your stake and tap “Spin”: a {g} grid of symbols falls.\n2. {t} or more of the same symbol anywhere on the grid win; {t2}+ and {t3}+ pay more.\n3. Tap the pay table above the grid to see every symbol (up to ×{max}).',
-      fr: '1. Choisis ta mise et touche « Tourner » : une grille de {g} symboles tombe.\n2. {t} symboles pareils ou plus, n’importe où sur la grille, gagnent ; {t2}+ et {t3}+ paient plus.\n3. Touche le tableau au-dessus de la grille pour voir chaque symbole (jusqu’à ×{max}).',
+      fr: '1. Choisis ta mise et touche « Tourner », une grille de {g} symboles tombe.\n2. {t} symboles pareils ou plus, n’importe où sur la grille, gagnent ; {t2}+ et {t3}+ paient plus.\n3. Touche le tableau au-dessus de la grille pour voir chaque symbole (jusqu’à ×{max}).',
       es: '1. Elige tu apuesta y toca «Girar»: cae una cuadrícula de {g} símbolos.\n2. {t} o más símbolos iguales en cualquier lugar ganan; {t2}+ y {t3}+ pagan más.\n3. Toca la tabla sobre la cuadrícula para ver cada símbolo (hasta ×{max}).',
       pt: '1. Escolha o valor e toque em «Girar»: cai uma grade de {g} símbolos.\n2. {t} ou mais símbolos iguais em qualquer lugar da grade ganham; {t2}+ e {t3}+ pagam mais.\n3. Toque na tabela acima da grade para ver cada símbolo (até ×{max}).',
       ar: '1. اختر رهانك والمس «دوّر»: تسقط شبكة من الرموز {g}.\n2. {t} رموز متطابقة أو أكثر في أي مكان على الشبكة تربح؛ و{t2}+ و{t3}+ تربح أكثر.\n3. المس جدول الأرباح فوق الشبكة لرؤية كل رمز (حتى ×{max}).',
@@ -460,7 +460,7 @@
     },
     R33: {
       en: '1. Set your stake and tap “Spin”: 3 reels, 3 rows, 5 lines (3 rows + 2 diagonals).\n2. 3 same symbols on a line win.\n3. Tap the pay table above the reels to see every symbol (up to ×{max}).',
-      fr: '1. Choisis ta mise et touche « Tourner » : 3 rouleaux, 3 rangées, 5 lignes (3 rangées + 2 diagonales).\n2. 3 symboles pareils sur une ligne gagnent.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
+      fr: '1. Choisis ta mise et touche « Tourner », 3 rouleaux, 3 rangées, 5 lignes (3 rangées + 2 diagonales).\n2. 3 symboles pareils sur une ligne gagnent.\n3. Touche le tableau au-dessus des rouleaux pour voir chaque symbole (jusqu’à ×{max}).',
       es: '1. Elige tu apuesta y toca «Girar»: 3 rodillos, 3 filas, 5 líneas (3 filas + 2 diagonales).\n2. 3 símbolos iguales en una línea ganan.\n3. Toca la tabla sobre los rodillos para ver cada símbolo (hasta ×{max}).',
       pt: '1. Escolha o valor e toque em «Girar»: 3 rolos, 3 linhas, 5 linhas de pagamento (3 retas + 2 diagonais).\n2. 3 símbolos iguais numa linha ganham.\n3. Toque na tabela acima dos rolos para ver cada símbolo (até ×{max}).',
       ar: '1. اختر رهانك والمس «دوّر»: 3 بكرات و3 صفوف و5 خطوط (3 صفوف + قطران).\n2. 3 رموز متطابقة على خط تربح.\n3. المس جدول الأرباح فوق البكرات لرؤية كل رمز (حتى ×{max}).',
@@ -474,7 +474,7 @@
     },
     R3: {
       en: '1. Set your stake and tap “Spin”: 3 classic reels, one line in the middle.\n2. 3 same symbols win: 7 7 7 ×100, triple BAR ×40, BAR ×20, bells ×10, plums ×6, cherries ×4.\n3. Cherries also pay alone: 2 cherries ×2, 1 cherry ×0.5.',
-      fr: '1. Choisis ta mise et touche « Tourner » : 3 rouleaux classiques, une ligne au milieu.\n2. 3 symboles pareils gagnent : 7 7 7 ×100, triple BAR ×40, BAR ×20, cloches ×10, prunes ×6, cerises ×4.\n3. Les cerises paient aussi seules : 2 cerises ×2, 1 cerise ×0.5.',
+      fr: '1. Choisis ta mise et touche « Tourner », 3 rouleaux classiques, une ligne au milieu.\n2. 3 symboles pareils gagnent, 7 7 7 ×100, triple BAR ×40, BAR ×20, cloches ×10, prunes ×6, cerises ×4.\n3. Les cerises paient aussi seules, 2 cerises ×2, 1 cerise ×0.5.',
       es: '1. Elige tu apuesta y toca «Girar»: 3 rodillos clásicos, una línea en el centro.\n2. 3 símbolos iguales ganan: 7 7 7 ×100, triple BAR ×40, BAR ×20, campanas ×10, ciruelas ×6, cerezas ×4.\n3. Las cerezas también pagan solas: 2 cerezas ×2, 1 cereza ×0.5.',
       pt: '1. Escolha o valor e toque em «Girar»: 3 rolos clássicos, uma linha no meio.\n2. 3 símbolos iguais ganham: 7 7 7 ×100, BAR triplo ×40, BAR ×20, sinos ×10, ameixas ×6, cerejas ×4.\n3. As cerejas também pagam sozinhas: 2 cerejas ×2, 1 cereja ×0.5.',
       ar: '1. اختر رهانك والمس «دوّر»: 3 بكرات كلاسيكية وخط واحد في الوسط.\n2. 3 رموز متطابقة تربح: 7 7 7 ×100، BAR ثلاثي ×40، BAR ×20، أجراس ×10، خوخ ×6، كرز ×4.\n3. الكرز يربح وحده أيضًا: حبتا كرز ×2، حبة واحدة ×0.5.',

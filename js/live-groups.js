@@ -6,8 +6,8 @@
   var EMO = ['💬', '🔥', '🚀', '💎', '🏆', '⚡', '🌍', '🦁', '👑', '🎯', '💰', '🎉'];
   var T = {
     fr: { title: 'Mes groupes', sub: 'Discute à plusieurs', create: 'Créer un groupe', namePh: 'Nom du groupe (ex. Les traders d’Abidjan)', go: 'Créer', none: 'Tu n’as pas encore de groupe. Crée le tien et invite tes amis avec un lien !',
-      invite: 'Inviter', members: 'Membres', leave: 'Quitter', leaveQ: 'Quitter ce groupe ?', copied: 'Lien copié ✓ Envoie-le à tes amis (WhatsApp, Telegram…)', shareText: 'Rejoins mon groupe sur OROLADO : ',
-      n: '{n} membres', n1: '1 membre', owner: 'créateur', kick: 'Retirer', kickQ: 'Retirer {n} du groupe ?', ph: 'Écris au groupe…', joined: 'Bienvenue dans le groupe {n} !', login: 'Inscris-toi pour rejoindre ce groupe',
+      invite: 'Inviter', members: 'Membres', leave: 'Quitter', leaveQ: 'Quitter ce groupe ?', copied: 'Lien copié ✓ Envoie-le à tes amis (WhatsApp, Telegram…)', shareText: 'Rejoins mon groupe sur OROLADO ',
+      n: '{n} membres', n1: '1 membre', owner: 'créateur', kick: 'Retirer', kickQ: 'Retirer {n} du groupe ?', ph: 'Écris au groupe…', joined: 'Bienvenue dans le groupe {n} !', login: 'Inscrivez-vous pour rejoindre ce groupe',
       gName: 'Donne un nom à ton groupe (2 lettres minimum).', gGone: 'Ce groupe n’est plus disponible.', gFull: 'Ce groupe est complet.', tooMany: 'Limite atteinte, réessaie plus tard.', badImg: 'Photo refusée.', fail: 'Échec, réessaie.', back: 'Mes groupes',
       tapInfo: 'Touche ici pour les infos du groupe', group: 'Groupe', addMem: 'Ajouter des membres', copyLink: 'Copier le lien', share: 'Partager', admin: 'Admin', exit: 'Quitter le groupe', you: 'Toi', chat: 'Discussion',
       pickNone: 'Tu n’as pas encore de contacts. Écris d’abord à un ami dans « Mes amis », ou envoie-lui le lien avec « Inviter ».', addN: 'Ajouter ({n})', added: '{n} ajouté(s) au groupe ✓', sysAdd: '{a} a ajouté {b}', inGrp: 'Déjà dans le groupe', gNoneAdded: 'Personne n’a pu être ajouté.', search: 'Rechercher un contact' },

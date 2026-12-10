@@ -161,7 +161,7 @@
     var M = m.replace('.', ','), N = String(n);
     return {
       en: '1. Choose a cup (1 to ' + N + ').\n2. Tap “Bet”: the ball is shown, then the cups are shuffled.\n3. If the ball is under your cup you win ×' + m + '.',
-      fr: '1. Choisis un gobelet (1 à ' + N + ').\n2. Touche « Miser » : la balle est montrée, puis les gobelets sont mélangés.\n3. Si la balle est sous ton gobelet, tu gagnes ×' + M + '.',
+      fr: '1. Choisis un gobelet (1 à ' + N + ').\n2. Touche « Miser », la balle est montrée, puis les gobelets sont mélangés.\n3. Si la balle est sous ton gobelet, tu gagnes ×' + M + '.',
       es: '1. Elige un vaso (1 a ' + N + ').\n2. Toca «Apostar»: se muestra la bola y se mezclan los vasos.\n3. Si la bola está bajo tu vaso ganas ×' + M + '.',
       pt: '1. Escolha um copo (1 a ' + N + ').\n2. Toque em «Apostar»: a bola é mostrada e os copos são embaralhados.\n3. Se a bola estiver sob o seu copo, você ganha ×' + M + '.',
       ar: '1. اختر كوبًا (1 إلى ' + N + ').\n2. اضغط «راهن»: تظهر الكرة ثم تُخلط الأكواب.\n3. إذا كانت الكرة تحت كوبك تربح ×' + m + '.',
@@ -244,7 +244,7 @@
     });
   }, { rules: {
     en: '1. Choose where to shoot: left, centre or right.\n2. Tap “Bet”: you shoot, the keeper dives.\n3. Goal = you win ×1.41 your stake; saved = lost.',
-    fr: '1. Choisis où tirer : gauche, centre ou droite.\n2. Touche « Miser » : tu tires, le gardien plonge.\n3. But = tu gagnes ×1,41 ta mise ; arrêt = perdu.',
+    fr: '1. Choisis où tirer, gauche, centre ou droite.\n2. Touche « Miser », tu tires, le gardien plonge.\n3. But = tu gagnes ×1,41 ta mise ; arrêt = perdu.',
     es: '1. Elige dónde tirar: izquierda, centro o derecha.\n2. Toca «Apostar»: disparas y el portero se lanza.\n3. Gol = ganas ×1,41 tu apuesta; parada = pierdes.',
     pt: '1. Escolha onde chutar: esquerda, centro ou direita.\n2. Toque em «Apostar»: você chuta e o goleiro pula.\n3. Gol = você ganha ×1,41 a aposta; defesa = perdeu.',
     ar: '1. اختر مكان التسديد: يسار أو وسط أو يمين.\n2. اضغط «راهن»: تسدد ويقفز الحارس.\n3. هدف = تربح ×1.41 من رهانك؛ تصدٍّ = خسارة.',
@@ -315,7 +315,7 @@
     });
   }, { rules: {
     en: '1. Choose a colour: Green ×2.08, Violet ×9.39 or Red ×2.08.\n2. Tap “Bet”: the light runs around the 20 beads (9 green, 2 violet, 9 red).\n3. If it stops on your colour you win.',
-    fr: '1. Choisis une couleur : Vert ×2,08, Violet ×9,39 ou Rouge ×2,08.\n2. Touche « Miser » : la lumière tourne sur les 20 perles (9 vertes, 2 violettes, 9 rouges).\n3. Si elle s’arrête sur ta couleur, tu gagnes.',
+    fr: '1. Choisis une couleur. Vert ×2,08, Violet ×9,39 ou Rouge ×2,08.\n2. Touche « Miser », la lumière tourne sur les 20 perles (9 vertes, 2 violettes, 9 rouges).\n3. Si elle s’arrête sur ta couleur, tu gagnes.',
     es: '1. Elige un color: Verde ×2,08, Violeta ×9,39 o Rojo ×2,08.\n2. Toca «Apostar»: la luz gira por las 20 perlas (9 verdes, 2 violetas, 9 rojas).\n3. Si se detiene en tu color, ganas.',
     pt: '1. Escolha uma cor: Verde ×2,08, Violeta ×9,39 ou Vermelho ×2,08.\n2. Toque em «Apostar»: a luz gira pelas 20 contas (9 verdes, 2 violetas, 9 vermelhas).\n3. Se parar na sua cor, você ganha.',
     ar: '1. اختر لونًا: أخضر ×2.08، بنفسجي ×9.39 أو أحمر ×2.08.\n2. اضغط «راهن»: يدور الضوء على 20 خرزة (9 خضراء، 2 بنفسجية، 9 حمراء).\n3. إذا توقف على لونك تربح.',
@@ -387,7 +387,7 @@
     });
   }, { rules: {
     en: '1. Bet on the sum of 2 dice: Under 7 (2–6) ×2.25, exactly 7 ×5.64, Over 7 (8–12) ×2.25.\n2. Tap “Bet”: the dice roll.\n3. If the sum is in your range you win.',
-    fr: '1. Parie sur la somme de 2 dés : moins de 7 (2–6) ×2,25, 7 pile ×5,64, plus de 7 (8–12) ×2,25.\n2. Touche « Miser » : les dés roulent.\n3. Si la somme est dans ta zone, tu gagnes.',
+    fr: '1. Parie sur la somme de 2 dés, moins de 7 (2–6) ×2,25, 7 pile ×5,64, plus de 7 (8–12) ×2,25.\n2. Touche « Miser », les dés roulent.\n3. Si la somme est dans ta zone, tu gagnes.',
     es: '1. Apuesta a la suma de 2 dados: menos de 7 (2–6) ×2,25, 7 exacto ×5,64, más de 7 (8–12) ×2,25.\n2. Toca «Apostar»: ruedan los dados.\n3. Si la suma está en tu rango, ganas.',
     pt: '1. Aposte na soma de 2 dados: menos de 7 (2–6) ×2,25, 7 exato ×5,64, mais de 7 (8–12) ×2,25.\n2. Toque em «Apostar»: os dados rolam.\n3. Se a soma estiver na sua faixa, você ganha.',
     ar: '1. راهن على مجموع نردين: أقل من 7 (2–6) ×2.25، 7 تمامًا ×5.64، أكثر من 7 (8–12) ×2.25.\n2. اضغط «راهن»: يُرمى النرد.\n3. إذا كان المجموع ضمن اختيارك تربح.',

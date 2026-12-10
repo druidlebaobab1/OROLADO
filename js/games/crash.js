@@ -22,7 +22,7 @@
   };
   var RULES = {
     en: '1. Bet during the countdown (a bet placed during a flight plays the next round).\n2. The multiplier climbs from ×1.00: tap Cash out to win your bet × the multiplier.\n3. If it flies away before you cash out, the bet is lost. Auto cash-out cashes out at your target by itself.',
-    fr: '1. Mise pendant le compte à rebours (une mise posée pendant le vol joue le tour suivant).\n2. Le multiplicateur monte depuis ×1,00 : touche Encaisser pour gagner ta mise × le multiplicateur.\n3. S’il s’envole avant que tu encaisses, la mise est perdue. L’encaissement auto encaisse seul à ta cible.',
+    fr: '1. Mise pendant le compte à rebours (une mise posée pendant le vol joue le tour suivant).\n2. Le multiplicateur monte depuis ×1,00, touche Encaisser pour gagner ta mise × le multiplicateur.\n3. S’il s’envole avant que tu encaisses, la mise est perdue. L’encaissement auto encaisse seul à ta cible.',
     es: '1. Apuesta durante la cuenta atrás (una apuesta hecha durante el vuelo juega la ronda siguiente).\n2. El multiplicador sube desde ×1,00: toca Retirar para ganar tu apuesta × el multiplicador.\n3. Si se va antes de que retires, pierdes la apuesta. El retiro automático retira solo en tu objetivo.',
     pt: '1. Aposte durante a contagem (uma aposta feita durante o voo joga a rodada seguinte).\n2. O multiplicador sobe desde ×1,00: toque em Sacar para ganhar sua aposta × o multiplicador.\n3. Se ele voar antes de você sacar, a aposta é perdida. O saque automático saca sozinho no seu alvo.',
     ar: '1. راهن أثناء العد التنازلي (الرهان أثناء الطيران يلعب الجولة التالية).\n2. يرتفع المضاعف من ×1.00: اضغط اسحب لتربح رهانك × المضاعف.\n3. إذا طار قبل أن تسحب تخسر الرهان. السحب التلقائي يسحب وحده عند هدفك.',
