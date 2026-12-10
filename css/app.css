@@ -15115,6 +15115,8 @@ html body #depositModal#depositModal.gp-on #btnMomoDeposit,html body #depositMod
    et de la page Apprendre. Contour doré, toute la ligne cliquable, petit signe « ouvre un site » bien séparé du texte. */
 .oro-pprog{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;box-sizing:border-box;height:34px;margin:8px auto 0;padding:0 12px;border:1px solid rgba(212,175,55,.6);border-radius:10px;background:rgba(212,175,55,.04);color:#E8C766!important;text-decoration:none!important;font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1.35;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
 .oro-pprog span{min-width:0;line-height:1.35;padding:1px 0}
+/* 2026-12-10 (propriétaire, exemple 4) : dessin des deux partenaires aux mallettes, élargi, jamais plus haut que le bouton */
+.oro-pprog .pp-ic{flex:none;display:block;height:calc(100% - 4px);width:auto;max-height:30px;aspect-ratio:115/96;margin:0 -2px 0 -4px;object-fit:fill;pointer-events:none}
 .oro-pprog svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
 .oro-pprog:active{background:rgba(212,175,55,.14)}
 @media (hover:hover){.oro-pprog:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.85)}}
