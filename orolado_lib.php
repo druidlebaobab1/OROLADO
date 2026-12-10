@@ -429,7 +429,7 @@ function orolado_note_active(string $uid): void {
     $base = orolado_data_dir() . '/active';
     $day = gmdate('Y-m-d');
     $f = $base . '/' . $day . '/' . $uid;
-    if (is_file($f)) return;
+    if (is_file($f)) { if ((int) @filemtime($f) < time() - 300) @touch($f); return; } // heure = dernière visite du jour (au plus 1 écriture / 5 min)
     if (!is_dir($base . '/' . $day)) @mkdir($base . '/' . $day, 0755, true);
     @touch($f);
     if (random_int(1, 200) === 1) {

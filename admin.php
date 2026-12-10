@@ -2522,6 +2522,14 @@ function admin_profile_payload(string $uid): array {
     ];
   }
   $affTag = function_exists('admin_aff_tag') ? admin_aff_tag(admin_aff_marks(), $uid, (string) ($p['email'] ?? '')) : null;
+  // 2026-12-10 (propriétaire : « Vu affiche une ancienne date alors qu'il vient de déposer ») : « Vu » = la PLUS RÉCENTE trace
+  // du joueur : fiche, carnet du jour (data/active), dépôts (même en attente), retraits, trades.
+  $seenStamps = [(string) ($p['lastSeen'] ?? '')];
+  foreach ($deps as $r) $seenStamps[] = (string) ($r['at'] ?? '');
+  foreach ($bonuses as $r) if (!str_starts_with((string) ($r['id'] ?? ''), 'adm_')) $seenStamps[] = (string) ($r['at'] ?? '');
+  foreach ($wds as $r) $seenStamps[] = (string) ($r['at'] ?? '');
+  foreach ($ordersAll as $o) $seenStamps[] = (string) ($o['created_at'] ?? '');
+  $p['lastSeen'] = admin_seen_latest($idSet, $seenStamps);
   return [
     'ok' => true,
     'aff' => $affBox,
