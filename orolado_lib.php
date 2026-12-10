@@ -527,6 +527,41 @@ function orolado_meta_capi_later(string $name, array $opts): void {
 }
 function orolado_meta_capi_purchase_later(array $opts): void { orolado_meta_capi_later('Purchase', $opts); }
 
+/**
+ * 2026-12-11 (propriétaire : « Facebook ne donne plus la clé », il ne voit qu'1 achat pour 5-6 dépôts par jour) : SANS clé,
+ * c'est le téléphone du joueur qui envoie l'« Achat » au pixel, à sa prochaine visite après le dépôt. Le serveur donne les
+ * dépôts réels payés depuis 7 jours et pas encore envoyés (même event_id que l'envoi serveur = jamais compté deux fois),
+ * le téléphone les envoie puis dit « c'est fait » (fbAck). Fichiers data/fb/ (jamais touchés par la mise en ligne).
+ */
+function orolado_fb_pend(array $db, string $uid, ?array $ack = null): array {
+  $uid = trim($uid);
+  if ($uid === '' || orolado_is_house_account($uid, (array) ($db['users'][$uid] ?? []))) return ['ok' => true, 'list' => []];
+  $dir = orolado_data_dir() . '/fb';
+  $file = $dir . '/p_' . preg_replace('/[^A-Za-z0-9_\-]/', '_', $uid) . '.json';
+  $done = is_file($file) ? json_decode((string) @file_get_contents($file), true) : [];
+  if (!is_array($done)) $done = [];
+  $mine = [];
+  $since = time() - 7 * 86400;
+  foreach ((array) ($db['deposits'] ?? []) as $d) {
+    if (!is_array($d) || (string) ($d['userId'] ?? '') !== $uid) continue;
+    if (strtoupper((string) ($d['status'] ?? '')) !== 'COMPLETED') continue;
+    $id = (string) ($d['id'] ?? ''); $v = orolado_money($d['amount'] ?? 0);
+    $t = strtotime((string) ($d['paidAt'] ?? '')) ?: 0;
+    if ($id === '' || $v <= 0 || $t < $since) continue;
+    $mine[$id] = $v;
+  }
+  if ($ack !== null) {
+    $ch = false;
+    foreach ($ack as $r) { $r = (string) $r; if (isset($mine[$r]) && !isset($done[$r])) { $done[$r] = time(); $ch = true; } }
+    foreach ($done as $r => $at) if ((int) $at < time() - 10 * 86400) { unset($done[$r]); $ch = true; }
+    if ($ch) { if (!is_dir($dir)) @mkdir($dir, 0775, true); @file_put_contents($file, json_encode($done), LOCK_EX); }
+    return ['ok' => true];
+  }
+  $list = [];
+  foreach ($mine as $id => $v) { if (isset($done[$id])) continue; $list[] = ['id' => $id, 'v' => $v]; if (count($list) >= 10) break; }
+  return ['ok' => true, 'list' => $list];
+}
+
 /** Inscription → CompleteRegistration (même event_id « reg_<id> » que le pixel du téléphone). */
 function orolado_meta_capi_registration(array $user): void {
   $id = (string) ($user['id'] ?? '');

@@ -431,6 +431,18 @@ if ($action === 'presence') {
 // v2409 — Défi OROLADO (defi_lib.php) : état du défi du joueur, activation. Lit les trades réglés,
 // paie la récompense une seule fois. Visible seulement du compte admin tant que le propriétaire
 // n'a pas validé (OROLADO_DEFI_PUBLIC=1).
+// 2026-12-11 : dépôts à envoyer à Facebook par le téléphone (orolado_fb_pend, sans clé de l'API Conversions)
+if ($action === 'fbPend' || $action === 'fbAck') {
+  $me = session_user($db, $token);
+  if (!$me || empty($me['id'])) { echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Session invalide']); exit; }
+  try {
+    $refs = $action === 'fbAck' ? array_slice(array_map('strval', (array) ($req['refs'] ?? [])), 0, 20) : null;
+    $res = function_exists('orolado_fb_pend') ? orolado_fb_pend($db, (string) $me['id'], $refs) : ['ok' => true, 'list' => []];
+  } catch (Throwable $eFb) { $res = ['ok' => true, 'list' => []]; }
+  echo json_encode(['server' => true] + $res);
+  exit;
+}
+
 if ($action === 'defiStatus' || $action === 'defiActivate') {
   $me = session_user($db, $token);
   if (!$me || empty($me['id'])) {

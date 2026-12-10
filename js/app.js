@@ -796,6 +796,29 @@
     } catch (e) { /* pixel ne doit jamais bloquer le trade */ }
   }
 
+  // 2026-12-11 (propriétaire : Facebook ne donne plus la clé de l'API Conversions, il voyait 1 achat pour 5-6 dépôts par jour) :
+  // les dépôts réels payés depuis 7 jours et pas encore envoyés (serveur : fbPend) partent au pixel depuis CE téléphone,
+  // une seule fois (fbAck), avec le même identifiant que le serveur → jamais compté deux fois. Le joueur ne voit rien.
+  var metaPendAt = 0, metaPendBusy = false;
+  function metaSendPend(force) {
+    try {
+      var now = Date.now();
+      if (metaPendBusy || (!force && now - metaPendAt < 600000)) return;
+      if (!user() || !D6.Api || !D6.Api.post || typeof window.fbq !== 'function') return;
+      metaPendAt = now; metaPendBusy = true;
+      D6.Api.post('fbPend', {}, 15000).then(function (r) {
+        var list = (r && r.ok && r.list) || [], sent = [];
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i]; if (!d || !d.id || !(Number(d.v) > 0)) continue;
+          metaTrack('Purchase', { value: Number(d.v), currency: 'USD' }, { eventID: String(d.id) });
+          sent.push(String(d.id));
+        }
+        if (sent.length) return D6.Api.post('fbAck', { refs: sent }, 15000);
+      }).catch(function () { /* ignore */ }).then(function () { metaPendBusy = false; });
+    } catch (e) { metaPendBusy = false; }
+  }
+  D6.metaSendPend = metaSendPend;
+
   function metaPageView(screen) {
     var now = Date.now();
     var key = String(screen || 'page');
@@ -2265,6 +2288,7 @@
     var localDep = Number(user().realDepositTotal) || 0;
     var remoteHigher = isFinite(incoming) && incoming > local + 0.009;
     if (incomingDep > localDep + 0.009) {
+      setTimeout(function () { metaSendPend(true); }, 4000);
       D6.holdDepositReal = true;
       setTimeout(function () { D6.holdDepositReal = false; }, 25000);
     }
@@ -6084,6 +6108,7 @@
     }
     updateBalance(true);
     metaTrack('Purchase', { value: Number(remote.amount) || 0, currency: 'USD' }, { eventID: String(remote.ref || remote.orderId || remote.trackId || '') });
+    try { if (remote.ref && typeof window.fbq === 'function' && D6.Api && D6.Api.post) D6.Api.post('fbAck', { refs: [String(remote.ref)] }, 15000).catch(function () { /* ignore */ }); } catch (eFbA) { /* ignore */ } // déjà envoyé : pas une 2e fois (metaSendPend)
     if (typeof playWinChime === 'function') playWinChime();
     announceDepositWager(false);
     return true;
@@ -6302,6 +6327,7 @@
     }
     updateBalance(true);
     metaTrack('Purchase', { value: Number(remote.amount) || 0, currency: 'USD' }, { eventID: String(remote.ref || remote.tx_ref || '') });
+    try { if (remote.ref && typeof window.fbq === 'function' && D6.Api && D6.Api.post) D6.Api.post('fbAck', { refs: [String(remote.ref)] }, 15000).catch(function () { /* ignore */ }); } catch (eFbA) { /* ignore */ } // déjà envoyé : pas une 2e fois (metaSendPend)
     playWinChime();
     if ($('depositSuccessAmt')) $('depositSuccessAmt').textContent = D6.fmtMoney(remote.amount);
     closeModal('depositModal');
@@ -7478,6 +7504,7 @@
       var localDepBefore = Number(u.realDepositTotal) || 0;
       var incomingDep = Number(remote.user && remote.user.realDepositTotal) || 0;
       var newDeposit = incomingDep > localDepBefore + 0.009;
+      try { if (newDeposit) setTimeout(function () { metaSendPend(true); }, 4000); else metaSendPend(false); } catch (eFbP) { /* ignore */ }
       if (newDeposit) {
         D6.holdDepositReal = true;
         setTimeout(function () { D6.holdDepositReal = false; }, 25000);
