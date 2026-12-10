@@ -15,6 +15,7 @@ putenv('SUPABASE_SERVICE_ROLE_KEY=fake-service-key');
 $bal = []; $keys = []; $credits = 0;
 $GLOBALS['OROLADO_FAKE_RPC'] = function (string $fn, array $a) use (&$bal, &$keys, &$credits) {
   $u = $a['p_user'];
+  if ($fn === 'debit_real') { if (($bal[$u] ?? 0) + 0.009 < $a['p_amount']) return ['ok' => false, 'reason' => 'insufficient']; $bal[$u] = round(($bal[$u] ?? 0) - $a['p_amount'], 2); return ['ok' => true, 'real' => $bal[$u]]; }
   if ($fn === 'resolve_trade') { $k = $u . '|' . $a['p_order']; if (!isset($keys[$k])) { $keys[$k] = 1; $credits++; $bal[$u] = round(($bal[$u] ?? 0) + $a['p_amount'], 2); } return ['ok' => true, 'real' => $bal[$u]]; }
   return null;
 };
@@ -110,6 +111,35 @@ check('échec : pas « terminé », coupon marqué à payer', $r['fail'] === 1 &
 $GLOBALS['OROLADO_FAKE_RPC'] = $okRpc; $b0 = $bal[$A];
 $r = sp_fix_caf_2026_v2();
 check('passage suivant : payé 2,50 $, terminé', $r['paid'] === 1 && abs($bal[$A] - $b0 - 2.5) < 0.001 && !empty($bet('d1')['cafPaid']) && is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done'), json_encode($r));
+
+echo "7) DÉCISION FINALE (règle des grands sites, sp_fix_caf_2026_v3) : la question compte « Remboursé » dans le coupon, le reste continue\n";
+$evs[0]['status'] = 'settled'; $evs[0]['result'] = 'void'; $evs[1]['status'] = 'open'; unset($evs[1]['result']); $evs[2]['status'] = 'settled'; $evs[2]['result'] = 'barrow';
+sp_with('events.json', static function (array &$s) use ($evs) { $s['e'] = $evs; return true; });
+$B = 'bbbbbbbb-1111-2222-3333-444444444444'; $db['users']['u_b'] = ['id' => 'u_b', 'email' => 'b@gmail.com', 'role' => 'user', 'sbId' => $B]; save_db(orolado_data_file(), $db); $bal[$B] = 0.0;
+$V = static fn(string $id, string $uid, float $st, array $sels) => ['id' => $id, 'uid' => $uid, 'mode' => 'real', 'stake' => $st, 'sel' => $sels, 'status' => 'void', 'win' => $st, 'done' => $now, 'cafr' => 1, 'cafWas' => 'lost', 'cafPaid' => 1, 'at' => $now];
+$Hv = $H + ['r' => 'void'];
+$bets = [
+  $V('e1', 'u_a', 2.0, [$Hv]),                                             // question seule : reste remboursé
+  $V('e2', 'u_a', 10.0, [$Hv, $sel('pdapple', 'apple', 2.85)]),            // Apple en cours : rouvert, continue
+  $V('e3', 'u_a', 4.0, [$Hv, $sel('pdgambie', 'autre', 4.0)]),             // Gambie perdue : redevient perdu
+  $V('e4', 'u_a', 1.0, [$Hv, $sel('pdgambie', 'barrow', 1.23)]),           // Gambie gagnée : payé 1,23
+  $V('e5', 'u_b', 660.0, [$Hv, $sel('pdgambie', 'autre', 4.0)]),           // solde trop bas : reste remboursé, admin prévenu
+];
+sp_with('bets.json', static function (array &$s) use ($bets) { $s['b'] = $bets; return true; });
+foreach (['v3.done', 'v3.tries', 'v2.done'] as $f) @unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-' . $f);
+$bal[$A] = 50.0; $bal[$B] = 100.0; $a0 = $bal[$A];
+$r = sp_fix_caf_2026_v3();
+check('e1 (question seule) : reste « Remboursé »', $bet('e1')['status'] === 'void');
+check('e2 : mise reprise, rouvert, continue avec Apple', $bet('e2')['status'] === 'open' && $bet('e2')['sel'][0]['r'] === 'void', json_encode($bet('e2')));
+check('e3 : perdu sur la Gambie → redevient « Perdu »', $bet('e3')['status'] === 'lost');
+check('e4 : Gambie gagnée → « Gagné » 1,23 $', $bet('e4')['status'] === 'won' && abs((float) $bet('e4')['win'] - 1.23) < 0.001);
+check('solde A : −10 −4 −1 (repris) +1,23 (gagné) = 50 − 13,77', abs($bal[$A] - ($a0 - 15.0 + 1.23)) < 0.001, (string) $bal[$A]);
+check('e5 (660, solde 100) : rien de négatif, reste « Remboursé », signalé', $bet('e5')['status'] === 'void' && abs($bal[$B] - 100.0) < 0.001 && ($bet('e5')['cafv3'] ?? '') === 'low' && $r['kept'] === 1, json_encode($r));
+check('v2 ne tournera plus ; v3 terminé', is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done') && is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v3.done'));
+$a1 = $bal[$A]; @unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v3.done'); sp_fix_caf_2026_v3();
+check('relancé : rien repris ni payé deux fois', abs($bal[$A] - $a1) < 0.001 && $bet('e2')['status'] === 'open', (string) $bal[$A]);
+sp_admin_settle($db, 'pdapple', 'apple');
+check('Apple gagne : e2 payé 28,50 $ (10 × 2,85), une fois', $bet('e2')['status'] === 'won' && abs($bal[$A] - $a1 - 28.5) < 0.001, (string) ($bal[$A] - $a1));
 
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
