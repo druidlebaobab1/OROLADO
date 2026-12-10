@@ -250,7 +250,7 @@
   <!-- 2026-10-20 : polices Google chargées SANS bloquer la page (avant : tout, même l'écran de chargement, les attendait) -->
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="/css/app.css?v=3929">
+    <link rel="stylesheet" href="/css/app.css?v=3945">
     <link rel="stylesheet" href="/css/auth.css?v=3908">
     <link rel="stylesheet" href="/css/tv.css?v=3908">
     <link rel="stylesheet" href="/css/galaxy.css?v=3908">
@@ -789,7 +789,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     // Version de CETTE page, lue au moment de la vérification (la ligne qui la porte est plus bas dans la page).
     function mine() {
       try {
-        var sc = document.querySelector('script[src*="js/app.js?v=3944"]');
+        var sc = document.querySelector('script[src*="js/app.js?v=3945"]');
         return sc ? parseInt(String(sc.getAttribute('src')).split('v=')[1], 10) || 0 : 0;
       } catch (e0) { return 0; }
     }
@@ -1130,7 +1130,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
         <span data-i18n="authInstant">Dépôts &amp; retraits instantanés</span>
       </div>
       <p class="legal" data-i18n="legal">© 2026 OROLADO.COM · Synthetic indices trading 24/7 · 18+</p>
-      <a class="oro-pprog" href="https://oroladopartners.com/" target="_blank" rel="noopener"><span data-i18n="partnerProg">Programme partenaires OROLADO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>
+      <a class="oro-pprog" href="https://oroladopartners.com/" target="_blank" rel="noopener"><img class="pp-ic" src="/img/social/partner.webp" alt="" aria-hidden="true" width="115" height="96"><span data-i18n="partnerProg">Programme partenaires OROLADO</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>
     </div>
   </section>
 
@@ -2480,7 +2480,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/receipt.js?v=3908"></script>
   <script src="/js/back.js?v=3909"></script>
   <script src="/js/push.js?v=3908"></script>
-  <script src="/js/app.js?v=3944"></script>
+  <script src="/js/app.js?v=3945"></script>
   <script src="/js/bb.js?v=3930" defer></script>
   <script src="/js/dep-crypto.js?v=3908"></script>
   <script src="/js/portal.js?v=3908"></script>
@@ -2497,7 +2497,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/sfx.js?v=3908"></script>
   <script src="/js/casino.js?v=3941"></script>
   <script src="/js/fit.js?v=3908"></script>
-  <script src="/js/learn.js?v=3911"></script>
+  <script src="/js/learn.js?v=3945"></script>
   <script>/* v3700 (propriétaire : « sur les vieux Android c'est lent ») — Paris (sports.js) et le guide (learn-txt*.js) ne sont plus
      chargés AVANT l'ouverture du site : ils arrivent juste après (téléphone au repos), ou tout de suite si on ouvre Paris / le guide. */
   (function(){var L=["js/sports.js?v=3908","js/learn-txt.js?v=3908","js/learn-txt2.js?v=3908"],st=0,q=[];

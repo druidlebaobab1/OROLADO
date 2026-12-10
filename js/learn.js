@@ -310,7 +310,7 @@
       '<p class="lg-sign">© 2026 OROLADO.COM</p></div>';
     h += '<div class="oro-inst-slot lg-inst" hidden></div>';
     // 2026-12-01 (propriétaire) — dernière ligne : bouton « Programme partenaires OROLADO » (ouvre oroladopartners.com).
-    h += '<a class="oro-pprog lg-pprog" href="https://oroladopartners.com/" target="_blank" rel="noopener"><span>' + esc(S('partnerProg', 'OROLADO Partner Program')) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>';
+    h += '<a class="oro-pprog lg-pprog" href="https://oroladopartners.com/" target="_blank" rel="noopener"><img class="pp-ic" src="/img/social/partner.webp" alt="" aria-hidden="true" width="115" height="96"><span>' + esc(S('partnerProg', 'OROLADO Partner Program')) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg></a>';
     h += '<div class="lg-pprog-sp" aria-hidden="true"></div>';
     box.innerHTML = h;
     if (window.oroInstSlots) window.oroInstSlots();
