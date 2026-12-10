@@ -136,7 +136,7 @@ function orolado_notify_player(string $uid, string $kind, float $amount, string 
  */
 function orolado_notify_reply_texts(string $lang): array {
   $T = [
-    'fr' => ['Nouveau message d\'OROLADO 💬', 'Le service client OROLADO vous a répondu :', 'Lire et répondre'],
+    'fr' => ['Nouveau message d\'OROLADO 💬', 'Le service client OROLADO vous a répondu.', 'Lire et répondre'],
     'en' => ['New message from OROLADO 💬', 'OROLADO customer service has replied to you:', 'Read and reply'],
     'es' => ['Nuevo mensaje de OROLADO 💬', 'El servicio de atención de OROLADO te ha respondido:', 'Leer y responder'],
     'pt' => ['Nova mensagem da OROLADO 💬', 'O atendimento da OROLADO respondeu-lhe:', 'Ler e responder'],
