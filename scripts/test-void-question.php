@@ -70,5 +70,46 @@ echo "4) Le reste du coupon b2 se règle normalement (Apple gagne → 0,80 × 2,
 sp_admin_settle($db, 'pdapple', 'apple');
 check('b2 gagné 2,28 $, payé une fois', $bet('b2')['status'] === 'won' && abs((float) $bet('b2')['win'] - 2.28) < 0.001 && abs($bal[$A] - 13.28) < 0.001 && isset($keys[$A . '|b2_v1']), json_encode([$bet('b2')['win'] ?? null, $bal[$A]]));
 
+echo "5) 2e décision du propriétaire : TOUS les coupons avec la question CAF sont remboursés (sp_fix_caf_2026_v2)\n";
+$evs[0]['status'] = 'settled'; $evs[0]['result'] = 'salah'; $evs[1]['status'] = 'open'; unset($evs[1]['result']);
+sp_with('events.json', static function (array &$s) use ($evs) { $s['e'] = $evs; return true; });
+$H = $sel('pdcafpoty2026', 'hakimi', 1.45);
+$bets = [
+  ['id' => 'c1', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 2.0, 'sel' => [$H + ['r' => 'lost']], 'status' => 'lost', 'win' => 0.0, 'at' => $now],
+  ['id' => 'c2', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 3.0, 'sel' => [$H, $sel('pdapple', 'apple', 2.85)], 'status' => 'lost', 'win' => 0.0, 'at' => $now],
+  ['id' => 'c3', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 4.0, 'sel' => [$H, $sel('pdgambie', 'autre', 4.0)], 'status' => 'lost', 'win' => 0.0, 'at' => $now],
+  ['id' => 'c4', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 1.0, 'sel' => [$sel('pdcafpoty2026', 'salah', 9.0)], 'status' => 'won', 'win' => 9.0, 'at' => $now],
+  ['id' => 'c5', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 5.0, 'sel' => [$sel('pdcafpoty2026', 'salah', 9.0), $sel('pdapple', 'apple', 2.85)], 'status' => 'open', 'at' => $now],
+  ['id' => 'c6', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 6.0, 'sel' => [$H, $sel('pdapple', 'apple', 2.85)], 'status' => 'open', 'rp' => 1, 'at' => $now],
+  ['id' => 'c7', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 7.0, 'sel' => [$H, $sel('pdapple', 'apple', 2.85)], 'status' => 'open', 'co' => 3.0, 'copaid' => 1, 'at' => $now],
+  ['id' => 'c8', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 1.5, 'sel' => [$sel('pdapple', 'apple', 2.85)], 'status' => 'open', 'at' => $now],
+];
+sp_with('bets.json', static function (array &$s) use ($bets) { $s['b'] = $bets; return true; });
+@unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done');
+$b0 = $bal[$A]; $c0 = $credits;
+$r = sp_fix_caf_2026_v2();
+$e = array_values(array_filter(sp_events(), static fn($x) => $x['id'] === 'pdcafpoty2026'))[0];
+check('question : « void »', $e['result'] === 'void');
+$allVoid = true; foreach (['c1', 'c2', 'c3', 'c5', 'c6'] as $id) { $x = $bet($id); if ($x['status'] !== 'void' || abs((float) $x['win'] - (float) $x['stake']) > 0.001 || !isset($keys[$A . '|' . $id . '_caf'])) $allVoid = false; }
+check('c1, c2, c3, c5, c6 : « Remboursé », mise entière rendue (2+3+4+5+6 = 20 $)', $allVoid && abs($bal[$A] - $b0 - 20.0) < 0.001 && $credits - $c0 === 5, json_encode([$bal[$A] - $b0, $r]));
+check('coupons toujours visibles (pas supprimés) : 8 coupons', count((array) sp_with('bets.json', static fn(array &$s) => $s['b'] ?? [])) === 8);
+check('c4 gagné, c7 encaissé, c8 sans la question : inchangés', $bet('c4')['status'] === 'won' && isset($bet('c7')['co']) && $bet('c7')['status'] === 'open' && $bet('c8')['status'] === 'open');
+check('fichier « terminé » écrit', is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done'));
+$c0 = $credits; @unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done'); sp_fix_caf_2026_v2(); sp_resolve($db);
+check('relancé : rien payé deux fois, toujours « Remboursé »', $credits === $c0 && $bet('c2')['status'] === 'void', (string) ($credits - $c0));
+sp_admin_settle($db, 'pdapple', 'apple');
+check('plus tard Apple gagne : c2 / c6 restent « Remboursé », c8 gagné', $bet('c2')['status'] === 'void' && $bet('c6')['status'] === 'void' && $bet('c8')['status'] === 'won');
+
+echo "6) Base injoignable pendant le remboursement : réessayé ensuite, jamais perdu\n";
+$bets = [['id' => 'd1', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 2.5, 'sel' => [$H], 'status' => 'lost', 'win' => 0.0, 'at' => $now]];
+sp_with('bets.json', static function (array &$s) use ($bets) { $s['b'] = $bets; return true; });
+@unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done'); @unlink(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.tries');
+$okRpc = $GLOBALS['OROLADO_FAKE_RPC']; $GLOBALS['OROLADO_FAKE_RPC'] = static fn() => null;
+$r = sp_fix_caf_2026_v2();
+check('échec : pas « terminé », coupon marqué à payer', $r['fail'] === 1 && !is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done') && empty($bet('d1')['cafPaid']), json_encode($r));
+$GLOBALS['OROLADO_FAKE_RPC'] = $okRpc; $b0 = $bal[$A];
+$r = sp_fix_caf_2026_v2();
+check('passage suivant : payé 2,50 $, terminé', $r['paid'] === 1 && abs($bal[$A] - $b0 - 2.5) < 0.001 && !empty($bet('d1')['cafPaid']) && is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done'), json_encode($r));
+
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
