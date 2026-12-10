@@ -113,3 +113,6 @@
 - FRÉQUENTATION (propriétaire, 2026-12-09, exemple 3 choisi) : bouton admin « 📊 Fréquentation » (`admin_freq_payload`) : Aujourd'hui / Hier /
   7 jours / 30 jours, visiteurs (data/visits, 1 par appareil), joueurs connectés (data/active/<jour>/<id>, `orolado_note_active`, depuis le
   09/12/2026 ; avant : « ≥ »), nouveaux inscrits, inscrits sans dépôt, 1ers dépôts, puis jour par jour. Contrôle : `php scripts/test-admin.php`.
+- ACHATS FACEBOOK SANS CLÉ (propriétaire, 2026-12-11 : « Facebook ne donne plus la clé ») : pixel UNIQUE 1878258929872908. Chaque dépôt
+  réel payé (7 jours) part au pixel depuis le téléphone du joueur à sa visite suivante (`orolado_fb_pend`, api fbPend / fbAck,
+  `metaSendPend` dans js/app.js), une seule fois, event_id = id du dépôt. Contrôle : `php scripts/test-fb-pend.php` (« 0 échec(s) »).
