@@ -1157,6 +1157,66 @@ function sp_admin_settle(array $db, string $eid, string $k): array {
   return ['ok' => true] + sp_resolve($db);
 }
 
+/**
+ * 2026-12-10 (propriétaire : question CAF « Joueur africain de l'année » mal réglée, et des joueurs ont misé APRÈS le résultat) —
+ * ANNULE une question déjà réglée : son résultat devient « void » (le choix compte 1,00 dans tous les coupons, comme un match annulé).
+ *  - Coupon PERDU seulement à cause de cette question : rouvert (le reste du coupon continue ; tout annulé → mise rendue). Son
+ *    paiement suivant prend une NOUVELLE référence (« <id>_vN ») : jamais deux paiements, jamais bloqué par l'ancien règlement à 0 $.
+ *  - Coupon perdu aussi sur un autre choix : reste perdu. Coupon déjà GAGNÉ et payé : rien n'est repris (choix du propriétaire).
+ * Retour : ['ok', 'reopened' => n, 'kept' => n] + résultat de sp_resolve.
+ */
+function sp_admin_void_settled(array $db, string $eid): array {
+  $r = sp_with('events.json', static function (array &$s) use ($eid) {
+    foreach ((array) ($s['e'] ?? []) as $i => $e) {
+      if (($e['id'] ?? '') !== $eid) continue;
+      if (($e['status'] ?? '') === 'settled' && ($e['result'] ?? '') === 'void') return ['ok' => false, 'reason' => 'Déjà annulé'];
+      $s['e'][$i]['oldResult'] = (string) ($e['result'] ?? '');
+      $s['e'][$i]['status'] = 'settled'; $s['e'][$i]['result'] = 'void'; $s['e'][$i]['voidFixAt'] = time();
+      if (empty($e['settledAt'])) $s['e'][$i]['settledAt'] = time();
+      return ['ok' => true];
+    }
+    return ['ok' => false, 'reason' => 'Question introuvable'];
+  });
+  if (empty($r['ok'])) return (array) $r;
+  $cnt = sp_with('bets.json', static function (array &$s) use ($eid) {
+    $re = 0; $kept = 0;
+    foreach ((array) ($s['b'] ?? []) as $i => $b) {
+      $has = false; foreach ((array) ($b['sel'] ?? []) as $sel) if ((string) ($sel['ev'] ?? '') === $eid) $has = true;
+      if (!$has || ($b['status'] ?? '') !== 'lost') continue;
+      $other = false;
+      foreach ((array) $b['sel'] as $sel) if ((string) ($sel['ev'] ?? '') !== $eid && in_array((string) ($sel['r'] ?? ''), ['lost', 'hlost'], true)) $other = true;
+      if ($other) { $kept++; continue; }
+      foreach ($s['b'][$i]['sel'] as $j => $sel) if ((string) ($sel['ev'] ?? '') === $eid) $s['b'][$i]['sel'][$j]['r'] = 'void';
+      $s['b'][$i]['status'] = 'open'; unset($s['b'][$i]['win'], $s['b'][$i]['done']);
+      $s['b'][$i]['rp'] = (int) ($b['rp'] ?? 0) + 1; $s['b'][$i]['reopenedAt'] = time();
+      $re++;
+    }
+    return ['reopened' => $re, 'kept' => $kept];
+  }) ?: ['reopened' => 0, 'kept' => 0];
+  return ['ok' => true] + $cnt + sp_resolve($db);
+}
+
+/** 2026-12-10 (propriétaire) — une seule fois : la question CAF « Joueur africain de l'année 2026 » est annulée (voir ci-dessus). */
+function sp_fix_caf_2026_once(): void {
+  $flag = sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026.done';
+  if (is_file($flag)) return;
+  $hit = [];
+  foreach (sp_events() as $e) {
+    $t = (string) ($e['title'] ?? '');
+    if (($e['id'] ?? '') === 'pdcafpoty2026' || (stripos($t, 'CAF') !== false && (stripos($t, 'africain de l') !== false || stripos($t, 'African Player') !== false) && str_contains($t, '2026'))) $hit[] = $e;
+  }
+  $log = [];
+  if ($hit) {
+    $db = load_db(orolado_data_file());
+    foreach ($hit as $e) {
+      if (($e['status'] ?? '') === 'settled' && ($e['result'] ?? '') === 'void') { $log[] = [$e['id'], 'déjà annulée']; continue; }
+      $res = sp_admin_void_settled($db, (string) $e['id']);
+      $log[] = [$e['id'], (string) ($e['title'] ?? ''), $res['reopened'] ?? 0, $res['kept'] ?? 0, $res['reason'] ?? 'ok'];
+    }
+  }
+  @file_put_contents($flag, json_encode(['at' => date('c'), 'found' => count($hit), 'log' => $log], JSON_UNESCAPED_UNICODE));
+}
+
 /** Règle les coupons prêts. Retour : nombre de coupons gagnés / perdus / payés. */
 function sp_resolve(array $db): array {
   if (function_exists('sp_co_retry')) { try { sp_co_retry($db); } catch (Throwable $e) { /* jamais bloquant */ } } // 2026-11-23 : cash out pas encore payé
@@ -1190,7 +1250,7 @@ function sp_resolve(array $db): array {
         $live++;
         if ($rk !== $sel['k']) $lost = true; else $odd *= (float) $sel['odd'];
       }
-      if ($lost) { $s['b'][$i]['status'] = 'lost'; $s['b'][$i]['win'] = 0.0; $s['b'][$i]['done'] = time(); $pay[] = ['i' => $b['id'], 'uid' => $b['uid'], 'mode' => $b['mode'], 'w' => 0.0, 's' => $b['stake']]; continue; }
+      if ($lost) { $s['b'][$i]['status'] = 'lost'; $s['b'][$i]['win'] = 0.0; $s['b'][$i]['done'] = time(); $pay[] = ['i' => $b['id'], 'uid' => $b['uid'], 'mode' => $b['mode'], 'w' => 0.0, 's' => $b['stake']] + (!empty($b['rp']) ? ['ref' => $b['id'] . '_v' . (int) $b['rp'], 'ro' => 1] : []); continue; }
       if (!$ready) continue;
       $win = sp_floor2(min(SP_MAX_WIN, (float) $b['stake'] * (floor($odd * 100 + 1e-6) / 100))); // v2810 : arrondi au cent INFÉRIEUR
       // 2026-10-23 — bonus combiné : recalculé sur les choix restants (un match annulé le baisse, moins de 3 choix → aucun) ;
@@ -1204,16 +1264,18 @@ function sp_resolve(array $db): array {
       // v2779 (propriétaire) : tous les matchs du coupon annulés → « Remboursé » (la mise revient, visible dans l'historique et le reçu)
       // moitié perdue (cote finale < 1) : « perdu », mais la partie rendue est payée (win > 0)
       $s['b'][$i]['status'] = $live === 0 ? 'void' : ($odd < 1 - 1e-9 ? 'lost' : 'won'); $s['b'][$i]['win'] = $win; $s['b'][$i]['done'] = time();
-      $pay[] = ['i' => $b['id'], 'uid' => $b['uid'], 'mode' => $b['mode'], 'w' => $win, 's' => $b['stake'], 'sb' => $sb, 'v' => $live === 0 ? 1 : 0];
+      $pay[] = ['i' => $b['id'], 'uid' => $b['uid'], 'mode' => $b['mode'], 'w' => $win, 's' => $b['stake'], 'sb' => $sb, 'v' => $live === 0 ? 1 : 0] + (!empty($b['rp']) ? ['ref' => $b['id'] . '_v' . (int) $b['rp'], 'ro' => 1] : []);
     }
     return $pay;
   }) ?: [];
   $won = 0; $lostN = 0; $paidFail = 0; $notes = [];
   foreach ($todo as $p) {
-    $bal = casino_credit($db, (string) $p['uid'], (string) $p['mode'], (float) $p['w'], (string) $p['i']);
+    // 2026-12-10 : coupon ROUVERT après une question annulée (sp_admin_void_settled) : nouvelle référence de paiement « <id>_vN »
+    // (l'ancienne a déjà servi à son règlement perdu à 0 $) ; sa mise n'est pas recomptée dans les statistiques.
+    $bal = casino_credit($db, (string) $p['uid'], (string) $p['mode'], (float) $p['w'], (string) ($p['ref'] ?? $p['i']));
     if ($bal === null && $p['mode'] === 'real') { $paidFail++; sp_mark_unpaid((string) $p['i']); continue; }
     if (!empty($p['v']) && $p['mode'] === 'real') sp_unwager((string) $p['uid'], (float) $p['s']); // remboursé : ne compte pas dans « miser ×2 avant retrait »
-    casino_stat('sports', (string) $p['mode'], (float) $p['s'], (float) $p['w'], (string) $p['uid'], is_array($db['users'][(string) $p['uid']] ?? null) ? $db['users'][(string) $p['uid']] : null); // 2026-10-22 : jamais les comptes admin dans les chiffres
+    casino_stat('sports', (string) $p['mode'], !empty($p['ro']) ? 0.0 : (float) $p['s'], (float) $p['w'], (string) $p['uid'], is_array($db['users'][(string) $p['uid']] ?? null) ? $db['users'][(string) $p['uid']] : null); // 2026-10-22 : jamais les comptes admin dans les chiffres
     if (!empty($p['sb']) && $p['w'] > 0 && $p['mode'] === 'real' && function_exists('sb_alert_win')) { try { sb_alert_win((float) $p['w']); } catch (Throwable $e) { /* jamais bloquant */ } }
     if ($p['w'] > 0) $won++; else $lostN++;
     if ($p['mode'] === 'real') $notes[] = [(string) $p['uid'], (float) $p['w'], (float) $p['s']];
@@ -1360,6 +1422,8 @@ function sp_end_ts(array $e): int {
 }
 const SP_AUTO_ON = false; // 2026-11-14 (propriétaire : « ne dérange rien, c'est moi qui valide les anciens matchs ») : ARRÊTÉ
 function sp_auto_settle_maybe(int $now = 0, bool $force = false): array {
+  // 2026-12-10 (propriétaire) : question CAF annulée UNE fois (même quand le règlement automatique est arrêté)
+  if (!is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026.done')) { try { sp_fix_caf_2026_once(); } catch (Throwable $eCaf) { error_log('OROLADO fix CAF ' . $eCaf->getMessage()); } }
   if (!SP_AUTO_ON && !$force) return ['ok' => true, 'off' => 1];
   $now = $now ?: time();
   $mark = sp_dir() . DIRECTORY_SEPARATOR . 'auto-settle.at';
