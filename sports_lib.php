@@ -1275,6 +1275,67 @@ function sp_fix_caf_2026_v2(): array {
   return ['found' => count($ids), 'refunded' => count($todo), 'paid' => $paid, 'fail' => $fail];
 }
 
+/**
+ * 2026-12-10 (propriétaire, DÉCISION FINALE : « faisons comme les grands sites ») — règle des bookmakers : un choix annulé
+ * (bug, pari après le résultat) devient « Remboursé » DANS le coupon (cote 1,00) ; le coupon reste et se règle sur les autres
+ * matchs : un autre perdu → coupon perdu ; tous gagnés → payé (cote sans ce choix) ; question seule → mise rendue.
+ * Corrige la version « tout remboursé » (v2) : pour chaque combiné qu'elle a fermé, la mise rendue est REPRISE (référence fixe
+ * « <id>_cafback », jamais deux fois) puis le coupon est rouvert et réglé normalement (nouvelle référence de paiement « <id>_vN »).
+ * Solde trop bas pour reprendre la mise : le coupon reste « Remboursé » (rien de négatif) et l'admin est prévenu.
+ * Retour : ['back', 'reopened', 'kept', 'fail'].
+ */
+function sp_fix_caf_2026_v3(): array {
+  $dir = sp_dir() . DIRECTORY_SEPARATOR;
+  if (!is_file($dir . 'fix-caf-2026-v2.done')) @file_put_contents($dir . 'fix-caf-2026-v2.done', json_encode(['at' => date('c'), 'replacedBy' => 'v3']));
+  $ids = []; $notVoid = []; foreach (sp_events() as $e) if (sp_caf_is($e)) { $ids[] = (string) $e['id']; if (($e['result'] ?? '') !== 'void') $notVoid[] = (string) $e['id']; }
+  $db = load_db(orolado_data_file());
+  $todo = $ids ? (array) (sp_with('bets.json', static function (array &$s) use ($ids) {
+    $t = [];
+    foreach ((array) ($s['b'] ?? []) as $b) {
+      if (empty($b['cafr']) || !empty($b['cafv3']) || ($b['status'] ?? '') !== 'void') continue;
+      $other = 0; foreach ((array) ($b['sel'] ?? []) as $sel) if (!in_array((string) ($sel['ev'] ?? ''), $ids, true)) $other++;
+      if ($other === 0) continue; // question seule : la mise rendue est juste (comme un match annulé)
+      $t[] = $b;
+    }
+    return $t;
+  }) ?: []) : [];
+  $back = 0; $kept = 0; $fail = 0; $ok = []; $low = [];
+  foreach ($todo as $b) {
+    $uid = (string) $b['uid']; $mode = (string) $b['mode']; $stake = (float) $b['stake'];
+    if (!empty($b['cafPaid'])) {
+      $d = casino_debit($db, $uid, $mode, $stake, (string) $b['id'] . '_cafback'); // reprend la mise rendue (et la recompte pour « miser ×2 »)
+      if (empty($d['ok'])) { if (($d['reason'] ?? '') === 'insufficient') { $low[] = (string) $b['id']; $kept++; } else $fail++; continue; }
+      $back++;
+    }
+    $ok[] = (string) $b['id'];
+  }
+  if ($ok || $low) sp_with('bets.json', static function (array &$s) use ($ok, $low, $ids) {
+    foreach ((array) ($s['b'] ?? []) as $i => $b) {
+      $id = (string) $b['id'];
+      if (in_array($id, $low, true)) { $s['b'][$i]['cafv3'] = 'low'; continue; }
+      if (!in_array($id, $ok, true)) continue;
+      foreach ($s['b'][$i]['sel'] as $j => $sel) if (in_array((string) ($sel['ev'] ?? ''), $ids, true)) $s['b'][$i]['sel'][$j]['r'] = 'void';
+      $s['b'][$i]['status'] = 'open'; unset($s['b'][$i]['win'], $s['b'][$i]['done']);
+      $s['b'][$i]['rp'] = (int) ($b['rp'] ?? 0) + 1; $s['b'][$i]['reopenedAt'] = time(); $s['b'][$i]['cafv3'] = 1;
+    }
+    return true;
+  });
+  $v1 = [];
+  foreach ($notVoid as $eid) $v1[] = sp_admin_void_settled($db, $eid); // la question n'avait pas encore été annulée : règle des grands sites directement
+  $res = sp_resolve($db);
+  $tries = (int) @file_get_contents($dir . 'fix-caf-2026-v3.tries') + 1; @file_put_contents($dir . 'fix-caf-2026-v3.tries', (string) $tries);
+  $out = ['back' => $back, 'reopened' => count($ok), 'kept' => $kept, 'fail' => $fail];
+  @file_put_contents($dir . 'fix-caf-2026-v3.log', json_encode(['at' => date('c'), 'events' => $ids, 'low' => $low, 'reopenedIds' => $ok, 'v1' => $v1, 'resolve' => $res] + $out, JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
+  if ($fail === 0 || $tries >= 30) {
+    @file_put_contents($dir . 'fix-caf-2026-v3.done', json_encode(['at' => date('c'), 'tries' => $tries] + $out));
+    if ($low || $fail) {
+      if (!function_exists('admin_alert_push') && is_file(__DIR__ . '/admin_lib.php')) { try { require_once __DIR__ . '/admin_lib.php'; } catch (Throwable $e) { /* ignore */ } }
+      if (function_exists('admin_alert_push')) { try { admin_alert_push('Paris', 'Question CAF : ' . count($low) . ' coupon(s) laissé(s) « Remboursé » (solde du joueur trop bas pour reprendre la mise) ; ' . $fail . ' non traité(s). Coupons : ' . implode(', ', $low), 'warn'); } catch (Throwable $e) { /* jamais bloquant */ } }
+    }
+  }
+  return $out;
+}
+
 /** Règle les coupons prêts. Retour : nombre de coupons gagnés / perdus / payés. */
 function sp_resolve(array $db): array {
   if (function_exists('sp_co_retry')) { try { sp_co_retry($db); } catch (Throwable $e) { /* jamais bloquant */ } } // 2026-11-23 : cash out pas encore payé
@@ -1481,7 +1542,7 @@ function sp_end_ts(array $e): int {
 const SP_AUTO_ON = false; // 2026-11-14 (propriétaire : « ne dérange rien, c'est moi qui valide les anciens matchs ») : ARRÊTÉ
 function sp_auto_settle_maybe(int $now = 0, bool $force = false): array {
   // 2026-12-10 (propriétaire) : question CAF annulée UNE fois (même quand le règlement automatique est arrêté)
-  if (!is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v2.done')) { try { sp_fix_caf_2026_v2(); } catch (Throwable $eCaf) { error_log('OROLADO fix CAF v2 ' . $eCaf->getMessage()); } } // 2026-12-10 : tous remboursés
+  if (!is_file(sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026-v3.done')) { try { sp_fix_caf_2026_v3(); } catch (Throwable $eCaf) { error_log('OROLADO fix CAF v3 ' . $eCaf->getMessage()); } } // 2026-12-10 : règle des grands sites (décision finale)
   if (!SP_AUTO_ON && !$force) return ['ok' => true, 'off' => 1];
   $now = $now ?: time();
   $mark = sp_dir() . DIRECTORY_SEPARATOR . 'auto-settle.at';
