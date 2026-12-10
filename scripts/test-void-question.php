@@ -1,0 +1,74 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+/**
+ * 2026-12-10 (propriétaire) — question déjà réglée puis ANNULÉE (sp_admin_void_settled, sp_fix_caf_2026_once) : fausse caisse.
+ * Vérifie : coupon perdu seulement par la question → rouvert puis remboursé / continué ; perdu ailleurs → reste perdu ;
+ * gagné et payé → rien de repris ; jamais deux paiements ; correction CAF faite UNE seule fois.
+ * Lancer : php scripts/test-void-question.php
+ */
+$tmp = sys_get_temp_dir() . '/orolado_void_' . bin2hex(random_bytes(4));
+mkdir($tmp . '/data/archive', 0755, true);
+foreach (['orolado_lib.php', 'trade_lib.php', 'feed_lib.php', 'fair_table.php', 'aff_lib.php', 'casino_lib.php', 'sports_lib.php'] as $f) copy(__DIR__ . '/../' . $f, $tmp . '/' . $f);
+putenv('SUPABASE_URL=https://fake.supabase.test');
+putenv('SUPABASE_SERVICE_ROLE_KEY=fake-service-key');
+$bal = []; $keys = []; $credits = 0;
+$GLOBALS['OROLADO_FAKE_RPC'] = function (string $fn, array $a) use (&$bal, &$keys, &$credits) {
+  $u = $a['p_user'];
+  if ($fn === 'resolve_trade') { $k = $u . '|' . $a['p_order']; if (!isset($keys[$k])) { $keys[$k] = 1; $credits++; $bal[$u] = round(($bal[$u] ?? 0) + $a['p_amount'], 2); } return ['ok' => true, 'real' => $bal[$u]]; }
+  return null;
+};
+$GLOBALS['OROLADO_FAKE_HTTP'] = function () { return []; };
+$GLOBALS['SB_FAKE_PUSH'] = [];
+require $tmp . '/orolado_lib.php'; require $tmp . '/trade_lib.php'; require $tmp . '/aff_lib.php'; require $tmp . '/casino_lib.php'; require $tmp . '/sports_lib.php';
+foreach (['seed-2026-10', 'seed-2026-10b', 'seed-2026-10c', 'seed-2026-10d', 'seed-2026-10e', 'market-2026-10-21', 'draw-2026-10', 'stale-2026-10'] as $fl) @file_put_contents(sp_dir() . DIRECTORY_SEPARATOR . $fl . '.done', '1');
+$pass = 0; $fail = 0;
+function check(string $w, bool $ok, string $d = ''): void { global $pass, $fail; $ok ? $pass++ : $fail++; echo ($ok ? '  OK   ' : '  ÉCHEC ') . $w . ($d !== '' ? "  ($d)" : '') . "\n"; }
+$A = 'aaaaaaaa-1111-2222-3333-444444444444';
+$db = blank_db();
+$db['users']['u_a'] = ['id' => 'u_a', 'email' => 'a@gmail.com', 'role' => 'user', 'sbId' => $A];
+save_db(orolado_data_file(), $db); $bal[$A] = 0.0;
+$now = time();
+$opt = static fn(string $k, float $o) => ['k' => $k, 'label' => $k, 'odd' => $o];
+$evs = [
+  ['id' => 'pdcafpoty2026', 'title' => "CAF Awards (7 déc.) : Joueur africain de l'année 2026 ?", 'sport' => 'pred', 'league' => '', 'start' => $now - 86400, 'endAt' => $now - 3600, 'status' => 'open', 'opts' => [$opt('hakimi', 1.45), $opt('salah', 9.0)]],
+  ['id' => 'pdapple', 'title' => 'Plus grosse capitalisation au 31 déc. 2026 ?', 'sport' => 'pred', 'league' => '', 'start' => $now + 86400 * 20, 'endAt' => $now + 86400 * 21, 'status' => 'open', 'opts' => [$opt('apple', 2.85), $opt('nvidia', 1.5)]],
+  ['id' => 'pdgambie', 'title' => 'Présidentielle Gambie', 'sport' => 'pred', 'league' => '', 'start' => $now - 86400 * 4, 'endAt' => $now - 86400 * 3, 'status' => 'open', 'opts' => [$opt('barrow', 1.23), $opt('autre', 4.0)]],
+];
+sp_with('events.json', static function (array &$s) use ($evs) { $s['e'] = $evs; return true; });
+$sel = static fn(string $ev, string $k, float $o) => ['ev' => $ev, 'k' => $k, 'odd' => $o];
+$bets = [
+  ['id' => 'b1', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 2.0, 'odd' => 1.45, 'sel' => [$sel('pdcafpoty2026', 'hakimi', 1.45)], 'status' => 'open', 'at' => $now - 3000],
+  ['id' => 'b2', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 0.8, 'odd' => 4.13, 'sel' => [$sel('pdcafpoty2026', 'hakimi', 1.45), $sel('pdapple', 'apple', 2.85)], 'status' => 'open', 'at' => $now - 3000],
+  ['id' => 'b3', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 1.0, 'odd' => 5.8, 'sel' => [$sel('pdcafpoty2026', 'hakimi', 1.45), $sel('pdgambie', 'autre', 4.0)], 'status' => 'open', 'at' => $now - 3000],
+  ['id' => 'b4', 'uid' => 'u_a', 'mode' => 'real', 'stake' => 1.0, 'odd' => 9.0, 'sel' => [$sel('pdcafpoty2026', 'salah', 9.0)], 'status' => 'open', 'at' => $now - 3000],
+];
+sp_with('bets.json', static function (array &$s) use ($bets) { $s['b'] = $bets; return true; });
+$bet = static function (string $id): array { foreach ((array) sp_with('bets.json', static fn(array &$s) => $s['b'] ?? []) as $b) if ($b['id'] === $id) return $b; return []; };
+
+echo "1) Mauvais résultat donné (Salah) : situation de départ\n";
+sp_admin_settle($db, 'pdgambie', 'barrow');
+sp_admin_settle($db, 'pdcafpoty2026', 'salah');
+check('b1, b2, b3 perdus ; b4 gagné et payé 9 $', $bet('b1')['status'] === 'lost' && $bet('b2')['status'] === 'lost' && $bet('b3')['status'] === 'lost' && $bet('b4')['status'] === 'won' && abs($bal[$A] - 9.0) < 0.001, json_encode([$bet('b1')['status'], $bet('b2')['status'], $bet('b3')['status'], $bet('b4')['status'], $bal[$A]]));
+
+echo "2) Question annulée une fois (correction CAF)\n";
+sp_fix_caf_2026_once();
+$e = array_values(array_filter(sp_events(), static fn($x) => $x['id'] === 'pdcafpoty2026'))[0];
+check('question : résultat « void », ancien résultat gardé', $e['result'] === 'void' && $e['oldResult'] === 'salah');
+check('b1 (simple Hakimi) : remboursé 2 $ (nouvelle référence)', $bet('b1')['status'] === 'void' && abs((float) $bet('b1')['win'] - 2.0) < 0.001 && isset($keys[$A . '|b1_v1']), json_encode($bet('b1')));
+check('b2 (Hakimi + Apple en cours) : rouvert, continue avec Apple', $bet('b2')['status'] === 'open' && $bet('b2')['sel'][0]['r'] === 'void' && empty($bet('b2')['sel'][1]['r']));
+check('b3 (perdu aussi sur la Gambie) : reste perdu', $bet('b3')['status'] === 'lost');
+check('b4 (gagné, déjà payé) : rien de repris', $bet('b4')['status'] === 'won' && abs($bal[$A] - 11.0) < 0.001, (string) $bal[$A]);
+$flag = sp_dir() . DIRECTORY_SEPARATOR . 'fix-caf-2026.done';
+check('correction notée (fichier) : 1 question, 1 coupon rouvert… ', is_file($flag) && str_contains((string) file_get_contents($flag), 'pdcafpoty2026'), (string) @file_get_contents($flag));
+
+echo "3) Jamais deux fois\n";
+$c0 = $credits; sp_fix_caf_2026_once(); sp_resolve($db); $r2 = sp_admin_void_settled($db, 'pdcafpoty2026');
+check('relancé : rien de plus payé, « Déjà annulé »', $credits === $c0 && empty($r2['ok']) && ($r2['reason'] ?? '') === 'Déjà annulé', json_encode($r2));
+
+echo "4) Le reste du coupon b2 se règle normalement (Apple gagne → 0,80 × 2,85)\n";
+sp_admin_settle($db, 'pdapple', 'apple');
+check('b2 gagné 2,28 $, payé une fois', $bet('b2')['status'] === 'won' && abs((float) $bet('b2')['win'] - 2.28) < 0.001 && abs($bal[$A] - 13.28) < 0.001 && isset($keys[$A . '|b2_v1']), json_encode([$bet('b2')['win'] ?? null, $bal[$A]]));
+
+echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
+exit($fail ? 1 : 0);
