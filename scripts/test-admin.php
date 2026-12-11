@@ -460,5 +460,17 @@ if ($pv) {
   check('dernière trace : la date la plus récente gagne', admin_seen_latest(['x-inconnu'], ['2026-01-01T00:00:00Z', gmdate('c', time() - 30), '']) === gmdate('c', time() - 30));
 }
 
+// 2026-12-11 (propriétaire, exemple 4) : page Retraits, total d'argent + jour par jour, périodes
+foreach (['history', 'paid', 'rejected'] as $tb) {
+  $jw = admin_wdx_payload(['tab' => $tb]);
+  $sumR = round(array_sum(array_column($jw['rows'] ?? [], 'amount')), 2);
+  $sumD = round(array_sum(array_column($jw['days'] ?? [], 's')), 2); $nD = array_sum(array_column($jw['days'] ?? [], 'n'));
+  check("retraits « $tb » : total = somme des retraits, jour par jour juste", !empty($jw['ok']) && abs($sumR - (float) $jw['sum']) < 0.01 && abs($sumD - (float) $jw['sum']) < 0.01 && $nD === (int) $jw['total'], json_encode([$sumR, $jw['sum'] ?? null, $sumD, $nD, $jw['total'] ?? null]));
+}
+$jwt = admin_wdx_payload(['tab' => 'history', 'from' => admin_now()->format('Y-m-d'), 'to' => admin_now()->format('Y-m-d')]);
+check('retraits « aujourd’hui » : un seul jour, celui d’aujourd’hui', !empty($jwt['ok']) && count($jwt['days']) <= 1 && (!$jwt['days'] || $jwt['days'][0]['d'] === admin_now()->format('Y-m-d')) && ($jwt['today'] ?? '') === admin_now()->format('Y-m-d'), json_encode($jwt['days'] ?? null));
+$jwo = admin_wdx_payload(['tab' => 'history', 'from' => '2001-01-01', 'to' => '2001-01-02']);
+check('retraits sur des jours sans rien : 0 $, 0 retrait', !empty($jwo['ok']) && (float) $jwo['sum'] === 0.0 && $jwo['days'] === [] && (int) $jwo['total'] === 0);
+
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exit($fail ? 1 : 0);
