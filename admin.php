@@ -853,6 +853,21 @@ function admin_wdx_payload(array $req): array {
       'pro' => admin_wd_pro_info($uid),
     ];
   }
+  // 2026-12-11 (propriétaire, exemple 4) : total d'argent + jour par jour (Payés = jour du paiement, sinon jour de la demande),
+  // journée de minuit à minuit en Côte d'Ivoire comme le reste de l'admin. Calculé sur TOUTE la période, pas seulement les lignes affichées.
+  $sumAll = 0.0; $byDay = [];
+  if ($tab !== 'pending') {
+    foreach ($rows as $r) {
+      $sumAll += (float) $r['amount'];
+      $iso = $tab === 'paid' ? (string) ($r['paidAt'] ?: $r['createdAt']) : (string) $r['createdAt'];
+      $ts = admin_ts($iso);
+      $dk = $ts > 0 ? (new DateTimeImmutable('@' . $ts))->setTimezone(admin_day_tz())->format('Y-m-d') : '?';
+      if (!isset($byDay[$dk])) $byDay[$dk] = ['d' => $dk, 'n' => 0, 's' => 0.0];
+      $byDay[$dk]['n']++; $byDay[$dk]['s'] += (float) $r['amount'];
+    }
+    krsort($byDay);
+    foreach ($byDay as $k => $v) $byDay[$k]['s'] = round($v['s'], 2);
+  }
   $total = count($rows);
   $limit = max(20, min(500, (int) ($req['limit'] ?? 200)));
   $rows = array_slice($rows, 0, $tab === 'pending' ? 1000 : $limit);
@@ -867,7 +882,7 @@ function admin_wdx_payload(array $req): array {
       if (in_array((string) ($last['to'] ?? ''), ['approved', 'rejected'], true)) $rows[$i]['by'] = (string) ($last['by'] ?? '');
     }
   }
-  return ['ok' => true, 'tab' => $tab, 'rows' => $rows, 'total' => $total, 'counts' => $counts, 'health' => $health, 'now' => date('c')];
+  return ['ok' => true, 'tab' => $tab, 'rows' => $rows, 'total' => $total, 'sum' => round($sumAll, 2), 'days' => array_values($byDay), 'today' => admin_now()->format('Y-m-d'), 'counts' => $counts, 'health' => $health, 'now' => date('c')];
 }
 
 /** Personnes connectées maintenant (inscrites ou non) : signal de présence de moins de 60 s. */
@@ -5014,6 +5029,26 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     .wdx-filt input{flex:1 1 140px;min-width:0}
     .wdx-filt input[type=date]{flex:1 1 130px}
     .wdx-sum{font-size:.84rem;color:#C9D2F0;margin:2px 0 10px}
+    /* 2026-12-11 (propriétaire, exemple 4) : périodes + total + tableau jour par jour */
+    .wdx-per{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .wdx-per button{min-width:0;padding:8px 2px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#C9D2F0;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer;white-space:nowrap}
+    .wdx-per button.on{background:#22C55E;border-color:#22C55E;color:#04130a}
+    .wdx-filt input[type=search]{flex:1 1 100%}
+    .wdx-dt{flex:1 1 130px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:10px;background:#141a2e;border:1px solid #2a3355}
+    .wdx-dt small{font-size:.7rem;color:#7f8bb3;font-weight:700}
+    #wdxFilt .wdx-dt input{flex:none!important;border:0!important;background:transparent!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;box-shadow:none!important;border-radius:0!important;min-width:0;width:100%;color:#fff;font:inherit;font-size:.88rem;line-height:1.3}
+    #wdxStat[hidden]{display:none!important}
+    .wdx-big{border-radius:14px;padding:12px;background:linear-gradient(135deg,rgba(34,197,94,.18),rgba(34,197,94,.05));border:1px solid rgba(34,197,94,.4);margin:0 0 10px;overflow:hidden}
+    .wdx-big.red{background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(239,68,68,.04));border-color:rgba(239,68,68,.4)}
+    .wdx-big .t{font-size:.82rem;color:#A7F3D0;font-weight:700}.wdx-big.red .t{color:#FCA5A5}
+    .wdx-big .v{font-size:1.7rem;font-weight:900;color:#fff;white-space:nowrap;line-height:1.15;margin-top:2px}
+    .wdx-big .s{font-size:.84rem;color:#C9D2F0}
+    #wdxStat .wdx-days{display:table!important;width:100%!important;max-width:100%!important;border-collapse:collapse;font-size:.86rem;margin:0 0 12px;table-layout:fixed}
+    .wdx-days th,.wdx-days td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;white-space:nowrap;overflow:hidden}
+    .wdx-days th{color:#9aa6cc;font-size:.75rem}
+    .wdx-days td:nth-child(2),.wdx-days th:nth-child(2){text-align:center;width:24%}
+    .wdx-days td:last-child,.wdx-days th:last-child{text-align:right;width:38%}
+    .wdx-days tr[data-day]{cursor:pointer}
     .wdx-card{box-sizing:border-box;max-width:100%;border:1px solid rgba(255,255,255,.1);border-left:4px solid #22C55E;border-radius:14px;background:rgba(255,255,255,.04);padding:12px;margin:0 0 10px;overflow-wrap:anywhere}
     .wdx-card.orange{border-left-color:#F97316}
     .wdx-card.red{border-left-color:#EF4444;background:rgba(239,68,68,.06)}
@@ -7808,10 +7843,12 @@ function gmPlayerInit(u) {
         <button type="button" data-wt="history">Historique<i id="wdxCH">…</i></button>
       </div>
       <div class="wdx-filt" id="wdxFilt" hidden>
+        <div class="wdx-per" id="wdxPer"><button type="button" data-per="today">Aujourd’hui</button><button type="button" data-per="yesterday">Hier</button><button type="button" data-per="7d">7 jours</button><button type="button" data-per="30d">30 jours</button></div>
         <input id="wdxQ" type="search" placeholder="Nom, ID, e-mail, numéro…">
-        <input id="wdxFrom" type="date" title="Du">
-        <input id="wdxTo" type="date" title="Au">
+        <label class="wdx-dt"><small>Du</small><input id="wdxFrom" type="date" title="Du"></label>
+        <label class="wdx-dt"><small>Au</small><input id="wdxTo" type="date" title="Au"></label>
       </div>
+      <div id="wdxStat" hidden></div>
       <p class="wdx-sum" id="wdxSum">Chargement…</p>
       <div id="wdxList"></div>
     </div>
@@ -7905,9 +7942,78 @@ function gmPlayerInit(u) {
     $w('wdxSum').textContent = tab === 'pending'
       ? (rows.length ? rows.length + ' à payer · ' + m2(c.pendingSum) + (c.old ? ' · ' + c.old + ' ancien(s) de plus de 48 h' : '') + ' · le plus ancien en haut' : '')
       : j.total + ' retrait(s)' + (j.total > rows.length ? ' (les ' + rows.length + ' premiers)' : '');
+    try { wdxStat(j); } catch (eSt) { /* jamais bloquant */ }
     $w('wdxList').innerHTML = rows.length ? rows.map(card).join('') :
       '<div class="wdx-empty">' + (tab === 'pending' ? (((j.health || {}).errors || []).length ? '⚠️ Aucun retrait lu — mais la source est en panne (voir l’avertissement) : ce n’est peut-être pas vrai.' : '✅ Aucun retrait à payer.') : 'Aucun retrait.') + '</div>';
   }
+  // 2026-12-11 (propriétaire, exemple 4) : Aujourd’hui / Hier / 7 jours / 30 jours, ou Du / Au au choix → grand total + jour par jour.
+  let per = '', srvToday = '';
+  const pad = n => String(n).padStart(2, '0');
+  const dOf = k => new Date(k + 'T12:00:00Z');
+  const kOf = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const longD = k => cap(dOf(k).toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}));
+  const dm = (k, y) => dOf(k).toLocaleDateString('fr-FR', y ? {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'} : {day: 'numeric', month: 'long', timeZone: 'UTC'});
+  function todayKey() { if (srvToday) return srvToday; const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function setPer(p) {
+    const t = dOf(todayKey()), back = n => { const d = new Date(t); d.setUTCDate(d.getUTCDate() - n); return kOf(d); };
+    per = p;
+    const f = {today: [0, 0], yesterday: [1, 1], '7d': [6, 0], '30d': [29, 0]}[p];
+    $w('wdxFrom').value = f ? back(f[0]) : ''; $w('wdxTo').value = f ? back(f[1]) : '';
+    paintPer(); load();
+  }
+  function paintPer() { document.querySelectorAll('#wdxPer [data-per]').forEach(b => b.classList.toggle('on', b.dataset.per === per)); fitPer(); }
+  function fitPer() { // « tout tient » : les 4 boutons, même plus grande taille sur une ligne
+    const bs = [...document.querySelectorAll('#wdxPer [data-per]')]; if (!bs.length || !bs[0].clientWidth) return;
+    let fs = 13; const set = () => bs.forEach(b => { b.style.fontSize = fs + 'px'; });
+    set(); while (fs > 8 && bs.some(b => b.scrollWidth > b.clientWidth + 1)) { fs -= 0.5; set(); }
+  }
+  function perTitle(a, b) {
+    if (per === 'today' && a) return 'Aujourd’hui, ' + longD(a).toLowerCase();
+    if (per === 'yesterday' && a) return 'Hier, ' + longD(a).toLowerCase();
+    if (a && b && a === b) return longD(a);
+    if (a && b) {
+      const A = dOf(a), B = dOf(b);
+      if (A.getUTCFullYear() === B.getUTCFullYear() && A.getUTCMonth() === B.getUTCMonth()) return 'Du ' + A.getUTCDate() + ' au ' + dm(b, true);
+      if (A.getUTCFullYear() === B.getUTCFullYear()) return 'Du ' + dm(a, false) + ' au ' + dm(b, true);
+      return 'Du ' + dm(a, true) + ' au ' + dm(b, true);
+    }
+    if (a) return 'Depuis le ' + dm(a, true);
+    if (b) return 'Jusqu’au ' + dm(b, true);
+    return 'Depuis le début';
+  }
+  function wdxStat(j) {
+    const box = $w('wdxStat');
+    if (tab === 'pending') { box.hidden = true; box.innerHTML = ''; return; }
+    if (j.today) srvToday = String(j.today);
+    const n = Number(j.total) || 0, word = tab === 'paid' ? (n > 1 ? 'retraits payés' : 'retrait payé') : (tab === 'rejected' ? (n > 1 ? 'retraits rejetés' : 'retrait rejeté') : (n > 1 ? 'retraits' : 'retrait'));
+    let h = '<div class="wdx-big' + (tab === 'rejected' ? ' red' : '') + '"><div class="t">' + esc(perTitle($w('wdxFrom').value, $w('wdxTo').value)) + '</div><div class="v">' + esc(m2(j.sum)) + '</div><div class="s">' + n + ' ' + word + '</div></div>';
+    let days = (j.days || []).filter(d => d.d !== '?');
+    let byMonth = false;
+    if (days.length > 31) { // longue période : un total par mois
+      const mo = {};
+      days.forEach(d => { const k = d.d.slice(0, 7); (mo[k] = mo[k] || {d: k, n: 0, s: 0}); mo[k].n += d.n; mo[k].s += d.s; });
+      days = Object.values(mo).sort((x, y) => y.d < x.d ? -1 : 1); byMonth = true;
+    }
+    if (days.length > 1) {
+      h += '<table class="wdx-days"><tr><th>' + (byMonth ? 'Mois' : 'Jour') + '</th><th>Retraits</th><th>Total</th></tr>' + days.map(d => {
+        const lab = byMonth ? cap(dOf(d.d + '-15').toLocaleDateString('fr-FR', {month: 'long', year: 'numeric', timeZone: 'UTC'}))
+          : cap(dOf(d.d).toLocaleDateString('fr-FR', {weekday: 'short', timeZone: 'UTC'})) + ' ' + d.d.slice(8, 10) + '/' + d.d.slice(5, 7) + '/' + d.d.slice(0, 4);
+        return '<tr data-day="' + esc(d.d) + '"><td>' + esc(lab) + '</td><td>' + d.n + '</td><td>' + esc(m2(d.s)) + '</td></tr>';
+      }).join('') + '</table>';
+    }
+    box.innerHTML = h; box.hidden = false;
+    const v = box.querySelector('.wdx-big .v'); // « tout tient » : le total prend la plus grande taille qui tient sur une ligne
+    if (v) { let fs = 27; v.style.fontSize = fs + 'px'; while (fs > 12 && v.scrollWidth > v.clientWidth + 1) { fs--; v.style.fontSize = fs + 'px'; } }
+  }
+  $w('wdxStat').addEventListener('click', ev => {
+    const tr = ev.target.closest('tr[data-day]'); if (!tr) return;
+    const k = tr.dataset.day;
+    if (k.length === 7) { const y = +k.slice(0, 4), m = +k.slice(5, 7), last = new Date(Date.UTC(y, m, 0)).getUTCDate(); $w('wdxFrom').value = k + '-01'; $w('wdxTo').value = k + '-' + pad(last); }
+    else { $w('wdxFrom').value = k; $w('wdxTo').value = k; }
+    per = ''; paintPer(); load();
+  });
+  document.querySelectorAll('#wdxPer [data-per]').forEach(b => b.onclick = () => setPer(per === b.dataset.per ? '' : b.dataset.per));
   function detail(r) {
     return 'Montant : ' + m2(r.amount) + (r.loc ? ' (' + r.loc + ')' : '') + '\nVers : ' + (r.method || '?') + ' · ' + (r.dest || '?') +
       '\nJoueur : ' + (r.name || '—') + (r.publicId ? ' (' + r.publicId + ')' : '') + '\nDemandé le : ' + fdate(r.createdAt) + ' (il y a ' + ageTxt(r.ageH) + ')' +
@@ -7946,11 +8052,13 @@ function gmPlayerInit(u) {
     tab = b.dataset.wt;
     document.querySelectorAll('#wdxTabs [data-wt]').forEach(x => x.classList.toggle('on', x === b));
     $w('wdxFilt').hidden = tab === 'pending';
+    if (tab === 'pending') { $w('wdxStat').hidden = true; }
+    else requestAnimationFrame(fitPer);
     $w('wdxList').innerHTML = '';
     load();
   });
   let qt = 0;
-  ['wdxQ', 'wdxFrom', 'wdxTo'].forEach(id => $w(id).addEventListener(id === 'wdxQ' ? 'input' : 'change', () => { clearTimeout(qt); qt = setTimeout(() => load(), 350); }));
+  ['wdxQ', 'wdxFrom', 'wdxTo'].forEach(id => $w(id).addEventListener(id === 'wdxQ' ? 'input' : 'change', () => { if (id !== 'wdxQ') { per = ''; paintPer(); } clearTimeout(qt); qt = setTimeout(() => load(), 350); }));
   function open() { $w('wdxModal').classList.add('on'); load(); clearInterval(timer); timer = setInterval(() => { if (tab === 'pending' && !busy && $w('wdxModal').classList.contains('on')) load(true); }, 30000); }
   if (window._wdxBadges) window.wdxPaintHealth(window._wdxBadges.wd_health, window._wdxBadges.wd_pending, window._wdxBadges.wd_volume); // compteurs déjà reçus avant ce script
   $w('btnWdx').onclick = open;
