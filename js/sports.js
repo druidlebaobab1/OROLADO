@@ -2050,7 +2050,15 @@
     if (l && l.lo && /^https:\/\//.test(l.lo)) return '<img class="pz-flag pz-lglo" src="' + esc(l.lo) + '" alt="" width="18" height="18" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
     return '<i class="pz-flag pz-noflag"></i>';
   }
-  function tlogo(u, cls) { return u && /^https:\/\//.test(u) ? '<img class="' + cls + '" src="' + esc(u) + '" alt="" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">' : '<i class="' + cls + ' pz-nolo"></i>'; }
+  // 2026-12-12 (propriétaire) : vrai logo du club ; pas de logo (ou image cassée) → rond pro avec les initiales du club
+  function tini(n) {
+    var w = String(n || '').replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(function (x) { return x && !/^(fc|cf|ac|sc|afc|cd|ud|sv|fk|sk|nk|club|de|del|la|le|el|al|the|of|w|u\d+)$/i.test(x); });
+    if (!w.length) return '?';
+    return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
+  }
+  function tiniHtml(cls, n) { var h = 0, t = String(n || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return '<i class="' + cls + ' pz-nolo pz-ini" style="--h:' + h + '" aria-hidden="true">' + esc(tini(n)) + '</i>'; }
+  D6.tloFail = function (im) { try { var d = document.createElement('div'); d.innerHTML = tiniHtml(im.getAttribute('data-c') || '', im.getAttribute('data-n') || ''); im.replaceWith(d.firstChild); } catch (e) { im.style.visibility = 'hidden'; } };
+  function tlogo(u, cls, n) { return u && /^https:\/\//.test(u) ? '<img class="' + cls + '" src="' + esc(u) + '" alt="" loading="lazy" decoding="async" data-c="' + esc(cls) + '" data-n="' + esc(n || '') + '" onerror="D6.tloFail(this)">' : tiniHtml(cls, n); }
   function dur(u, v) { try { return new Intl.NumberFormat(loc(), { style: 'unit', unit: u, unitDisplay: 'short' }).format(v).replace(/\s/g, ' '); } catch (e) { return v + (u === 'hour' ? ' h' : ' min'); } }
   function clock(sec) { sec = Math.max(0, Math.floor(sec)); var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, p = function (v) { return (v < 10 ? '0' : '') + v; }; return (h ? p(h) + ':' : '') + p(m) + ':' + p(s); }
   function inTxt(s) { return fmt(NX().inX, { x: s >= 3600 ? dur('hour', Math.floor(s / 3600)) + (Math.floor(s % 3600 / 60) ? ' ' + dur('minute', Math.floor(s % 3600 / 60)) : '') : dur('minute', Math.max(1, Math.ceil(s / 60))) }); }
@@ -2099,8 +2107,8 @@
     var l = o.lg ? sbLg(f.lg, spOf(f)) : null;
     return '<div class="pz-row' + (lv ? ' lv' : '') + '" data-fx="' + esc(f.id) + '">' + tcol +
       '<div class="pz-rn" data-open="' + esc(f.id) + '">' + (l ? '<small class="pz-rl">' + lgImg(l) + '<span dir="auto">' + esc(l.n) + '</span></small>' : '') +
-        '<p>' + tlogo(f.h.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.h.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[0] || 0) + '</b>' : '') + '</p>' +
-        '<p>' + tlogo(f.a.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.a.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[1] || 0) + '</b>' : '') + '</p></div>' +
+        '<p>' + tlogo(f.h.lo, 'pz-tlo', f.h.n) + '<span dir="auto">' + esc(f.h.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[0] || 0) + '</b>' : '') + '</p>' +
+        '<p>' + tlogo(f.a.lo, 'pz-tlo', f.a.n) + '<span dir="auto">' + esc(f.a.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[1] || 0) + '</b>' : '') + '</p></div>' +
       '<div class="pz-ro">' + obtn(ev, 'H', by.H, null, susp) + (two ? '<span class="pz-ob off" aria-hidden="true"></span>' : obtn(ev, 'D', by.D, null, susp)) + obtn(ev, 'A', by.A, null, susp) + '</div>' +
       '<span class="pz-rc" data-open="' + esc(f.id) + '" aria-hidden="true">' + SBIC.chev + '</span></div>';
   }
@@ -2576,8 +2584,8 @@
           // dernières cotes 1 · X · 2 du match, l'issue gagnante en vert (comme les grands sites de résultats)
           var od = Array.isArray(f.o) ? '<div class="pz-rodd">' + ['1', 'X', '2'].map(function (k, i) { var v = f.o[i]; return '<span class="' + (v == null ? 'na' : i === wi ? 'w' : '') + '"><i>' + k + '</i><b dir="ltr">' + (v == null ? '–' : Number(v).toFixed(2)) + '</b></span>'; }).join('') + '</div>' : '';
           return '<div class="pz-row pz-rres' + (od ? ' od' : '') + '" data-rid="' + esc(f.id) + '"><div class="pz-rt"><b dir="ltr">' + esc(hm24(f.ts)) + '</b><small>' + esc(r.all ? resDd(f.ts) : (n.ftS || n.ft)) + '</small></div><div class="pz-rn">' +
-            '<p class="' + (w === 'h' ? 'w' : '') + '">' + tlogo(f.h.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.h.n) + '</span><b class="pz-sc">' + f.ft[0] + '</b></p>' +
-            '<p class="' + (w === 'a' ? 'w' : '') + '">' + tlogo(f.a.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.a.n) + '</span><b class="pz-sc">' + f.ft[1] + '</b></p></div>' +
+            '<p class="' + (w === 'h' ? 'w' : '') + '">' + tlogo(f.h.lo, 'pz-tlo', f.h.n) + '<span dir="auto">' + esc(f.h.n) + '</span><b class="pz-sc">' + f.ft[0] + '</b></p>' +
+            '<p class="' + (w === 'a' ? 'w' : '') + '">' + tlogo(f.a.lo, 'pz-tlo', f.a.n) + '<span dir="auto">' + esc(f.a.n) + '</span><b class="pz-sc">' + f.ft[1] + '</b></p></div>' +
             (f.ht ? '<small class="pz-ht" dir="ltr">' + esc(n.htS) + ' ' + f.ht[0] + '-' + f.ht[1] + '</small>' : '<i></i>') + '<i class="pz-rgo" aria-hidden="true">' + SBIC.chev + '</i>' + od + '</div>';
         }).join('') + '</div></section>';
     }));
@@ -2604,9 +2612,9 @@
     var n = NX(), x = TX(), f = r.fx, ft = Array.isArray(f.ft) ? f.ft : [0, 0], w = ft[0] > ft[1] ? 0 : ft[1] > ft[0] ? 2 : 1;
     var d = new Date(f.ts * 1000), dt = ''; try { dt = cap1(d.toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' + hm24(f.ts); } catch (e) { dt = hm24(f.ts); }
     var head = '<section class="pz-rmh"><p class="pz-rml">' + (r.lg && r.lg.f ? '<img src="' + esc(r.lg.f) + '" alt="" loading="lazy">' : '') + '<span dir="auto">' + esc((r.lg && r.lg.n) || '') + (r.lg && r.lg.c ? ' · ' + esc(r.lg.c) : '') + '</span></p>' +
-      '<div class="pz-rms" dir="ltr"><span class="pz-rmt' + (w === 0 ? ' w' : '') + '">' + tlogo(f.h.lo, 'pz-rmlo') + '<b dir="auto">' + esc(f.h.n) + '</b></span>' +
+      '<div class="pz-rms" dir="ltr"><span class="pz-rmt' + (w === 0 ? ' w' : '') + '">' + tlogo(f.h.lo, 'pz-rmlo', f.h.n) + '<b dir="auto">' + esc(f.h.n) + '</b></span>' +
       '<span class="pz-rmc"><b>' + ft[0] + '<i>–</i>' + ft[1] + '</b><small>' + esc(n.ftS || n.ft) + (Array.isArray(f.ht) ? ' · ' + esc(n.htS) + ' ' + f.ht[0] + '-' + f.ht[1] : '') + '</small></span>' +
-      '<span class="pz-rmt' + (w === 2 ? ' w' : '') + '">' + tlogo(f.a.lo, 'pz-rmlo') + '<b dir="auto">' + esc(f.a.n) + '</b></span></div>' +
+      '<span class="pz-rmt' + (w === 2 ? ' w' : '') + '">' + tlogo(f.a.lo, 'pz-rmlo', f.a.n) + '<b dir="auto">' + esc(f.a.n) + '</b></span></div>' +
       '<p class="pz-rmd">' + esc(dt) + '</p>' +
       // 2026-10-25 (propriétaire : « la page du match fini ne doit pas défiler ») : stade et arbitre en une petite ligne sous la date
       (r.venue || r.ref ? '<p class="pz-rmd pz-rmv" dir="auto">' + esc([r.venue ? n.venueL + ' : ' + r.venue : '', r.ref ? n.refL + ' : ' + r.ref : ''].filter(Boolean).join(' · ')) + '</p>' : '') +
@@ -3034,8 +3042,8 @@
     var mid = live ? '<b class="pz-msc" id="pzSc" dir="ltr">' + esc(scTxt(f)) + '</b><em class="pz-mmin' + (f.end || f.st === 'FT' ? ' end' : '') + '" id="pzMin"><i class="pz-ld"></i><span id="pzMinT">' + esc(minTxt(f)) + '</span></em>'
       : '<b class="pz-mtime" dir="ltr">' + esc(hm24(f.ts)) + '</b><small dir="auto">' + esc(cap1(dshort(f.ts))) + '</small>' +
         (s > 0 && s < 86400 ? '<em class="pz-mcd"><small dir="auto">' + esc(n.startsIn) + '</small><b data-cd="' + f.ts + '" dir="ltr">' + clock(s) + '</b></em>' : '');
-    return '<div class="pz-mh' + (live ? ' lv' : '') + '"><div class="pz-mtm">' + tlogo(f.h.lo, 'pz-mlo') + '<b dir="auto">' + esc(f.h.n) + (live ? card(0) : '') + '</b></div>' +
-      '<div class="pz-mmid">' + mid + '</div><div class="pz-mtm">' + tlogo(f.a.lo, 'pz-mlo') + '<b dir="auto">' + esc(f.a.n) + (live ? card(1) : '') + '</b></div></div>';
+    return '<div class="pz-mh' + (live ? ' lv' : '') + '"><div class="pz-mtm">' + tlogo(f.h.lo, 'pz-mlo', f.h.n) + '<b dir="auto">' + esc(f.h.n) + (live ? card(0) : '') + '</b></div>' +
+      '<div class="pz-mmid">' + mid + '</div><div class="pz-mtm">' + tlogo(f.a.lo, 'pz-mlo', f.a.n) + '<b dir="auto">' + esc(f.a.n) + (live ? card(1) : '') + '</b></div></div>';
   }
   function trkHtml(r) {
     var t = r.trk || {}, n = NX(), st = t.stats && typeof t.stats === 'object' && !Array.isArray(t.stats) ? t.stats : null, ev = Array.isArray(t.events) ? t.events.filter(function (e) { return e && e.type; }) : [];
@@ -3150,9 +3158,9 @@
           '<div class="pz-act" id="pzAct" hidden><small dir="auto"></small><b dir="auto"></b><em dir="auto"></em></div>' +
           '<div class="pz-gov" id="pzGov" hidden><b dir="auto"></b><small dir="auto"></small></div></div></section>' +
       '<section class="pz-tvp pz-tv2" aria-label="' + esc(x.info) + '"><div class="pz-tvi" dir="ltr">' +
-        '<span class="pz-tvt">' + tlogo(f.h.lo, 'pz-tvlo') + '<b dir="auto">' + esc(f.h.n) + '</b></span>' +
+        '<span class="pz-tvt">' + tlogo(f.h.lo, 'pz-tvlo', f.h.n) + '<b dir="auto">' + esc(f.h.n) + '</b></span>' +
         '<span class="pz-tvm"><b id="pzSc2" dir="ltr">' + esc(scTxt2(f)) + '</b><small id="pzAdd" dir="auto" hidden></small><em id="pzClk2" dir="ltr"></em><small id="pzPer" dir="auto"></small><i class="pz-mmin" id="pzMin" hidden><span id="pzMinT">' + esc(minTxt(f)) + '</span></i></span>' +
-        '<span class="pz-tvt">' + tlogo(f.a.lo, 'pz-tvlo') + '<b dir="auto">' + esc(f.a.n) + '</b></span></div>' +
+        '<span class="pz-tvt">' + tlogo(f.a.lo, 'pz-tvlo', f.a.n) + '<b dir="auto">' + esc(f.a.n) + '</b></span></div>' +
         '<div class="pz-tvx" id="pzTvx"></div></section></div></div>';
   }
   // à chaque lecture du match : score, horloge, infos, et les VRAIS changements mis dans la file d'animations
@@ -3917,5 +3925,32 @@
       if (/^(home|live|slip|mine|menu|results|resm|fav|pred|news)$/.test(st.v)) { if (st.v === view) render(); else go(st.v); }
     } catch (e) { /* ignore */ }
   }
+  // 2026-12-12 (propriétaire, règle « tout tient ») : nom d'équipe de la liste sur une ligne — d'abord un peu plus petit
+  // (jusqu'à 10,5 px) pour qu'il tienne en entier ; « … » seulement s'il ne tient toujours pas.
+  (function () {
+    var raf = 0;
+    function fitOne(el) {
+      el.style.removeProperty('font-size');
+      if (!el.clientWidth || el.scrollWidth <= el.clientWidth + 0.5) return 99;
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 14, k = Math.max(10.5, Math.floor(fs * el.clientWidth / el.scrollWidth * 10) / 10);
+      el.style.fontSize = k + 'px';
+      while (k > 10.5 && el.scrollWidth > el.clientWidth + 0.5) { k = Math.max(10.5, k - 0.5); el.style.fontSize = k + 'px'; }
+      return k;
+    }
+    function fitNames() {
+      raf = 0;
+      var rows = document.querySelectorAll('#casinoModal .sp2 .pz-row[data-fx]:not(.pz-rres) .pz-rn:not([data-tf])');
+      for (var i = 0; i < rows.length; i++) {
+        var rn = rows[i], sp = rn.querySelectorAll('p > span'), k = 99, j;
+        if (!rn.clientWidth) continue;
+        rn.setAttribute('data-tf', '1');
+        for (j = 0; j < sp.length; j++) k = Math.min(k, fitOne(sp[j]));
+        for (j = 0; j < sp.length; j++) { if (k < 99) sp[j].style.fontSize = k + 'px'; else sp[j].style.removeProperty('font-size'); }
+      }
+    }
+    function later() { if (!raf) raf = requestAnimationFrame(fitNames); }
+    try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* ignore */ }
+    window.addEventListener('resize', function () { document.querySelectorAll('#casinoModal .pz-rn[data-tf]').forEach(function (x) { x.removeAttribute('data-tf'); }); later(); });
+  })();
   D6.Sports = { paint: paint, receipt: showReceipt, back: back, code: loadCode, go: go, state: navState, restore: navRestore };
 })(window.D6 = window.D6 || {});

@@ -477,9 +477,15 @@ html:root body #casinoModal .sp2 .pz-rcal input::-webkit-calendar-picker-indicat
 html:root body #casinoModal .sp2 .pz-rn .pz-tlo{flex:none;width:16px;height:16px;margin-top:1px;object-fit:contain;border-radius:3px}
 html:root body #casinoModal .sp2 .pz-rn i.pz-tlo{background:rgba(255,255,255,.08);border-radius:50%}
 /* 2026-12-12 (propriétaire) : logos des équipes aussi dans la liste des matchs (avant-match et direct) */
-html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn .pz-tlo{width:16px;height:16px;margin-top:1px}
-html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn p{gap:5px}
-@media (max-width:899px){html:root body #casinoModal .sp2 .pz-row[data-fx]:not(.pz-rres):not(.pz-skel){column-gap:6px;padding-left:8px}html:root body #casinoModal .sp2 .pz-row[data-fx]:not(.pz-rres) .pz-rn p > span{font-size:13.5px;letter-spacing:-.15px}}
+html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn .pz-tlo{width:18px;height:18px;margin-top:0}
+html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn p{align-items:center;gap:6px}
+/* exemple 5 (règle « Paris : une ligne par texte avec … ») : nom de l'équipe sur une ligne */
+html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn p > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;-webkit-hyphens:none;hyphens:none}
+/* pas de logo chez le fournisseur : rond sobre avec les initiales du club (couleur fixe par club) */
+html:root body #casinoModal .sp2 i.pz-ini{display:inline-flex!important;align-items:center;justify-content:center;flex:none;border-radius:50%!important;background:hsl(var(--h,40) 28% 26%)!important;border:1px solid rgba(255,255,255,.16);color:#F4EEE2;font-style:normal;font-weight:800;letter-spacing:-.2px;line-height:1;font-size:7.5px;box-sizing:border-box;font-family:var(--sp2-font,inherit)}
+html:root body #casinoModal .sp2 i.pz-ini.pz-mlo,html:root body #casinoModal .sp2 i.pz-ini.pz-rmlo{font-size:16px}
+html:root body #casinoModal .sp2 i.pz-ini.pz-tvlo{font-size:12px}
+html:root body #casinoModal .sp2 .pz-tv2 i.pz-ini.pz-tvlo{font-size:9px}
 
 /* sections de la page Populaire */
 html:root body #casinoModal .sp2 .pz-body{display:flex;flex-direction:column;gap:10px;min-width:0}
