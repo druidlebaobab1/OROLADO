@@ -3,7 +3,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * 2026-12-12 (propriétaire) — INSCRIPTION VERROUILLÉE : le joueur part chercher le code dans Gmail et revient quand il veut.
- * L'inscription en attente est gardée 24 h ; un code périmé ou mal tapé 8 fois ne l'efface plus ; « Renvoyer le code » marche.
+ * L'inscription en attente est gardée 30 min ; un code périmé ou mal tapé 8 fois ne l'efface plus ; « Renvoyer le code » marche.
  * Par le VRAI api.php (faux e-mails). Doit finir par « 0 échec(s) ».
  */
 $tmp = sys_get_temp_dir() . '/orolado_regotp_' . bin2hex(random_bytes(4));
@@ -85,24 +85,26 @@ $put = function (string $email, int $age, int $codeLeft, string $code = '123456'
 $has = fn(string $e) => is_array(load_db()['pendingRegistrations'][$e] ?? null);
 
 echo "1) Réglages\n";
-check('inscription en attente gardée 24 h', OROLADO_OTP_PENDING_KEEP >= 86400);
-check('code d\'inscription valable 1 h', OROLADO_REG_OTP_TTL >= 3600);
-check('écran du code retenu 24 h sur le téléphone', str_contains((string) file_get_contents(__DIR__ . '/../js/app.js'), '< 24 * 3600 * 1000)) { // 2026-12-12'));
+check('inscription en attente gardée 30 min', OROLADO_OTP_PENDING_KEEP === 1800);
+check('code d\'inscription valable 30 min', OROLADO_REG_OTP_TTL === 1800);
+$js = (string) file_get_contents(__DIR__ . '/../js/app.js');
+check('écran du code retenu 30 min sur le téléphone', str_contains($js, '< 30 * 60 * 1000)) { // 2026-12-12'));
+check('croix pour enlever l\'écran du code (pas obligatoire)', str_contains($js, 'closeOtpModal(); });') && substr_count($js, "localStorage.removeItem('oro_reg_otp')") >= 1);
 
-echo "2) Revient de Gmail 50 min plus tard avec le bon code (encore valable) : compte créé\n";
-$put('a@gmail.com', 3000, 600);
+echo "2) Revient de Gmail 20 min plus tard avec le bon code (encore valable) : compte créé\n";
+$put('a@gmail.com', 1200, 600);
 $r = $call(['action' => 'registerVerify', 'email' => 'a@gmail.com', 'code' => '123456']);
 check('compte créé', !empty($r['ok']) && !empty($r['token']), json_encode($r));
 
-echo "3) Revient 3 h plus tard, code périmé : « expiré », mais l'inscription reste ; Renvoyer marche\n";
-$put('b@gmail.com', 3 * 3600, -7000);
+echo "3) Revient 25 min plus tard, code périmé : « expiré », mais l'inscription reste ; Renvoyer marche\n";
+$put('b@gmail.com', 1500, -300);
 $r = $call(['action' => 'registerVerify', 'email' => 'b@gmail.com', 'code' => '123456']);
 check('réponse « expiré »', empty($r['ok']) && !empty($r['expired']), json_encode($r));
 check('inscription toujours là', $has('b@gmail.com'));
 $r = $call(['action' => 'registerResend', 'email' => 'b@gmail.com']);
 check('Renvoyer le code : ok', !empty($r['ok']), json_encode($r));
 $row = load_db()['pendingRegistrations']['b@gmail.com'] ?? [];
-check('nouveau code valable 1 h', (int) ($row['expiresAt'] ?? 0) >= time() + 3500);
+check('nouveau code valable 30 min', (int) ($row['expiresAt'] ?? 0) >= time() + 1750);
 $d = load_db(); $d['pendingRegistrations']['b@gmail.com']['codeHash'] = orolado_otp_hash('b@gmail.com', '654321'); save_db(orolado_data_file(), $d);
 $r = $call(['action' => 'registerVerify', 'email' => 'b@gmail.com', 'code' => '654321']);
 check('avec le nouveau code : compte créé', !empty($r['ok']) && !empty($r['token']), json_encode($r));
@@ -117,14 +119,14 @@ $r = $call(['action' => 'registerResend', 'email' => 'c@gmail.com']);
 $row = load_db()['pendingRegistrations']['c@gmail.com'] ?? [];
 check('Renvoyer : ok, essais remis à 0', !empty($r['ok']) && (int) ($row['attempts'] ?? 9) === 0, json_encode($r));
 
-echo "5) Ménage : 23 h gardée, 25 h effacée\n";
-$put('d@gmail.com', 23 * 3600, -80000);
-$put('e@gmail.com', 25 * 3600, -88000);
+echo "5) Ménage : 25 min gardée, 35 min effacée\n";
+$put('d@gmail.com', 1500, -300);
+$put('e@gmail.com', 2100, -900);
 $rows = load_db()['pendingRegistrations'];
 $arr = ['pendingRegistrations' => ['d@gmail.com' => $rows['d@gmail.com'], 'e@gmail.com' => $rows['e@gmail.com']]];
 orolado_purge_expired_pending($arr); // même règle que le ménage du serveur
-check('23 h : gardée', isset($arr['pendingRegistrations']['d@gmail.com']));
-check('25 h : effacée', !isset($arr['pendingRegistrations']['e@gmail.com']));
+check('25 min : gardée', isset($arr['pendingRegistrations']['d@gmail.com']));
+check('35 min : effacée', !isset($arr['pendingRegistrations']['e@gmail.com']));
 
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";
 exec('rm -rf ' . escapeshellarg($tmp));

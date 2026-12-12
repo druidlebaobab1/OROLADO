@@ -9103,7 +9103,7 @@
     (function reopenPendingOtp(tries) {
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem('oro_reg_otp') || 'null'); } catch (eR) { saved = null; }
-      if (!saved || !saved.email || !(Date.now() - Number(saved.at || 0) < 24 * 3600 * 1000)) { // 2026-12-12 : 24 h (avant 15 min)
+      if (!saved || !saved.email || !(Date.now() - Number(saved.at || 0) < 30 * 60 * 1000)) { // 2026-12-12 (propriétaire) : 30 min (avant 15 min) ; croix = le joueur l'enlève
         try { localStorage.removeItem('oro_reg_otp'); } catch (eR2) { /* ignore */ }
         return;
       }

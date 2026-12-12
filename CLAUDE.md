@@ -121,9 +121,10 @@
   Jour calme : 8 ; jour animé : 12 à 18 ; grands jours (samedi, dimanche, Ligue des champions) : jusqu'à 28. Jamais de fausse donnée.
   Contrôle : `php scripts/test-notif-daily.php` (« OK »). Ne pas changer sans demande explicite du propriétaire.
 - INSCRIPTION VERROUILLÉE (propriétaire, 2026-12-12) : le joueur part chercher le code dans Gmail et revient QUAND IL VEUT.
-  Écran du code retenu 24 h sur le téléphone (`oro_reg_otp`, js/app.js), inscription en attente gardée 24 h (`OROLADO_OTP_PENDING_KEEP`),
-  code valable 1 h (`OROLADO_REG_OTP_TTL`) ; un code périmé ou faux 8 fois n'efface JAMAIS l'inscription (« Renvoyer le code » marche).
-  Contrôle : `php scripts/test-reg-otp.php` (« 0 échec(s) »). Ne pas raccourcir sans demande explicite du propriétaire.
+  Propriétaire : « 30 minutes, c'est bon ». Écran du code retenu 30 min sur le téléphone (`oro_reg_otp`, js/app.js), inscription en attente
+  gardée 30 min (`OROLADO_OTP_PENDING_KEEP`), code valable 30 min (`OROLADO_REG_OTP_TTL`) ; un code périmé ou faux 8 fois n'efface JAMAIS
+  l'inscription (« Renvoyer le code » marche). Pas obligatoire : la croix enlève l'écran du code (il ne revient plus).
+  Contrôle : `php scripts/test-reg-otp.php` (« 0 échec(s) »). Ne pas changer sans demande explicite du propriétaire.
 - RELANCE DES INSCRITS SANS DÉPÔT (propriétaire, 2026-12-12) : `nodep_lib.php`, 2 notifications par jour pendant 3 jours (6 au plus),
   heures différentes (12 h 15 / 19 h 45, 10 h 15 / 18 h 15, 13 h 15 / 20 h 45, Abidjan), arrêt dès le dépôt, toucher → Recharger (/?dep=1).
   En plus des 28 notifications générales. Contrôle : `php scripts/test-nodep.php` (« 0 échec(s) »).
