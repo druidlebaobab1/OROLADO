@@ -189,7 +189,10 @@
 
   function canAsk() {
     // v2608 (propriétaire) : seulement dans l'application installée (pas dans le navigateur).
-    if (!supported() || !isApp() || Notification.permission !== 'default') return false;
+    // 2026-12-12 (propriétaire : « sur Android, même sans installer l'appli, Chrome reçoit aussi ») : Android dans le navigateur
+    // aussi (même carte). Navigateur et appli installée partagent la même autorisation et le même abonnement : jamais deux
+    // fois la même notification, et l'appli installée ensuite ne redemande rien. iPhone / ordinateur : appli installée seulement.
+    if (!supported() || !(isApp() || plat() === 'android') || Notification.permission !== 'default') return false;
     if ((parseInt(ls('oro_push_later_n') || '0', 10) || 0) >= 3) return false;
     var shown = parseInt(ls('oro_push_shown') || '0', 10) || 0;
     if (shown && Date.now() - shown < 86400000) return false;
@@ -245,7 +248,8 @@
     }
   };
   watchTrades();
-  // 2026-11-15 (propriétaire : « les joueurs de l'appli qui ne tradent pas ne voient jamais la demande ») : dans l'appli installée,
+  // 2026-11-15 (propriétaire : « les joueurs de l'appli qui ne tradent pas ne voient jamais la demande ») : dans l'appli installée
+  // (et, depuis le 2026-12-12, dans Chrome sur Android),
   // la carte arrive aussi 25 s après l'ouverture (mêmes règles : pas plus d'une fois par 24 h, plus jamais après 3 « Plus tard »),
   // seulement si aucune fenêtre n'est ouverte (jamais au milieu d'un dépôt ou d'un jeu).
   setTimeout(function tryAsk() {
