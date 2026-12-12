@@ -1979,6 +1979,10 @@ function orolado_wd_audit(string $id, string $from, string $to, string $by, arra
   }
   $ok = @file_put_contents(orolado_wd_audit_file(), json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
   if ($ok === false) error_log('OROLADO journal retraits : écriture impossible (' . $id . ' ' . $from . '→' . $to . ')');
+  // 2026-12-12 (propriétaire) : retrait traité → l'alarme Pushover de ce retrait s'arrête toute seule (plus de relance)
+  if (!in_array($to, ['pending', 'review'], true) && is_file(__DIR__ . '/po_lib.php')) {
+    try { if (!function_exists('push_dir') && is_file(__DIR__ . '/push_lib.php')) require_once __DIR__ . '/push_lib.php'; require_once __DIR__ . '/po_lib.php'; po_cancel_wd($id); } catch (Throwable $e) { /* jamais bloquant */ }
+  }
   return $ok !== false;
 }
 

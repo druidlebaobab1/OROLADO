@@ -80,8 +80,36 @@ function po_pend_write(array $p): void { $tmp = po_pend_file() . '.tmp' . bin2he
 function po_pend_add(string $rc, string $t, string $m, string $url): void {
   $p = po_pend_read(); $first = (int) ($GLOBALS['PO_FIRST'] ?? 0) ?: time();
   foreach ($p as $k => $v) if (($v['t0'] ?? '') === $t && ($v['m'] ?? '') === $m) { $first = (int) ($v['first'] ?? $first); unset($p[$k]); } // relance : garde l'heure de la 1re alarme
-  $p[$rc] = ['at' => time(), 'first' => $first, 't0' => $t, 'm' => $m, 'url' => $url];
+  $wd = preg_match('/R[ée]f\. retrait : (\S+)/u', $m, $mm) ? $mm[1] : '';
+  $p[$rc] = ['at' => time(), 'first' => $first, 't0' => $t, 'm' => $m, 'url' => $url] + ($wd !== '' ? ['wd' => $wd] : []);
   po_pend_write($p);
+}
+
+/**
+ * 2026-12-12 (propriétaire : « quand je marque payé, l'alarme doit s'arrêter toute seule, sans toucher le bouton dans
+ * l'appli ») — retrait traité (payé, rejeté, silencieux, robot…) → l'alarme Pushover de CE retrait est arrêtée
+ * (receipts/<n°>/cancel) et ne sera plus relancée. Les alarmes des autres retraits continuent. Jamais bloquant (4 s au plus).
+ */
+function po_cancel_wd(string $wdId): int {
+  if ($wdId === '' || !is_file(po_pend_file())) return 0;
+  $p = po_pend_read(); $mine = [];
+  foreach ($p as $rc => $v) {
+    $w = (string) ($v['wd'] ?? (preg_match('/R[ée]f\. retrait : (\S+)/u', (string) ($v['m'] ?? ''), $mm) ? $mm[1] : ''));
+    if ($w === $wdId) $mine[] = (string) $rc;
+  }
+  if (!$mine) return 0;
+  foreach ($mine as $rc) unset($p[$rc]);
+  po_pend_write($p); // plus jamais relancée, même si l'arrêt chez Pushover échoue
+  $c = po_cfg(); $n = 0;
+  foreach ($mine as $rc) {
+    if (isset($GLOBALS['PO_FAKE_CANCEL']) && is_callable($GLOBALS['PO_FAKE_CANCEL'])) { $n += ($GLOBALS['PO_FAKE_CANCEL'])($rc) ? 1 : 0; continue; }
+    if ($c['token'] === '' || !function_exists('curl_init')) continue;
+    $h = curl_init('https://api.pushover.net/1/receipts/' . rawurlencode($rc) . '/cancel.json');
+    curl_setopt_array($h, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['token' => $c['token']]), CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 4, CURLOPT_CONNECTTIMEOUT => 3]);
+    $j = json_decode((string) curl_exec($h), true); curl_close($h);
+    if ((int) ($j['status'] ?? 0) === 1) $n++;
+  }
+  return $n;
 }
 function po_after_response(): void {
   $f = po_pend_file(); clearstatcache(true, $f);
