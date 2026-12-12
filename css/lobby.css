@@ -35,11 +35,11 @@ html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid.
     radial-gradient(55% 90% at 82% 50%,rgba(251,191,36,.22),transparent 70%),
     radial-gradient(60% 120% at 0% 0%,rgba(242,193,78,.45),transparent 70%),
     linear-gradient(120deg,#8C671C 0%,#5F4614 52%,#241A08 100%);
-  box-shadow:inset 0 0 0 1px rgba(253,230,138,.24),inset 0 1px 0 rgba(255,255,255,.2),0 16px 30px -18px rgba(0,0,0,.95),0 0 26px -12px rgba(251,191,36,.55)}
+  box-shadow:inset 0 0 0 1px rgba(253,230,138,.24),inset 0 1px 0 rgba(255,255,255,.2),0 16px 30px -18px rgba(0,0,0,.95)}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid.cs-grid3::after{content:"OROLADO";position:absolute;z-index:1;top:calc(2px + clamp(78px,23vw,104px) * .44);left:18px;
   font:900 clamp(22px,7.2vw,34px)/1 var(--lb-font);letter-spacing:.06em;white-space:nowrap;pointer-events:none;
   color:#FBBF24;background:linear-gradient(180deg,#FFF7D6 0%,#FDE68A 30%,#FBBF24 62%,#D97706 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 0 rgba(120,53,15,.65)) drop-shadow(0 0 14px rgba(251,191,36,.35))}
+  filter:drop-shadow(0 2px 0 rgba(120,53,15,.65))}
 html.oro-lite body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid.cs-grid3::after{filter:drop-shadow(0 2px 0 rgba(120,53,15,.65))}
 html[dir=rtl] body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid.cs-grid3::after{left:auto;right:18px}
 html[dir=rtl] body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid.cs-grid3::before{background-position:left 6px center,18% 50%,100% 0,0 0}
@@ -61,9 +61,9 @@ html.oro-lite body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-g
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec h3{display:flex;align-items:center;gap:10px;min-height:30px;margin:0 4px 8px;
   font:900 clamp(15px,4.4vw,19px)/1.1 var(--lb-font);color:#fff;letter-spacing:.01em;text-shadow:none;padding:4px 0}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec h3::before{content:"";flex:none;width:30px;height:30px;border-radius:10px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.7 6 6.6.7-4.9 4.4 1.4 6.5L12 16.9l-5.8 3.3 1.4-6.5-4.9-4.4 6.6-.7z' fill='%233B2300'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(180deg,#FDE68A,#F59E0B);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 5px -1px rgba(245,158,11,.6)}
-html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live h3::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23fff' stroke='none'/%3E%3Cpath d='M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6'/%3E%3C/svg%3E") center/19px no-repeat,linear-gradient(180deg,#FB7185,#E11D48);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 5px -1px rgba(244,63,94,.7)}
-html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-skill h3::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7.5h10a4 4 0 0 1 4 3.6l.6 5a2.4 2.4 0 0 1-4.2 1.9L15.4 16H8.6l-2 2a2.4 2.4 0 0 1-4.2-1.9l.6-5A4 4 0 0 1 7 7.5z'/%3E%3Cpath d='M8 10.3v3.4M6.3 12h3.4'/%3E%3Ccircle cx='15.6' cy='11' r='1.1' fill='%23fff' stroke='none'/%3E%3Ccircle cx='17.6' cy='13.2' r='1.1' fill='%23fff' stroke='none'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#4ADE80,#15803D);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 5px -1px rgba(34,197,94,.6)}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.7 6 6.6.7-4.9 4.4 1.4 6.5L12 16.9l-5.8 3.3 1.4-6.5-4.9-4.4 6.6-.7z' fill='%233B2300'/%3E%3C/svg%3E") center/18px no-repeat,linear-gradient(180deg,#FDE68A,#F59E0B);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live h3::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23fff' stroke='none'/%3E%3Cpath d='M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6'/%3E%3C/svg%3E") center/19px no-repeat,linear-gradient(180deg,#FB7185,#E11D48);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-skill h3::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7.5h10a4 4 0 0 1 4 3.6l.6 5a2.4 2.4 0 0 1-4.2 1.9L15.4 16H8.6l-2 2a2.4 2.4 0 0 1-4.2-1.9l.6-5A4 4 0 0 1 7 7.5z'/%3E%3Cpath d='M8 10.3v3.4M6.3 12h3.4'/%3E%3Ccircle cx='15.6' cy='11' r='1.1' fill='%23fff' stroke='none'/%3E%3Ccircle cx='17.6' cy='13.2' r='1.1' fill='%23fff' stroke='none'/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(180deg,#4ADE80,#15803D);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec h3 small{flex:none;margin-inline-start:auto;min-width:30px;padding:3px 10px;border-radius:999px;text-align:center;
   background:rgba(251,191,36,.14);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35);font:800 12.5px/1.35 var(--lb-font);color:#FDE68A;text-shadow:none;font-variant-numeric:tabular-nums}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live h3 small{background:rgba(244,63,94,.16);box-shadow:inset 0 0 0 1px rgba(251,113,133,.42);color:#FECDD3}
@@ -90,9 +90,9 @@ html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3
 /* jeux en direct : point rouge « en direct » au coin de la plaque */
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live .cs-g::after{content:"";position:absolute;z-index:2;top:-2px;
   right:calc(50% - min(36px,9vw) - 1px);width:10px;height:10px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#FFB4C0,#F43F5E 55%,#BE123C);box-shadow:0 0 0 2px #231A08,0 0 10px 1px rgba(244,63,94,.85);animation:lbLive 1.6s ease-in-out infinite}
+  background:radial-gradient(circle at 35% 35%,#FFB4C0,#F43F5E 55%,#BE123C);box-shadow:0 0 0 2px #231A08;animation:lbLive 1.6s ease-in-out infinite}
 html[dir=rtl] body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live .cs-g::after{right:auto;left:calc(50% - min(36px,9vw) - 1px)}
-@keyframes lbLive{50%{box-shadow:0 0 0 2px #231A08,0 0 3px 0 rgba(244,63,94,.4)}}
+@keyframes lbLive{50%{box-shadow:0 0 0 2px #231A08}}
 html.oro-lite body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live .cs-g::after{animation:none}
 html.oro-lite body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-g .cs-pl{transition:none}
 @media (prefers-reduced-motion:reduce){html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-sec-live .cs-g::after{animation:none}}
@@ -117,7 +117,7 @@ html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab > span{display:block;min-width:0;overflow:hidden;white-space:nowrap}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab > i{flex:none;min-width:20px;height:19px;padding:0 6px;border-radius:999px;box-sizing:border-box;
   background:rgba(255,255,255,.1);color:#F4E2BE;font:800 11.5px/19px var(--lb-font);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}
-html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab.on{color:#150E02;background:linear-gradient(180deg,#F7D774,#C8912E);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 16px -8px rgba(245,158,11,.8)}
+html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab.on{color:#150E02;background:linear-gradient(180deg,#F7D774,#C8912E);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab.on > i{background:rgba(42,24,0,.22);color:#150E02}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab[data-t=live]:not(.on)::before{color:#FB7185}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-tab:not(.on):active{background:rgba(255,255,255,.08)}
@@ -207,7 +207,7 @@ html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3
 /* pastille « en direct » en haut à gauche de l'art */
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-g.cs-big .cs-onair{position:absolute;z-index:3;top:6px;left:6px;display:inline-flex;align-items:center;gap:4px;
   height:17px;padding:0 6px 0 5px;border-radius:999px;background:linear-gradient(180deg,#FB7185,#E11D48);
-  box-shadow:0 2px 6px -1px rgba(244,63,94,.7),inset 0 1px 0 rgba(255,255,255,.3);color:#fff;font:800 9.5px/17px var(--lb-font)}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:#fff;font:800 9.5px/17px var(--lb-font)}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-g.cs-big .cs-onair::after{content:"LIVE";letter-spacing:.04em}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-g.cs-big .cs-onair svg{width:11px;height:9px;fill:none;stroke:#fff;stroke-width:1.6}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal #csView.cs-grid3 .cs-g.cs-big .cs-onair svg circle{fill:#fff;stroke:none}

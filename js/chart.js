@@ -6867,6 +6867,8 @@
           canvas.parentElement.appendChild(overlay);
         }
         octx = overlay ? overlay.getContext('2d', { alpha: true }) : null;
+        // 2026-12-12 (propriétaire : « aucune lueur ») : plus aucun halo lumineux sur le graphique
+        [ctx, octx].forEach(function (k) { try { if (k) Object.defineProperty(k, 'shadowBlur', { get: function () { return 0; }, set: function () {}, configurable: true }); } catch (eS) { /* ignore */ } });
         onFrame = callback;
         canvas.style.display = 'block';
         canvas.style.visibility = 'visible';

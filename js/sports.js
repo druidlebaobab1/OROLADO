@@ -2099,8 +2099,8 @@
     var l = o.lg ? sbLg(f.lg, spOf(f)) : null;
     return '<div class="pz-row' + (lv ? ' lv' : '') + '" data-fx="' + esc(f.id) + '">' + tcol +
       '<div class="pz-rn" data-open="' + esc(f.id) + '">' + (l ? '<small class="pz-rl">' + lgImg(l) + '<span dir="auto">' + esc(l.n) + '</span></small>' : '') +
-        '<p><span dir="auto">' + esc(f.h.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[0] || 0) + '</b>' : '') + '</p>' +
-        '<p><span dir="auto">' + esc(f.a.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[1] || 0) + '</b>' : '') + '</p></div>' +
+        '<p>' + tlogo(f.h.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.h.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[0] || 0) + '</b>' : '') + '</p>' +
+        '<p>' + tlogo(f.a.lo, 'pz-tlo') + '<span dir="auto">' + esc(f.a.n) + '</span>' + (lv ? '<b class="pz-sc">' + (+sc[1] || 0) + '</b>' : '') + '</p></div>' +
       '<div class="pz-ro">' + obtn(ev, 'H', by.H, null, susp) + (two ? '<span class="pz-ob off" aria-hidden="true"></span>' : obtn(ev, 'D', by.D, null, susp)) + obtn(ev, 'A', by.A, null, susp) + '</div>' +
       '<span class="pz-rc" data-open="' + esc(f.id) + '" aria-hidden="true">' + SBIC.chev + '</span></div>';
   }

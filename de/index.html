@@ -250,13 +250,13 @@
   <!-- 2026-10-20 : polices Google chargées SANS bloquer la page (avant : tout, même l'écran de chargement, les attendait) -->
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="/css/app.css?v=3950">
+    <link rel="stylesheet" href="/css/app.css?v=3951">
     <link rel="stylesheet" href="/css/auth.css?v=3908">
     <link rel="stylesheet" href="/css/tv.css?v=3908">
-    <link rel="stylesheet" href="/css/galaxy.css?v=3908">
-    <link rel="stylesheet" href="/css/cg.css?v=3908">
-    <link rel="stylesheet" href="/css/lobby.css?v=3908">
-    <link rel="stylesheet" href="/css/sports2.css?v=3908">
+    <link rel="stylesheet" href="/css/galaxy.css?v=3951">
+    <link rel="stylesheet" href="/css/cg.css?v=3951">
+    <link rel="stylesheet" href="/css/lobby.css?v=3951">
+    <link rel="stylesheet" href="/css/sports2.css?v=3951">
   <!-- Meta Pixel Code -->
   <script>
   !function(f,b,e,v,n,t,s)
@@ -300,29 +300,29 @@
     #oroLoader .ol-coin img{display:block;width:100%;height:100%;object-fit:contain}
     #oroLoader .ol-name{margin-top:26px;font:800 clamp(30px,10.5vw,50px)/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.24em;padding-left:.24em;
       background:linear-gradient(90deg,#B8780C,#FFE9A8 42%,#FFC23D 55%,#B8780C);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-      filter:drop-shadow(0 2px 10px rgba(255,150,30,.35));animation:olShine 1.3s linear infinite;white-space:nowrap}
+      filter:none;animation:olShine 1.3s linear infinite;white-space:nowrap}
     @keyframes olSpin{to{transform:rotate(360deg)}}
     @keyframes olBreath{0%,100%{opacity:.75;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
     @keyframes olShine{to{background-position:-220% 0}}
     /* v2447 — Chargement plus vivant : logo plus lumineux (halo blanc), mini-planètes en orbite, étoiles qui scintillent,
        étoile filante et barre de chargement brillante. Même durée, même fonctionnement. */
-    #oroLoader .ol-coin img{filter:brightness(1.2) saturate(1.08) drop-shadow(0 0 14px rgba(255,255,255,.55)) drop-shadow(0 0 30px rgba(255,214,120,.45))}
+    #oroLoader .ol-coin img{filter:brightness(1.2) saturate(1.08)}
     #oroLoader .ol-coin{animation:olFloat 2.6s ease-in-out infinite}
     #oroLoader .ol-name{background:linear-gradient(90deg,#FFE7A3,#FFFFFF 42%,#FFF3C4 55%,#FFD46B);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
-      filter:drop-shadow(0 0 12px rgba(255,255,255,.35)) drop-shadow(0 2px 10px rgba(255,170,40,.35))}
+      filter:none}
     #oroLoader .ol-orb{position:absolute;border-radius:50%;border:1px solid rgba(245,228,194,.18);animation:olSpin linear infinite;pointer-events:none}
     #oroLoader .ol-orb i{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%}
     #oroLoader .ol-orb.o1{inset:-16%;animation-duration:5.5s}
-    #oroLoader .ol-orb.o1 i{background:radial-gradient(circle at 32% 28%,#F5E4C2,#E2B14E 45%,#785714);box-shadow:0 0 10px #E2B14E}
+    #oroLoader .ol-orb.o1 i{background:radial-gradient(circle at 32% 28%,#F5E4C2,#E2B14E 45%,#785714);box-shadow:none}
     #oroLoader .ol-orb.o2{inset:-30%;animation-duration:8.5s;animation-direction:reverse}
-    #oroLoader .ol-orb.o2 i{width:9px;height:9px;margin-left:-4.5px;top:-4.5px;background:radial-gradient(circle at 32% 28%,#FBCFE8,#EC4899 45%,#831843);box-shadow:0 0 10px #EC4899}
+    #oroLoader .ol-orb.o2 i{width:9px;height:9px;margin-left:-4.5px;top:-4.5px;background:radial-gradient(circle at 32% 28%,#FBCFE8,#EC4899 45%,#831843);box-shadow:none}
     #oroLoader .ol-orb.o3{inset:-44%;animation-duration:12s;border-color:rgba(255,214,120,.14)}
-    #oroLoader .ol-orb.o3 i{width:15px;height:15px;margin-left:-7.5px;top:-7.5px;background:radial-gradient(circle at 32% 28%,#BBF7D0,#22C55E 45%,#14532D);box-shadow:0 0 12px #22C55E}
-    #oroLoader .ol-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:olTw 2.2s ease-in-out infinite}
+    #oroLoader .ol-orb.o3 i{width:15px;height:15px;margin-left:-7.5px;top:-7.5px;background:radial-gradient(circle at 32% 28%,#BBF7D0,#22C55E 45%,#14532D);box-shadow:none}
+    #oroLoader .ol-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:none;animation:olTw 2.2s ease-in-out infinite}
     #oroLoader .ol-shoot{position:absolute;top:18%;left:-30%;width:120px;height:2px;border-radius:2px;transform:rotate(-18deg);
-      background:linear-gradient(90deg,rgba(255,255,255,0),#fff);box-shadow:0 0 8px #fff;animation:olShoot 3.6s ease-in infinite}
+      background:linear-gradient(90deg,rgba(255,255,255,0),#fff);box-shadow:none;animation:olShoot 3.6s ease-in infinite}
     #oroLoader .ol-bar{position:relative;width:min(56vw,190px);height:5px;margin-top:20px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.12);box-shadow:0 0 0 1px rgba(255,214,120,.25)}
-    #oroLoader .ol-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:5px;background:linear-gradient(90deg,#E2B14E,#FFE7A3,#FBBF24);box-shadow:0 0 10px #FBBF24;animation:olBar 1.3s ease-in-out infinite}
+    #oroLoader .ol-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:5px;background:linear-gradient(90deg,#E2B14E,#FFE7A3,#FBBF24);box-shadow:none;animation:olBar 1.3s ease-in-out infinite}
     @keyframes olFloat{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-53%)}}
     @keyframes olTw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
     @keyframes olShoot{0%{transform:translate(0,0) rotate(-18deg);opacity:0}8%{opacity:1}35%{transform:translate(170vw,-55vw) rotate(-18deg);opacity:0}100%{opacity:0}}
@@ -333,7 +333,7 @@
     #oroLoader .ol-planets i{position:relative;width:40px;height:40px;border-radius:50%;overflow:hidden;
       background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.25),rgba(255,255,255,.05) 60%);box-shadow:0 0 0 1.5px rgba(255,255,255,.28) inset,0 0 10px rgba(0,0,0,.35)}
     #oroLoader .ol-planets i b{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .25s ease-out;
-      background:radial-gradient(circle at 32% 0%,rgba(255,255,255,.85),var(--c) 45%,rgba(0,0,0,.35) 120%);box-shadow:0 0 14px var(--c)}
+      background:radial-gradient(circle at 32% 0%,rgba(255,255,255,.85),var(--c) 45%,rgba(0,0,0,.35) 120%);box-shadow:none}
     /* v2847 (propriétaire) : un anneau autour des 5 planètes (inclinaisons différentes) + planètes un peu plus espacées */
     #oroLoader .ol-planets{gap:20px}
     #oroLoader .ol-planets i{width:38px;height:38px}
@@ -342,13 +342,13 @@
     #oroLoader .ol-planets i.pl4::before{transform:rotate(20deg)}
     #oroLoader .ol-planets i.pl5::before{transform:rotate(-24deg)}
     @media (max-width:340px){#oroLoader .ol-planets{gap:16px}#oroLoader .ol-planets i{width:34px;height:34px}}
-    #oroLoader .ol-planets i.full{box-shadow:0 0 0 1.5px rgba(255,255,255,.55) inset,0 0 16px var(--c)}
+    #oroLoader .ol-planets i.full{box-shadow:0 0 0 1.5px rgba(255,255,255,.55) inset}
     #oroLoader .ol-pct{font-size:16px}
     /* v2450 — Vraie barre de chargement en bas : elle se remplit selon le vrai chargement du site (0 % → 100 %). */
     #oroLoader .ol-load{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px}
-    #oroLoader .ol-pct{font:800 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.08em;color:#F1F5FF;text-shadow:0 0 10px rgba(245,228,194,.6)}
+    #oroLoader .ol-pct{font:800 15px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.08em;color:#F1F5FF;text-shadow:none}
     #oroLoader .ol-load .ol-bar{width:min(62vw,240px);height:6px;margin:0;border-radius:6px;background:rgba(255,255,255,.10);box-shadow:0 0 0 1px rgba(247,233,206,.22)}
-    #oroLoader .ol-load .ol-bar i{left:0!important;width:0;animation:none!important;transition:width .25s ease-out;background:linear-gradient(90deg,#E9C275,#F5E4C2 60%,#FFFFFF);box-shadow:0 0 10px rgba(245,228,194,.8)}
+    #oroLoader .ol-load .ol-bar i{left:0!important;width:0;animation:none!important;transition:width .25s ease-out;background:linear-gradient(90deg,#E9C275,#F5E4C2 60%,#FFFFFF);box-shadow:none}
     /* v2845 (propriétaire) — de vraies PLANÈTES qui se remplissent (bandes, relief, lumière, anneaux) + pourcentage pro. */
     #oroLoader .ol-load{gap:12px}
     #oroLoader .ol-planets{gap:14px}
@@ -360,27 +360,27 @@
       background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 34%),
         radial-gradient(circle at 70% 75%,rgba(0,0,0,.45),rgba(0,0,0,0) 55%),
         repeating-linear-gradient(-14deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 70%,var(--c2)) 6px 9px,var(--c) 9px 13px,color-mix(in srgb,var(--c) 45%,var(--c2)) 13px 15px);
-      background-color:var(--c);box-shadow:inset -7px -8px 12px rgba(0,0,0,.45),inset 3px 3px 8px rgba(255,255,255,.25)}
+      background-color:var(--c);box-shadow:inset -7px -8px 12px rgba(0,0,0,.45)}
     #oroLoader .ol-planets i.pl3 b{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 34%),radial-gradient(ellipse 9px 5px at 64% 62%,#9A3412 0 60%,rgba(0,0,0,0) 100%),radial-gradient(circle at 70% 75%,rgba(0,0,0,.4),rgba(0,0,0,0) 55%),repeating-linear-gradient(0deg,var(--c) 0 5px,#F59E0B 5px 8px,#FDE68A 8px 10px,#EA8C0C 10px 13px);background-color:var(--c)}
     #oroLoader .ol-planets i.pl5 b{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 34%),radial-gradient(circle at 62% 38%,rgba(120,10,60,.55) 0 3px,rgba(0,0,0,0) 4px),radial-gradient(circle at 38% 66%,rgba(120,10,60,.5) 0 4px,rgba(0,0,0,0) 5px),radial-gradient(circle at 72% 70%,rgba(120,10,60,.45) 0 2.5px,rgba(0,0,0,0) 3.5px),radial-gradient(circle at 70% 75%,rgba(0,0,0,.4),rgba(0,0,0,0) 55%),var(--c)}
     #oroLoader .ol-planets i.rg::before{content:"";position:absolute;left:-9px;right:-9px;top:50%;height:12px;margin-top:-6px;border-radius:50%;z-index:2;pointer-events:none;
       border:2px solid rgba(255,255,255,.22);border-top-color:transparent;transform:rotate(-16deg);transition:border-color .3s}
-    #oroLoader .ol-planets i.rg.full::before{border-color:color-mix(in srgb,var(--c) 70%,#fff);border-top-color:transparent;box-shadow:0 3px 6px -3px var(--c)}
+    #oroLoader .ol-planets i.rg.full::before{border-color:color-mix(in srgb,var(--c) 70%,#fff);border-top-color:transparent;box-shadow:none}
     #oroLoader .ol-planets i.full{box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
     #oroLoader .ol-pct.ol-pct{font:600 22px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#FFFFFF;
-      text-shadow:0 0 14px rgba(245,228,194,.55),0 1px 2px rgba(0,0,0,.5);min-width:3.4em;text-align:center}
+      text-shadow:0 1px 2px rgba(0,0,0,.5);min-width:3.4em;text-align:center}
     #oroLoader .ol-wrap,#oroLoader .ol-name,#oroLoader .ol-bar{z-index:3}#oroLoader .ol-name,#oroLoader .ol-bar{position:relative}#oroLoader .ol-bub{z-index:1}#oroLoader .ol-ufo{z-index:2}
     /* v2447 — Monde crypto : bulles crypto qui montent (petites et grandes) et un OVNI qui traverse avec son rayon. Logo plus clair. */
-    #oroLoader .ol-coin img{filter:brightness(1.06) drop-shadow(0 0 14px rgba(255,255,255,.4)) drop-shadow(0 0 30px rgba(255,226,150,.4))!important}
+    #oroLoader .ol-coin img{filter:brightness(1.06)!important}
     #oroLoader .ol-bub{position:absolute;bottom:-70px;border-radius:50%;display:grid;place-items:center;color:#fff;font:900 calc(var(--s)*.5)/1 system-ui,Arial,sans-serif;
       width:var(--s);height:var(--s);left:var(--x);opacity:0;
       background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85),rgba(255,255,255,0) 26%),radial-gradient(circle,var(--c) 0%,var(--c) 52%,rgba(0,0,0,.25) 100%);
-      box-shadow:0 0 calc(var(--s)*.35) var(--c),0 0 0 1.5px rgba(255,255,255,.45) inset;text-shadow:0 1px 2px rgba(0,0,0,.45);
+      box-shadow:0 0 0 1.5px rgba(255,255,255,.45) inset;text-shadow:0 1px 2px rgba(0,0,0,.45);
       animation:olBub var(--d) linear var(--w) infinite}
     @keyframes olBub{0%{transform:translate(0,0) scale(.7);opacity:0}10%{opacity:.95}50%{transform:translate(calc(var(--k)*1px),-55vh) scale(1)}90%{opacity:.9}100%{transform:translate(0,-112vh) scale(1.08);opacity:0}}
     #oroLoader .ol-ufo{position:absolute;top:9%;left:-120px;width:92px;height:70px;animation:olUfo 4.2s ease-in-out .2s infinite}
     #oroLoader .ol-ufo svg{width:100%;height:100%;overflow:visible;animation:olWob 1.2s ease-in-out infinite}
-    #oroLoader .ol-saucer-img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(255,200,90,.30))}
+    #oroLoader .ol-saucer-img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-select:none;user-select:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
     #oroLoader .ol-rimg{width:86%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
     #oroLoader .ol-bub.ol-ic.ol-hasimg{background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.14),rgba(255,255,255,0) 62%)!important;box-shadow:0 0 10px color-mix(in srgb,var(--c) 30%,transparent)!important}
     #oroLoader .ol-world .ow.ol-hasimg{background:none!important;box-shadow:none!important}
@@ -414,15 +414,15 @@
     #oroLoader .ol-pu .halo{transform-box:fill-box;transform-origin:50% 50%;animation:olHalo 1s ease-in-out infinite}
     @keyframes olHalo{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.7;transform:scale(1.15)}}
     #oroLoader .ol-pu .sp{position:absolute;top:34%;left:var(--x);width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff;
-      box-shadow:0 0 6px 2px var(--c);opacity:0;animation:olSpark .9s linear infinite;animation-delay:calc(1.5s + var(--d))}
+      box-shadow:none;opacity:0;animation:olSpark .9s linear infinite;animation-delay:calc(1.5s + var(--d))}
     @keyframes olSpark{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(80px) scale(1.2)}}
     #oroLoader .ol-boom{position:absolute;left:-6%;right:-6%;top:-55%;bottom:-55%;border-radius:50%;pointer-events:none;
-      border:3px solid rgba(255,236,170,.9);box-shadow:0 0 18px rgba(255,200,80,.6),inset 0 0 18px rgba(255,200,80,.4);opacity:0;
+      border:3px solid rgba(255,236,170,.9);box-shadow:none;opacity:0;
       animation:olBoom 2.2s ease-out 1.9s infinite}
     @keyframes olBoom{0%{opacity:0;transform:scale(.2)}12%{opacity:1}70%{opacity:0;transform:scale(1.5)}100%{opacity:0;transform:scale(1.5)}}
     #oroLoader .ol-stars{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
     #oroLoader .ol-stars i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#FFF7D6;
-      box-shadow:0 0 10px 3px rgba(255,214,110,.9);opacity:0;animation:olStar 2.2s ease-out 1.9s infinite}
+      box-shadow:none;opacity:0;animation:olStar 2.2s ease-out 1.9s infinite}
     @keyframes olStar{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.4)}15%{opacity:1}60%{opacity:0;transform:rotate(var(--a)) translateX(150px) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(150px)}}
     html.oro-lite #oroLoader .ol-pu svg,html.oro-lite #oroLoader .ol-pu .halo,html.oro-lite #oroLoader .ol-pu .sp,html.oro-lite #oroLoader .ol-boom,html.oro-lite #oroLoader .ol-stars i{animation:none}
     html.oro-lite #oroLoader .ol-pu .pb{animation:none;opacity:.85}
@@ -431,10 +431,10 @@
        qui descend ; étincelles fines qui vont des OVNI jusqu'au nom ; onde de choc très légère. */
     #oroLoader .ol-pu .pb{animation-name:olBeam3}
     @keyframes olBeam3{0%{opacity:0;transform:scaleX(.3)}25%{opacity:1;transform:scaleX(1)}55%{opacity:.55}100%{opacity:.85}}
-    #oroLoader .ol-pu .sp{width:3px;height:3px;margin-left:-1.5px;background:#FFF8E1;box-shadow:0 0 5px 1px rgba(255,236,170,.75);animation-name:olSpark2;animation-duration:1.2s}
+    #oroLoader .ol-pu .sp{width:3px;height:3px;margin-left:-1.5px;background:#FFF8E1;box-shadow:none;animation-name:olSpark2;animation-duration:1.2s}
     @keyframes olSpark2{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translateY(110px) scale(1)}}
-    #oroLoader .ol-boom{border-width:1px;border-color:rgba(255,240,200,.45);box-shadow:0 0 10px rgba(255,220,140,.25)}
-    #oroLoader .ol-stars i{width:4px;height:4px;left:-2px;top:-2px;box-shadow:0 0 6px 1px rgba(255,226,150,.6)}
+    #oroLoader .ol-boom{border-width:1px;border-color:rgba(255,240,200,.45);box-shadow:none}
+    #oroLoader .ol-stars i{width:4px;height:4px;left:-2px;top:-2px;box-shadow:none}
     #oroLoader .ol-pu .halo{animation-name:olHalo2}
     @keyframes olHalo2{0%,100%{opacity:.08}50%{opacity:.25}}
     @media (prefers-reduced-motion:reduce){#oroLoader *{animation:none!important}}
@@ -449,7 +449,7 @@
 #oroLoader .ol-brand{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;margin-top:90px}
 #oroLoader .ol-brand,#oroLoader .ol-word{direction:ltr} /* v2710 : en arabe le nom ne s’écrit plus à l’envers */
 #oroLoader .ol-word{position:relative;display:flex;font:800 clamp(44px,15vw,84px)/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.06em;
-  filter:drop-shadow(0 0 18px rgba(255,190,60,.45)) drop-shadow(0 3px 0 rgba(120,60,0,.55))}
+  filter:drop-shadow(0 3px 0 rgba(120,60,0,.55))}
 #oroLoader .ol-word span{position:relative;display:inline-block;background:linear-gradient(180deg,#FFFFFF 0%,#FFF1BF 30%,#FFD24A 58%,#F29A0E 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   animation:olWrite .5s cubic-bezier(.2,.9,.3,1.3) both,olLet 2.4s ease-in-out infinite;animation-delay:calc(.2s + var(--i)*.16s),calc(1.8s + var(--i)*.12s)}
@@ -457,7 +457,7 @@
   background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,220,120,.55) 18%,rgba(255,180,40,0) 60%);opacity:0;
   animation:olFlash .6s ease-out both;animation-delay:calc(.2s + var(--i)*.16s)}
 #oroLoader .ol-pen{position:absolute;top:8%;left:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;
-  box-shadow:0 0 8px 3px #FFE7A3,0 0 22px 8px rgba(255,190,60,.7);animation:olPen 1.25s ease-in-out .15s both}
+  box-shadow:none;animation:olPen 1.25s ease-in-out .15s both}
 #oroLoader .ol-power{position:absolute;left:50%;top:50%;width:150%;height:260%;margin:-130% 0 0 -75%;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,226,140,.8),rgba(255,170,40,.3) 55%,rgba(255,170,40,0));opacity:0;
   animation:olPow 2.4s ease-in-out 1.5s infinite both}
@@ -497,7 +497,7 @@ html.oro-lite #oroLoader .ol-pu .pb{animation:none;opacity:.8}
 #oroLoader .ow svg{width:58%;height:58%;overflow:visible;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 75%,transparent))}
 #oroLoader .ow.ow-x{background:none;box-shadow:none;border-radius:0;width:calc(var(--s) + 6px);height:calc(var(--s) + 6px);opacity:0;transition:opacity .5s ease}
 #oroLoader .ow.ow-x.in{opacity:.9}
-#oroLoader .ow.ow-x svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(255,214,140,.35))}
+#oroLoader .ow.ow-x svg{width:100%;height:100%;filter:none}
 @keyframes owF{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 html.oro-lite #oroLoader .ow{animation:none}
 @media (min-width:860px){#oroLoader .ow{scale:1.6}#oroLoader .ow.ow-x{scale:1.9}}
@@ -2431,7 +2431,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/fair_table.js?v=3908"></script>
   <script src="/js/demo_fair.js?v=3909"></script>
   <script src="/js/engine.js?v=3930"></script>
-  <script src="/js/chart.js?v=3947"></script>
+  <script src="/js/chart.js?v=3951"></script>
   <script>
   (function () {
     function inert(el) {
@@ -2481,7 +2481,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     window.oroPurgeDeadOverlays = purgeDeadOverlays;
   })();
   </script>
-  <script src="/js/receipt.js?v=3908"></script>
+  <script src="/js/receipt.js?v=3951"></script>
   <script src="/js/back.js?v=3909"></script>
   <script src="/js/push.js?v=3949"></script>
   <script src="/js/app.js?v=3950"></script>
@@ -2489,7 +2489,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/dep-crypto.js?v=3947"></script>
   <script src="/js/portal.js?v=3908"></script>
   <script src="/js/live-ui.js?v=3947"></script>
-  <script src="/js/live.js?v=3947"></script>
+  <script src="/js/live.js?v=3951"></script>
   <script src="/js/live-quiz-data.js?v=3947"></script>
   <script src="/js/live-fun.js?v=3908"></script>
   <script src="/js/live-groups.js?v=3947"></script>
@@ -2504,7 +2504,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/learn.js?v=3945"></script>
   <script>/* v3700 (propriétaire : « sur les vieux Android c'est lent ») — Paris (sports.js) et le guide (learn-txt*.js) ne sont plus
      chargés AVANT l'ouverture du site : ils arrivent juste après (téléphone au repos), ou tout de suite si on ouvre Paris / le guide. */
-  (function(){var L=["js/sports.js?v=3947","js/learn-txt.js?v=3947","js/learn-txt2.js?v=3947"],st=0,q=[];
+  (function(){var L=["js/sports.js?v=3951","js/learn-txt.js?v=3947","js/learn-txt2.js?v=3947"],st=0,q=[];
   function done(){st=2;var c=q;q=[];c.forEach(function(f){try{f()}catch(e){}})}
   function go(){if(st)return;st=1;var i=0;(function nx(){if(i>=L.length){done();return}var s=document.createElement('script');s.src=L[i++];s.onload=nx;s.onerror=nx;document.body.appendChild(s)})()}
   window.__oroLate=function(cb){if(st===2){if(cb)cb();return}if(cb)q.push(cb);go()};

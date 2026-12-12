@@ -75,10 +75,10 @@ html:root body #casinoModal .sp2 .sp2-o:not(:disabled):active{transform:scale(.9
 html:root body #casinoModal .sp2 .sp2-o > b .sp2-ov{font-style:normal}
 /* 2026-10-21 (propriétaire : « cote choisie toute jaune ») : choix sélectionné = violet profond, liseré or, cote or clair, petit point or */
 html:root body #casinoModal .sp2 .sp2-o{position:relative}
-html:root body #casinoModal .sp2 .sp2-o.on{background:linear-gradient(180deg,#F7D774,#D9A52E)!important;box-shadow:inset 0 0 0 1.5px #FBBF24,inset 0 1px 0 rgba(255,255,255,.22),0 0 0 3px rgba(251,191,36,.12),0 8px 18px -10px rgba(242,193,78,.95)!important}
+html:root body #casinoModal .sp2 .sp2-o.on{background:linear-gradient(180deg,#F7D774,#D9A52E)!important;box-shadow:inset 0 0 0 1.5px #FBBF24,inset 0 1px 0 rgba(255,255,255,.22),0 0 0 3px rgba(251,191,36,.12)!important}
 html:root body #casinoModal .sp2 .sp2-o.on > span{color:#150E02}
 html:root body #casinoModal .sp2 .sp2-o.on > b{color:#150E02}
-html:root body #casinoModal .sp2 .sp2-o.on::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:#FBBF24;box-shadow:0 0 6px rgba(251,191,36,.9)}
+html:root body #casinoModal .sp2 .sp2-o.on::after{content:"";position:absolute;top:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:#FBBF24;box-shadow:none}
 html:root body #casinoModal .sp2 .sp2-o:disabled{cursor:default}
 html:root body #casinoModal .sp2 .sp2-o.win{background:rgba(34,197,94,.16);box-shadow:inset 0 0 0 1.5px rgba(34,197,94,.7)}
 html:root body #casinoModal .sp2 .sp2-o.win > b{color:#86EFAC}
@@ -95,11 +95,11 @@ html:root body #casinoModal .sp2 .sp2-skel i:nth-child(3){height:44px}
 
 /* vide */
 html:root body #casinoModal .sp2 .sp2-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 16px;text-align:center}
-html:root body #casinoModal .sp2 .sp2-empty-ball svg{width:92px;height:86px;display:block;filter:drop-shadow(0 8px 20px rgba(242,193,78,.45))}
+html:root body #casinoModal .sp2 .sp2-empty-ball svg{width:92px;height:86px;display:block;filter:none}
 html:root body #casinoModal .sp2 .sp2-empty-t{display:flex;flex-direction:column;gap:4px;max-width:100%;min-width:0;align-self:stretch}
 html:root body #casinoModal .sp2 .sp2-empty-t b{color:#fff;font:800 15.5px/1.25 var(--sp2-font)}
 html:root body #casinoModal .sp2 .sp2-cta,html:root body #casinoModal .sp2 .sp2-cta2{min-width:0;max-width:100%;height:46px;padding:0 22px;border:0;border-radius:14px;font:900 15px/1 var(--sp2-font);display:flex;align-items:center;justify-content:center}
-html:root body #casinoModal .sp2 .sp2-cta{color:#150E02;background:linear-gradient(180deg,#F7D774,#C8912E);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 20px -10px rgba(242,193,78,.95)}
+html:root body #casinoModal .sp2 .sp2-cta{color:#150E02;background:linear-gradient(180deg,#F7D774,#C8912E);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 html:root body #casinoModal .sp2 .sp2-cta2{color:#F2EAD8;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 html:root body #casinoModal .sp2 .sp2-none{margin:24px 8px;text-align:center;color:var(--sp2-mute);font:700 14px/1.2 var(--sp2-font)}
 
@@ -154,7 +154,7 @@ html:root body #casinoModal .sp2 .sp2-err{display:flex;margin:-4px 0 0;min-width
 html:root body #casinoModal .sp2 .sp2-err[hidden]{display:none}
 html:root body #casinoModal .sp2 .sp2-err span{max-width:100%}
 html:root body #casinoModal .sp2 .sp2-stk.over .sp2-inw{box-shadow:inset 0 0 0 2px #F43F5E,0 0 0 4px rgba(244,63,94,.14)}
-html:root body #casinoModal .sp2 .sp2-stk.over .sp2-dep{color:#fff;background:#16A34A;box-shadow:0 6px 16px -8px rgba(34,197,94,.9)}
+html:root body #casinoModal .sp2 .sp2-stk.over .sp2-dep{color:#fff;background:#16A34A;box-shadow:none}
 html:root body #casinoModal .sp2 .sp2-stk.over .sp2-place:not(.guest){filter:saturate(.35) brightness(.8)}
 html:root body #casinoModal .sp2 .sp2-sum{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25)}
 html:root body #casinoModal .sp2 .sp2-sum p{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;min-width:0}
@@ -163,10 +163,10 @@ html:root body #casinoModal .sp2 .sp2-sum p b{flex:none;color:#fff;font:900 16px
 html:root body #casinoModal .sp2 .sp2-sum p.win span{color:#BBF7D0}
 html:root body #casinoModal .sp2 .sp2-sum p.win b{color:#4ADE80;font-size:20px}
 html:root body #casinoModal .sp2 .sp2-place{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;height:54px;padding:0 16px;border:0;border-radius:15px;color:#150C00;
-  background:linear-gradient(180deg,#FDE68A,#FBBF24 52%,#F59E0B);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 24px -12px rgba(245,158,11,.9);font:900 17px/1 var(--sp2-font)}
+  background:linear-gradient(180deg,#FDE68A,#FBBF24 52%,#F59E0B);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);font:900 17px/1 var(--sp2-font)}
 html:root body #casinoModal .sp2 .sp2-place > span{flex:0 1 auto;max-width:62%;min-width:0}
 html:root body #casinoModal .sp2 .sp2-place > b{flex:0 1 auto;min-width:0;padding:6px 10px;border-radius:9px;background:rgba(42,24,0,.14);font:900 15px/1 var(--sp2-font);font-variant-numeric:tabular-nums}
-html:root body #casinoModal .sp2 .sp2-place.guest{color:#fff;background:linear-gradient(180deg,#E0A824,#A9780F);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 24px -12px rgba(242,193,78,.95)}
+html:root body #casinoModal .sp2 .sp2-place.guest{color:#fff;background:linear-gradient(180deg,#E0A824,#A9780F);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 html:root body #casinoModal .sp2 .sp2-place.guest > span{max-width:100%}
 html:root body #casinoModal .sp2 .sp2-place:not(:disabled):active{transform:scale(.98)}
 /* 2026-10-22 (propriétaire) : envoi = barre claire qui se remplit dans le bouton (plus de petite roue « figée » sur iPhone) */
@@ -188,7 +188,7 @@ html:root body #casinoModal .sp2 .sp2-page .sp2-empty{padding-top:22px}
 
 /* pari enregistré */
 html:root body #casinoModal .sp2 .sp2-done{flex:none;padding:14px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-html:root body #casinoModal .sp2 .sp2-done-ok{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#4ADE80,#16A34A);box-shadow:0 0 0 8px rgba(34,197,94,.14),0 12px 28px -10px rgba(34,197,94,.9);animation:sp2Pop .45s cubic-bezier(.2,1.6,.4,1)}
+html:root body #casinoModal .sp2 .sp2-done-ok{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 30%,#4ADE80,#16A34A);box-shadow:0 0 0 8px rgba(34,197,94,.14);animation:sp2Pop .45s cubic-bezier(.2,1.6,.4,1)}
 html:root body #casinoModal .sp2 .sp2-done-ok .sp2-i{width:36px;height:36px;stroke-width:3.2}
 @keyframes sp2Pop{from{transform:scale(.4);opacity:0}}
 html:root body #casinoModal .sp2 .sp2-done-t{max-width:100%;color:#fff;font:900 22px/1.1 var(--sp2-font)}
@@ -366,7 +366,7 @@ html:root body #casinoModal .sp2 .sp2-ssw b{max-width:100%;color:#4ADE80;font:90
 /* onglets Simple / Combiné */
 html:root body #casinoModal .sp2 .sp2-md{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 html:root body #casinoModal .sp2 .sp2-md button{min-width:0;height:38px;display:flex;align-items:center;justify-content:center;padding:0 8px;border:0;border-radius:10px;color:var(--sp2-mute);background:transparent;font:800 14px/1 var(--sp2-font)}
-html:root body #casinoModal .sp2 .sp2-md button.on{color:#150C00;background:linear-gradient(180deg,#FDE68A,#FBBF24);box-shadow:0 6px 14px -8px rgba(245,158,11,.9)}
+html:root body #casinoModal .sp2 .sp2-md button.on{color:#150C00;background:linear-gradient(180deg,#FDE68A,#FBBF24);box-shadow:none}
 html:root body #casinoModal .sp2 .sp2-md button:disabled{opacity:.4;cursor:default}
 html:root body #casinoModal .sp2 .sp2-md button span{max-width:100%}
 html:root body #casinoModal .sp2 .sp2-expl{flex:none;margin:-2px 4px 0}
@@ -476,6 +476,10 @@ html:root body #casinoModal .sp2 .pz-rcal input{position:absolute;inset:0;width:
 html:root body #casinoModal .sp2 .pz-rcal input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
 html:root body #casinoModal .sp2 .pz-rn .pz-tlo{flex:none;width:16px;height:16px;margin-top:1px;object-fit:contain;border-radius:3px}
 html:root body #casinoModal .sp2 .pz-rn i.pz-tlo{background:rgba(255,255,255,.08);border-radius:50%}
+/* 2026-12-12 (propriétaire) : logos des équipes aussi dans la liste des matchs (avant-match et direct) */
+html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn .pz-tlo{width:16px;height:16px;margin-top:1px}
+html:root body #casinoModal .sp2 .pz-row:not(.pz-rres) .pz-rn p{gap:5px}
+@media (max-width:899px){html:root body #casinoModal .sp2 .pz-row[data-fx]:not(.pz-rres):not(.pz-skel){column-gap:6px;padding-left:8px}html:root body #casinoModal .sp2 .pz-row[data-fx]:not(.pz-rres) .pz-rn p > span{font-size:13.5px;letter-spacing:-.15px}}
 
 /* sections de la page Populaire */
 html:root body #casinoModal .sp2 .pz-body{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -561,7 +565,7 @@ html:root body #casinoModal .sp2 .pz-ob.lk.na .pz-lki .sp2-i{width:11px;height:1
 html:root body #casinoModal .sp2 .pz-ob2.lk.na{justify-content:space-between}
 html:root body #casinoModal .sp2 .pz-ob.lk{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);cursor:default}
 html:root body #casinoModal .sp2 span.pz-ob.off{background:transparent;box-shadow:none}
-html:root body #casinoModal .sp2 .pz-ob.on{background:linear-gradient(180deg,#F7D774,#D9A52E);box-shadow:inset 0 0 0 1.5px #8a5a10,0 6px 14px -8px rgba(242,193,78,.95)}
+html:root body #casinoModal .sp2 .pz-ob.on{background:linear-gradient(180deg,#F7D774,#D9A52E);box-shadow:inset 0 0 0 1.5px #8a5a10}
 html:root body #casinoModal .sp2 .pz-ob.on .pz-ov{color:#150E02}
 html:root body #casinoModal .sp2 .pz-ob:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){html:root body #casinoModal .sp2 .pz-ob:not(:disabled):not(.on):hover{background:rgba(255,255,255,.12)}}
@@ -658,7 +662,7 @@ html:root body #casinoModal .sp2 .pz-nav .pz-ni .pz-ld{position:absolute;top:1px
 html:root body #casinoModal .sp2 .pz-nav button.on{color:#fff}
 html:root body #casinoModal .sp2 .pz-nav button.on:not(.pz-cpn)::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2.5px;border-radius:0 0 3px 3px;background:#E0A824}
 html:root body #casinoModal .sp2 .pz-cpc{position:relative;display:grid;place-items:center;width:46px;height:46px;margin-top:-20px;border-radius:50%;color:#150C00;background:linear-gradient(180deg,#FDE68A,#F5B70B);
-  box-shadow:0 0 0 4px rgba(15,13,9,.97),0 8px 18px -8px rgba(245,158,11,.9)}
+  box-shadow:0 0 0 4px rgba(15,13,9,.97)}
 html:root body #casinoModal .sp2 .pz-cpc svg{width:24px;height:24px;stroke-width:2}
 html:root body #casinoModal .sp2 .pz-cpc.bump{animation:sp2Bump .35s ease-out}
 html:root body #casinoModal .sp2 .pz-n{position:absolute;top:-4px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;display:grid;place-items:center;font:900 11px/1 var(--sp2-font);font-style:normal;color:#fff;background:#E0A824;box-shadow:0 0 0 2px rgba(15,13,9,.97)}
@@ -885,7 +889,7 @@ html:root body #casinoModal .sp2 .pz-tvseg button.on{background:#FCF6EB;color:#2
 html:root body #casinoModal .sp2 .pz-act{max-width:46%;padding:3px 7px;border-radius:6px;background:rgba(14,40,20,.78)}
 html:root body #casinoModal .sp2 .pz-gov{position:absolute;left:50%;top:50%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:80%;padding:6px 14px;border-radius:12px;background:rgba(30,23,10,.62);transform:translate(-50%,-50%);text-align:center;pointer-events:none}
 html:root body #casinoModal .sp2 .pz-gov[hidden]{display:none}
-html:root body #casinoModal .sp2 .pz-gov b{color:#FDE047;font:900 20px/1.1 var(--sp2-font);text-shadow:0 0 14px rgba(253,224,71,.55);overflow-wrap:break-word}
+html:root body #casinoModal .sp2 .pz-gov b{color:#FDE047;font:900 20px/1.1 var(--sp2-font);text-shadow:none;overflow-wrap:break-word}
 html:root body #casinoModal .sp2 .pz-gov small{color:#fff;font:700 11.5px/1.2 var(--sp2-font);overflow-wrap:break-word}
 html:root body #casinoModal .sp2 .pz-gov.on{animation:pzGov 3s ease-out both}
 @keyframes pzGov{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -925,7 +929,7 @@ html:root body #casinoModal .sp2 .pd-ev{gap:12px;padding:15px 15px 13px;border-r
   box-shadow:inset 0 0 0 1px rgba(251,191,36,.20),0 14px 30px -20px rgba(0,0,0,.95)}
 html:root body #casinoModal .sp2 .pd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
 html:root body #casinoModal .sp2 .pd-cat{display:inline-flex;align-items:center;gap:7px;min-width:0;color:#E9DFC4;font:800 12px/1.2 var(--sp2-font);letter-spacing:.06em;text-transform:uppercase}
-html:root body #casinoModal .sp2 .pd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#FBBF24;box-shadow:0 0 8px currentColor}
+html:root body #casinoModal .sp2 .pd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#FBBF24;box-shadow:none}
 html:root body #casinoModal .sp2 .c-crypto .pd-dot{background:#F7931A}
 html:root body #casinoModal .sp2 .c-politique .pd-dot{background:#E8C172}
 html:root body #casinoModal .sp2 .c-economie .pd-dot{background:#34D399}
@@ -987,7 +991,7 @@ html:root body #casinoModal .sp2 .pd-sr .pd-o.pd-c3 .pd-b{min-height:58px}
 html:root body #casinoModal .sp2 .pd-sr .pd-o.pd-c3 .pd-b > span{font-size:12.5px}
 html:root body #casinoModal .sp2 .pd-px i{font-style:normal;opacity:.6}
 html:root body #casinoModal .sp2 .pd-ev.pd-hl{animation:pdHl 2.1s ease-out}
-@keyframes pdHl{0%,35%{box-shadow:inset 0 0 0 2px rgba(253,230,138,.95),0 0 26px -6px rgba(251,191,36,.7)}100%{box-shadow:inset 0 0 0 1px rgba(251,191,36,.20),0 14px 30px -20px rgba(0,0,0,.95)}}
+@keyframes pdHl{0%,35%{box-shadow:inset 0 0 0 2px rgba(253,230,138,.95)}100%{box-shadow:inset 0 0 0 1px rgba(251,191,36,.20),0 14px 30px -20px rgba(0,0,0,.95)}}
 @media (prefers-reduced-motion:reduce){html:root body #casinoModal .sp2 .pd-ev.pd-hl{animation:none;box-shadow:inset 0 0 0 2px rgba(253,230,138,.95)}}
 html:root body #casinoModal .sp2 .pz-rt small.pz-wh{display:block;max-width:100%;white-space:nowrap;overflow:hidden}
 html:root body #casinoModal .sp2 .pd-srh > .sp2-i{transform:rotate(-90deg)}
@@ -1112,7 +1116,7 @@ html:root body #casinoModal .sp2 .pz-favn:empty{display:none}
 html:root body #casinoModal .sp2 .pz-mrow .pz-favn + .sp2-i{margin-inline-start:6px}
 /* MENU : Résultats en premier, carte mise en avant */
 html:root body #casinoModal .sp2 .pz-mres{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:14px;border:1px solid rgba(34,197,94,.35);border-radius:16px;background:linear-gradient(120deg,rgba(34,197,94,.2),rgba(16,185,129,.06) 60%,rgba(242,193,78,.12));color:#fff;text-align:start;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22)}
-html:root body #casinoModal .sp2 .pz-mres-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:0 4px 12px rgba(245,158,11,.35)}
+html:root body #casinoModal .sp2 .pz-mres-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:none}
 html:root body #casinoModal .sp2 .pz-mres-i svg{width:26px;height:26px}
 html:root body #casinoModal .sp2 .pz-mres-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 html:root body #casinoModal .sp2 .pz-mres-t b{font:800 16.5px/1.15 var(--sp2-font)}
@@ -1121,7 +1125,7 @@ html:root body #casinoModal .sp2 .pz-mres > .sp2-i{flex:none;width:18px;height:1
 html[dir=rtl] body #casinoModal .sp2 .pz-mres > .sp2-i{transform:rotate(90deg)}
 /* RÉSULTATS : en-tête trophée, nombre par championnat, cotes 1 · X · 2 avec l'issue gagnante */
 html:root body #casinoModal .sp2 .pz-rhero{display:flex;align-items:center;gap:11px;padding:2px 2px 0}
-html:root body #casinoModal .sp2 .pz-rhero-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:0 4px 12px rgba(245,158,11,.3)}
+html:root body #casinoModal .sp2 .pz-rhero-i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#7C2D12;box-shadow:none}
 html:root body #casinoModal .sp2 .pz-rhero-i svg{width:23px;height:23px}
 html:root body #casinoModal .sp2 .pz-rhero-t{min-width:0;display:flex;flex-direction:column;gap:3px}
 html:root body #casinoModal .sp2 .pz-rhero-t b{color:#fff;font:800 18px/1.1 var(--sp2-font)}
@@ -1146,7 +1150,7 @@ html:root body #casinoModal .sp2 .sp2-days[hidden]{display:none}
 html:root body #casinoModal .sp2 .sp2-days button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:62px;height:52px;margin:0;padding:0 10px;border:0;border-radius:14px;color:#F2EAD8;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:pointer}
 html:root body #casinoModal .sp2 .sp2-days button small{color:var(--sp2-mute);font:700 10.5px/1 var(--sp2-font);text-transform:uppercase;letter-spacing:.04em}
 html:root body #casinoModal .sp2 .sp2-days button b{font:800 13.5px/1 var(--sp2-font);white-space:nowrap}
-html:root body #casinoModal .sp2 .sp2-days button.on{background:linear-gradient(145deg,#E0A824,#A9780F);box-shadow:0 4px 12px rgba(201,145,46,.4)}
+html:root body #casinoModal .sp2 .sp2-days button.on{background:linear-gradient(145deg,#E0A824,#A9780F);box-shadow:none}
 html:root body #casinoModal .sp2 .sp2-days button.on small{color:#FCF6EB}
 html:root body #casinoModal .sp2 .pz-rcal{cursor:pointer}
 /* étoile un tout petit peu plus grande (propriétaire) */
@@ -1157,7 +1161,7 @@ html:root body #casinoModal .sp2 .pz-fst svg{width:20px;height:20px}
 html:root body #casinoModal .sp2 .pz-q input,html:root body #casinoModal .sp2 .sb-crow input{font-size:16px}
 /* 2026-10-23 — bandeau « Bonus combiné » (coupon, pari placé, historique) */
 html:root body #casinoModal .sp2 .pz-bstb{display:flex;align-items:center;gap:11px;margin:10px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(110deg,rgba(250,204,21,.2),rgba(245,158,11,.08) 55%,rgba(242,193,78,.1));border:1px solid rgba(250,204,21,.45);box-shadow:0 6px 16px rgba(0,0,0,.18)}
-html:root body #casinoModal .sp2 .pz-bstb-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#B45309;box-shadow:0 3px 10px rgba(245,158,11,.35)}
+html:root body #casinoModal .sp2 .pz-bstb-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#FDE68A,#F59E0B);color:#B45309;box-shadow:none}
 html:root body #casinoModal .sp2 .pz-bstb-i svg{width:22px;height:22px;color:#fff}
 html:root body #casinoModal .sp2 .pz-bstb-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
 html:root body #casinoModal .sp2 .pz-bstb-t b{color:#FDE68A;font:800 14px/1.2 var(--sp2-font);overflow-wrap:anywhere}
@@ -1217,10 +1221,10 @@ html:root body #casinoModal .sp2 .pz-tvs{scroll-behavior:smooth}
 html:root body #casinoModal .sp2 .pz-tvp{transition:opacity .35s ease}
 @media (prefers-reduced-motion:reduce){html:root body #casinoModal .sp2 .pz-ballw.roll .pz-bsv,html:root body #casinoModal .sp2 .pz-ballw.roll .pz-ball{animation:none!important}}
 /* 2026-10-23 (propriétaire : « le bonus, on doit le sentir ») : carte orange pleine, reflet qui passe, éclat quand le bonus grandit */
-html:root body #casinoModal .sp2 .pz-bstb:not(.hint){position:relative;overflow:hidden;border:0;background:linear-gradient(120deg,#F59E0B 0%,#F97316 55%,#EA580C 100%);box-shadow:0 8px 22px -6px rgba(249,115,22,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+html:root body #casinoModal .sp2 .pz-bstb:not(.hint){position:relative;overflow:hidden;border:0;background:linear-gradient(120deg,#F59E0B 0%,#F97316 55%,#EA580C 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 html:root body #casinoModal .sp2 .pz-bstb:not(.hint)::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:35%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:skewX(-18deg);animation:pzShine 3.2s ease-in-out infinite;pointer-events:none}
 @keyframes pzShine{0%,55%{left:-40%}100%{left:130%}}
-html:root body #casinoModal .sp2 .pz-bstb:not(.hint) .pz-bstb-i{background:#fff;box-shadow:0 3px 10px rgba(124,45,18,.35)}
+html:root body #casinoModal .sp2 .pz-bstb:not(.hint) .pz-bstb-i{background:#fff;box-shadow:none}
 html:root body #casinoModal .sp2 .pz-bstb:not(.hint) .pz-bstb-i svg{color:#EA580C}
 html:root body #casinoModal .sp2 .pz-bstb:not(.hint) .pz-bstb-t b{color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(124,45,18,.35)}
 html:root body #casinoModal .sp2 .pz-bstb:not(.hint) .pz-bstb-t small{color:#FFF7ED;font-weight:700}
@@ -1372,7 +1376,7 @@ html:root body #casinoModal .sp2 .pz-delt{margin:0 2px;color:#F2E8D5;font:600 12
 html:root body #casinoModal .sp2 .pz-delr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
 html:root body #casinoModal .sp2 .pz-delr button{min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0 10px;border:0;border-radius:12px;font:800 14px/1.1 var(--sp2-font);cursor:pointer}
 html:root body #casinoModal .sp2 .pz-dall{color:#FCF6EB;background:rgba(242,193,78,.22);box-shadow:inset 0 0 0 1px rgba(242,193,78,.5)}
-html:root body #casinoModal .sp2 .pz-dgo{color:#fff;background:linear-gradient(180deg,#F43F5E,#BE123C);box-shadow:0 6px 16px -8px rgba(244,63,94,.9)}
+html:root body #casinoModal .sp2 .pz-dgo{color:#fff;background:linear-gradient(180deg,#F43F5E,#BE123C);box-shadow:none}
 html:root body #casinoModal .sp2 .pz-dgo.arm{background:#E11D48;box-shadow:0 0 0 3px rgba(251,113,133,.45)}
 html:root body #casinoModal .sp2 .pz-dgo .sp2-i{width:17px;height:17px;flex:none}
 html:root body #casinoModal .sp2 .pz-delr button:disabled{opacity:.45;cursor:default}
@@ -1481,7 +1485,7 @@ html:root body #casinoModal .sp2 .pz-sbar .pz-sbc{background:none!important;box-
 html:root body #casinoModal .sp2 .pz-sbar .pz-sbc svg{fill:none;stroke:#F5D27A;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:none}
 html:root body #casinoModal .sp2.pz-sbon .pz-page,html:root body #casinoModal .sp2 .pz-sbon .pz-page{padding-bottom:72px}
 /* 2026-11-23 : cash out (Mes paris) */
-html:root body #casinoModal .sp2 .pz-co{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 24px);height:42px;margin:0 12px 12px;padding:0 14px;border:0;border-radius:12px;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;font:800 15px/1 var(--sp2-font);box-shadow:0 4px 14px rgba(34,197,94,.25)}
+html:root body #casinoModal .sp2 .pz-co{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 24px);height:42px;margin:0 12px 12px;padding:0 14px;border:0;border-radius:12px;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;font:800 15px/1 var(--sp2-font);box-shadow:none}
 html:root body #casinoModal .sp2 .pz-co b{font:900 16px/1 var(--sp2-font);color:#fff}
 html:root body #casinoModal .sp2 .pz-co.arm{background:linear-gradient(180deg,#F5C542,#D99A1E);color:#1A1205}
 html:root body #casinoModal .sp2 .pz-co.arm b{color:#1A1205}
@@ -1605,7 +1609,7 @@ html:root body #casinoModal .sp2 .pz-msum b{color:#fff;font:800 15px/1.1 var(--s
 html:root body #casinoModal .sp2 .pz-msum b.w{color:#4ADE80}
 html:root body #casinoModal .sp2 .pz-msum b.l{color:#F87171}
 /* 2026-11-23 : partager le coupon (WhatsApp…) */
-html:root body #casinoModal .sp2 .pz-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;height:42px;margin:10px auto 0;padding:0 16px;border:0;border-radius:12px;background:#25D366;color:#06301A;font:800 15px/1 var(--sp2-font);box-shadow:0 4px 14px rgba(37,211,102,.25)}
+html:root body #casinoModal .sp2 .pz-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:340px;height:42px;margin:10px auto 0;padding:0 16px;border:0;border-radius:12px;background:#25D366;color:#06301A;font:800 15px/1 var(--sp2-font);box-shadow:none}
 html:root body #casinoModal .sp2 .pz-wa .pz-wai{width:20px;height:20px;flex:none}
 html:root body #casinoModal .sp2 .pz-wa.pz-wa-s{max-width:none;height:36px;margin:8px 0 0;font-size:14px}
 /* 2026-11-23 (propriétaire) : bouton WhatsApp = vrai logo (plein, blanc) dans le vert WhatsApp, rien ne déborde */
@@ -1703,8 +1707,8 @@ html:root body #casinoModal .sp2 .sp2-bx .pz-rcol .pz-lvt small{padding:2px 6px!
 html:root body #casinoModal .sp2 .sp2-bx .pz-rcol > em{color:var(--sp2-gold);font:900 14.5px/1 var(--sp2-font);font-variant-numeric:tabular-nums}
 /* 2026-11-24 (propriétaire) : reçu — résultat de chaque choix dans un rond plein, comme Mes paris (vert ✓, rouge ✕, gris ↺) */
 .sp-rcpt-card .sp-rcpt-s > i{flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:50%!important;display:grid!important;place-items:center!important;font-style:normal!important;font-size:12px!important;font-weight:900!important;line-height:1!important;color:#fff!important;background:transparent!important}
-.sp-rcpt-card .sp-rcpt-s > i.ok{background:#16A34A!important;box-shadow:0 2px 6px rgba(22,163,74,.35)}
-.sp-rcpt-card .sp-rcpt-s > i.ko{background:#DC2626!important;box-shadow:0 2px 6px rgba(220,38,38,.3)}
+.sp-rcpt-card .sp-rcpt-s > i.ok{background:#16A34A!important;box-shadow:none}
+.sp-rcpt-card .sp-rcpt-s > i.ko{background:#DC2626!important;box-shadow:none}
 .sp-rcpt-card .sp-rcpt-s > i.vd{background:#94A3B8!important}
 .sp-rcpt-card .sp-rcpt-s > i.op{color:#E0A824!important;font-size:16px!important}
 .sp-rcpt-card.dn .sp-rcpt-s > i{flex-basis:18px!important;width:18px!important;height:18px!important;font-size:10px!important}
@@ -1907,7 +1911,7 @@ html body #casinoModal .sp2 .vf-mko .pz-ob2 .pz-ol{min-width:0;max-width:100%;ov
 html body #casinoModal .sp2 .pz-vf .vf-tabs{margin:0}
 html body #casinoModal .sp2 .pz-vf .vf-body > .vf-jd:first-child{margin-top:0}
 /* v3866 : Virtuel copié sur Paris — rangée d'onglets, état vide, statistiques, écussons, étiquette « Virtuel » */
-html body #casinoModal .sp2 .vf-tabs2 .vf-ldot{display:inline-block;width:7px;height:7px;margin-inline-end:6px;border-radius:50%;background:#ef4444;box-shadow:0 0 6px #ef4444;vertical-align:1px}
+html body #casinoModal .sp2 .vf-tabs2 .vf-ldot{display:inline-block;width:7px;height:7px;margin-inline-end:6px;border-radius:50%;background:#ef4444;box-shadow:none;vertical-align:1px}
 html body #casinoModal .sp2 .vf-tabs2 em{font-style:normal;opacity:.75;margin-inline-start:2px}
 html body #casinoModal .sp2 .pz-vf .vf-jd{margin:6px 0 8px}
 html body #casinoModal .sp2 .vf-none{display:flex;flex-direction:column;align-items:center;gap:10px;padding:34px 12px;text-align:center;font:700 14px/1.3 var(--sp2-font);color:#c9bda2}

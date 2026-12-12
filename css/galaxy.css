@@ -57,7 +57,7 @@ html body #screenTrade#screenTrade #btnProfile{
 }
 html body #screenTrade#screenTrade .gx-ico{
   width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;
-  filter:drop-shadow(0 0 6px rgba(239,211,156,.25));
+  filter:none;
 }
 html body #screenTrade#screenTrade .topbar-actions .lang-dd-btn .lang-flag{
   border-radius:4px!important;box-shadow:0 0 0 1px rgba(255,255,255,.18)!important;
@@ -67,7 +67,7 @@ html body #screenTrade#screenTrade .topbar-actions .lang-dd-btn .lang-flag{
 html body #screenTrade#screenTrade .topbar-cta{
   background:linear-gradient(180deg,#FFB547 0%,#FF8A1F 52%,#F26A0A 100%)!important;
   border:1px solid rgba(255,214,150,.55)!important;
-  box-shadow:0 8px 22px rgba(255,122,26,.30),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(150,60,0,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(150,60,0,.25)!important;
   overflow:hidden!important;position:relative!important;
 }
 html body #screenTrade#screenTrade .topbar-cta::after{
@@ -120,7 +120,7 @@ html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="demo"
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="demo"]{
   background:linear-gradient(135deg,rgba(255,159,46,.30),rgba(255,122,26,.12) 60%,rgba(48,38,18,.6))!important;
   border-color:rgba(255,170,80,.75)!important;
-  box-shadow:0 0 0 1px rgba(255,170,80,.25),0 8px 24px rgba(255,122,26,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  box-shadow:0 0 0 1px rgba(255,170,80,.25),inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
 /* COMPTE RÉEL */
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn[data-mode="real"] .mb-lbl,
@@ -129,7 +129,7 @@ html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="real"
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="real"]{
   background:linear-gradient(135deg,rgba(34,212,127,.28),rgba(15,169,104,.12) 60%,rgba(48,38,18,.6))!important;
   border-color:rgba(60,230,150,.75)!important;
-  box-shadow:0 0 0 1px rgba(60,230,150,.22),0 8px 24px rgba(15,169,104,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  box-shadow:0 0 0 1px rgba(60,230,150,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn:not(.on) .mb-amt,
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn:not(.on) .mb-amt{color:#EADFC9!important}
@@ -138,7 +138,7 @@ html body #screenTrade#screenTrade #modeSwitcher #btnDemoTopup{
   position:static!important;align-self:center!important;width:34px!important;height:34px!important;min-width:34px!important;margin:0!important;padding:0!important;
   border-radius:50%!important;display:grid!important;place-items:center!important;
   background:linear-gradient(180deg,#FFB547,#F26A0A)!important;color:#150900!important;border:1px solid rgba(255,214,150,.6)!important;
-  box-shadow:0 6px 16px rgba(255,122,26,.35),inset 0 1px 0 rgba(255,255,255,.45)!important;transform:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;transform:none!important;
 }
 html body #screenTrade#screenTrade #modeSwitcher #btnDemoTopup.hidden{display:none!important}
 html body #screenTrade#screenTrade #modeSwitcher #btnDemoTopup .plus-ico{width:16px!important;height:16px!important}
@@ -263,7 +263,7 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap #inputStake{
   font-size:18px!important;font-weight:800!important;text-align:center!important;padding:0 8px!important;
 }
 html:not(.fs-trade) body #screenTrade.mode-real #tradeWrap#tradeWrap #inputStake{
-  border-color:rgba(34,224,122,.55)!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.5),0 0 6px rgba(34,224,122,.10)!important;
+  border-color:rgba(34,224,122,.55)!important;box-shadow:inset 0 1px 6px rgba(0,0,0,.5)!important;
   color:#22E07A!important;-webkit-text-fill-color:#22E07A!important;caret-color:#22E07A!important;
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .stake-min{
@@ -291,7 +291,7 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview{
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .label{display:none!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{
   font-size:18px!important;font-weight:800!important;color:#3BF29A!important;line-height:1.1!important;white-space:nowrap!important;
-  text-shadow:0 0 12px rgba(59,242,154,.25)!important;
+  text-shadow:none!important;
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .mult{
   font-size:10px!important;font-weight:800!important;color:#BFE9D2!important;background:rgba(0,0,0,.28)!important;
@@ -337,11 +337,11 @@ html body #tradeWrap#tradeWrap .btn-trade::before{
 html body #tradeWrap#tradeWrap .btn-trade::after{display:none!important;content:none!important}
 html body #tradeWrap#tradeWrap .btn-call{
   background:linear-gradient(180deg,#2BE38B 0%,#16B96E 55%,#0E9A5A 100%)!important;
-  box-shadow:0 10px 26px rgba(15,169,104,.38),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,60,30,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,60,30,.25)!important;
 }
 html body #tradeWrap#tradeWrap .btn-put{
   background:linear-gradient(180deg,#FF5F6F 0%,#EC3048 55%,#C91F37 100%)!important;
-  box-shadow:0 10px 26px rgba(224,35,63,.38),inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(90,0,20,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(90,0,20,.25)!important;
 }
 html body #tradeWrap#tradeWrap .btn-trade .bt-txt{position:relative!important;z-index:1!important}
 html body #tradeWrap#tradeWrap .btn-trade .bt-arr{
@@ -372,7 +372,7 @@ html.fs-trade body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn .mb-amt{font-size
 html.fs-trade body #fsTradeOverlay#fsTradeOverlay .fs-mid-plus{
   width:30px!important;height:30px!important;min-width:30px!important;border-radius:50%!important;
   background:linear-gradient(180deg,#FFB547,#F26A0A)!important;color:#150900!important;border:1px solid rgba(255,214,150,.6)!important;
-  box-shadow:0 6px 14px rgba(255,122,26,.35),inset 0 1px 0 rgba(255,255,255,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)!important;
 }
 html.fs-trade body #fsTradeOverlay#fsTradeOverlay .fs-trade-close{
   background:rgba(255,77,94,.10)!important;border:1px solid rgba(255,107,122,.45)!important;color:#FF8090!important;border-radius:12px!important;
@@ -459,7 +459,7 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .stake-line{grid-template-columns:
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="demo"],
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="demo"]{
   background:linear-gradient(135deg,#FFB300 0%,#FF8A00 55%,#FF6D00 100%)!important;border-color:rgba(255,214,150,.95)!important;
-  box-shadow:0 8px 22px rgba(255,109,0,.38),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(120,40,0,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(120,40,0,.25)!important;
 }
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="demo"] .mb-lbl,
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="demo"] .mb-lbl{color:#251000!important}
@@ -468,7 +468,7 @@ html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="dem
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="real"],
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="real"]{
   background:linear-gradient(135deg,#FFE082 0%,#00E676 55%,#00C853 100%)!important;border-color:rgba(200,255,220,.95)!important;
-  box-shadow:0 8px 22px rgba(0,200,83,.36),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,70,30,.25)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,70,30,.25)!important;
 }
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn.on[data-mode="real"] .mb-lbl,
 html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn.mode-btn.on[data-mode="real"] .mb-lbl{color:#06361B!important}
@@ -507,7 +507,7 @@ html body #tradeWrap#tradeWrap .asset-chip .mk-art{
     radial-gradient(circle at 30% 24%,rgba(255,255,255,.55) 0,rgba(255,255,255,0) 24%),
     repeating-linear-gradient(-22deg,rgba(255,255,255,.07) 0 3px,rgba(0,0,0,.07) 3px 9px),
     radial-gradient(circle at 38% 34%,var(--p1) 0%,var(--p2) 58%,#1A1305 100%)!important;
-  box-shadow:inset -7px -9px 16px rgba(0,0,0,.62),inset 2px 3px 6px rgba(255,255,255,.22),0 0 0 1px rgba(255,255,255,.10),0 0 14px var(--pg)!important;
+  box-shadow:inset -7px -9px 16px rgba(0,0,0,.62),0 0 0 1px rgba(255,255,255,.10)!important;
   filter:none!important;opacity:.9!important;
 }
 html body #tradeWrap#tradeWrap .asset-chip .mk-art svg{
@@ -556,7 +556,7 @@ html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit .dep-bo
 html body #screenTrade#screenTrade #topbarCta.topbar-cta{
   background:linear-gradient(180deg,#FFE08A 0%,#FFB23A 42%,#FF8A1A 78%,#F2700A 100%)!important;
   border:1px solid rgba(255,240,200,.85)!important;
-  box-shadow:0 6px 20px rgba(255,138,26,.38),0 0 0 3px rgba(255,170,60,.12),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,60,0,.28)!important;
+  box-shadow:0 0 0 3px rgba(255,170,60,.12),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(150,60,0,.28)!important;
   padding:0 6px!important;gap:6px!important;align-items:center!important;
 }
 html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit{padding:0 4px!important;min-width:0!important}
@@ -576,9 +576,9 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .pad{
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview{
   background:linear-gradient(180deg,rgba(242,193,78,.22),rgba(242,193,78,.06))!important;border:1px solid rgba(242,193,78,.6)!important;
-  box-shadow:inset 0 1px 0 rgba(245,228,194,.18),0 0 12px rgba(242,193,78,.14)!important;
+  box-shadow:inset 0 1px 0 rgba(245,228,194,.18)!important;
 }
-html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{color:#F0F9FF!important;text-shadow:0 0 12px rgba(242,193,78,.55)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{color:#F0F9FF!important;text-shadow:none!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .mult{background:rgba(200,145,46,.28)!important;color:#F7D774!important}
 
 /* plein écran : la case de mise a la même taille et la même forme qu'ACHETER / VENDRE */
@@ -593,7 +593,7 @@ html.fs-trade body #tradeWrap#tradeWrap #inputStake{
   box-shadow:none!important;
   font-size:20px!important;font-weight:800!important;text-align:center!important;padding:0 8px 16px 18px!important;line-height:1!important;
 }
-html.fs-trade body:where(.oro-real):not(#oroQ):not(.oroQ) #tradeWrap#tradeWrap #inputStake{border-color:rgba(34,224,122,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 14px rgba(34,224,122,.2)!important}
+html.fs-trade body:where(.oro-real):not(#oroQ):not(.oroQ) #tradeWrap#tradeWrap #inputStake{border-color:rgba(34,224,122,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
 html body #fsTradeOverlay#fsTradeOverlay .stake-field .fs-stake-win{
   font-size:12px!important;font-weight:800!important;color:#F0F9FF!important;text-align:center!important;letter-spacing:.01em!important;
   text-shadow:0 1px 2px rgba(0,0,0,.6)!important;
@@ -664,11 +664,11 @@ html:not(.fs-trade) body #screenTrade.mode-real #tradeWrap#tradeWrap .qbtn.stake
 html:not(.fs-trade) body #tradeWrap#tradeWrap #inputStake,
 html:not(.fs-trade) body #screenTrade.mode-real #tradeWrap#tradeWrap #inputStake{
   border-color:rgba(242,193,78,.75)!important;background:linear-gradient(180deg,rgba(95,68,15,.55),rgba(50,36,8,.7))!important;
-  box-shadow:inset 0 1px 6px rgba(0,0,0,.35),0 0 12px rgba(242,193,78,.22)!important;
+  box-shadow:inset 0 1px 6px rgba(0,0,0,.35)!important;
 }
 html.fs-trade body #tradeWrap#tradeWrap #inputStake,
 html.fs-trade body:where(.oro-real):not(#oroQ):not(.oroQ) #tradeWrap#tradeWrap #inputStake{
-  border-color:rgba(242,193,78,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 14px rgba(242,193,78,.22)!important;
+  border-color:rgba(242,193,78,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
 }
 
 /* la case du gain : effet glace / givre, qui donne envie */
@@ -685,7 +685,7 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview{
   background-repeat:no-repeat!important;
   animation:gxIceShine 4.2s ease-in-out infinite!important;
   border:1px solid rgba(249,239,220,.9)!important;
-  box-shadow:inset 0 0 16px rgba(251,243,228,.45),inset 0 -6px 12px rgba(112,81,18,.35),0 0 20px rgba(242,193,78,.40),0 6px 16px rgba(0,0,0,.25)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.25)!important;
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview::before{
   content:""!important;display:block!important;position:absolute!important;right:5px!important;top:4px!important;width:15px!important;height:15px!important;opacity:.85!important;pointer-events:none!important;
@@ -697,7 +697,7 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview::after{
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{
   position:relative!important;z-index:1!important;color:#FFFFFF!important;font-size:19px!important;
-  text-shadow:0 0 10px rgba(245,228,194,.9),0 1px 2px rgba(83,60,13,.6)!important;
+  text-shadow:0 1px 2px rgba(83,60,13,.6)!important;
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .mult{
   position:relative!important;z-index:1!important;background:rgba(255,255,255,.22)!important;color:#FFFFFF!important;
@@ -736,12 +736,12 @@ html body #tradeWrap#tradeWrap .asset-chip[data-asset="v75"]{--p1:#FF5050;--p2:#
 html body #screenTrade#screenTrade #brandLockup.brand-lockup.mini{
   background:linear-gradient(180deg,rgba(255,200,120,.14),rgba(255,160,60,.05))!important;
   border:1px solid rgba(255,200,120,.32)!important;border-radius:12px!important;padding:4px 9px 4px 5px!important;
-  box-shadow:0 0 14px rgba(255,170,60,.14),inset 0 1px 0 rgba(255,255,255,.12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;
 }
-html body #screenTrade#screenTrade #brandLockup .logo-mark{filter:drop-shadow(0 0 6px rgba(255,190,90,.55))!important}
+html body #screenTrade#screenTrade #brandLockup .logo-mark{filter:none!important}
 html body #screenTrade#screenTrade #brandLockup .brand{
   background:linear-gradient(180deg,#FFF1C4 0%,#FFC24D 55%,#F08A12 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
-  color:transparent!important;-webkit-text-fill-color:transparent!important;filter:drop-shadow(0 1px 4px rgba(255,150,30,.35))!important;letter-spacing:.06em!important;
+  color:transparent!important;-webkit-text-fill-color:transparent!important;filter:none!important;letter-spacing:.06em!important;
 }
 html body #screenTrade#screenTrade #brandLockup .brand span{color:inherit!important;-webkit-text-fill-color:transparent!important;background:inherit!important;-webkit-background-clip:text!important;background-clip:text!important}
 
@@ -793,7 +793,7 @@ html.fs-trade body #tradeWrap#tradeWrap .chart-toolbar{padding-top:3px!important
 /* logo du site : le rond seulement (pyramide, œil, OROLADO), plus de carré */
 html body #screenAuth#screenAuth .logo-mark{
   width:86px!important;height:86px!important;border-radius:50%!important;background:transparent!important;
-  box-shadow:0 0 26px rgba(255,170,60,.35)!important;filter:none!important;
+  box-shadow:none!important;filter:none!important;
 }
 @media (max-width:420px){html body #screenAuth#screenAuth .logo-mark{width:78px!important;height:78px!important}}
 html body #screenTrade#screenTrade #brandLockup .logo-mark.sm{
@@ -817,12 +817,12 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview{
     linear-gradient(160deg,rgba(229,185,96,.24) 0%,rgba(189,136,31,.24) 55%,rgba(108,78,18,.40) 100%)!important;
   background-size:240% 100%,100% 100%,100% 100%,100% 100%!important;
   border:1px solid rgba(241,217,169,.55)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(86,62,14,.32),0 0 8px rgba(242,193,78,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important;
 }
-html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="1.9"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(86,62,14,.32),inset 0 -2px 0 rgba(249,115,22,.75),0 0 8px rgba(242,193,78,.16)!important}
-html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="5"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(86,62,14,.32),inset 0 -2px 0 rgba(200,145,46,.8),0 0 8px rgba(242,193,78,.16)!important}
-html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="10"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(86,62,14,.32),inset 0 -2px 0 rgba(200,145,46,.8),0 0 8px rgba(242,193,78,.16)!important}
-html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="50"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -8px 14px rgba(86,62,14,.32),inset 0 -2px 0 rgba(245,158,11,.8),0 0 8px rgba(242,193,78,.16)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="1.9"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(249,115,22,.75)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="5"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(200,145,46,.8)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="10"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(200,145,46,.8)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="50"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(245,158,11,.8)!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="1.9"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult{background:rgba(249,115,22,.20)!important;border-color:rgba(253,186,116,.45)!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="5"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult{background:rgba(200,145,46,.20)!important;border-color:rgba(247,215,116,.45)!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="10"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult{background:rgba(200,145,46,.20)!important;border-color:rgba(247,215,116,.45)!important}
@@ -843,7 +843,7 @@ html body .lang-dd-menu{
     url("galaxy-auth.svg?v=3442") center/cover no-repeat,
     #110D06!important;
   border:1px solid rgba(239,211,156,.26)!important;
-  box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 18px rgba(200,145,46,.18)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.5)!important;
 }
 /* logo rond : pas de rond ni de halo en plus autour (le logo a déjà son cercle) */
 html body #screenAuth#screenAuth .logo-mark{box-shadow:none!important;border-radius:0!important}
@@ -851,7 +851,7 @@ html body #screenTrade#screenTrade #brandLockup .logo-mark{filter:none!important
 /* inscription / connexion : plus de lueur de pyramide derrière la carte */
 html body #screenAuth#screenAuth .auth-ambient{background:none!important}
 /* liste des langues : effet galaxie bien visible */
-html body .lang-dd-menu.lang-dd-menu{background:linear-gradient(180deg,rgba(9,8,5,.52),rgba(7,6,4,.66)),url("galaxy-space.svg?v=3442") center top/cover no-repeat,#0A0806!important;border:1px solid rgba(240,215,165,.32)!important;box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 22px rgba(200,145,46,.28)!important}
+html body .lang-dd-menu.lang-dd-menu{background:linear-gradient(180deg,rgba(9,8,5,.52),rgba(7,6,4,.66)),url("galaxy-space.svg?v=3442") center top/cover no-repeat,#0A0806!important;border:1px solid rgba(240,215,165,.32)!important;box-shadow:0 14px 34px rgba(0,0,0,.5)!important}
 /* COMPTE RÉEL : petit portefeuille à droite, comme avant */
 html body #screenTrade#screenTrade #modeSwitcher > .mode-btn[data-mode="real"],html body #fsTradeOverlay#fsTradeOverlay .fs-mode-btn[data-mode="real"]{padding-right:40px!important}
 html body .mode-btn[data-mode="real"] .mb-wal{position:absolute!important;right:10px!important;top:50%!important;transform:translateY(-50%)!important;width:24px!important;height:24px!important;display:grid!important;place-items:center!important;border-radius:8px!important;background:rgba(0,230,118,.14)!important;border:1px solid rgba(0,230,118,.45)!important;color:#4BE69A!important}
@@ -1129,12 +1129,12 @@ html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds]):not(.oroQ):not(.oroQ2) .win-preview{
   background:linear-gradient(180deg,rgba(242,193,78,.18),rgba(242,193,78,.05))!important;
   border:1px solid rgba(242,193,78,.5)!important;
-  box-shadow:0 0 8px rgba(242,193,78,.14)!important;
+  box-shadow:none!important;
   animation:none!important;
 }
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview::before,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview::after{display:none!important;content:none!important}
-html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{color:#F0F9FF!important;text-shadow:0 0 8px rgba(242,193,78,.4)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .amount{color:#F0F9FF!important;text-shadow:none!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .win-preview .mult,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds]):not(.oroQ):not(.oroQ2) .win-preview .mult{
   background:rgba(200,145,46,.22)!important;border:1px solid rgba(242,193,78,.35)!important;color:#F7D774!important;
@@ -1201,7 +1201,7 @@ html.fs-trade body #tradeWrap#tradeWrap .pad{background:#000000!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="1.9"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="5"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="10"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview,
-html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="50"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:0 0 8px rgba(242,193,78,.14)!important;border-color:rgba(242,193,78,.5)!important}
+html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="50"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview{box-shadow:none!important;border-color:rgba(242,193,78,.5)!important}
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="1.9"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="5"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult,
 html:not(.fs-trade) body #tradeWrap#tradeWrap .pad:where([data-hz-odds="10"]):not(.oroQ):not(.oroQ2):not(.oroQ3) .win-preview .mult,
@@ -1261,20 +1261,20 @@ html body #screenTrade#screenTrade #modeSwitcher#modeSwitcher.mode-switch{gap:16
 
 /* logos des marchés : plus de petites lueurs carrées autour, propres sur tous les téléphones */
 html body #tradeWrap#tradeWrap .asset-chip .mk-art svg{filter:none!important}
-html body #tradeWrap#tradeWrap .asset-chip .mk-art{box-shadow:inset -7px -9px 16px rgba(0,0,0,.62),inset 2px 3px 6px rgba(255,255,255,.22),0 0 8px var(--pg)!important;will-change:auto!important}
+html body #tradeWrap#tradeWrap .asset-chip .mk-art{box-shadow:inset -7px -9px 16px rgba(0,0,0,.62)!important;will-change:auto!important}
 /* plus de trait sous le nom du marché (écran normal et plein écran) */
 html body #tradeWrap#tradeWrap .asset-chip .mk-name,
 html body #tradeWrap#tradeWrap .asset-chip.on .mk-name{border-bottom:0!important}
 /* le marché choisi grandit un peu plus, avec un halo « chauffé » */
 html:not(.fs-trade) body #tradeWrap#tradeWrap .asset-chip.on .mk-art{
   transform:scale(1.16)!important;
-  box-shadow:inset -7px -9px 16px rgba(0,0,0,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 0 0 2px rgba(255,200,120,.95),0 0 16px rgba(255,160,60,.6),0 0 28px var(--pg)!important;
+  box-shadow:inset -7px -9px 16px rgba(0,0,0,.5),0 0 0 2px rgba(255,200,120,.95)!important;
 }
 html.fs-trade body #tradeWrap#tradeWrap .asset-chip.on .mk-art{
   transform:scale(1.18)!important;
-  box-shadow:inset -5px -6px 10px rgba(0,0,0,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 0 0 1.5px rgba(255,200,120,.95),0 0 12px rgba(255,160,60,.6),0 0 20px var(--pg)!important;
+  box-shadow:inset -5px -6px 10px rgba(0,0,0,.5),0 0 0 1.5px rgba(255,200,120,.95)!important;
 }
-html body #tradeWrap#tradeWrap .asset-chip.on .mk-name{color:#FFD9A0!important;text-shadow:0 0 8px rgba(255,160,60,.55)!important}
+html body #tradeWrap#tradeWrap .asset-chip.on .mk-name{color:#FFD9A0!important;text-shadow:none!important}
 
 /* plein écran (téléphone) : ACHETER / VENDRE plus larges, la case de mise un peu moins */
 @media (max-width:859px){
@@ -1320,8 +1320,8 @@ html body #drawerProfile#drawerProfile .drawer-item.drawer-logout{
   background:linear-gradient(180deg,rgba(255,77,94,.22),rgba(200,30,50,.16))!important;border:1px solid rgba(255,110,125,.55)!important;border-radius:12px!important;color:#FFC2C9!important;
 }
 html body #drawerProfile#drawerProfile .drawer-item.drawer-logout .di-ico{color:#FF8090!important;background:rgba(255,77,94,.2)!important}
-html body #drawerProfile#drawerProfile .avatar{box-shadow:0 0 0 2px rgba(255,200,120,.9),0 0 18px rgba(255,160,60,.45)!important}
-html body #drawerProfile#drawerProfile .drawer-head h2{color:#FFD9A0!important;text-shadow:0 0 12px rgba(255,160,60,.35)!important}
+html body #drawerProfile#drawerProfile .avatar{box-shadow:0 0 0 2px rgba(255,200,120,.9)!important}
+html body #drawerProfile#drawerProfile .drawer-head h2{color:#FFD9A0!important;text-shadow:none!important}
 
 /* =====================================================================
    Retouches 13 (demandées par le propriétaire)
@@ -1329,11 +1329,11 @@ html body #drawerProfile#drawerProfile .drawer-head h2{color:#FFD9A0!important;t
 /* marché choisi : il grandit à peine (il ne touche plus son nom ni DÉMO / COMPTE RÉEL), juste un halo doré */
 html:not(.fs-trade) body #tradeWrap#tradeWrap .asset-chip.on .mk-art{
   transform:scale(1.06)!important;
-  box-shadow:inset -7px -9px 16px rgba(0,0,0,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 0 0 1.5px rgba(255,200,120,.95),0 0 10px rgba(255,160,60,.5),0 0 16px var(--pg)!important;
+  box-shadow:inset -7px -9px 16px rgba(0,0,0,.5),0 0 0 1.5px rgba(255,200,120,.95)!important;
 }
 html.fs-trade body #tradeWrap#tradeWrap .asset-chip.on .mk-art{
   transform:scale(1.06)!important;
-  box-shadow:inset -5px -6px 10px rgba(0,0,0,.5),inset 2px 3px 6px rgba(255,255,255,.28),0 0 0 1.5px rgba(255,200,120,.95),0 0 8px rgba(255,160,60,.5),0 0 12px var(--pg)!important;
+  box-shadow:inset -5px -6px 10px rgba(0,0,0,.5),0 0 0 1.5px rgba(255,200,120,.95)!important;
 }
 
 /* téléphone : ACHETER / VENDRE un tout petit peu plus larges et plus hauts (vers les payouts), sans déborder */
@@ -1407,7 +1407,7 @@ html body #screenTrade#screenTrade #topbarCta.topbar-cta{gap:4px!important;paddi
 html body #screenTrade#screenTrade #topbarCta.topbar-cta .crypto-mini-row{flex:0 0 auto!important}
 html body #screenTrade#screenTrade #topbarCta.topbar-cta .crypto-mini-row .coin-svg{
   width:28px!important;height:28px!important;border-radius:50%!important;
-  box-shadow:0 0 0 2px rgba(255,255,255,.75),0 2px 6px rgba(90,35,0,.45)!important;filter:none!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.75)!important;filter:none!important;
 }
 html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important}
 html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit .dep-label{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;display:block!important}
@@ -1460,7 +1460,7 @@ html body #drawerProfile#drawerProfile .drawer-head .btn-close{margin-left:auto!
 html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit.btn-deposit{padding:0 30px!important}
 html body #screenTrade#screenTrade #topbarCta.topbar-cta #btnOpenDeposit .dep-label{font-size:12.5px!important;letter-spacing:.01em!important;text-align:center!important}
 html body #screenTrade#screenTrade #topbarCta.topbar-cta .crypto-mini-row .coin-svg{
-  width:24px!important;height:24px!important;box-shadow:0 1px 3px rgba(90,35,0,.45)!important;filter:none!important;
+  width:24px!important;height:24px!important;box-shadow:none!important;filter:none!important;
 }
 html body #screenTrade#screenTrade #topbarCta.topbar-cta .crypto-mini-left{left:5px!important}
 html body #screenTrade#screenTrade #topbarCta.topbar-cta .crypto-mini-right{right:5px!important}
@@ -1785,14 +1785,14 @@ html:not(.is-tv) body #tradeWrap#tradeWrap .asset-chip .mk-name{margin-top:5px!i
    dégradé orange → rose, rond blanc avec un « + » rose, sans pièces crypto. Téléphone, PC, TV.
    ===================================================================== */
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta{background:linear-gradient(90deg,#FF7A18 0%,#FF5A4E 50%,#FF3D77 100%)!important;border:0!important;border-radius:999px!important;
-  box-shadow:0 0 14px rgba(255,90,80,.45),0 2px 8px rgba(255,61,119,.25),inset 0 1px 0 rgba(255,255,255,.38)!important;padding:0!important;overflow:hidden!important;position:relative!important}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38)!important;padding:0!important;overflow:hidden!important;position:relative!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta .crypto-mini-row{display:none!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit{background:transparent!important;border:0!important;box-shadow:none!important;width:100%!important;max-width:none!important;height:100%!important;margin:0!important;
   display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;padding:0 14px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
   font-size:15px!important;font-weight:800!important;letter-spacing:.01em!important;text-shadow:0 1px 2px rgba(120,20,40,.35)!important;border-radius:999px!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit .dep-label{color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:15px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;background:none!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit .dep-bolt{font-size:0!important;flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:50%!important;background:#fff!important;
-  display:grid!important;place-items:center!important;box-shadow:0 1px 4px rgba(120,20,40,.35)!important;margin:0!important;filter:none!important;animation:none!important}
+  display:grid!important;place-items:center!important;box-shadow:none!important;margin:0!important;filter:none!important;animation:none!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit .dep-bolt::before{content:"+";font-size:18px;font-weight:800;line-height:1;color:#FF3D77;-webkit-text-fill-color:#FF3D77;transform:translateY(-1px)}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta:active{filter:brightness(1.08)!important;transform:scale(.98)!important}
 /* PC et TV : il y a de la place → bouton plus long (la hauteur ne change pas) */
@@ -1803,7 +1803,7 @@ html.is-tv:not(.fs-trade) body #screenTrade#screenTrade #topbarCta#topbarCta#top
 /* « + » du bouton Recharger : rond blanc nacré, croix épaisse dessinée en dégradé orange → rose (plus net qu'une lettre) */
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit .dep-bolt{flex:0 0 24px!important;width:24px!important;height:24px!important;
   background:radial-gradient(circle at 35% 28%,#FFFFFF 0%,#FFF4F6 55%,#FFE1EA 100%)!important;
-  box-shadow:0 1px 5px rgba(120,20,40,.38),inset 0 -1px 2px rgba(255,61,119,.22)!important}
+  box-shadow:inset 0 -1px 2px rgba(255,61,119,.22)!important}
 html body #screenTrade#screenTrade #topbarCta#topbarCta#topbarCta #btnOpenDeposit .dep-bolt::before{content:""!important;width:12px;height:12px;transform:none;
   background:linear-gradient(180deg,#FF7A18,#FF3D77) center/3.2px 12px no-repeat,linear-gradient(90deg,#FF7A18,#FF3D77) center/12px 3.2px no-repeat}
 /* PC : le bouton s'allonge dans la place libre de la barre du haut */
@@ -1863,7 +1863,7 @@ html body .asset-chip *, html body .ind-btn *, html body .help-badge *, html bod
 html body #topbarCta, html body #topbarCta *{touch-action:manipulation!important}
 /* v2306 — lumière au toucher bien visible sur + / − / actualiser (avant : on ne savait pas si le toucher avait marché) */
 html body #tradeWrap#tradeWrap .ind-btn.zoom-btn.tap-lit,
-html body #tradeWrap#tradeWrap .ind-btn.chart-reset-btn.tap-lit{box-shadow:0 0 0 2px rgba(255,214,140,.95),0 0 16px rgba(255,170,60,.85)!important;transform:scale(.94)!important;transition:transform .08s ease,box-shadow .08s ease!important}
+html body #tradeWrap#tradeWrap .ind-btn.chart-reset-btn.tap-lit{box-shadow:0 0 0 2px rgba(255,214,140,.95)!important;transform:scale(.94)!important;transition:transform .08s ease,box-shadow .08s ease!important}
 /* v2307 — Safari iPhone : la phrase « © 2026 OROLADO.COM » revient visible en CONNEXION et remonte un peu en
    INSCRIPTION (la grande marge v2291 = 18 px + zone de la barre d'accueil la poussait hors de l'écran).
    Les autres navigateurs (validés) ne changent pas. */
@@ -1902,15 +1902,15 @@ html body #toast.toast.lux-msg:not(.micro) .lux-msg-txt{flex:1 1 auto;min-width:
 html body #toast.toast.lux-msg:not(.micro){
   background:linear-gradient(135deg,#D99E28 0%,#E1AF4A 55%,#C8912E 100%)!important;border:1px solid rgba(255,255,255,.28)!important;
   border-left:1px solid rgba(255,255,255,.28)!important;color:#FFFFFF!important;
-  box-shadow:0 10px 28px rgba(225,175,74,.45),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 html body #toast.toast.lux-msg:not(.micro) .lux-msg-ico{background:rgba(255,255,255,.22)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 html body #toast.toast.lux-msg:not(.micro) .lux-msg-ico::after{color:#FFFFFF!important}
 html body #toast.toast.err:not(.micro){background:linear-gradient(135deg,#F43F5E 0%,#E11D48 55%,#BE185D 100%)!important;color:#fff!important;
-  box-shadow:0 10px 28px rgba(225,29,72,.45),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
 html body #toast.toast.ok:not(.micro){background:linear-gradient(135deg,#22C55E 0%,#16A34A 55%,#0F766E 100%)!important;color:#fff!important;
-  box-shadow:0 10px 28px rgba(22,163,74,.45),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
 html body #toast.toast.tie:not(.micro){background:linear-gradient(135deg,#FBBF24 0%,#F59E0B 55%,#EA580C 100%)!important;color:#fff!important;
-  box-shadow:0 10px 28px rgba(245,158,11,.45),0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
+  box-shadow:0 2px 8px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)!important}
 /* v2311 — appli iPhone : plus de bande bleue sous ACHETER / VENDRE ; le fond galaxie remonte jusque juste sous les
    boutons (demande du propriétaire, capture de l'appli). Petit espace de 6 px sous les boutons. */
 @media (display-mode: standalone), (display-mode: fullscreen) {
@@ -1999,12 +1999,12 @@ html body #toast.toast.lux-msg:not(.micro){
   font-size:12px!important;line-height:1.25!important;min-height:0!important;height:auto!important;
   -webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3);
   background:linear-gradient(135deg,rgba(217,158,40,.80),rgba(222,165,50,.80))!important;
-  box-shadow:0 6px 18px rgba(90,67,20,.35),inset 0 1px 0 rgba(255,255,255,.25)!important}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
 html body #toast.toast.lux-msg:not(.micro) .lux-msg-ico{width:18px!important;height:18px!important;flex:0 0 18px!important;border-radius:999px!important}
 html body #toast.toast.lux-msg:not(.micro) .lux-msg-ico::after{font-size:11px!important}
-html body #toast.toast.err:not(.micro){background:linear-gradient(135deg,rgba(244,63,94,.80),rgba(190,24,93,.80))!important;box-shadow:0 6px 18px rgba(190,24,93,.30),inset 0 1px 0 rgba(255,255,255,.25)!important}
-html body #toast.toast.ok:not(.micro){background:linear-gradient(135deg,rgba(34,197,94,.80),rgba(15,118,110,.80))!important;box-shadow:0 6px 18px rgba(15,118,110,.30),inset 0 1px 0 rgba(255,255,255,.25)!important}
-html body #toast.toast.tie:not(.micro){background:linear-gradient(135deg,rgba(251,191,36,.82),rgba(234,88,12,.82))!important;box-shadow:0 6px 18px rgba(234,88,12,.30),inset 0 1px 0 rgba(255,255,255,.25)!important}
+html body #toast.toast.err:not(.micro){background:linear-gradient(135deg,rgba(244,63,94,.80),rgba(190,24,93,.80))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+html body #toast.toast.ok:not(.micro){background:linear-gradient(135deg,rgba(34,197,94,.80),rgba(15,118,110,.80))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+html body #toast.toast.tie:not(.micro){background:linear-gradient(135deg,rgba(251,191,36,.82),rgba(234,88,12,.82))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
 /* v2325 — barre visiteur : même espace de 6 px avant « Aide » */
 @media (max-width:859px){ html.oro-guest:not(.fs-trade):not(.is-tv) body #screenTrade#screenTrade .topbar-actions.topbar-actions{margin-left:0!important} }
 @media (max-width:859px){ html.oro-guest:not(.fs-trade):not(.is-tv) body #screenTrade#screenTrade#screenTrade .topbar .topbar-actions.topbar-actions.topbar-actions{margin-left:0!important} }
