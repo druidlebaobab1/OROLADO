@@ -4878,7 +4878,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
       </div>
       <!-- 2026-10-23 (propriétaire) : notifications automatiques, 2 par jour à tous les abonnés (notif_daily_lib.php) -->
       <div class="nt-card">
-        <b>🤖 Notifications automatiques (2 par jour)</b>
+        <b>🤖 Notifications automatiques (8 par jour + matchs, 28 au plus)</b>
         <p class="muted" style="margin:4px 0 8px">À tous les abonnés (vos appareils compris), dans leur langue : Paris ou Trade, avec les vraies données du site. Si un jour rien n’arrive, quelque chose est cassé.</p>
         <label class="al-row al-chk"><input type="checkbox" id="ndOn"> <span>Activées</span></label>
         <div id="ndInfo" class="muted" style="margin:8px 0;font-size:.86rem;line-height:1.5;overflow-wrap:anywhere">Chargement…</div>
@@ -6820,7 +6820,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     if (!j || !j.ok) { $n('ndInfo').textContent = (j && j.reason) || 'Erreur'; return; }
     $n('ndOn').checked = !!j.on;
     const L = [];
-    L.push('Créneaux : ' + (j.slotsUtc || []).join(', ') + ' UTC (heure d’Abidjan), + buts des grands matchs (8 h – 23 h 30, 20 par jour au plus) — prochain : <b>' + esc(alWhen(j.next.at)) + '</b> (heure de ce téléphone)' + (j.on ? '' : ' — <b>éteintes</b>'));
+    L.push('Créneaux : ' + (j.slotsUtc || []).join(', ') + ' UTC (heure d’Abidjan), + buts des grands matchs (8 h – 23 h 30, 28 par jour au plus en tout) — prochain : <b>' + esc(alWhen(j.next.at)) + '</b> (heure de ce téléphone)' + (j.on ? '' : ' — <b>éteintes</b>'));
     const l = j.last;
     if (l) L.push('Dernier envoi : <b>' + esc(alWhen(l.at)) + '</b> — « ' + esc(l.t) + ' » ' + esc(l.b) + '<br>' + (l.done ? 'Reçues : ' : 'En cours… reçues : ') + (l.sent | 0) + ' / ' + (l.devices | 0) + ' appareil(s) · échecs : ' + (l.fail | 0) + ' · partis : ' + (l.gone | 0) + (l.err ? ' <small>(' + esc(l.err) + ')</small>' : ''));
     else L.push('Dernier envoi : aucun pour l’instant.');

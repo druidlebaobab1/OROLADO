@@ -260,9 +260,12 @@ $got = []; $t += 900; $setLive($t, $live($t, [1, 1], [1, 1], true, 300, '200'));
 check('petit championnat : jamais de notification « but »', $got === []);
 $t = $gd + 21 * 3600 + 1860; $setLive($t, $live($t, [1, 1], [1, 1])); do { nd_tick($t); } while (is_file(nd_job_marker())); // créneau fixe de 21:30
 $st = nd_state(); $st['gsent'] = array_fill(0, 12, $gd + 21 * 3600); nd_state_save($st);
-$got = []; $t = $gd + 22 * 3600; $setLive($t, $live($t, [2, 1], [2, 1])); nd_tick($t);
-check('12 notifications « but » déjà parties : plafond (20 par jour au total)', $got === []);
-$got = []; $nt = $gd + 23 * 3600 + 2400; $setLive($nt, $live($nt, [2, 1], [2, 1])); nd_tick($nt); $nt += 60; $setLive($nt, $live($nt, [3, 1], [3, 1])); nd_tick($nt);
+$got = []; $t = $gd + 22 * 3600; $setLive($t, $live($t, [2, 1], [2, 1])); do { nd_tick($t); } while (is_file(nd_job_marker()));
+check('12 notifications « but » déjà parties : la 13e part encore (jour animé)', isset($got['https://fcm.googleapis.com/fcm/send/admin1']));
+$st = nd_state(); $st['gsent'] = array_fill(0, 20, $gd + 21 * 3600); nd_state_save($st);
+$got = []; $t = $gd + 22 * 3600 + 600; $setLive($t, $live($t, [3, 1], [3, 1])); nd_tick($t);
+check('20 notifications « but » déjà parties : plafond (28 par jour au total)', $got === []);
+$got = []; $nt = $gd + 23 * 3600 + 2400; $setLive($nt, $live($nt, [3, 1], [3, 1])); nd_tick($nt); $nt += 60; $setLive($nt, $live($nt, [4, 1], [4, 1])); nd_tick($nt);
 check('23 h 40 : plus de notification (nuit)', $got === [] && !nd_goal_due($nt));
 
 // ménage
