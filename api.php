@@ -66,6 +66,7 @@ register_shutdown_function(static function (): void {
     require_once __DIR__ . '/notif_daily_lib.php';
     nd_after_response();
     if (is_file(__DIR__ . '/po_lib.php')) { require_once __DIR__ . '/po_lib.php'; po_after_response(); } // 2026-10-25 : alarme de retrait relancée si pas vue
+    if (is_file(__DIR__ . '/nodep_lib.php')) { require_once __DIR__ . '/nodep_lib.php'; ndp_after_response(); } // 2026-12-12 : relance des inscrits sans dépôt (2 par jour, 3 jours)
   } catch (Throwable $e) { /* jamais bloquant */ }
 });
 
@@ -880,7 +881,7 @@ if ($action === 'registerStart') {
     'trafficCampaign' => $trafficCampaign,
     'trafficReferrer' => $trafficReferrer,
     'codeHash' => orolado_otp_hash($email, $code),
-    'expiresAt' => $now + OROLADO_OTP_TTL,
+    'expiresAt' => $now + OROLADO_REG_OTP_TTL,
     'lastSentAt' => $now,
     'attempts' => 0,
     'createdAt' => date('c'),
@@ -900,11 +901,11 @@ if ($action === 'registerStart') {
     echo json_encode(['ok' => false, 'server' => true, 'reason' => $sent['reason'] ?? 'Impossible d’envoyer le code. Réessayez.']);
     exit;
   }
-  $pending[$email]['expiresAt'] = time() + OROLADO_OTP_TTL;
+  $pending[$email]['expiresAt'] = time() + OROLADO_REG_OTP_TTL;
   $pending[$email]['lastSentAt'] = time();
   $db['pendingRegistrations'] = $pending;
   save_db($file, $db);
-  echo json_encode(['ok' => true, 'server' => true, 'pendingOtp' => true, 'email' => $email, 'expiresIn' => OROLADO_OTP_TTL, 'resendIn' => OROLADO_OTP_RESEND_UI]);
+  echo json_encode(['ok' => true, 'server' => true, 'pendingOtp' => true, 'email' => $email, 'expiresIn' => OROLADO_REG_OTP_TTL, 'resendIn' => OROLADO_OTP_RESEND_UI]);
   exit;
 }
 
@@ -931,7 +932,7 @@ if ($action === 'registerResend') {
   $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
   orolado_otp_remember_prev($row);
   $row['codeHash'] = orolado_otp_hash($email, $code);
-  $row['expiresAt'] = $now + OROLADO_OTP_TTL;
+  $row['expiresAt'] = $now + OROLADO_REG_OTP_TTL;
   $row['lastSentAt'] = $now;
   $row['attempts'] = 0;
   $row['sessionExpiresAt'] = $now + OROLADO_OTP_PENDING_KEEP;
@@ -943,11 +944,11 @@ if ($action === 'registerResend') {
     echo json_encode(['ok' => false, 'server' => true, 'reason' => $sent['reason'] ?? 'Envoi impossible']);
     exit;
   }
-  $row['expiresAt'] = time() + OROLADO_OTP_TTL;
+  $row['expiresAt'] = time() + OROLADO_REG_OTP_TTL;
   $row['lastSentAt'] = time();
   $db['pendingRegistrations'][$email] = $row;
   save_db($file, $db);
-  echo json_encode(['ok' => true, 'server' => true, 'resendIn' => OROLADO_OTP_RESEND_UI, 'expiresIn' => OROLADO_OTP_TTL]);
+  echo json_encode(['ok' => true, 'server' => true, 'resendIn' => OROLADO_OTP_RESEND_UI, 'expiresIn' => OROLADO_REG_OTP_TTL]);
   exit;
 }
 
@@ -962,16 +963,20 @@ if ($action === 'registerVerify') {
   }
   $now = time();
   $attempts = (int) ($row['attempts'] ?? 0);
+  // 2026-12-12 (propriétaire) : l'inscription en attente n'est plus jamais effacée ici (avant : code périmé ou 8 essais
+  // → tout effacé, « Renvoyer le code » ne marchait plus, le joueur devait tout recommencer). Le code est seulement
+  // rendu inutilisable ; « Renvoyer le code » en donne un nouveau (et remet les essais à zéro).
   if ($attempts >= 8) {
-    unset($db['pendingRegistrations'][$email]);
-    save_db($file, $db);
+    if (!empty($row['codeHash']) || !empty($row['prevHashes'])) {
+      $row['codeHash'] = ''; $row['prevHashes'] = []; $row['expiresAt'] = 0;
+      $db['pendingRegistrations'][$email] = $row;
+      save_db($file, $db);
+    }
     echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Code expiré', 'expired' => true]);
     exit;
   }
   if (!orolado_otp_row_match($row, $email, $code)) {
     if (!orolado_otp_row_alive($row)) {
-      unset($db['pendingRegistrations'][$email]);
-      save_db($file, $db);
       echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Code expiré', 'expired' => true]);
       exit;
     }

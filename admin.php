@@ -8101,6 +8101,14 @@ function gmPlayerInit(u) {
       '<div><small>Joueurs connectés</small><b class="frq-g">' + cTxt + '</b><i>' + (n > 1 ? 'différents sur la période' : 'comptes qui ont ouvert le site') + '</i></div>' +
       '<div><small>Nouveaux inscrits</small><b class="frq-o">' + n0(k.s) + '</b><i>' + n0(k.f) + ' premier' + (k.f > 1 ? 's' : '') + ' dépôt' + (k.f > 1 ? 's' : '') + '</i></div>' +
       '<div><small>Inscrits sans dépôt</small><b class="frq-r">' + n0(k.sn) + '</b><i>sur les ' + n0(k.s) + ' nouveaux</i></div></div>';
+    // 2026-12-12 (propriétaire) : l'argent — dépôt moyen, ce que dépose et rapporte un joueur en moyenne, inscrits qui déposent
+    const usd = v => (Number(v) || 0).toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' $';
+    h += '<div class="ptx-h">Argent</div><div class="frq-k">' +
+      '<div><small>Dépôt moyen</small><b class="frq-g">' + usd(k.avgDep) + '</b><i>' + n0(k.dn) + ' dépôt' + (k.dn > 1 ? 's' : '') + ' payé' + (k.dn > 1 ? 's' : '') + ', ' + usd(k.ds) + '</i></div>' +
+      '<div><small>Dépose par joueur</small><b class="frq-b">' + usd(k.avgPl) + '</b><i>' + n0(k.du) + ' joueur' + (k.du > 1 ? 's' : '') + ' ont déposé</i></div>' +
+      '<div><small>Rapporte par joueur</small><b class="' + (k.netPl < 0 ? 'frq-r' : 'frq-o') + '">' + usd(k.netPl) + '</b><i>dépôts moins retraits payés (' + usd(k.ws) + ')</i></div>' +
+      '<div><small>Inscrits qui déposent</small><b class="frq-o">' + (Number(k.conv) || 0).toLocaleString('fr-FR') + ' %</b><i>' + n0(k.f) + ' sur ' + n0(k.s) + ' nouveaux</i></div></div>' +
+      '<p class="muted" style="margin:6px 0 0">Depuis le début : ' + n0(j.depPeople) + ' joueurs ont déposé, en moyenne <b>' + usd(j.depAvgLife) + '</b> chacun.</p>';
     const show = per === 'd30' ? 30 : 7, rows = (j.rows || []).slice(0, show);
     h += '<div class="ptx-h">Jour par jour</div><div class="ptx-tw"><table class="ptx-t frq-t"><thead><tr><th>Date</th><th>Visit.</th><th>Conn.</th><th>Inscr.</th><th>Sans dépôt</th><th>1ers dépôts</th></tr></thead><tbody>' +
       rows.map(r => '<tr><td>' + dd(r.d) + '</td><td class="frq-b"><b>' + n0(r.v) + '</b></td><td class="frq-g"><b>' + (r.cMin ? '≥ ' : '') + n0(r.c) + '</b></td><td class="frq-o"><b>' + n0(r.s) + '</b></td><td class="frq-r">' + n0(r.sn) + '</td><td>' + n0(r.f) + '</td></tr>').join('') +

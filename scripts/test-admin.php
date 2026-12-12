@@ -451,6 +451,13 @@ check('fréquentation : joueur noté une seule fois, compte inconnu ignoré', co
 check('fréquentation : 30 jours, 4 périodes, inscrits sans dépôt ≤ joueurs', count($fp['rows'] ?? []) === 30 && isset($fp['per']['d30']) && ($fp['noDepAll'] ?? -1) >= 0 && $fp['noDepAll'] <= $fp['players'] && ($fp['per']['d30']['s'] ?? -1) >= ($fp['per']['today']['s'] ?? 0), json_encode([$fp['noDepAll'] ?? null, $fp['players'] ?? null, $fp['per']['d30'] ?? null]));
 check('fréquentation : connectés 7 j ≥ aujourd’hui, comptes admin exclus', ($fp['per']['d7']['c'] ?? -1) >= ($fp['per']['today']['c'] ?? 0) && $fp['players'] === count(admin_stat_people(admin_profiles())));
 
+// 2026-12-12 — « Argent » de la Fréquentation : dépôt moyen, dépose / rapporte par joueur, inscrits qui déposent
+$k30 = $fp['per']['d30']; $sumDs = round(array_sum(array_column($fp['rows'], 'ds')), 2); $sumWs = round(array_sum(array_column($fp['rows'], 'ws')), 2); $nDn = array_sum(array_column($fp['rows'], 'dn'));
+check('argent 30 j : total des dépôts = somme des jours', abs($sumDs - (float) $k30['ds']) < 0.01 && $nDn === (int) $k30['dn'], json_encode([$sumDs, $k30['ds'], $nDn, $k30['dn']]));
+check('argent 30 j : dépôt moyen = total / nombre', $k30['dn'] > 0 ? abs((float) $k30['avgDep'] - round($k30['ds'] / $k30['dn'], 2)) < 0.01 : (float) $k30['avgDep'] === 0.0);
+check('argent 30 j : rapporte = (dépôts − retraits payés) / joueurs qui ont déposé', abs((float) $k30['ws'] - $sumWs) < 0.01 && ($k30['du'] > 0 ? abs((float) $k30['netPl'] - round(($k30['ds'] - $k30['ws']) / $k30['du'], 2)) < 0.01 : true));
+check('argent : % inscrits qui déposent entre 0 et 100, moyenne depuis le début ≥ 0', $k30['conv'] >= 0 && $k30['conv'] <= 100 && (float) $fp['depAvgLife'] >= 0 && isset($fp['per']['yesterday']['avgDep']));
+
 // 2026-12-10 — « Vu » de la fiche = dernière trace (carnet du jour, dépôts…), jamais une vieille date
 $pv = array_values(admin_stat_people(admin_profiles()))[1] ?? null;
 if ($pv) {
