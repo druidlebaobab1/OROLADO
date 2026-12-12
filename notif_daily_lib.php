@@ -31,10 +31,10 @@ const ND_LANGS = ['fr', 'en', 'es', 'pt'];
 const ND_MAX_PER_DAY = 8;
 /* 2026-12-09 (propriétaire, exemple 2 choisi) — NOTIFICATION « BUT » : un but dans un grand match en direct (ND_BIG_P) → une
    notification avec le score, la minute et les cotes du direct (« ⚽ Real Madrid 1-0 Bayern (34e) / Real Madrid gagne : cote 1,45 ·
-   Match nul ? Cote 3,20 »). Seulement de 8 h à 23 h 30 (Abidjan), au plus ND_GOAL_MAX par jour (8 fixes + 12 = 20 au total),
+   Match nul ? Cote 3,20 »). Seulement de 8 h à 23 h 30 (Abidjan), au plus ND_GOAL_MAX par jour (8 fixes + 20 = 28 au total, 2026-12-12),
    au moins ND_GOAL_GAP secondes entre deux. Après un but, le fournisseur coupe les cotes un moment : on attend qu'elles reviennent
    (au plus ND_GOAL_WAIT s ; sans cotes : RIEN n'est envoyé). Toujours de vraies données (live.json), jamais inventé. */
-const ND_GOAL_MAX = 12;
+const ND_GOAL_MAX = 20; // 2026-12-12 (propriétaire) : 8 fixes + 20 au plus les jours animés = 28 par jour au total
 const ND_GOAL_GAP = 360;
 const ND_GOAL_WAIT = 480;
 const ND_GOAL_EVERY = 45;

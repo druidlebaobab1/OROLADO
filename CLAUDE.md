@@ -116,3 +116,7 @@
 - ACHATS FACEBOOK SANS CLÉ (propriétaire, 2026-12-11 : « Facebook ne donne plus la clé ») : pixel UNIQUE 1878258929872908. Chaque dépôt
   réel payé (7 jours) part au pixel depuis le téléphone du joueur à sa visite suivante (`orolado_fb_pend`, api fbPend / fbAck,
   `metaSendPend` dans js/app.js), une seule fois, event_id = id du dépôt. Contrôle : `php scripts/test-fb-pend.php` (« 0 échec(s) »).
+- NOTIFICATIONS (propriétaire, 2026-12-12) : 8 fixes chaque jour (8 h – 21 h 30, heure d'Abidjan) + notifications de matchs
+  (buts / coup d'envoi des grands matchs en direct, vraies cotes) selon l'activité, au plus 20 (`ND_GOAL_MAX`) : 28 par jour AU TOTAL.
+  Jour calme : 8 ; jour animé : 12 à 18 ; grands jours (samedi, dimanche, Ligue des champions) : jusqu'à 28. Jamais de fausse donnée.
+  Contrôle : `php scripts/test-notif-daily.php` (« OK »). Ne pas changer sans demande explicite du propriétaire.
