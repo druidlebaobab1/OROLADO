@@ -1539,14 +1539,31 @@
   // v2400 — Connexion / Inscription sur iPhone : Safari annonce TOUTE la hauteur de l'écran mais sa
   // barre flottante cache le bas. On garde la place de cette barre (saf-under) et on serre un peu les
   // cases si la vraie zone visible est petite (auth-tight). Même idée sur les autres téléphones.
+  // 2026-12-12 (propriétaire : « à l'inscription, quand on descend remplir, ça rapetisse, ça vibre, ça bouge ») : sur téléphone,
+  // le clavier (et la barre de Safari qui se replie) font varier la hauteur de la fenêtre à chaque case touchée ; le bloc était
+  // recalculé à chaque fois (plus petit clavier ouvert, plus grand fermé). Maintenant : (1) rien n'est recalculé pendant qu'on
+  // écrit dans une case ; (2) la hauteur retenue est la PLUS GRANDE vue pour cette largeur d'écran (clavier et barre ne font que
+  // la réduire un moment) → une seule taille, qui ne bouge plus. Rotation / autre largeur : nouveau calcul.
+  var authStW = 0, authStH = 0;
+  function authTyping() {
+    var ae = document.activeElement;
+    return !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || '') && ae.closest && ae.closest('#screenAuth'));
+  }
+  function authStableH() {
+    var w = window.innerWidth || 0, h = window.innerHeight || 0;
+    if (w !== authStW) { authStW = w; authStH = 0; }
+    if (!authTyping() && h > authStH) authStH = h;
+    return authStH || h;
+  }
   function authFit() {
     try {
       var html = document.documentElement;
-      var ih = window.innerHeight || 0;
+      if (authTyping()) return; // clavier ouvert : la page ne change pas
+      var ih = authStableH();
       var fullScreenH = window.screen && window.screen.height ? window.screen.height : 0;
       // 2026-10-21 : jamais dans l'appli iPhone installée (pas de barre de Safari ; iOS y agrandit parfois la fenêtre jusqu'au
       // bas de l'écran : « saf-under » s'allumait alors et changeait la mise en page quelques secondes plus tard)
-      var under = !!(UA_SAFARI_IOS && !html.classList.contains('ios-app') && fullScreenH > 0 && ih >= fullScreenH - 4 && window.innerWidth < window.innerHeight);
+      var under = !!(UA_SAFARI_IOS && !html.classList.contains('ios-app') && fullScreenH > 0 && ih >= fullScreenH - 4 && window.innerWidth < ih);
       html.classList.toggle('saf-under', under);
       var visible = under ? ih - safeBottomPx() - 70 : ih;
       html.classList.toggle('auth-tight', window.innerWidth < 860 && window.innerWidth < ih && (visible < 860));
@@ -1561,6 +1578,10 @@
       if (!wrap) return;
       var scr = $('screenAuth');
       if (!scr || scr.classList.contains('hidden') || !wrap.offsetHeight) { wrap.style.zoom = ''; return; }
+      if (authTyping()) return; // clavier ouvert : on garde la taille actuelle (plus de « ça rapetisse »)
+      var keyNow = (window.innerWidth || 0) + 'x' + authStableH();
+      if (wrap.style.zoom && pcAuthFit._key === keyNow && !pcAuthFit._force) { ppFit(true); return; } // même écran : même taille
+      pcAuthFit._force = false;
       wrap.style.zoom = '';
       var measure = function () {
         var kids = wrap.children, top = Infinity, bot = -Infinity, i;
@@ -1591,11 +1612,12 @@
       // 2026-10-31 (propriétaire : « rien ne doit défiler, ni Connexion ni Inscription ») : l'ajustement
       // marche maintenant AUSSI sur téléphone (avant : seulement sur ordinateur). Sur un écran trop court,
       // tout le bloc rapetisse juste ce qu'il faut pour tenir en entier — jamais de défilement, jamais coupé.
-      var ih = window.innerHeight || 0;
-      var portrait = window.innerWidth < window.innerHeight;
+      var ih = authStableH();
+      var portrait = window.innerWidth < ih;
       var under = document.documentElement.classList.contains('saf-under');
       var room = portrait ? ((under ? ih - safeBottomPx() - 70 : ih) - 14) : (ih - 56);
       if (need > 0 && room > 200 && need > room) wrap.style.zoom = String(Math.max(0.6, Math.floor(room / need * 100) / 100));
+      pcAuthFit._key = keyNow;
     } catch (ePa) { /* ignore */ }
     ppFit(true);
   }
@@ -1611,8 +1633,9 @@
       var wrap = document.querySelector('#screenAuth .auth-wrap');
       var pp = wrap && wrap.querySelector(':scope > .oro-pprog');
       if (!scr || !pp || scr.classList.contains('hidden') || !wrap.offsetHeight) return;
+      if (authTyping()) return; // clavier ouvert : le bouton ne bouge pas
       var limit = function () {
-        var ih = window.innerHeight || 0;
+        var ih = authStableH();
         var html = document.documentElement;
         if (html.classList.contains('saf-under')) ih = ih - safeBottomPx() - 70;
         // appli iPhone : on garde juste la place du mot « OROLADO » de la planète du bas (2026-12-01 : avant, toute la marge basse
@@ -1635,7 +1658,11 @@
   D6.ppFit = ppFit;
   setTimeout(pcAuthFit, 400);
   window.addEventListener('resize', function () { setTimeout(pcAuthFit, 120); });
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#screenAuth, #btnGoLogin, #btnGoRegister, [data-auth-tab]')) setTimeout(pcAuthFit, 120); }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || t.closest('input, textarea, select, label')) return; // toucher une case ne change jamais la taille du bloc
+    if (t.closest('#screenAuth, #btnGoLogin, #btnGoRegister, [data-auth-tab]')) setTimeout(pcAuthFit, 120);
+  }, true);
   window.addEventListener('resize', function () { setTimeout(authFit, 60); });
   window.addEventListener('orientationchange', function () { setTimeout(authFit, 300); });
 
