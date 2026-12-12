@@ -3820,27 +3820,50 @@ function admin_freq_payload(array $req): array {
     if ($cd !== '' && isset($sig[$cd])) { $sig[$cd]++; if ((float) ($p['depositTotal'] ?? 0) <= 0.0001) $sigNo[$cd]++; }
   }
   $first = [];
+  // 2026-12-12 (propriétaire) : argent par jour — dépôts payés (somme, nombre, joueurs), retraits payés
+  $ds = []; $dn = []; $du = []; $ws = []; foreach ($days as $d) { $ds[$d] = 0.0; $dn[$d] = 0; $du[$d] = []; $ws[$d] = 0.0; }
   foreach (admin_deposits() as $dp) {
     if (!is_array($dp) || !admin_dep_is_paid($dp)) continue;
     $u = (string) ($dp['userId'] ?? ''); if ($u === '' || !isset($ids[$u])) continue;
     $t = admin_ts((string) ($dp['createdAt'] ?? '')); if ($t <= 0) continue;
     if (!isset($first[$u]) || $t < $first[$u]) $first[$u] = $t;
+    $d = gmdate('Y-m-d', $t);
+    if (isset($ds[$d])) { $ds[$d] += max(0.0, (float) ($dp['amount'] ?? 0)); $dn[$d]++; $du[$d][$u] = true; }
   }
+  foreach (admin_withdrawals() as $w) {
+    if (!is_array($w) || !admin_wd_is_paid($w)) continue;
+    $u = (string) ($w['userId'] ?? ''); if ($u === '' || !isset($ids[$u])) continue;
+    $t = admin_ts(admin_wd_paid_at($w)); if ($t <= 0) continue;
+    $d = gmdate('Y-m-d', $t);
+    if (isset($ws[$d])) $ws[$d] += abs((float) ($w['amount'] ?? 0));
+  }
+  $depPeople = 0; $depAll = 0.0;
+  foreach ($people as $p) { $v = (float) ($p['depositTotal'] ?? 0); if ($v > 0.0001) { $depPeople++; $depAll += $v; } }
   foreach ($first as $t) { $d = gmdate('Y-m-d', $t); if (isset($ftd[$d])) $ftd[$d]++; }
   $noDepAll = 0; foreach ($people as $p) if ((float) ($p['depositTotal'] ?? 0) <= 0.0001) $noDepAll++;
   $rows = [];
-  foreach ($days as $d) $rows[] = ['d' => $d, 'v' => count($vis[$d]), 'c' => count($con[$d]), 'cMin' => $d < $actFrom, 's' => $sig[$d], 'sn' => $sigNo[$d], 'f' => $ftd[$d]];
-  $per = static function (int $n) use ($days, $vis, $con, $sig, $sigNo, $ftd, $seenAt, $actFrom): array {
+  foreach ($days as $d) $rows[] = ['d' => $d, 'v' => count($vis[$d]), 'c' => count($con[$d]), 'cMin' => $d < $actFrom, 's' => $sig[$d], 'sn' => $sigNo[$d], 'f' => $ftd[$d],
+    'ds' => round($ds[$d], 2), 'dn' => $dn[$d], 'du' => count($du[$d]), 'ws' => round($ws[$d], 2)];
+  $money = static function (array $span) use ($ds, $dn, $du, $ws): array {
+    $S = 0.0; $N = 0; $U = []; $W = 0.0;
+    foreach ($span as $d) { $S += $ds[$d]; $N += $dn[$d]; $U += $du[$d]; $W += $ws[$d]; }
+    $u = count($U);
+    return ['ds' => round($S, 2), 'dn' => $N, 'du' => $u, 'ws' => round($W, 2), 'avgDep' => $N > 0 ? round($S / $N, 2) : 0, 'avgPl' => $u > 0 ? round($S / $u, 2) : 0,
+      'net' => round($S - $W, 2), 'netPl' => $u > 0 ? round(($S - $W) / $u, 2) : 0];
+  };
+  $per = static function (int $n) use ($days, $vis, $con, $sig, $sigNo, $ftd, $seenAt, $actFrom, $money): array {
     $span = array_slice($days, 0, $n); $V = []; $C = []; $s = 0; $sn = 0; $f = 0;
     foreach ($span as $d) { $V += $vis[$d]; $C += $con[$d]; $s += $sig[$d]; $sn += $sigNo[$d]; $f += $ftd[$d]; }
     $from = strtotime(end($span) . ' 00:00:00 UTC');
     foreach ($seenAt as $id => $t) if ($t >= $from) $C[$id] = true; // vu au moins une fois dans la période : exact
-    return ['v' => count($V), 'c' => count($C), 's' => $s, 'sn' => $sn, 'f' => $f, 'days' => $n];
+    return ['v' => count($V), 'c' => count($C), 's' => $s, 'sn' => $sn, 'f' => $f, 'days' => $n, 'conv' => $s > 0 ? round($f * 100 / $s, 1) : 0] + $money($span);
   };
   $y = $rows[1];
   return ['ok' => true, 'online' => function_exists('admin_online_now') ? admin_online_now() : 0, 'noDepAll' => $noDepAll, 'players' => count($people),
     'actFrom' => $actFrom, 'rows' => $rows,
-    'per' => ['today' => $per(1), 'yesterday' => ['v' => $y['v'], 'c' => $y['c'], 'cMin' => $y['cMin'], 's' => $y['s'], 'sn' => $y['sn'], 'f' => $y['f'], 'days' => 1], 'd7' => $per(7), 'd30' => $per(30)]];
+    'depPeople' => $depPeople, 'depAvgLife' => $depPeople > 0 ? round($depAll / $depPeople, 2) : 0,
+    'per' => ['today' => $per(1), 'yesterday' => ['v' => $y['v'], 'c' => $y['c'], 'cMin' => $y['cMin'], 's' => $y['s'], 'sn' => $y['sn'], 'f' => $y['f'], 'days' => 1,
+      'conv' => $y['s'] > 0 ? round($y['f'] * 100 / $y['s'], 1) : 0] + $money([$days[1]]), 'd7' => $per(7), 'd30' => $per(30)]];
 }
 
 /**

@@ -5761,6 +5761,7 @@
     paintPayLocal();
     paintLatamLogos();
     try { paintMomoMode(); } catch (eMm) { /* ignore */ }
+    try { momoPrefill(); } catch (eMf) { /* ignore */ } // 2026-12-12 : numéro Mobile Money du dernier dépôt déjà rempli
     try { if (momoLink && momoLink.key !== momoKeyNow()) clearMomoLink(); scheduleMomoPrep(); } catch (eMp) { /* ignore */ } // v3021 : numéro déjà rempli
   // v2543 — mot « Banque » dans la langue du joueur (et à chaque changement de langue).
   var BANK_WORD = { fr: 'Banque', en: 'Bank', es: 'Banco', pt: 'Banco', ar: 'بنك', tr: 'Banka', vi: 'Ngân hàng', id: 'Bank', ru: 'Банк', de: 'Bank', hi: 'बैंक', zh: '银行' };
@@ -7029,6 +7030,33 @@
   var momoInflight = false;
   // v2628 : case Wave toujours visible (plus de mode test, plus de cases d'opérateurs).
   function paintMomoMode() { /* rien à repeindre */ }
+  // 2026-12-12 (propriétaire) : le site retient le numéro Mobile Money du dernier dépôt (sur CE téléphone, pour CE compte) ;
+  // au dépôt suivant il est déjà rempli (bon pays coché) → le joueur touche Payer et c'est fini. Il peut toujours le changer.
+  function momoUid() { try { var u = D6.Auth && D6.Auth.current ? D6.Auth.current() : null; return u && u.id ? String(u.id) : ''; } catch (e) { return ''; } }
+  function momoRemember(dial, digits) {
+    var uid = momoUid(); if (!uid || !digits) return;
+    try { localStorage.setItem('oro_momo_last', JSON.stringify({ u: uid, d: String(dial), p: String(digits), at: Date.now() })); } catch (e) { /* ignore */ }
+  }
+  function momoPrefill() {
+    var ph = $('momoPhone'); if (!ph || String(ph.value || '').replace(/\D/g, '')) return;
+    var s = null; try { s = JSON.parse(localStorage.getItem('oro_momo_last') || 'null'); } catch (e) { s = null; }
+    if (!s || !s.p || s.u !== momoUid()) return;
+    var btn = document.querySelector('#payMomoBox .wcc[data-dial="' + String(s.d).replace(/\D/g, '') + '"]');
+    if (!btn) return;
+    document.querySelectorAll('#payMomoBox .wcc').forEach(function (x) { var on = x === btn; x.classList.toggle('on', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    if ($('momoDial')) $('momoDial').value = String(s.d);
+    ph.placeholder = btn.getAttribute('data-ph') || ph.placeholder;
+    ph.value = String(s.p).replace(/\D/g, '');
+  }
+  // 2026-12-12 : notification de relance (inscrit sans dépôt) touchée → /?dep=1 → la fenêtre Recharger s'ouvre toute seule
+  (function depLink(tries) {
+    var q = null; try { q = new URLSearchParams(location.search || ''); } catch (eQ) { return; }
+    if (!q || q.get('dep') !== '1') return;
+    var ld = document.getElementById('oroLoader'), booted = document.documentElement.classList.contains('oro-booted');
+    if ((!booted || (ld && !ld.classList.contains('off'))) && tries < 60) { setTimeout(function () { depLink(tries + 1); }, 300); return; }
+    try { q.delete('dep'); var qs = q.toString(); history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (eH) { /* ignore */ }
+    try { if (!isGuest()) openDeposit(); } catch (eO) { /* ignore */ }
+  })(0);
   async function startWaveMomo() { // Wave par GeniusPay (2026-11-19) — minimum 3 $ (2026-11-28)
     var amt = D6.roundMoney(Number($('depositAmt') && $('depositAmt').value) || 0);
     if (amt < 3) { showFieldError('depositAmt', t('m_minDeposit').replace('{n}', '3')); return; }
@@ -7057,6 +7085,7 @@
       if (r && r.code === 'phone') { showFieldError('momoPhone', t('m_phoneInvalid')); return; }
       if (!r || !r.ok) { toast(String((r && r.reason) || t('momoOff')), 'err', 7000); return; }
       var ref = String(r.ref || '');
+      momoRemember(dialSel, digits);
       try { sessionStorage.setItem('oro_dep_ref', ref); } catch (e1) { /* ignore */ }
       try { localStorage.setItem('oro_dep_ref', ref); } catch (e2) { /* ignore */ }
       depositRef = ref;
@@ -9074,7 +9103,7 @@
     (function reopenPendingOtp(tries) {
       var saved = null;
       try { saved = JSON.parse(localStorage.getItem('oro_reg_otp') || 'null'); } catch (eR) { saved = null; }
-      if (!saved || !saved.email || !(Date.now() - Number(saved.at || 0) < 15 * 60 * 1000)) {
+      if (!saved || !saved.email || !(Date.now() - Number(saved.at || 0) < 24 * 3600 * 1000)) { // 2026-12-12 : 24 h (avant 15 min)
         try { localStorage.removeItem('oro_reg_otp'); } catch (eR2) { /* ignore */ }
         return;
       }

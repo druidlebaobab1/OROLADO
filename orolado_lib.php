@@ -5918,7 +5918,8 @@ function brevo_send_otp(string $email, string $code): array {
 const OROLADO_OTP_TTL = 900;
 const OROLADO_OTP_RESEND_COOLDOWN = 60;
 const OROLADO_OTP_RESEND_UI = 60;
-const OROLADO_OTP_PENDING_KEEP = 1800;
+const OROLADO_OTP_PENDING_KEEP = 86400; // 2026-12-12 (propriétaire) : une inscription en attente du code est gardée 24 h (avant 30 min) — le joueur peut revenir de Gmail quand il veut
+const OROLADO_REG_OTP_TTL = 3600;       // code d'inscription valable 1 h (avant 15 min) ; ensuite « Renvoyer le code » en donne un nouveau
 const OROLADO_OTP_GRACE = 45;
 const OROLADO_WD_OTP_TTL = 900;
 const OROLADO_WD_OTP_RESEND = 60;
