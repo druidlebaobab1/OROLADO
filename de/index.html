@@ -250,7 +250,7 @@
   <!-- 2026-10-20 : polices Google chargées SANS bloquer la page (avant : tout, même l'écran de chargement, les attendait) -->
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="/css/app.css?v=3951">
+    <link rel="stylesheet" href="/css/app.css?v=3956">
     <link rel="stylesheet" href="/css/auth.css?v=3908">
     <link rel="stylesheet" href="/css/tv.css?v=3908">
     <link rel="stylesheet" href="/css/galaxy.css?v=3951">
@@ -793,7 +793,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     // Version de CETTE page, lue au moment de la vérification (la ligne qui la porte est plus bas dans la page).
     function mine() {
       try {
-        var sc = document.querySelector('script[src*="js/app.js?v=3955"]');
+        var sc = document.querySelector('script[src*="js/app.js?v=3956"]');
         return sc ? parseInt(String(sc.getAttribute('src')).split('v=')[1], 10) || 0 : 0;
       } catch (e0) { return 0; }
     }
@@ -1774,18 +1774,18 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
       <div id="wdStepGrid">
         <div class="wd-group-label" data-i18n="wdGroupCrypto">Crypto</div>
         <div class="wd-card-grid wd-grid-crypto" id="wdCryptoGrid">
-          <button type="button" class="wd-card" data-wd="usdt"><svg class="wd-card-ico"><use href="#ico-usdt"></use></svg><span>USDT TRC-20</span></button>
-          <button type="button" class="wd-card" data-wd="trx"><svg class="wd-card-ico"><use href="#ico-trx"></use></svg><span>TRX</span></button>
-          <button type="button" class="wd-card" data-wd="sol"><svg class="wd-card-ico"><use href="#ico-sol"></use></svg><span>SOL</span></button>
-          <button type="button" class="wd-card" data-wd="bnb"><svg class="wd-card-ico" viewBox="-90 -90 780 780" aria-hidden="true"><circle cx="300" cy="300" r="390" fill="#1E2026"/><g fill="#F3BA2F"><path d="M300 30 466 196 406 256 300 150 194 256 134 196z"/><path d="M300 570 466 404 406 344 300 450 194 344 134 404z"/><path d="M31 300 91 240 151 300 91 360z"/><path d="M449 300 509 240 569 300 509 360z"/><path d="M239 300 300 239 361 300 300 361z"/></g></svg><span>Binance Pay</span></button>
-          <button type="button" class="wd-card" data-wd="btc"><svg class="wd-card-ico"><use href="#ico-btc"></use></svg><span>BTC</span></button>
-          <button type="button" class="wd-card" data-wd="eth"><svg class="wd-card-ico"><use href="#ico-eth"></use></svg><span>ETH</span></button>
-          <button type="button" class="wd-card" data-wd="usdc"><svg class="wd-card-ico"><use href="#ico-usdc"></use></svg><span>USDC</span></button>
-          <button type="button" class="wd-card" data-wd="ltc"><svg class="wd-card-ico"><use href="#ico-ltc"></use></svg><span>LTC</span></button>
-          <button type="button" class="wd-card" data-wd="doge"><svg class="wd-card-ico"><use href="#ico-doge"></use></svg><span>DOGE</span></button>
-          <button type="button" class="wd-card" data-wd="ada"><svg class="wd-card-ico"><use href="#ico-ada"></use></svg><span>ADA</span></button>
-          <button type="button" class="wd-card" data-wd="avax"><svg class="wd-card-ico"><use href="#ico-avax"></use></svg><span>AVAX</span></button>
-          <button type="button" class="wd-card" data-wd="matic"><svg class="wd-card-ico"><use href="#ico-matic"></use></svg><span>POL</span></button>
+          <button type="button" class="wd-card" data-wd="usdt"><svg class="wd-card-ico"><use href="#ico-usdt"></use></svg><span class="wd-nm"><b>USDT</b><small>Tron (TRC20)</small></span></button>
+          <button type="button" class="wd-card" data-wd="trx"><svg class="wd-card-ico"><use href="#ico-trx"></use></svg><span class="wd-nm"><b>TRX</b><small>Tron</small></span></button>
+          <button type="button" class="wd-card" data-wd="sol"><svg class="wd-card-ico"><use href="#ico-sol"></use></svg><span class="wd-nm"><b>SOL</b><small>Solana</small></span></button>
+          <button type="button" class="wd-card" data-wd="bnb"><svg class="wd-card-ico" viewBox="-90 -90 780 780" aria-hidden="true"><circle cx="300" cy="300" r="390" fill="#1E2026"/><g fill="#F3BA2F"><path d="M300 30 466 196 406 256 300 150 194 256 134 196z"/><path d="M300 570 466 404 406 344 300 450 194 344 134 404z"/><path d="M31 300 91 240 151 300 91 360z"/><path d="M449 300 509 240 569 300 509 360z"/><path d="M239 300 300 239 361 300 300 361z"/></g></svg><span class="wd-nm"><b>Binance Pay</b><small>BNB Chain (BEP20)</small></span></button>
+          <button type="button" class="wd-card" data-wd="btc"><svg class="wd-card-ico"><use href="#ico-btc"></use></svg><span class="wd-nm"><b>BTC</b><small>Bitcoin</small></span></button>
+          <button type="button" class="wd-card" data-wd="eth"><svg class="wd-card-ico"><use href="#ico-eth"></use></svg><span class="wd-nm"><b>ETH</b><small>Ethereum (ERC20)</small></span></button>
+          <button type="button" class="wd-card" data-wd="usdc"><svg class="wd-card-ico"><use href="#ico-usdc"></use></svg><span class="wd-nm"><b>USDC</b><small>Solana</small></span></button>
+          <button type="button" class="wd-card" data-wd="ltc"><svg class="wd-card-ico"><use href="#ico-ltc"></use></svg><span class="wd-nm"><b>LTC</b><small>Litecoin</small></span></button>
+          <button type="button" class="wd-card" data-wd="doge"><svg class="wd-card-ico"><use href="#ico-doge"></use></svg><span class="wd-nm"><b>DOGE</b><small>Dogecoin</small></span></button>
+          <button type="button" class="wd-card" data-wd="ada"><svg class="wd-card-ico"><use href="#ico-ada"></use></svg><span class="wd-nm"><b>ADA</b><small>Cardano</small></span></button>
+          <button type="button" class="wd-card" data-wd="avax"><svg class="wd-card-ico"><use href="#ico-avax"></use></svg><span class="wd-nm"><b>AVAX</b><small>Avalanche C</small></span></button>
+          <button type="button" class="wd-card" data-wd="matic"><svg class="wd-card-ico"><use href="#ico-matic"></use></svg><span class="wd-nm"><b>POL</b><small>Polygon</small></span></button>
         </div>
         <div class="wd-group-label" data-i18n="wdGroupDirect">Transferts directs</div>
         <div class="wd-card-grid wd-grid-local" id="wdLocalGrid">
@@ -2484,7 +2484,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/receipt.js?v=3951"></script>
   <script src="/js/back.js?v=3909"></script>
   <script src="/js/push.js?v=3949"></script>
-  <script src="/js/app.js?v=3955"></script>
+  <script src="/js/app.js?v=3956"></script>
   <script src="/js/bb.js?v=3930" defer></script>
   <script src="/js/dep-crypto.js?v=3947"></script>
   <script src="/js/portal.js?v=3908"></script>

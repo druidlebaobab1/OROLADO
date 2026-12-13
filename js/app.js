@@ -7660,7 +7660,7 @@
   var WD_CRYPTO = { usdt: 1, btc: 1, eth: 1, trx: 1, sol: 1, ltc: 1, doge: 1, usdc: 1, ada: 1, avax: 1, matic: 1 };
   // 2026-11-10 (propriétaire : « vérifie les adresses des retraits crypto ») : réseau choisi + adresse au bon format
   // (même règle que le serveur, orolado_wd_crypto_check) — un mauvais réseau ou une faute de frappe = argent perdu.
-  var WD_NETS = { usdt: ['TRC20'], usdc: ['ERC20', 'BEP20', 'SOL'], btc: ['BTC'], eth: ['ERC20'], trx: ['TRC20'], sol: ['SOL'], ltc: ['LTC'], doge: ['DOGE'], ada: ['ADA'], avax: ['AVAXC'], matic: ['POLYGON'], bnb: ['BEP20'] };
+  var WD_NETS = { usdt: ['TRC20'], usdc: ['SOL'], btc: ['BTC'], eth: ['ERC20'], trx: ['TRC20'], sol: ['SOL'], ltc: ['LTC'], doge: ['DOGE'], ada: ['ADA'], avax: ['AVAXC'], matic: ['POLYGON'], bnb: ['BEP20'] };
   var WD_NET_NAME = { TRC20: 'TRC20 (Tron)', BEP20: 'BEP20 (BNB Smart Chain)', ERC20: 'ERC20 (Ethereum)', SOL: 'Solana', BTC: 'Bitcoin', LTC: 'Litecoin', DOGE: 'Dogecoin', ADA: 'Cardano', AVAXC: 'Avalanche C-Chain', POLYGON: 'Polygon' };
   function wdAddrOk(net, a) {
     var b = '[1-9A-HJ-NP-Za-km-z]';
@@ -7788,6 +7788,24 @@
     var run = function () {
       fit(form, $('btnSendWithdraw'));
       var grid = $('wdStepGrid');
+      // 2026-12-13 (règle « tout tient ») : réseau sous le nom (« Ethereum (ERC20) ») sur UNE ligne, même taille sur toute la rangée,
+      // réduit juste ce qu'il faut sur les petits téléphones (le « … » seulement en dernier recours).
+      try {
+        var sm = grid ? grid.querySelectorAll('#wdCryptoGrid .wd-nm small') : [];
+        var rows = {};
+        for (var si = 0; si < sm.length; si++) { sm[si].style.fontSize = ''; }
+        for (var sj = 0; sj < sm.length; sj++) {
+          var e = sm[sj], top = Math.round(e.getBoundingClientRect().top / 8);
+          var r0 = rows[top] || (rows[top] = { k: 1, els: [] });
+          r0.els.push(e);
+          if (e.clientWidth > 0 && e.scrollWidth > e.clientWidth) r0.k = Math.min(r0.k, e.clientWidth / e.scrollWidth);
+        }
+        Object.keys(rows).forEach(function (rk) {
+          var rw = rows[rk]; if (!(rw.k < 1)) return;
+          var fs0 = parseFloat(getComputedStyle(rw.els[0]).fontSize) || 10, fs = Math.max(6.5, Math.floor(fs0 * rw.k * 10) / 10);
+          rw.els.forEach(function (x) { x.style.fontSize = fs + 'px'; });
+        });
+      } catch (eSm) { /* ignore */ }
       var cards = grid ? grid.querySelectorAll('.wd-card') : [];
       fit(grid, cards.length ? cards[cards.length - 1] : null);
     };

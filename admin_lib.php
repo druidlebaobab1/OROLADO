@@ -718,9 +718,10 @@ function admin_method_label(string $op): string {
     'mpesa' => 'M-Pesa', 'airtel' => 'Airtel', 'opay' => 'OPay', 'palmpay' => 'PalmPay',
     'tmoney' => 'T-Money', 'celtiis' => 'Celtiis', 'vodafone' => 'Vodafone', 'mynita' => 'MyNita',
     'paypal' => 'PayPal', 'bank' => 'Banque', 'card' => 'Carte',
-    'usdt' => 'USDT', 'btc' => 'BTC', 'eth' => 'ETH', 'trx' => 'TRX',
-    'sol' => 'SOL', 'bnb' => 'BNB', 'ltc' => 'LTC', 'doge' => 'DOGE',
-    'usdc' => 'USDC', 'ada' => 'ADA', 'avax' => 'AVAX', 'matic' => 'POL (MATIC)',
+    // 2026-12-13 (propriétaire) : le NOM DU BOUTON touché par le joueur, écrit une seule fois (« TRX », « USDT TRC-20 »).
+    'usdt' => 'USDT TRC-20', 'btc' => 'BTC', 'eth' => 'ETH', 'trx' => 'TRX',
+    'sol' => 'SOL', 'bnb' => 'Binance Pay', 'ltc' => 'LTC', 'doge' => 'DOGE',
+    'usdc' => 'USDC', 'ada' => 'ADA', 'avax' => 'AVAX', 'matic' => 'POL',
     'pix' => 'PIX', 'gcash' => 'GCash', 'upi' => 'UPI', 'stcpay' => 'STCpay',
   ];
   return $map[$k] ?? $op;
@@ -1638,8 +1639,14 @@ function admin_enrich_wd(array $w, array $pmap): array {
   }
   $ct = admin_wd_contacts()[$uid] ?? ['phone' => '', 'operator' => '', 'email' => '', 'name' => ''];
   $w['phone'] = admin_fill((string) ($w['phone'] ?? ''), (string) ($u['phone'] ?? ''), (string) ($ct['phone'] ?? ''));
-  $w['operator'] = admin_method_label(admin_fill((string) ($w['operator'] ?? ''), (string) ($ct['operator'] ?? '')));
-  if (($w['network'] ?? '') !== '' && !str_contains((string) $w['operator'], '·')) $w['operator'] .= ' · ' . (string) $w['network']; // 2026-11-10 : réseau du retrait crypto
+  $opRaw = admin_fill((string) ($w['operator'] ?? ''), (string) ($ct['operator'] ?? ''));
+  $w['operator'] = admin_method_label($opRaw);
+  // 2026-12-13 (propriétaire : « TRX seul, pas écrit plusieurs fois ») : le réseau n'est ajouté que s'il n'est pas celui du bouton
+  // (ex. un ancien retrait USDC en BEP20 → « USDC BEP20 ») ; TRX → « TRX », USDT → « USDT TRC-20 ».
+  $wNet = strtoupper((string) ($w['network'] ?? ''));
+  $wOp = strtolower(trim($opRaw));
+  $wOne = function_exists('orolado_wd_crypto_nets') ? (orolado_wd_crypto_nets()[$wOp] ?? []) : [];
+  if ($wNet !== '' && !(count($wOne) === 1 && $wOne[0] === $wNet) && !str_contains((string) $w['operator'], ' ' . $wNet)) $w['operator'] .= ' ' . $wNet;
   $w['email'] = admin_fill((string) ($w['email'] ?? ''), (string) ($u['email'] ?? ''), (string) ($ct['email'] ?? ''));
   $w['name'] = admin_fill((string) ($w['name'] ?? ''), (string) ($u['name'] ?? ''), (string) ($ct['name'] ?? ''));
   $w['publicId'] = admin_fill((string) ($u['publicId'] ?? ''), (string) ($w['publicId'] ?? ''));

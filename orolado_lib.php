@@ -348,7 +348,7 @@ function orolado_min_withdraw(): float {
  */
 function orolado_wd_crypto_nets(): array {
   return [
-    'usdt' => ['TRC20'], 'usdc' => ['ERC20', 'BEP20', 'SOL'],
+    'usdt' => ['TRC20'], 'usdc' => ['SOL'], // 2026-12-13 (propriétaire) : USDC seulement sur Solana
     'btc' => ['BTC'], 'eth' => ['ERC20'], 'trx' => ['TRC20'], 'sol' => ['SOL'], 'ltc' => ['LTC'], 'doge' => ['DOGE'],
     'ada' => ['ADA'], 'avax' => ['AVAXC'], 'matic' => ['POLYGON'], 'bnb' => ['BEP20'], // 2026-11-12 (revue) : BNB vérifié (BEP20, 0x…)
   ];

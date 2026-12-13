@@ -15186,3 +15186,11 @@ html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerPr
 /* 2026-12-01 (propriétaire : « Connexion / Inscription, ça bouge encore ») : la case du bouton Google a UNE hauteur fixe ; quand le
    vrai bouton de Google finit de se charger (son cadre est un instant plus haut), plus rien ne pousse la page. */
 html body #screenAuth#screenAuth .g-official{height:50px!important;min-height:50px!important;max-height:50px!important;overflow:hidden!important}
+
+/* 2026-12-13 (propriétaire, exemple 1 validé) : Retrait crypto — nom en gros, réseau en petit dessous, une ligne chacun.
+   USDC : Solana seulement. Pas de phrase de conseil au-dessus (« ils savent ce qu'ils font »). */
+html body #withdrawModal#withdrawModal #wdCryptoGrid .wd-card{min-height:44px!important}
+html body #withdrawModal#withdrawModal #wdCryptoGrid .wd-card > span.wd-nm{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+  min-width:0!important;flex:1 1 auto!important;line-height:1.15!important;overflow:hidden!important;-webkit-line-clamp:unset!important;text-align:left!important;white-space:nowrap!important}
+html body #withdrawModal#withdrawModal #wdCryptoGrid .wd-nm b{display:block;max-width:100%;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #withdrawModal#withdrawModal #wdCryptoGrid .wd-nm small{display:block;max-width:100%;margin-top:2px;font-size:.78em;font-weight:600;color:#A8A29A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
