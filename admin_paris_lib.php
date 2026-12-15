@@ -90,7 +90,7 @@ function admin_paris_dash(string $per, array $bets, array $events, callable $isH
       $opts[$okey] = $o;
     }
     $row = ['id' => (string) ($b['id'] ?? ''), 'uid' => $uid, 'at' => $at, 'kind' => $k, 'stake' => $stake, 'odd' => (float) ($b['odd'] ?? 0), 'status' => $st, 'win' => $win,
-      'pot' => (float) ($b['pot'] ?? 0),
+      'pot' => (float) ($b['pot'] ?? 0), 'co' => isset($b['co']) ? (float) $b['co'] : null, 'done' => (int) ($b['done'] ?? 0),
       'sel' => array_map(static fn($s) => ['t' => (string) ($s['t'] ?? ''), 'l' => (string) ($s['l'] ?? ''), 'odd' => (float) ($s['odd'] ?? 0), 'r' => $s['r'] ?? null,
         'lv' => !empty($s['lv']) ? 1 : 0, 'sc' => $s['sc'] ?? null, 'm' => $s['m'] ?? null] + (!empty($s['lv']) ? admin_paris_live_info($s) : []), array_slice((array) ($b['sel'] ?? []), 0, 30)), 'nSel' => $nSel];
     $recent[] = $row;
@@ -196,7 +196,7 @@ function admin_paris_coupons(string $per, string $f, int $offset, array $bets, a
     }
     $nSel = max(1, count((array) ($b['sel'] ?? [])));
     $rows[] = ['id' => (string) ($b['id'] ?? ''), 'uid' => $uid, 'at' => $at, 'kind' => $k, 'stake' => (float) ($b['stake'] ?? 0), 'odd' => (float) ($b['odd'] ?? 0), 'status' => $st,
-      'win' => $st === 'open' ? 0.0 : (float) ($b['win'] ?? 0), 'pot' => (float) ($b['pot'] ?? 0), 'nSel' => $nSel,
+      'win' => $st === 'open' ? 0.0 : (float) ($b['win'] ?? 0), 'pot' => (float) ($b['pot'] ?? 0), 'nSel' => $nSel, 'co' => isset($b['co']) ? (float) $b['co'] : null, 'done' => (int) ($b['done'] ?? 0),
       'sel' => array_map(static fn($s) => ['t' => (string) ($s['t'] ?? ''), 'l' => (string) ($s['l'] ?? ''), 'odd' => (float) ($s['odd'] ?? 0), 'r' => $s['r'] ?? null,
         'lv' => !empty($s['lv']) ? 1 : 0, 'sc' => $s['sc'] ?? null, 'm' => $s['m'] ?? null] + (!empty($s['lv']) ? admin_paris_live_info($s) : []), array_slice((array) ($b['sel'] ?? []), 0, 30))];
   }
