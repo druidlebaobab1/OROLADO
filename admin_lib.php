@@ -1644,12 +1644,17 @@ function admin_enrich_wd(array $w, array $pmap): array {
   $w['phone'] = admin_fill((string) ($w['phone'] ?? ''), (string) ($u['phone'] ?? ''), (string) ($ct['phone'] ?? ''));
   $opRaw = admin_fill((string) ($w['operator'] ?? ''), (string) ($ct['operator'] ?? ''));
   $w['operator'] = admin_method_label($opRaw);
-  // 2026-12-13 (propriétaire : « TRX seul, pas écrit plusieurs fois ») : le réseau n'est ajouté que s'il n'est pas celui du bouton
-  // (ex. un ancien retrait USDC en BEP20 → « USDC BEP20 ») ; TRX → « TRX », USDT → « USDT TRC-20 ».
+  // 2026-12-15 (propriétaire : « le système doit tout afficher ») : nom du bouton touché + réseau EN ENTIER, toujours
+  // (ex. « ETH, réseau Ethereum (ERC-20) », « USDT, réseau TRON (TRC-20) »). Réseau absent → celui du bouton (un seul possible).
   $wNet = strtoupper((string) ($w['network'] ?? ''));
   $wOp = strtolower(trim($opRaw));
   $wOne = function_exists('orolado_wd_crypto_nets') ? (orolado_wd_crypto_nets()[$wOp] ?? []) : [];
-  if ($wNet !== '' && !(count($wOne) === 1 && $wOne[0] === $wNet) && !str_contains((string) $w['operator'], ' ' . $wNet)) $w['operator'] .= ' ' . $wNet;
+  if ($wNet === '' && count($wOne) === 1) $wNet = (string) $wOne[0];
+  $netNames = ['TRC20' => 'TRON (TRC-20)', 'ERC20' => 'Ethereum (ERC-20)', 'BEP20' => 'BNB Smart Chain (BEP-20)', 'SOL' => 'Solana',
+    'POLYGON' => 'Polygon', 'AVAXC' => 'Avalanche C-Chain', 'BTC' => 'Bitcoin', 'LTC' => 'Litecoin', 'DOGE' => 'Dogecoin', 'ADA' => 'Cardano'];
+  if ($wNet !== '' && isset($netNames[$wNet]) && !str_contains((string) $w['operator'], 'réseau')) {
+    $w['operator'] = preg_replace('/ (TRC-20|BEP20|TRC20|ERC20)$/', '', (string) $w['operator']) . ', réseau ' . $netNames[$wNet];
+  }
   $w['email'] = admin_fill((string) ($w['email'] ?? ''), (string) ($u['email'] ?? ''), (string) ($ct['email'] ?? ''));
   $w['name'] = admin_fill((string) ($w['name'] ?? ''), (string) ($u['name'] ?? ''), (string) ($ct['name'] ?? ''));
   $w['publicId'] = admin_fill((string) ($u['publicId'] ?? ''), (string) ($w['publicId'] ?? ''));
