@@ -4638,6 +4638,13 @@
     if (!g || !trade || trade.settled) return;
     var exp = liveTradeTime(trade.expiryTick, trade.expiryTime || trade.expiresAt);
     if (!exp || Date.now() >= exp) return;
+    // 2026-12-15 (propriétaire : « quand je reviens, la ligne d'arrivée est encore là ») : au retour dans le jeu, l'heure du
+    // téléphone n'est pas encore recalée sur le serveur ; la courbe, elle, dit l'heure vraie (tick). Trade déjà fini sur la courbe
+    // → rien n'est dessiné (affichage seulement : le règlement et l'argent ne changent pas).
+    if (trade.expiryTick != null && camCandles && camCandles.length) {
+      var lastC = camCandles[camCandles.length - 1];
+      if (lastC && lastC.tk != null && Number(lastC.tk) >= Number(trade.expiryTick) + 2) return;
+    }
     var glide = tradeGlide(trade);
     var entry = glide.entry;
     // v2347 (choix B, comme les grandes plateformes) : tant que le serveur n'a pas confirmé, rien n'est dessiné
