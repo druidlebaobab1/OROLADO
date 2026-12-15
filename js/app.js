@@ -5629,7 +5629,7 @@
   // refuse tout paiement sous 1 600 F, vérifié sur l'API).
   var gpOn = false, gpAsked = 0;
   function minCardDeposit() {
-    return 5; // 2026-12-15 (propriétaire) : 5 $ (avant 3 $) ; 2026-11-28 : GeniusPay 3 $ (serveur OROLADO_DEP_MIN) ; sans GeniusPay (Maketou) : 3 $ comme avant
+    return 3; // 2026-12-15 soir (propriétaire) : retour à 3 $ ; 2026-11-28 : GeniusPay 3 $ (serveur OROLADO_DEP_MIN) ; sans GeniusPay (Maketou) : 3 $ comme avant
   }
   // Case Wave + ligne « carte bancaire » (ancien menu de dépôt direct) : montrées seulement quand GeniusPay est actif.
   function applyGpUi() {
@@ -6680,7 +6680,7 @@
   };
   function oxaMoney(v, lg) { var n = Math.round(v * 100) / 100; var s0 = (n % 1 ? n.toFixed(2) : String(n)); return lg === 'fr' ? s0.replace('.', ',') + ' $' : '$' + s0; }
   function paintOxaMin() {
-    var el = $('oxaMinHint'); if (!el) return;
+    var el = $('oxaMinHint'); if (!el) return; el.hidden = true; el.style.setProperty('display', 'none', 'important'); return; // 2026-12-15 soir : cadre retiré (retour au système d'avant)
     var lg = String(document.documentElement.lang || 'fr').slice(0, 2), T = OXA_MIN_TXT[lg] || OXA_MIN_TXT.en, min = 5;
     var m = oxaMoney(min, lg), h = Math.round((Number(oxaHeld) || 0) * 100) / 100;
     var esc0 = function (x) { return String(x).replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); };

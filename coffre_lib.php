@@ -388,7 +388,7 @@ function coffre_send_usdt(string $from, string $to, int $units, int $feeLimitSun
 /* 2026-12-15 (propriétaire) : DÉPÔT CRYPTO MINIMUM 5 $ (OROLADO_DEP_MIN). Un envoi plus petit n'est JAMAIS perdu : il est gardé
  * (data/coffre/small/<joueur>.json) et crédité, avec les envois gardés, dès que le total du joueur atteint 5 $.
  * Un envoi gardé n'est noté qu'une fois (son numéro), même si la blockchain le remontre à chaque ronde. */
-function coffre_small_min(): float { return defined('OROLADO_DEP_MIN') ? (float) OROLADO_DEP_MIN : 5.0; }
+function coffre_small_min(): float { return 0.0; } // 2026-12-15 soir (propriétaire) : retour au système d'avant, tout montant crypto reçu est crédité (rien n'est plus gardé ; un reste déjà gardé part avec le prochain envoi)
 function coffre_small_file(string $uid): string { $d = coffre_dir() . '/small'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d . '/' . hash('sha256', 'sm|' . $uid) . '.json'; }
 /** Somme gardée (pas encore créditée) pour l'écran du joueur. */
 function coffre_small_sum(string $uid): float { $s = coffre_json(coffre_small_file($uid)); $t = 0.0; foreach (($s['held'] ?? []) as $h) $t += (float) ($h['usd'] ?? 0); return round($t, 2); }
