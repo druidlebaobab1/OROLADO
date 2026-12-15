@@ -135,6 +135,7 @@
   Résultats ; club sans logo → rond sobre avec ses initiales (`tini`, js/sports.js). Noms sur une ligne : d'abord plus petits (≥ 10,5 px),
   « … » seulement si ça ne tient pas, même taille pour les deux équipes d'un match.
 - ADMIN Fréquentation : partie « Argent » (dépôt moyen, dépose / rapporte par joueur, % d'inscrits qui déposent) — `admin_freq_payload`.
+- RETRAITS « HORS REGISTRE » (propriétaire, 2026-12-15 : 6-7 vrais retraits avaient disparu) : ils RESTENT dans « Retraits à payer » en orange « à vérifier » (`admin_wd_is_open`), validables après confirmation (`force_offsite`). Ne jamais les refaire disparaître.
 - RETRAIT CRYPTO (propriétaire, 2026-12-13, exemple 1 validé) : chaque bouton crypto = nom en gros + réseau en petit dessous (`.wd-nm`,
   index.html), une ligne chacun, même taille par rangée. USDC : Solana SEULEMENT (`orolado_wd_crypto_nets` + `WD_NETS`). Pas de phrase
   de conseil (« le moins cher… ») au-dessus : « ça fait amateur ». Admin : le nom du bouton touché, une seule fois (« TRX », « USDT TRC-20 »).
