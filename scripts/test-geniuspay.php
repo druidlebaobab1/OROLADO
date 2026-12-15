@@ -119,8 +119,8 @@ check('Wave Burkina (+226, 8 chiffres) accepté, pays BF', !empty($r6b['ok']) &&
 check('numéro trop court refusé', empty($r6['ok']) && ($r6['code'] ?? '') === 'phone');
 $r7 = orolado_geniuspay_start(['token' => 'tokG', 'amount' => 0.5, 'mode' => 'checkout']);
 check('moins de 1 $ refusé', empty($r7['ok']) && ($r7['code'] ?? '') === 'min');
-$r7b = orolado_geniuspay_start(['token' => 'tokG', 'amount' => 4.99, 'mode' => 'checkout']);
-check('4,99 $ refusé (minimum 5 $, 2026-11-28)', empty($r7b['ok']) && ($r7b['code'] ?? '') === 'min' && (float) ($r7b['min'] ?? 0) === 5.0, json_encode($r7b));
+$r7b = orolado_geniuspay_start(['token' => 'tokG', 'amount' => 2.99, 'mode' => 'checkout']);
+check('2,99 $ refusé (minimum 3 $)', empty($r7b['ok']) && ($r7b['code'] ?? '') === 'min' && (float) ($r7b['min'] ?? 0) === 3.0, json_encode($r7b));
 
 echo "8) Clés de test : seul l'admin\n";
 $GLOBALS['OROLADO_FAKE_GP_SANDBOX'] = true;
