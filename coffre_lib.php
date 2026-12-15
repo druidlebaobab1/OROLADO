@@ -787,7 +787,14 @@ function coffre_by_coin(array $db, array $ix, ?array $caisse, bool $caisseOn): a
     return ['key' => $key, 'label' => $label, 'sym' => $sym, 'n' => $n,
       'caisse' => $cs === null ? null : $f($cs), 'onAddr' => $f($on), 'sent' => $f($snt),
       'recv' => $f($rcvU) . ($st ? '' : ' (≈ ' . coffre_fr($rcvUsd, 2, 2) . ' $)'), 'note' => $note,
-      'v' => ['caisse' => $cs, 'onAddr' => round($on, 8), 'sent' => round($snt, 8), 'recv' => round($rcvU, 8), 'recvUsd' => round($rcvUsd, 2)]];
+      'v' => ['caisse' => $cs, 'onAddr' => round($on, 8), 'sent' => round($snt, 8), 'recv' => round($rcvU, 8), 'recvUsd' => round($rcvUsd, 2)]]
+      // 2026-12-15 (propriétaire) : tout en dollars pour le grand cadre du coffre
+      + (static function () use ($sym, $st, $on, $snt, $rcvU, $rcvUsd, $cs) {
+        $px = $st ? 1.0 : (($on > 0 || $snt > 0) && function_exists('orolado_crypto_usd_price') ? orolado_crypto_usd_price($sym) : null);
+        if ($px === null && $rcvU > 0) $px = $rcvUsd / $rcvU;
+        $px = (float) ($px ?? 0);
+        return ['usd' => ['on' => round($on * $px, 2), 'sent' => round($snt * $px, 2), 'caisse' => round((float) ($cs ?? 0) * $px, 2)]];
+      })();
   };
   $out = [];
   // USDT · TRON (la seule avec une caisse)

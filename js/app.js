@@ -5629,7 +5629,7 @@
   // refuse tout paiement sous 1 600 F, vérifié sur l'API).
   var gpOn = false, gpAsked = 0;
   function minCardDeposit() {
-    return 3; // 2026-11-28 (propriétaire) : GeniusPay 3 $ (serveur OROLADO_DEP_MIN) ; sans GeniusPay (Maketou) : 3 $ comme avant
+    return 5; // 2026-12-15 (propriétaire) : 5 $ (avant 3 $) ; 2026-11-28 : GeniusPay 3 $ (serveur OROLADO_DEP_MIN) ; sans GeniusPay (Maketou) : 3 $ comme avant
   }
   // Case Wave + ligne « carte bancaire » (ancien menu de dépôt direct) : montrées seulement quand GeniusPay est actif.
   function applyGpUi() {
@@ -7059,7 +7059,7 @@
   })(0);
   async function startWaveMomo() { // Wave par GeniusPay (2026-11-19) — minimum 3 $ (2026-11-28)
     var amt = D6.roundMoney(Number($('depositAmt') && $('depositAmt').value) || 0);
-    if (amt < 3) { showFieldError('depositAmt', t('m_minDeposit').replace('{n}', '3')); return; }
+    if (amt < 5) { showFieldError('depositAmt', t('m_minDeposit').replace('{n}', '5')); return; }
     // v2628 : indicatif choisi par le joueur (+225 / +221 / +226), pas de détection automatique.
     var dialSel = String(($('momoDial') && $('momoDial').value) || '225').replace(/\D/g, '') || '225';
     var digits = String(($('momoPhone') && $('momoPhone').value) || '').replace(/\D/g, '');
@@ -7365,7 +7365,7 @@
     var u = user();
     if (!u || !requireAccount()) return;
     var amt = D6.roundMoney(Number($('depositAmt') && $('depositAmt').value) || 0);
-    if (amt < 3) { showFieldError('depositAmt', t('m_minDeposit').replace('{n}', '3')); return; }
+    if (amt < 5) { showFieldError('depositAmt', t('m_minDeposit').replace('{n}', '5')); return; }
     metaTrack('InitiateCheckout', { value: amt, currency: 'USD' });
     var btn = $(mode === 'card' ? 'btnCardOnly' : 'btnConfirmDeposit'), old = btn ? btn.innerHTML : '';
     gpBusy = true;
@@ -7394,7 +7394,7 @@
     }
   }
   var mkBusy = false;
-  var MM_MIN = { fr: 'Le minimum pour le Mobile Money est de 3 $.', en: 'The minimum for Mobile Money is $3.', es: 'El mínimo para dinero móvil es 3 $.', pt: 'O mínimo para dinheiro móvel é 3 $.', ar: 'الحد الأدنى للدفع عبر الهاتف هو 3 $.', tr: 'Mobil para için en az 3 $.', vi: 'Tối thiểu cho ví điện thoại là 3 $.', id: 'Minimal uang seluler adalah 3 $.', ru: 'Минимум для мобильных денег — 3 $.', de: 'Mindestbetrag für Mobile Money: 3 $.', hi: 'मोबाइल मनी के लिए न्यूनतम 3 $ है।', zh: '移动支付最低 3 $。' };
+  var MM_MIN = { fr: 'Le minimum pour le Mobile Money est de 5 $.', en: 'The minimum for Mobile Money is $5.', es: 'El mínimo para dinero móvil es 5 $.', pt: 'O mínimo para dinheiro móvel é 5 $.', ar: 'الحد الأدنى للدفع عبر الهاتف هو 5 $.', tr: 'Mobil para için en az 5 $.', vi: 'Tối thiểu cho ví điện thoại là 5 $.', id: 'Minimal uang seluler adalah 5 $.', ru: 'Минимум для мобильных денег — 5 $.', de: 'Mindestbetrag für Mobile Money: 5 $.', hi: 'मोबाइल मनी के लिए न्यूनतम 5 $ है।', zh: '移动支付最低 5 $。' };
   async function startMaketouDeposit() {
     if (mkBusy || depositing) return;
     var u = user();
@@ -7416,7 +7416,7 @@
         console.error('OROLADO maketou fail', remote);
         var why = String((remote && remote.reason) || '');
         if (remote && remote.code === 'disabled') why = t('momoOff');
-        if (remote && remote.code === 'min') { why = (MM_MIN[String(document.documentElement.lang || 'fr').slice(0, 2)] || MM_MIN.en).replace('3', String(remote.min || 3)); showFieldError('depositAmt', why); return; }
+        if (remote && remote.code === 'min') { why = (MM_MIN[String(document.documentElement.lang || 'fr').slice(0, 2)] || MM_MIN.en).replace('5', String(remote.min || 5)); showFieldError('depositAmt', why); return; }
         else if (/api|key|maketou|moneroo|redirect|http|\{/i.test(why)) why = t('momoOff'); // 2026-11-17 : jamais de message technique pour le joueur
         toast(why || t('momoOff'), 'err', 6000);
         return;

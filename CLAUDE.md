@@ -35,7 +35,7 @@
   Contrôle (2026-11-30, les ~1 400 jeux un par un) : `php scripts/audit-marges.php` doit finir par « 0 échec(s) ».
 
 - FLUTTERWAVE RETIRÉ (propriétaire, 2026-11-28 : « je suis bloqué là-bas, supprime-le complètement ») : ne JAMAIS le rebrancher.
-  `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : GeniusPay (minimum 3 $, `OROLADO_DEP_MIN`),
+  `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : GeniusPay (minimum 5 $ depuis le 2026-12-15, avant 3 $, `OROLADO_DEP_MIN`),
   Maketou en secours (comme avant), crypto inchangée (tout montant reçu est crédité).
 
 - DÉMO PLUS FACILE (propriétaire, 2026-11-28 au soir) : en DÉMO du trading seulement, la LIGNE OBJECTIF est plus favorable
@@ -138,3 +138,5 @@
 - RETRAIT CRYPTO (propriétaire, 2026-12-13, exemple 1 validé) : chaque bouton crypto = nom en gros + réseau en petit dessous (`.wd-nm`,
   index.html), une ligne chacun, même taille par rangée. USDC : Solana SEULEMENT (`orolado_wd_crypto_nets` + `WD_NETS`). Pas de phrase
   de conseil (« le moins cher… ») au-dessus : « ça fait amateur ». Admin : le nom du bouton touché, une seule fois (« TRX », « USDT TRC-20 »).
+- COFFRE (propriétaire, 2026-12-15) : grand cadre en tête « 💰 Mon argent crypto » — « Pas encore chez moi » / « Déjà sur mon Trust Wallet »,
+  tout en dollars (`usd` de chaque carte, coffre_lib.php). Cartes à zéro cachées. Montants de dépôt : $10 $20 $35 $50 $100 $200 $500.

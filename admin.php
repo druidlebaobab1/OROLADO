@@ -5969,6 +5969,13 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     if (!r) { $v('vaultBody').textContent = 'Chargement…'; r = await ajax({action:'coffre_view'}); }
     if (!r || !r.ok) { $v('vaultBody').textContent = '❌ ' + ((r && r.reason) || 'Échec'); return; }
     let h = '';
+    // 2026-12-15 (propriétaire) : GRAND CADRE en tête du coffre — tout en dollars, deux chiffres clairs.
+    { const B = r.byCoin || []; const sm = k => B.reduce((a, c) => a + Number((c.usd || {})[k] || 0), 0);
+      const wait = sm('on') + sm('caisse'), home = sm('sent'), f = v => v.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' $';
+      h += '<div class="nt-card" style="border:2px solid #FDE047;padding:14px 12px;margin-bottom:12px"><b style="font-size:16px">💰 Mon argent crypto (tout en dollars)</b>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
+        '<div style="padding:10px;border-radius:10px;background:rgba(253,224,71,.08);border:1px solid rgba(253,224,71,.35)"><small class="muted">Pas encore chez moi</small><br><b style="font-size:24px;color:#FDE047;white-space:nowrap">' + f(wait) + '</b><br><small class="muted">reçu des joueurs, encore sur le site</small></div>' +
+        '<div style="padding:10px;border-radius:10px;background:rgba(134,239,172,.08);border:1px solid rgba(134,239,172,.35)"><small class="muted">Déjà sur mon Trust Wallet</small><br><b style="font-size:24px;color:#86EFAC;white-space:nowrap">' + f(home) + '</b><br><small class="muted">déjà parti, à moi</small></div></div></div>'; }
     // 2026-11-20 : UNE alerte claire par réseau dont le réservoir manque d'essence (au lieu de dizaines de lignes au journal).
     (r.gasAlerts || []).forEach(a => { h += '<div class="nt-card" style="border-color:#FCA5A5;background:rgba(239,68,68,.08)"><b style="font-size:15px;overflow-wrap:anywhere">' + esc(a.txt) + '</b>' +
       (a.addr ? '<br><small class="muted">Adresse du réservoir (réseau ' + esc(a.name) + ', envoie seulement du ' + esc(a.coin) + ') :</small><br><code style="word-break:break-all;color:#FDE047">' + esc(a.addr) + '</code> <button class="mini" data-cp="' + esc(a.addr) + '">Copier</button>' : '') +
@@ -6020,13 +6027,13 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
       ((r.oxaOld || []).length ? '<table><tr><th>Quand</th><th>Joueur</th><th>Crypto</th><th>Montant</th><th>Par</th></tr>' + r.oxaOld.map(o => '<tr><td>' + esc(new Date(o.t * 1000).toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'})) + '</td><td>' + esc(o.user) + '</td><td>' + esc(String(o.coin).replace('_', ' ')) + '</td><td><b style="color:#FCD34D">' + Number(o.amt).toFixed(2) + ' $</b></td><td>' + esc(o.kind) + '</td></tr>').join('') + '</table>' : '<p class="muted" style="margin:6px 0 0">Aucun.</p>') + '</div>';
     // 2026-11-20 (propriétaire) : une carte par crypto, 4 valeurs séparées (lisible sur un téléphone de 360 px, pas de tableau large).
     const cfRow = (ico, t, v, col) => '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)"><span style="min-width:0;flex:1 1 150px">' + ico + ' ' + t + '</span><b style="min-width:0;text-align:right;overflow-wrap:anywhere;margin-left:auto' + (col ? ';color:' + col : '') + '">' + esc(v) + '</b></div>';
-    h += '<div class="nt-card" style="margin-top:8px"><b style="font-size:15px">📊 Par crypto</b><br><small class="muted">« Disponible » = seulement ce qui est dans la caisse du site. Ce qui est déjà parti vers ton Trust Wallet n’y est jamais compté.</small>' +
-      ((r.byCoin || []).length ? (r.byCoin || []).map(c => '<div style="margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0">' +
+    h += '<div class="nt-card" style="margin-top:8px"><b style="font-size:15px">📊 Par crypto</b><br><small class="muted">Seules les cryptos qui ont reçu de l’argent sont montrées.</small>' +
+      ((r.byCoin || []).filter(c => Number(c.v.onAddr) > 0 || Number(c.v.sent) > 0 || Number(c.v.recv) > 0 || Number(c.v.caisse) > 0).length ? (r.byCoin || []).filter(c => Number(c.v.onAddr) > 0 || Number(c.v.sent) > 0 || Number(c.v.recv) > 0 || Number(c.v.caisse) > 0).map(c => '<div style="margin-top:10px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;min-width:0">' +
         '<b style="overflow-wrap:anywhere">' + esc(c.label) + '</b>' + (c.n ? ' <small class="muted">· ' + c.n + ' adresse(s)</small>' : '') +
-        cfRow('💼', 'Disponible dans la caisse', c.caisse === null ? '— (pas de caisse)' : c.caisse, c.caisse === null ? '' : '#86EFAC') +
-        cfRow('🏷️', 'Encore sur les adresses joueurs', c.onAddr, '#FDE047') +
-        cfRow('🏦', 'Déjà envoyé vers mon Trust Wallet', c.sent, '#93C5FD') +
-        cfRow('📥', 'Total reçu depuis le début', c.recv, '') +
+        (c.caisse === null || !(Number(c.v.caisse) > 0) ? '' : cfRow('💼', 'Dans la caisse du site', c.caisse, '#86EFAC')) +
+        cfRow('⏳', 'Pas encore chez moi', c.onAddr, '#FDE047') +
+        cfRow('✅', 'Déjà sur mon Trust Wallet', c.sent, '#86EFAC') +
+        cfRow('📥', 'Reçu en tout', c.recv, '') +
         (c.note ? '<small class="muted" style="display:block;margin-top:3px">' + esc(c.note) + '</small>' : '') + '</div>').join('') : '<p class="muted" style="margin:6px 0 0">Rien reçu pour l’instant.</p>') + '</div>';
     // Des milliers d'adresses à terme : cachées derrière un bouton.
     h += '<details style="margin:14px 0 4px"><summary class="panel-title" style="cursor:pointer">🏷️ Adresses USDT TRON des joueurs (' + r.addresses + ') — toucher pour voir</summary>';
