@@ -859,7 +859,8 @@ function admin_wd_is_silenced(array $w): bool {
 }
 
 function admin_wd_is_open(array $w): bool {
-  if (!empty($w['offsite'])) return false;
+  // 2026-12-15 (propriétaire) : un retrait « hors registre » ne disparaît plus de « À payer » (6-7 vrais retraits avaient disparu) :
+  // il reste affiché en orange « à vérifier » ; l'admin le valide après confirmation (force_offsite).
   if (admin_wd_is_paid($w) || admin_wd_is_rejected($w) || admin_wd_is_silenced($w)) return false;
   return true;
 }
@@ -1838,7 +1839,6 @@ function admin_withdrawals(): array {
   foreach ($byId as $id => $w) {
     if (isset($localIds[$id]) || !admin_wd_is_open($w)) continue;
     $byId[$id]['offsite'] = true;
-    $byId[$id]['status'] = 'hors site (non débité, ne pas payer)';
   }
   $list = array_values($byId);
   usort($list, static function ($a, $b) {

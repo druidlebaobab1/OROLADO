@@ -300,9 +300,9 @@ foreach ($T['orders'] as $o) if ($o['user_id'] !== $pAdm && admin_in_range($o['c
 $wantWin = count(array_filter($netToday, static fn($v) => $v > 0.009));
 check('Top gagnants du jour compté', $b['top_winners'] === $wantWin, $b['top_winners'] . ' (attendu ' . $wantWin . ')');
 check('Bonus Offerts compté', $b['dep_bonus'] === 4, (string) $b['dep_bonus']);
-check('Retraits en cours = 6 (dont celui sous identifiant local ; le faux « hors site » n’est pas compté)', $b['wd_pending'] === 6, (string) $b['wd_pending']);
+check('Retraits en cours = 7 (dont celui « hors registre », gardé en « à vérifier », propriétaire 2026-12-15)', $b['wd_pending'] === 7, (string) $b['wd_pending']);
 $fake = admin_find_wd_row('wd_fake_phone');
-check('faux retrait écrit depuis un téléphone : marqué « hors site », non validable', !empty($fake['offsite']) && !admin_wd_is_open($fake), (string) ($fake['status'] ?? 'absent'));
+check('retrait hors registre : marqué « offsite » (à vérifier), reste dans À payer', !empty($fake['offsite']) && admin_wd_is_open($fake), (string) ($fake['status'] ?? 'absent'));
 check('un vrai retrait reste validable', admin_wd_has_local(admin_local_db(), (string) $T['withdrawals'][0]['id']));
 
 echo "5) Santé du site (pannes) et « À surveiller » (le reste)\n";

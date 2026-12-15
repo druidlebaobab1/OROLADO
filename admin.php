@@ -844,6 +844,7 @@ function admin_wdx_payload(array $req): array {
       'createdAt' => (string) ($w['createdAt'] ?? ''),
       'ageH' => $ageH,
       'status' => (string) ($w['status'] ?? ''),
+      'offsite' => !empty($w['offsite']), // 2026-12-15 : hors registre du serveur → « à vérifier »
       'state' => $open ? 'pending' : (admin_wd_is_paid($w) ? 'paid' : (admin_wd_is_rejected($w) ? 'rejected' : (admin_wd_is_silenced($w) ? 'hidden' : (!empty($w['offsite']) ? 'offsite' : 'other')))),
       'paidAt' => admin_wd_is_paid($w) ? admin_wd_paid_at($w) : '',
       'by' => (string) ($w['resolvedBy'] ?? ''),
@@ -3340,7 +3341,7 @@ if ($isAjax) {
 
     $wasPaid = in_array(strtolower((string) ($row['status'] ?? '')), ['approved', 'paid', 'completed'], true);
     if ($act === 'approve') {
-      if (!empty($row['offsite']) || !admin_wd_has_local($db, $id)) {
+      if ((!empty($row['offsite']) || !admin_wd_has_local($db, $id)) && empty($req['force_offsite'])) {
         $wdFail('Retrait créé hors du site : aucun argent n’a été débité. Ne le payez pas.');
       }
       // 2026-11-12 (revue) : un retrait déjà refusé / remboursé ne peut plus être validé (sinon : remboursé ET payé)
@@ -7918,7 +7919,7 @@ function gmPlayerInit(u) {
     const pend = r.state === 'pending';
     const lvl = r.level || (pend ? ageCls(r.ageH) : '');
     const who = (r.name || '—') + (r.publicId ? ' · ' + r.publicId : '');
-    let h = '<div class="wdx-card ' + esc(lvl) + '">' +
+    let h = '<div class="wdx-card ' + esc(lvl) + '">' + (r.offsite && pend ? '<div style="background:#7c2d12;color:#FED7AA;font-weight:800;border-radius:8px;padding:6px 10px;margin-bottom:6px">⚠️ À vérifier : absent du registre du serveur. Regarde si son solde a baissé avant de payer.</div>' : '') +
       '<div class="wdx-h"><span class="wdx-amt">' + esc(m2(r.amount)) + '</span>' + (r.loc ? '<span class="wdx-loc">' + esc(r.loc) + '</span>' : '') +
       (pend ? '<span class="wdx-age ' + ageCls(r.ageH) + '">⏱ ' + esc(ageTxt(r.ageH)) + '</span>' : '<span class="wdx-age">' + esc(ST[r.state] || r.status) + '</span>') + '</div>' +
       '<div class="wdx-l"><span>Joueur</span><b>' + (r.userId ? '<button type="button" class="wdx-who" data-who="' + i + '" title="Ouvrir la fiche du joueur">' + esc(who) + '</button>' : esc(who)) + (r.lk ? ' <span class="lk-tag" title="Même personne : ' + esc(r.lk) + ' comptes">👥 ' + esc(r.lk) + '</span>' : '') + (r.email ? '<br><small style="color:#8B95B5;font-weight:500">' + esc(r.email) + '</small>' : '') + '</b></div>' +
@@ -8037,7 +8038,11 @@ function gmPlayerInit(u) {
   async function act(r, a) {
     if (busy) return;
     let motif = '';
-    if (a === 'approve') {
+    let force = 0;
+    if (a === 'approve' && r.offsite) {
+      if (!confirm('⚠️ RETRAIT À VÉRIFIER\nIl manque dans le registre du serveur.\nVérifie que le solde du joueur a bien baissé de ' + m2(r.amount) + ' avant de payer.\n\nLe marquer PAYÉ ?')) return;
+      force = 1;
+    } else if (a === 'approve') {
       // 2026-12-08 (propriétaire) : UN clic valide, sans question ni message « Noté payé » (le serveur refuse un double paiement)
     } else {
       const p = prompt('REJETER CE RETRAIT ?\nLe montant sera rendu au solde du joueur.\n\n' + detail(r) + '\n\nMotif du rejet :', '');
@@ -8047,7 +8052,7 @@ function gmPlayerInit(u) {
     busy = true;
     document.querySelectorAll('#wdxList .wdx-act button').forEach(b => { b.disabled = true; });
     let res;
-    try { res = await ajax({action: 'resolve_wd', id: r.id, act: a, motif, expectAmount: r.amount, expectOpen: 1}); } catch (e) { res = {ok: false, reason: 'Connexion perdue : rien n’est sûr, rafraîchissez avant de recliquer.'}; }
+    try { res = await ajax({action: 'resolve_wd', id: r.id, act: a, motif, expectAmount: r.amount, expectOpen: 1, force_offsite: force}); } catch (e) { res = {ok: false, reason: 'Connexion perdue : rien n’est sûr, rafraîchissez avant de recliquer.'}; }
     busy = false;
     const eb = $w('wdxErr');
     if (!res.ok) { if (eb) { eb.hidden = false; eb.innerHTML = '<b>❌ Pas validé</b> (' + esc(m2(r.amount)) + ' · ' + esc(r.name || r.publicId || '') + ') : ' + esc(res.reason || 'échec') + '<br>Rien n’a changé pour ce retrait.'; eb.scrollIntoView({block: 'center'}); } else alert(res.reason || 'Échec'); }
