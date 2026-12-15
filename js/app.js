@@ -6662,15 +6662,52 @@
     });
   }
 
+  // 2026-12-15 (propriétaire) : dépôt crypto minimum 5 $ — titre bien lisible, petite phrase, ligne verte si un petit envoi attend.
+  var oxaHeld = 0;
+  var OXA_MIN_TXT = {
+    fr: ['Dépôt minimum {m}', 'Un envoi plus petit est gardé et crédité dès que vos envois atteignent {m}.', '{a} reçus. Encore {b} et tout sera crédité.'],
+    en: ['Minimum deposit {m}', 'A smaller transfer is kept and credited once your transfers reach {m}.', '{a} received. {b} more and everything will be credited.'],
+    es: ['Depósito mínimo {m}', 'Un envío menor se guarda y se acredita cuando tus envíos llegan a {m}.', '{a} recibidos. Faltan {b} y todo se acreditará.'],
+    pt: ['Depósito mínimo {m}', 'Um envio menor é guardado e creditado quando seus envios chegam a {m}.', '{a} recebidos. Faltam {b} e tudo será creditado.'],
+    ar: ['الحد الأدنى للإيداع {m}', 'المبلغ الأصغر يُحفظ ويُضاف عندما يصل مجموع تحويلاتك إلى {m}.', 'تم استلام {a}. أرسل {b} أخرى وسيُضاف كل شيء.'],
+    tr: ['Minimum yatırım {m}', 'Daha küçük bir gönderim saklanır ve gönderimlerin {m} olunca eklenir.', '{a} alındı. {b} daha ve hepsi eklenecek.'],
+    vi: ['Nạp tối thiểu {m}', 'Khoản gửi nhỏ hơn được giữ lại và cộng khi tổng đạt {m}.', 'Đã nhận {a}. Thêm {b} là tất cả được cộng.'],
+    id: ['Deposit minimum {m}', 'Kiriman lebih kecil disimpan dan dikreditkan saat total kiriman mencapai {m}.', '{a} diterima. Tambah {b} dan semua dikreditkan.'],
+    ru: ['Минимальный депозит {m}', 'Меньший перевод сохраняется и зачисляется, когда сумма переводов достигнет {m}.', 'Получено {a}. Ещё {b}, и всё будет зачислено.'],
+    de: ['Mindesteinzahlung {m}', 'Eine kleinere Überweisung wird gespeichert und gutgeschrieben, sobald deine Überweisungen {m} erreichen.', '{a} erhalten. Noch {b}, dann wird alles gutgeschrieben.'],
+    hi: ['न्यूनतम जमा {m}', 'छोटी राशि सुरक्षित रखी जाती है और कुल {m} होते ही जमा हो जाती है।', '{a} मिले। {b} और भेजें, सब जमा हो जाएगा।'],
+    zh: ['最低充值 {m}', '较小的转账会被保留，累计达到 {m} 时一起入账。', '已收到 {a}。再转 {b}，全部入账。']
+  };
+  function oxaMoney(v, lg) { var n = Math.round(v * 100) / 100; var s0 = (n % 1 ? n.toFixed(2) : String(n)); return lg === 'fr' ? s0.replace('.', ',') + ' $' : '$' + s0; }
+  function paintOxaMin() {
+    var el = $('oxaMinHint'); if (!el) return;
+    var lg = String(document.documentElement.lang || 'fr').slice(0, 2), T = OXA_MIN_TXT[lg] || OXA_MIN_TXT.en, min = 5;
+    var m = oxaMoney(min, lg), h = Math.round((Number(oxaHeld) || 0) * 100) / 100;
+    var esc0 = function (x) { return String(x).replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); };
+    el.innerHTML = '<b class="oxa-min-t">' + esc0(T[0].replace('{m}', m)) + '</b><span class="oxa-min-s">' + esc0(T[1].replace('{m}', m)) + '</span>' +
+      (h > 0 && h < min ? '<span class="oxa-min-p">⏳ ' + esc0(T[2].replace('{a}', oxaMoney(h, lg)).replace('{b}', oxaMoney(min - h, lg))) + '</span>' : '');
+    el.hidden = false;
+  }
+  window.__oxaMinTest = function (h) { oxaHeld = h; paintOxaMin(); fitMmLink(); };
+  // 2026-12-15 : « Payer avec Mobile Money » sur UNE ligne, plus grande taille qui tient (ne touche plus la flèche)
+  function fitMmLink() {
+    var b = document.querySelector('#dcpMmLink .dcp-mm-t b'); if (!b || !b.clientWidth) return;
+    var f = 16; b.style.setProperty('font-size', f + 'px', 'important');
+    b.style.setProperty('white-space', 'nowrap', 'important');
+    while (f > 11 && b.scrollWidth > b.clientWidth + 0.5) { f -= 0.5; b.style.setProperty('font-size', f + 'px', 'important'); }
+    if (b.scrollWidth > b.clientWidth + 0.5) { b.style.setProperty('white-space', 'normal', 'important'); b.style.setProperty('line-height', '1.15', 'important'); }
+    b.style.setProperty('text-overflow', 'clip', 'important');
+  }
+  window.addEventListener('resize', function () { setTimeout(fitMmLink, 60); });
+  setInterval(function () { var b = document.querySelector('#dcpMmLink .dcp-mm-t b'); if (b && b.clientWidth && b.style.whiteSpace !== 'normal' && b.scrollWidth > b.clientWidth + 0.5) fitMmLink(); }, 700);
   function syncOxaLabels() {
     if ($('oxaMinHint')) {
       var m = oxaMeta(oxaAsset);
       var need = oxaMinUsd();
       var net = oxaAsset === 'usdt' ? (' ' + (oxaNet || 'TRC20')) : '';
       var label = m.symbol + net;
-      // Crypto : aucun minimum affiché — tout montant reçu est crédité au cours du moment.
       void need; void label;
-      $('oxaMinHint').textContent = '';
+      paintOxaMin(); // 2026-12-15 (propriétaire) : cadre « Dépôt minimum 5 $ » (petits envois gardés puis crédités)
       if ($('oxaMaxHint')) $('oxaMaxHint').textContent = '';
     }
     if ($('oxaNetLabel')) {
@@ -6822,6 +6859,7 @@
 
   function paintOxaInvoice(inv) {
     oxaInvoice = inv;
+    if (inv && inv.heldUsd != null) { oxaHeld = Number(inv.heldUsd) || 0; paintOxaMin(); }
     liveDepositAddr = rawCryptoAddr((inv && inv.address) || '');
     var cacheKey = String((inv && inv.coin) || oxaCoin || 'usdt_trc20');
     if (liveDepositAddr) {
@@ -6890,6 +6928,7 @@
           orderId: oxaInvoice.orderId,
           trackId: oxaInvoice.trackId
         });
+        if (remote && remote.heldUsd != null && Number(remote.heldUsd) !== oxaHeld) { oxaHeld = Number(remote.heldUsd) || 0; paintOxaMin(); }
         if (remote && remote.ok && (remote.paid || remote.success) && remote.amount > 0) {
           stopOxaPoll();
           applyUsdtCredit(remote);

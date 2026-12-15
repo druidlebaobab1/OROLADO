@@ -384,6 +384,10 @@ function cevm_credit(string $uid, string $addr, string $chain, string $sym, floa
   $h = sha1($ref);
   $pid = cevm_parent_id($uid);
   $cid = $pid . '_x' . substr($h, 0, 12);
+  $plan = coffre_small_plan($uid, $cid, $usd); // 2026-12-15 : minimum 5 $, les petits envois sont gardés puis crédités ensemble
+  if (!empty($plan['dup'])) return ['ok' => true, 'duplicate' => true];
+  if (!empty($plan['hold'])) { coffre_log('petit_garde', ['uid' => $uid, 'usd' => $usd, 'total' => $plan['sum']]); return ['ok' => true, 'duplicate' => true, 'held' => true]; }
+  $usd = (float) $plan['usd'];
   orolado_deposit_append_locked(['id' => $cid, 'ref' => $cid, 'parentId' => $pid, 'userId' => $uid, 'operator' => 'coffre', 'kind' => 'own', 'fam' => 'evm',
     'network' => (cevm_chains()[$chain]['name'] ?? $chain), 'coin' => strtolower($sym), 'status' => 'PENDING', 'amount' => $usd, 'units' => $units, 'currency' => 'USD',
     'txid' => $h, 'txids' => [$h], 'address' => $addr, 'at' => date('c')]);
@@ -391,6 +395,7 @@ function cevm_credit(string $uid, string $addr, string $chain, string $sym, floa
     try { supabase_insert_deposit(['id' => $cid, 'user_id' => orolado_balance_uuid(load_db(orolado_data_file()), $uid), 'amount' => $usd, 'status' => 'PENDING', 'reference' => $cid, 'operator' => 'coffre']); } catch (Throwable $e) { /* le crédit n'en dépend pas */ }
   }
   $paid = credit_paid_deposit(['ref' => $cid, 'amount' => $usd, 'extId' => $h, 'paid' => true, 'creditReceived' => true, 'allowSmall' => true, 'operator' => 'coffre']);
+  if (!empty($paid['ok'])) coffre_small_done($uid, $plan['cids'] ?? [], $cid);
   if (!empty($paid['ok']) && empty($paid['duplicate'])) {
     try { $vt = orolado_crypto_vault(load_db(orolado_data_file()), $uid); supabase_sync_real_min($uid, $vt['real'] ?? 0); } catch (Throwable $e) { /* ignore */ }
     coffre_log('credit', ['net' => $chain, 'addr' => $addr, 'sym' => $sym, 'units' => $units, 'usd' => $usd]);

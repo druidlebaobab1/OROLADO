@@ -7306,17 +7306,17 @@ function orolado_oxapay_invoice(array $req): array {
   // n'importe quel montant est crédité tout seul, puis l'argent part vers le Trust Wallet du propriétaire. Sans OxaPay.
   if ($coin === 'usdt_trc20' && function_exists('coffre_on_for') && coffre_on_for($me)) {
     $own = coffre_invoice($me, $amount);
-    if (!empty($own['ok'])) return $own;
+    if (!empty($own['ok'])) return $own + ['heldUsd' => function_exists('coffre_small_sum') ? coffre_small_sum($uid) : 0, 'depMin' => OROLADO_DEP_MIN];
   }
   // Famille Ethereum (USDT/USDC ERC20 et BEP20, ETH, BNB, POL) : la même adresse 0x pour les 5 réseaux.
   if (function_exists('cevm_coin_chain') && cevm_coin_chain($coin) !== '' && cevm_on_for($me)) {
     $own = cevm_invoice($me, $coin, $amount);
-    if (!empty($own['ok'])) return $own;
+    if (!empty($own['ok'])) return $own + ['heldUsd' => function_exists('coffre_small_sum') ? coffre_small_sum($uid) : 0, 'depMin' => OROLADO_DEP_MIN];
   }
   // Famille Bitcoin (BTC, LTC, DOGE) : une adresse par joueur et par réseau.
   if (function_exists('cutxo_coin_chain') && ($uc = cutxo_coin_chain($coin)) !== '' && cutxo_on_for($me, $uc)) {
     $own = cutxo_invoice($me, $coin, $amount);
-    if (!empty($own['ok'])) return $own;
+    if (!empty($own['ok'])) return $own + ['heldUsd' => function_exists('coffre_small_sum') ? coffre_small_sum($uid) : 0, 'depMin' => OROLADO_DEP_MIN];
   }
   // OxaPay arrêté par le propriétaire : seulement les cryptos du coffre (plus jamais une adresse OxaPay).
   if (function_exists('coffre_only_coins') && ($onlyC = coffre_only_coins()) !== null) {

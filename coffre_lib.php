@@ -385,6 +385,33 @@ function coffre_send_usdt(string $from, string $to, int $units, int $feeLimitSun
 
 /* ===================== Dépôts : adresse, détection, crédit ===================== */
 
+/* 2026-12-15 (propriétaire) : DÉPÔT CRYPTO MINIMUM 5 $ (OROLADO_DEP_MIN). Un envoi plus petit n'est JAMAIS perdu : il est gardé
+ * (data/coffre/small/<joueur>.json) et crédité, avec les envois gardés, dès que le total du joueur atteint 5 $.
+ * Un envoi gardé n'est noté qu'une fois (son numéro), même si la blockchain le remontre à chaque ronde. */
+function coffre_small_min(): float { return defined('OROLADO_DEP_MIN') ? (float) OROLADO_DEP_MIN : 5.0; }
+function coffre_small_file(string $uid): string { $d = coffre_dir() . '/small'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d . '/' . hash('sha256', 'sm|' . $uid) . '.json'; }
+/** Somme gardée (pas encore créditée) pour l'écran du joueur. */
+function coffre_small_sum(string $uid): float { $s = coffre_json(coffre_small_file($uid)); $t = 0.0; foreach (($s['held'] ?? []) as $h) $t += (float) ($h['usd'] ?? 0); return round($t, 2); }
+/** Décision pour un envoi : ['dup'=>true] déjà vu ; ['hold'=>true] gardé ; sinon ['usd'=>total à créditer, 'cids'=>envois gardés inclus]. */
+function coffre_small_plan(string $uid, string $cid, float $usd): array {
+  $out = ['usd' => $usd, 'cids' => []];
+  coffre_json_rw(coffre_small_file($uid), static function (&$st) use ($cid, $usd, &$out) {
+    $held = $st['held'] ?? []; $done = $st['done'] ?? [];
+    if (isset($held[$cid]) || in_array($cid, $done, true)) { $out = ['dup' => true]; return; }
+    $sum = 0.0; foreach ($held as $h) $sum += (float) ($h['usd'] ?? 0);
+    if ($usd + $sum + 0.0001 < coffre_small_min()) { $held[$cid] = ['usd' => $usd, 'at' => time()]; $st['held'] = $held; $out = ['hold' => true, 'sum' => round($usd + $sum, 2)]; return; }
+    $out = ['usd' => round($usd + $sum, 2), 'cids' => array_keys($held)];
+  });
+  return $out;
+}
+/** Après un crédit réussi : les envois gardés sont comptés (jamais recrédités). */
+function coffre_small_done(string $uid, array $cids, string $cur): void {
+  coffre_json_rw(coffre_small_file($uid), static function (&$st) use ($cids, $cur) {
+    foreach ($cids as $c) unset($st['held'][$c]);
+    $st['done'] = array_slice(array_values(array_unique(array_merge($st['done'] ?? [], $cids, [$cur]))), -500);
+  });
+}
+
 function coffre_parent_id(string $uid): string { return 'own_' . preg_replace('/[^a-zA-Z0-9]/', '', $uid) . '_tron'; }
 
 /** Écran de dépôt : l'adresse permanente du joueur (même forme de réponse que les adresses OxaPay). */
@@ -418,6 +445,10 @@ function coffre_credit(string $uid, string $addr, array $tx): array {
     if (orolado_txid_already_used(load_db(orolado_data_file()), $h)) return ['ok' => true, 'duplicate' => true];
     $pid = coffre_parent_id($uid);
     $cid = $pid . '_x' . substr(sha1($h), 0, 12);
+    $plan = coffre_small_plan($uid, $cid, $usd);
+    if (!empty($plan['dup'])) return ['ok' => true, 'duplicate' => true];
+    if (!empty($plan['hold'])) { coffre_log('petit_garde', ['uid' => $uid, 'usd' => $usd, 'total' => $plan['sum']]); return ['ok' => true, 'duplicate' => true, 'held' => true]; }
+    $usd = (float) $plan['usd'];
     orolado_deposit_append_locked(['id' => $cid, 'ref' => $cid, 'parentId' => $pid, 'userId' => $uid, 'operator' => 'coffre', 'kind' => 'own',
       'network' => 'TRC20', 'coin' => 'usdt_trc20', 'status' => 'PENDING', 'amount' => $usd, 'currency' => 'USD', 'txid' => $h, 'txids' => [$h],
       'from' => (string) ($tx['from'] ?? ''), 'address' => $addr, 'at' => date('c')]);
@@ -425,6 +456,7 @@ function coffre_credit(string $uid, string $addr, array $tx): array {
       try { supabase_insert_deposit(['id' => $cid, 'user_id' => orolado_balance_uuid(load_db(orolado_data_file()), $uid), 'amount' => $usd, 'status' => 'PENDING', 'reference' => $cid, 'operator' => 'coffre']); } catch (Throwable $e) { /* le crédit n'en dépend pas */ }
     }
     $paid = credit_paid_deposit(['ref' => $cid, 'amount' => $usd, 'extId' => $h, 'paid' => true, 'creditReceived' => true, 'allowSmall' => true, 'operator' => 'coffre']);
+    if (!empty($paid['ok'])) coffre_small_done($uid, $plan['cids'] ?? [], $cid);
     if (!empty($paid['ok']) && empty($paid['duplicate'])) {
       coffre_json_rw(coffre_index_file(), static function (&$st) use ($addr, $usd) { if (isset($st[$addr])) { $st[$addr]['due'] = $st[$addr]['due'] ?: time(); $st[$addr]['got'] = round((float) ($st[$addr]['got'] ?? 0) + $usd, 6); $st[$addr]['bal'] = round((float) ($st[$addr]['bal'] ?? 0) + $usd, 6); } });
       try { $vt = orolado_crypto_vault(load_db(orolado_data_file()), $uid); supabase_sync_real_min($uid, $vt['real'] ?? 0); } catch (Throwable $e) { /* ignore */ }

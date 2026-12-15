@@ -2983,7 +2983,10 @@ if ($action === 'geniuspayStart') {
 }
 
 if ($action === 'oxapayStatus') {
-  echo json_encode(orolado_oxapay_status(['token' => $token] + $req));
+  $st = orolado_oxapay_status(['token' => $token] + $req);
+  // 2026-12-15 : petits envois crypto gardés (minimum 5 $) — montrés au joueur sur l'écran du dépôt
+  if (!empty($st['ok']) && function_exists('coffre_small_sum')) { try { $meS = orolado_session_user(load_db(orolado_data_file()), (string) $token); if ($meS) $st['heldUsd'] = coffre_small_sum((string) $meS['id']); } catch (Throwable $e) { /* ignore */ } }
+  echo json_encode($st);
   exit;
 }
 
