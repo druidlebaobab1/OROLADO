@@ -861,6 +861,8 @@ function admin_wd_is_silenced(array $w): bool {
 function admin_wd_is_open(array $w): bool {
   // 2026-12-15 (propriétaire) : un retrait « hors registre » ne disparaît plus de « À payer » (6-7 vrais retraits avaient disparu) :
   // il reste affiché en orange « à vérifier » ; l'admin le valide après confirmation (force_offsite).
+  // Seulement depuis le dimanche 13/12/2026 : les plus anciens ont déjà été payés à la main (propriétaire).
+  if (!empty($w['offsite'])) { $t = strtotime((string) ($w['createdAt'] ?? '')); if (!$t || $t < strtotime('2026-12-13T00:00:00Z')) return false; }
   if (admin_wd_is_paid($w) || admin_wd_is_rejected($w) || admin_wd_is_silenced($w)) return false;
   return true;
 }
