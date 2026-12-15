@@ -7538,7 +7538,7 @@ setInterval(() => {
     + (s.flag === 'red' ? '<br><b style="color:#DC2626">⚠ But déjà marqué AVANT ce pari (pas encore dans le score du pari) : à vérifier</b>' : s.flag === 'orange' ? '<br><b style="color:#D97706">⚠ But dans la même minute que le pari</b>' : '');
   const selTxt = r => (r.sel || []).map(s => e(s.t) + ' → <b>' + e(s.l) + '</b> (' + Number(s.odd).toFixed(2) + ')' + lvTxt(s) + (s.r === 'won' ? ' ✅' : s.r === 'lost' ? ' ❌' : s.r === 'void' ? ' ↩️' : s.r === 'hwon' ? ' ½✅' : s.r === 'hlost' ? ' ½❌' : '')).join('<br>') + (r.nSel > (r.sel || []).length ? '<br>+ ' + (r.nSel - r.sel.length) + ' autre(s)' : '');
   const ST = {open:'⏳ En cours', won:'✅ Gagné', lost:'❌ Perdu', void:'↩️ Remboursé'};
-  const betRow = r => '<tr><td>' + hm(r.at) + '</td><td class="wr">' + who(r) + '<div class="pd-sel">' + selTxt(r) + '</div></td><td><span class="pd-k ' + r.kind + '">' + KN[r.kind] + '</span>' + (r.kind === 'live' && (r.sel || []).some(s => !s.lv) ? '<br><span class="pd-k pre">+ avant-match</span>' : '') + '</td><td>' + m(r.stake) + '</td><td>' + Number(r.odd).toFixed(2) + '</td><td>' + (ST[r.status] || e(r.status)) + '</td><td>' + (r.status === 'open' ? '<span class="muted">' + m(r.pot) + '</span>' : m(r.win)) + '</td></tr>';
+  const betRow = r => '<tr><td>' + hm(r.at) + '</td><td class="wr">' + who(r) + '<div class="pd-sel">' + selTxt(r) + '</div></td><td><span class="pd-k ' + r.kind + '">' + KN[r.kind] + '</span>' + (r.kind === 'live' && (r.sel || []).some(s => !s.lv) ? '<br><span class="pd-k pre">+ avant-match</span>' : '') + '</td><td>' + m(r.stake) + '</td><td>' + Number(r.odd).toFixed(2) + '</td><td>' + ((r.co != null ? '💰 Encaissé ' + Number(r.co).toFixed(2) + ' $' + (r.done ? ' à ' + hm(r.done) : '') : (ST[r.status] || e(r.status)))) + '</td><td>' + (r.status === 'open' ? '<span class="muted">' + m(r.pot) + '</span>' : m(r.win)) + '</td></tr>';
   const BH = ['Heure', 'Joueur et choix', 'Type', 'Mise', 'Cote', 'État', 'Gain'];
   const MK = {'1x2':'Résultat 1X2', dc:'Double chance', dnb:'Remboursé si nul', ou:'Plus / moins de buts', btts:'Les deux marquent', ah:'Handicap asiatique', eh:'Handicap', cs:'Score exact', ht1x2:'Mi-temps 1X2', htou:'Buts 1re mi-temps', htft:'Mi-temps / fin', tth:'Buts équipe 1', tta:'Buts équipe 2', oe:'Pair / impair', pred:'Predict', autre:'Autres'};
   const TABS = {paris:[['sum','Résumé'],['pl','Joueurs'],['mo','Matchs & options'],['cp','Coupons'],['set','⚙️ Réglages']], trade:[['sum','Résumé'],['pl','Joueurs'],['as','Actifs'],['cp','Trades']]};
@@ -7727,11 +7727,13 @@ async function spPlayerInit(u) {
   // pour suivre un joueur : voir s'il valide souvent, ou s'il lui manque toujours une équipe sur ses gros codes.
   const LEG = {won:['✅','#5CF59A'], lost:['❌','#FF7A90'], void:['↺','#FCD34D'], hwon:['½✅','#5CF59A'], hlost:['½❌','#FF7A90']};
   const leg = x => { const r = LEG[x.r] || ['⏳', '#94A3B8']; return '<span style="color:' + r[1] + ';font-weight:700">' + r[0] + '</span> ' + esc(x.t) + ' → <b>' + esc(x.l) + '</b> (' + (+x.odd).toFixed(2) + ')'; };
-  list.innerHTML = '<p class="muted" style="padding:0 2px 8px;font-size:.8rem">Par équipe : ✅ validée · ❌ ratée · ↺ remboursée · ⏳ pas encore finie</p>' +
+  list.innerHTML = '<p class="muted" style="padding:0 2px 8px;font-size:.8rem">Par équipe : ✅ validée · ❌ ratée · ↺ remboursée · ⏳ pas encore finie · ⏸ plus suivie (coupon encaissé)</p>' +
     '<div class="table-wrap"><table><thead><tr><th>Matchs (coche par équipe)</th><th>Mode</th><th>Mise</th><th>Cote</th><th>Statut</th><th>Gain</th><th>Date</th></tr></thead><tbody>' +
-    bets.map(b => { const st = ST[b.status] || [esc(b.status || '—'), '#94A3B8'];
-      return '<tr><td style="white-space:normal;min-width:180px">' + (b.sel || []).map(leg).join('<br>') + '</td><td>' + (b.mode === 'real' ? 'Réel' : 'Démo') +
-        '</td><td>' + gmMoney(b.stake) + '</td><td>' + (+b.odd).toFixed(2) + '</td><td style="color:' + st[1] + ';white-space:nowrap">' + st[0] + '</td><td>' + (b.status === 'won' || b.status === 'void' ? gmMoney(b.win) : '—') +
+    bets.map(b => { let st = ST[b.status] || [esc(b.status || '—'), '#94A3B8'];
+      const coT = b.co != null ? '<div style="display:inline-block;background:#78350f;color:#FDE68A;font-weight:800;border-radius:6px;padding:2px 8px;margin-bottom:4px">💰 Encaissé avant la fin · ' + gmMoney(b.co) + (b.done ? ' · ' + esc(fdate(new Date(b.done * 1000).toISOString())) : '') + '</div><br>' : '';
+      if (b.co != null) st = ['💰 Encaissé', '#FBBF24'];
+      return '<tr><td style="white-space:normal;min-width:180px">' + coT + (b.sel || []).map(x => b.co != null && x.r == null ? leg(x).replace('⏳', '⏸') : leg(x)).join('<br>') + '</td><td>' + (b.mode === 'real' ? 'Réel' : 'Démo') +
+        '</td><td>' + gmMoney(b.stake) + '</td><td>' + (+b.odd).toFixed(2) + '</td><td style="color:' + st[1] + ';white-space:nowrap">' + st[0] + '</td><td>' + (b.co != null || b.status === 'won' || b.status === 'void' ? gmMoney(b.co != null ? b.co : b.win) : '—') +
         '</td><td>' + esc(fdate(b.at ? new Date(b.at * 1000).toISOString() : '')) + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function gmPlayerBox() {
