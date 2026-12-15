@@ -5976,6 +5976,14 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">' +
         '<div style="padding:10px;border-radius:10px;background:rgba(253,224,71,.08);border:1px solid rgba(253,224,71,.35)"><small class="muted">Pas encore chez moi</small><br><b style="font-size:24px;color:#FDE047;white-space:nowrap">' + f(wait) + '</b><br><small class="muted">reçu des joueurs, encore sur le site</small></div>' +
         '<div style="padding:10px;border-radius:10px;background:rgba(134,239,172,.08);border:1px solid rgba(134,239,172,.35)"><small class="muted">Déjà sur mon Trust Wallet</small><br><b style="font-size:24px;color:#86EFAC;white-space:nowrap">' + f(home) + '</b><br><small class="muted">déjà parti, à moi</small></div></div></div>'; }
+    // 2026-12-15 (propriétaire) : petits montants d'essence, réseau par réseau (frais d'UN envoi, environ).
+    h += '<div class="nt-card" style="margin-bottom:12px"><b style="font-size:15px">⛽ Frais pour faire venir l’argent chez moi</b><br><small class="muted">Chaque adresse de joueur = 1 envoi. Recharge seulement le réseau où il y a de l’argent qui attend.</small>' +
+      '<table style="margin-top:6px"><tr><th>Réseau</th><th>Frais d’1 envoi</th><th>À recharger</th></tr>' +
+      '<tr><td>USDT BNB Chain</td><td>≈ 0,03 $</td><td>0,002 BNB (≈ 1,20 $)</td></tr>' +
+      '<tr><td>USDT Polygon</td><td>≈ 0,01 $</td><td>1 POL (≈ 0,25 $)</td></tr>' +
+      '<tr><td>USDT TRON</td><td>≈ 7 à 14 TRX (≈ 2 à 4 $)</td><td>30 TRX (≈ 9 $)</td></tr>' +
+      '<tr><td>Bitcoin, Litecoin, Dogecoin</td><td>pris sur le montant</td><td>rien</td></tr></table>' +
+      '<small class="muted">TRON coûte plus cher : une adresse avec moins de 5 $ n’en vaut pas encore la peine, laisse-la grossir. Chaque recharge va à l’adresse du réservoir de CE réseau (montrée plus bas), en envoyant SA monnaie (BNB, POL ou TRX).</small></div>';
     // 2026-11-20 : UNE alerte claire par réseau dont le réservoir manque d'essence (au lieu de dizaines de lignes au journal).
     (r.gasAlerts || []).forEach(a => { h += '<div class="nt-card" style="border-color:#FCA5A5;background:rgba(239,68,68,.08)"><b style="font-size:15px;overflow-wrap:anywhere">' + esc(a.txt) + '</b>' +
       (a.addr ? '<br><small class="muted">Adresse du réservoir (réseau ' + esc(a.name) + ', envoie seulement du ' + esc(a.coin) + ') :</small><br><code style="word-break:break-all;color:#FDE047">' + esc(a.addr) + '</code> <button class="mini" data-cp="' + esc(a.addr) + '">Copier</button>' : '') +
