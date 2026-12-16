@@ -15215,7 +15215,7 @@ html body #depositModal#depositModal #depositBox #dcpMmLink .dcp-go{flex:0 0 aut
 
 /* 2026-12-16 (propriétaire, exemple D2) : petit bonnet de Noël porté sur le coin haut-droit du bouton +, bec vers la droite et le bas, sans cacher le + */
 #msPlus{overflow:visible!important}
-#msPlus::after{content:"";position:absolute;right:-17px;top:-7px;width:30px;height:25px;background:url(../img/ui/hat.svg?v=1) center/contain no-repeat;transform:rotate(78deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#msPlus::after{content:"";position:absolute;right:-15px;top:-5px;width:25px;height:23px;background:url(../img/ui/hat-noel-plus.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:3}
 
 /* 2026-12-16 (propriétaire) : application Android seulement — Recharger un peu moins haut (la place va au solde) */
 html.and-app:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge{min-height:40px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important}
