@@ -4800,7 +4800,7 @@ function orolado_min_deposit(?array $me): float {
 }
 /** 2026-11-28 (propriétaire : « dépôt minimum 3 $, UNIQUEMENT GeniusPay ; la crypto, tu ne touches pas ») : minimum 3 $ pour
  *  GeniusPay seulement (geniuspay_lib.php). Flutterwave, Maketou et la crypto gardent leurs minimums d'avant. */
-const OROLADO_DEP_MIN = 3.0; // 2026-12-15 soir (propriétaire) : retour à 3 $ comme avant (5 $ seulement quelques heures)
+const OROLADO_DEP_MIN = 2.0; // 2026-12-16 (propriétaire) : 2 $ (avant : 1 $ jusqu'au 28/11/2026, puis 3 $, 5 $ quelques heures le 15/12)
 /** Seuil pour CRÉDITER un dépôt déjà payé (inchangé, 1 $ comme avant) : jamais d'argent payé non crédité. */
 const OROLADO_DEP_CREDIT_FLOOR = 1.0;
 
