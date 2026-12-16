@@ -223,7 +223,7 @@ html body #toast.toast.toast-bal .lux-msg-ico{display:none!important}
 .topbar{flex-shrink:0;padding:0;padding-top:env(safe-area-inset-top,0px);background:rgba(18,15,10,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(16px);position:relative;z-index:50}
 .topbar-row{display:flex;align-items:center;width:100%;padding:6px 8px;gap:6px;position:relative;min-height:40px}
 .topbar-row .btn-deposit{position:static;left:auto;margin-left:0;margin-right:0;min-width:max-content;z-index:6;flex:0 0 auto;overflow:visible}
-.auth-quick{display:flex;gap:5px;align-items:center;flex-shrink:0;min-width:0;z-index:2}
+.auth-quick{display:flex;gap:5px;align-items:center;flex-shrink:0;min-width:0;z-index:2;width:30px!important;height:30px!important}
 .topbar-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;margin-left:auto}
 .brand-lockup.mini{flex-direction:row;gap:4px;flex-shrink:0;min-width:0;cursor:pointer}
 .brand-lockup.mini .brand{font-size:.7rem;white-space:nowrap}
@@ -1204,7 +1204,7 @@ button.metric-btn.on{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,
 .admin-table-wrap{max-height:min(62vh,560px);overflow:auto;border:1px solid rgba(255,255,255,.06);border-radius:10px}
 .admin-table{width:100%;border-collapse:collapse;font-size:.72rem}
 .admin-table th,.admin-table td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:left;white-space:nowrap}
-.admin-table th{color:var(--muted);font-size:.62rem;text-transform:uppercase;position:sticky;top:0;background:#161209;z-index:2}
+.admin-table th{color:var(--muted);font-size:.62rem;text-transform:uppercase;position:sticky;top:0;background:#161209;z-index:2;width:30px!important;height:30px!important}
 .admin-table th.sortable{cursor:pointer;color:var(--gold)}
 .admin-email{display:inline-block;max-width:22ch;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .admin-net-panel{display:grid;gap:10px;padding:12px}
@@ -2919,7 +2919,7 @@ html body .asset-chip[data-asset="boomspike"] .payout-live{position:relative;z-i
   html:not(.is-tv).is-android #screenTrade .pad,
   html:not(.is-tv).is-ios #screenTrade .pad{
     background:#000000!important;overflow:hidden}
-  html:not(.is-tv) #screenTrade .pad > *{position:relative;z-index:2}
+  html:not(.is-tv) #screenTrade .pad > *{position:relative;z-index:2;width:30px!important;height:30px!important}
   html:not(.is-tv) #screenTrade .pad::after{
     content:"";position:absolute;left:0;right:0;bottom:0;z-index:0;pointer-events:none;
     height:calc(92px + env(safe-area-inset-bottom, 40px));
@@ -5829,7 +5829,7 @@ html body .topbar .portal-btn.portal-btn .ph-house{stroke:#251500!important;stro
 html body .topbar .portal-btn.portal-btn .ph-glow{fill:#FFF6DA!important;opacity:1!important}
 html body .topbar .portal-btn.portal-btn .ph-chim{stroke:#FFFFFF!important;stroke-width:1.6!important}
 html body .topbar .tb-left > .portal-btn.portal-btn .pw-lbl,html body .topbar .topbar-row > .portal-btn.portal-btn .pw-lbl{font:800 8.5px/9px "Plus Jakarta Sans",system-ui,sans-serif!important;letter-spacing:.04em!important;color:#FFD27A!important;text-transform:none!important}
-html body .topbar .portal-btn.portal-btn .pw-prog{z-index:2}
+html body .topbar .portal-btn.portal-btn .pw-prog{z-index:2;width:30px!important;height:30px!important}
 @keyframes ggShine{0%,100%{box-shadow:0 0 0 1px rgba(255,231,163,.65) inset}50%{box-shadow:0 0 0 1px rgba(255,231,163,.8) inset}}
 html body .topbar .tb-left > .portal-btn.portal-btn svg,html body .topbar .topbar-row > .portal-btn.portal-btn svg{animation:ggShine 3s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){html body .topbar .portal-btn.portal-btn svg{animation:none!important}}
@@ -6271,7 +6271,7 @@ html body .defi-win .dw-in{position:relative;overflow:visible!important;min-widt
   border:1px solid rgba(255,210,122,.7)!important;box-shadow:0 0 0 1px rgba(255,255,255,.05) inset!important;
   animation:dwPop .55s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes dwPop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-html body .defi-win .dw-in > :not(.dw-rays):not(.dw-sp){position:relative;z-index:2}
+html body .defi-win .dw-in > :not(.dw-rays):not(.dw-sp){position:relative;z-index:2;width:30px!important;height:30px!important}
 /* Rayons dorés qui tournent derrière l'icône. */
 html body .defi-win .dw-rays{position:absolute;z-index:0;left:50%;top:58px;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;pointer-events:none;
   background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.32) 0deg 6deg,transparent 6deg 20deg);
@@ -6399,7 +6399,7 @@ html body #depositSuccessModal > .modal-box{border-color:rgba(75,227,168,.6)!imp
   background:radial-gradient(circle at 50% -10%,rgba(75,227,168,.40),rgba(242,193,78,.20) 45%,rgba(32,24,9,.97) 76%),
     url("galaxy-modal.svg?v=3442") center/cover no-repeat,#0A0806!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.05) inset!important}
-html body :is(#wdConfirmModal,#depositSuccessModal) > .modal-box > :not(.cosmo-rays):not(.cosmo-sp){position:relative;z-index:2}
+html body :is(#wdConfirmModal,#depositSuccessModal) > .modal-box > :not(.cosmo-rays):not(.cosmo-sp){position:relative;z-index:2;width:30px!important;height:30px!important}
 html body :is(#wdConfirmModal,#depositSuccessModal) > .modal-box > .btn-close{position:absolute!important;z-index:3}
 html body .modal-box.cosmo-pop{animation:cosmoPop .55s cubic-bezier(.2,1.4,.4,1) both}
 /* « scale » (et non « transform ») : la fenêtre reste bien centrée pendant l apparition. */
@@ -6593,7 +6593,7 @@ html body #helpModal > .modal-box{position:relative;overflow:hidden!important;te
   background:radial-gradient(circle at 50% -8%,rgba(224,168,36,.42),rgba(242,193,78,.20) 42%,rgba(32,24,9,.97) 74%),
     url("galaxy-modal.svg?v=3442") center/cover no-repeat,#0A0806!important;
   box-shadow:0 0 0 1px rgba(255,255,255,.05) inset!important}
-html body #helpModal > .modal-box > :not(.cosmo-sp):not(.help-hero){position:relative;z-index:2}
+html body #helpModal > .modal-box > :not(.cosmo-sp):not(.help-hero){position:relative;z-index:2;width:30px!important;height:30px!important}
 html body #helpModal > .modal-box > .btn-close{position:absolute!important;z-index:3}
 html body #helpModal .help-hero{position:relative;height:84px;display:grid;place-items:center;margin:2px 0 4px;z-index:1}
 html body #helpModal .help-hero .cosmo-rays{top:42px;background:repeating-conic-gradient(from 0deg,rgba(242,193,78,.30) 0deg 6deg,transparent 6deg 20deg)!important}
@@ -7107,7 +7107,7 @@ html body #passModal .modal-title,html body #emailModal .modal-title,html body #
 html body #otpModal .modal-title,html body #forgotModal .modal-title{display:table!important;margin-left:auto!important;margin-right:auto!important;padding:4px 14px!important;
   border:1px solid rgba(var(--c),.7)!important;background:rgba(var(--c),.18)!important;border-radius:999px!important;box-shadow:none!important}
 html body #depositModal#depositModal #payMethodCard .pm-go{position:absolute!important;right:10px;bottom:7px;margin:0!important;width:20px!important;height:20px!important;border-radius:50%!important;
-  display:grid!important;place-items:center;z-index:2}
+  display:grid!important;place-items:center;z-index:2;width:30px!important;height:30px!important}
 html body #depositModal#depositModal #payMethodCard .pm-go svg{width:12px;height:12px;fill:none;stroke:#150B00;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 html body #depositModal#depositModal #payMethodCard .pay-method-desc{padding-right:28px!important}
 
@@ -7302,7 +7302,7 @@ html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-put:act
 html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-trade .bt-arr{position:absolute!important;left:6px;top:50%;
   height:calc(100% - 14px)!important;width:auto!important;aspect-ratio:1;max-height:44px!important;max-width:44px!important;transform:translateY(-50%);
   box-sizing:border-box;padding:9px!important;border-radius:50%;background:#fff;stroke-width:3.4!important;fill:none!important;
-  box-shadow:0 0 0 3px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.35);z-index:2}
+  box-shadow:0 0 0 3px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.35);z-index:2;width:30px!important;height:30px!important}
 html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-call .bt-arr,html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-call .bt-arr path{stroke:#15803D!important}
 html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-put .bt-arr,html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-put .bt-arr path{stroke:#BE123C!important}
 /* 2026-11-02 (propriétaire) : on pousse le texte pour qu'il ne croise plus le rond (un peu d'espace),
@@ -7317,7 +7317,7 @@ html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-trade::
   border-radius:50%;border:2px dashed rgba(255,226,140,.9);animation:btRing 5s linear infinite;pointer-events:none;z-index:1;background:none!important;display:block!important;box-sizing:border-box}
 html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-put::after{left:auto!important;right:4px!important}
 @keyframes btRing{to{transform:rotate(360deg)}}
-html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-trade .bt-txt{position:relative;z-index:2}
+html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .btn-trade .bt-txt{position:relative;z-index:2;width:30px!important;height:30px!important}
 
 /* ===== v2450 — TERMINAL sombre et transparent, planètes très légères, cases qui s'allument « comme de l'eau » ===== */
 html body #tradeWrap#tradeWrap#tradeWrap:not(#z1):not(#z2):not(#z3) .pad{
@@ -9434,7 +9434,7 @@ html body #otpModal #err-otpCode{white-space:nowrap;overflow:hidden;text-overflo
 @media (orientation:landscape) and (max-height:500px){#coachModal{align-items:center}#coachModal .coach-card{margin:0;max-height:94vh;overflow:auto;padding:12px 14px}#coachModal .coach-big svg{width:38px;height:38px}#coachModal p{margin-bottom:8px}#coachModal .coach-steps,#coachModal .coach-cmp{margin-bottom:10px}}
 /* v2661 — même style que les grandes notifications du site (lueur dorée en haut, icônes trait doré fin). */
 #coachModal .coach-card{background:radial-gradient(circle at 50% 0%,rgba(201,150,47,.12),rgba(9,8,6,.98) 70%);border:1px solid rgba(201,150,47,.28);box-shadow:none;overflow:hidden}
-#coachModal .coach-body{position:relative;z-index:2}
+#coachModal .coach-body{position:relative;z-index:2;width:30px!important;height:30px!important}
 #coachModal .coach-rays{position:absolute;z-index:0;left:50%;top:44px;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,rgba(255,214,110,.28),rgba(242,179,61,.08) 45%,rgba(242,179,61,0) 70%)}
 #coachModal .coach-x{z-index:3}
@@ -9858,7 +9858,7 @@ html body .li-img{object-fit:contain!important;filter:drop-shadow(0 3px 7px rgba
 html body #liveModal .lh-fi .li-img{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tc) 45%,transparent)) drop-shadow(0 4px 7px rgba(0,0,0,.5))}
 html body #liveModal .lh-tile b{overflow-wrap:anywhere;hyphens:auto}
 html body #liveModal .lh-tile small{color:#E6DCC9;overflow-wrap:anywhere}
-html body #liveModal .lh-tile .lh-b{z-index:2}
+html body #liveModal .lh-tile .lh-b{z-index:2;width:30px!important;height:30px!important}
 /* page « inscris-toi » */
 #liveModal .lgu{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px 4px;max-width:420px;margin:0 auto}
 #liveModal .lgu-ico{width:92px;height:92px;margin:6px 0 16px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
@@ -9931,7 +9931,7 @@ html body #portalModal #portalTabs{display:none!important}
 }
 #portalModal .gh-tile.big{grid-column:1/-1;min-height:118px;flex-direction:row;align-items:center;gap:14px;padding:16px}
 #portalModal .gh-tile.wide{grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center}
-#portalModal .gh-ico{width:52px;height:52px;flex:0 0 52px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));position:relative;z-index:2}
+#portalModal .gh-ico{width:52px;height:52px;flex:0 0 52px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));position:relative;z-index:2;width:30px!important;height:30px!important}
 #portalModal .gh-tile.big .gh-ico{width:62px;height:62px;flex:0 0 62px}
 #portalModal .gh-ico .li-ico{width:100%;height:100%;display:block}
 #portalModal .gh-txt{display:flex;flex-direction:column;gap:3px;min-width:0;position:relative;z-index:2;max-width:100%}
@@ -10233,7 +10233,7 @@ html[dir="rtl"] #casinoModal .cs-plane{right:auto;left:16px}
 #casinoModal .whl2{position:relative;width:min(270px,72vw);aspect-ratio:1}
 #casinoModal .whl2-rot{position:absolute;inset:0}
 #casinoModal .whl2-rot svg{width:100%;height:100%}
-#casinoModal .whl2-pin{position:absolute;left:50%;top:-8px;width:26px;height:34px;margin-left:-13px;background:linear-gradient(180deg,#FFF1C2,#F2B33D);clip-path:polygon(50% 100%,0 0,100% 0);z-index:2}
+#casinoModal .whl2-pin{position:absolute;left:50%;top:-8px;width:26px;height:34px;margin-left:-13px;background:linear-gradient(180deg,#FFF1C2,#F2B33D);clip-path:polygon(50% 100%,0 0,100% 0);z-index:2;width:30px!important;height:30px!important}
 /* course */
 #casinoModal .race-stage{align-items:stretch;gap:4px;padding:10px}
 #casinoModal .lane{position:relative;height:34px;border-radius:8px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 18px,rgba(255,255,255,.02) 18px 36px);display:flex;align-items:center}
@@ -10875,7 +10875,7 @@ html body #casinoModal .whl-leg span{font-size:10px;padding:1px 5px;border-radiu
 /* ---- Darts ---- */
 #casinoModal .dr-board{position:relative;width:min(300px,80vw,44vh);aspect-ratio:1;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5))}
 #casinoModal .dr-board > svg{width:100%;height:100%;display:block}
-#casinoModal .dr-dart{position:absolute;left:50%;top:50%;width:7%;aspect-ratio:20/60;opacity:0;z-index:2}
+#casinoModal .dr-dart{position:absolute;left:50%;top:50%;width:7%;aspect-ratio:20/60;opacity:0;z-index:2;width:30px!important;height:30px!important}
 #casinoModal .dr-dart svg{width:100%;height:100%;display:block}
 /* ---- page « ? » immergée ---- */
 #casinoModal .cs-sheet{background:rgba(14,10,4,.55)}
@@ -11341,7 +11341,7 @@ html body #liveModal .lh-f b{font-size:12.5px;font-weight:800;line-height:1.15;o
 html body #liveModal .lh-f.feat b{font-size:13.5px}
 html body #liveModal .lh-f small{font-size:10.5px;line-height:1.2;color:rgba(251,245,234,.72);font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html body #liveModal .lh-f:active .lh-fi{transform:scale(.92)}
-html body #liveModal .lh-f .lh-b{position:absolute;top:-4px;inset-inline-end:-8px;z-index:2}
+html body #liveModal .lh-f .lh-b{position:absolute;top:-4px;inset-inline-end:-8px;z-index:2;width:30px!important;height:30px!important}
 html body #liveModal .lh-f.feat{padding-bottom:8px}
 html body #liveModal #liveHomeGrid.lh-free{gap:clamp(6px,1.8vh,16px) 4px!important;padding-top:clamp(4px,1.5vh,14px)!important}
 html body #liveModal .lh-fi{width:min(64px,17vw,8.2vh)}
@@ -11499,7 +11499,7 @@ html body #casinoModal .sb-pick .sb-g.on{background:linear-gradient(135deg,#EF44
 /* v2725 : TREASURE — coffre qui s'ouvre, or qui brille */
 html body #casinoModal .ch button{position:relative;aspect-ratio:64/58!important;padding:0!important;overflow:visible}
 html body #casinoModal .tch{position:relative;display:block;width:100%;height:100%}
-html body #casinoModal .tch-body{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;aspect-ratio:64/34;display:block;z-index:2}
+html body #casinoModal .tch-body{position:absolute;left:0;right:0;bottom:0;width:100%;height:auto;aspect-ratio:64/34;display:block;z-index:2;width:30px!important;height:30px!important}
 html body #casinoModal .tch-lid{position:absolute;left:0;right:0;bottom:calc(100% * 34 / 58 - 2px);width:100%;height:auto;aspect-ratio:64/24;display:block;z-index:3;transform-origin:8% 100%;transition:transform .45s cubic-bezier(.3,1.4,.4,1)}
 html body #casinoModal .tch-gold{position:absolute;left:12%;right:12%;bottom:calc(100% * 34 / 58 - 6px);width:76%;height:auto;aspect-ratio:64/30;z-index:1;opacity:0;transform:translateY(12px) scale(.8);transition:transform .45s .15s cubic-bezier(.3,1.6,.4,1),opacity .2s .15s}
 html body #casinoModal .tch-glow{position:absolute;left:-15%;right:-15%;top:-10%;bottom:20%;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.85),rgba(253,224,71,0) 65%);opacity:0;transition:opacity .3s .1s;z-index:0}
@@ -11873,7 +11873,7 @@ html:root body .srch-wrap{position:relative;display:block;width:100%;flex:1 1 au
 html:root body .srch-wrap > input{width:100%!important;padding-right:38px!important}
 html[dir=rtl]:root body .srch-wrap > input{padding-right:revert!important;padding-left:38px!important}
 html:root body .srch-wrap > input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
-html:root body .srch-wrap > .srch-x{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:24px;height:24px;padding:0;border:0;border-radius:50%;display:none;place-items:center;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;z-index:2}
+html:root body .srch-wrap > .srch-x{position:absolute;top:50%;right:7px;transform:translateY(-50%);width:24px;height:24px;padding:0;border:0;border-radius:50%;display:none;place-items:center;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;z-index:2;width:30px!important;height:30px!important}
 html[dir=rtl]:root body .srch-wrap > .srch-x{right:auto;left:7px}
 html:root body .srch-wrap.has-v > .srch-x{display:grid}
 html:root body .srch-wrap > .srch-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -12662,7 +12662,7 @@ html body #liveModal .live-bar #liveBarT{position:absolute!important;left:50%!im
   margin:0!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:17px!important;font-weight:900!important}
 /* v2787 (propriétaire) : Social — le bouton Retour monte en haut, sur la ligne du petit trait (jamais sur la ligne du titre) */
 html body #liveModal .live-bar{margin-top:22px!important}
-html body #liveModal .live-bar #liveBack{position:absolute!important;left:0!important;top:-37px!important;width:32px!important;height:32px!important;margin:0!important;z-index:2}
+html body #liveModal .live-bar #liveBack{position:absolute!important;left:0!important;top:-37px!important;width:32px!important;height:32px!important;margin:0!important;z-index:2;width:30px!important;height:30px!important}
 /* v2787 (propriétaire) : Profil — « Recharger + » avec un GRAND « + » bien formé (petite case foncée, + blanc épais) */
 html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge .wx-plus{width:26px!important;height:26px!important;padding:4px!important;box-sizing:border-box!important;border-radius:8px!important;background:rgba(124,45,18,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important;margin:0 0 0 8px!important}
 html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge .wx-plus path{stroke-width:3.6!important}
@@ -13465,7 +13465,7 @@ html:root body #langBarAuth#langBarAuth#langBarAuth#langBarAuth#langBarAuth#lang
 /* 2026-10-21 : photo du médaillon des jeux Action (js/casino-art.js photo()) — même place que l'ancienne image du dessin
    (cercle 53/64 du dessin, lui-même à 4 % / 92 % de la plaque) ; le dessus (reflet, contour, badge) sans ombre portée */
 html body .cs-pl > img.cs-photo{position:absolute;left:11.906%;top:11.906%;width:76.19%;height:76.19%;margin-top:1.4375%;border-radius:50%;object-fit:cover;display:block;pointer-events:none;z-index:1;-webkit-user-drag:none;user-select:none}
-html body .cs-pl > svg.cs-obj-top,html body #casinoModal .cs-pl > svg.cs-obj-top{filter:none!important;z-index:2}
+html body .cs-pl > svg.cs-obj-top,html body #casinoModal .cs-pl > svg.cs-obj-top{filter:none!important;z-index:2;width:30px!important;height:30px!important}
 /* 2026-10-21 (propriétaire : « en plein écran, les montants doivent être bien droits, sous leur titre ») : Compte réel et Démo
    du plein écran — le montant centré exactement sous son titre (comme hors plein écran) */
 html:root body #fsTradeOverlay#fsTradeOverlay#fsTradeOverlay#fsTradeOverlay#fsTradeOverlay#fsTradeOverlay#fsTradeOverlay .fs-mode-switch .fs-mode-btn .mb-amt{align-self:stretch!important;width:auto!important;max-width:none!important;text-align:center!important;justify-content:center!important;margin-inline:0!important}
@@ -13501,7 +13501,7 @@ html body .oro-welcome .ow-rays{position:absolute;left:50%;top:-104px;width:220p
 html body .oro-welcome .ow-logo{position:absolute;left:50%;top:-54px;width:112px;height:112px;margin-left:-56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#705621,#120E05);
   box-shadow:0 0 0 2px rgba(201,150,47,.55),0 0 0 6px rgba(201,150,47,.12),0 0 18px rgba(0,0,0,.5);display:grid;place-items:center}
 html body .oro-welcome .ow-logo img{width:80px;height:80px}
-html body .oro-welcome .ow-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:400 22px/32px system-ui;padding:0;cursor:pointer;z-index:2}
+html body .oro-welcome .ow-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font:400 22px/32px system-ui;padding:0;cursor:pointer;z-index:2;width:30px!important;height:30px!important}
 html[dir=rtl] body .oro-welcome .ow-x{right:auto;left:10px}
 html body .oro-welcome .ow-t{margin:0;font-size:25px;font-weight:900;line-height:1.15;background:linear-gradient(90deg,#FFE7A3,#fff 45%,#FDE68A);-webkit-background-clip:text;background-clip:text;color:transparent}
 html body .oro-welcome .ow-n{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.3;color:#FBF5EA;overflow-wrap:anywhere}
@@ -13739,7 +13739,7 @@ html:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerPr
    gabarit (plus celui du solde) — deux pastilles égales, centrées, texte rapetissé s'il le faut (toutes langues, iPhone SE → télé) */
 /* comme les grands sites : Connexion / Inscription à droite, sur toute la place à côté de la flèche retour (la règle du solde
    « 100vw − 212px » ne s'applique plus au visiteur) */
-html:root body #casinoModal#casinoModal#casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-wallet.cs-guestw{grid-column:auto!important;justify-self:start!important;margin:0!important;width:calc(100% + 52px)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:0!important;min-height:0!important;height:auto!important;max-width:none!important;min-width:0!important;justify-content:flex-end!important;outline:0;z-index:2}
+html:root body #casinoModal#casinoModal#casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-wallet.cs-guestw{grid-column:auto!important;justify-self:start!important;margin:0!important;width:calc(100% + 52px)!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:0!important;min-height:0!important;height:auto!important;max-width:none!important;min-width:0!important;justify-content:flex-end!important;outline:0;z-index:2;width:30px!important;height:30px!important}
 html:root body #casinoModal#casinoModal#casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-guestw .cs-auth{display:flex!important;align-items:center;justify-content:flex-end;gap:8px;width:100%;max-width:330px;min-width:0;margin-inline-start:auto}
 html:root body #casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-guestw .cs-in,html:root body #casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-guestw .cs-join{flex:1 1 0!important;min-width:0!important;max-width:160px!important;height:38px!important;padding:0 10px!important;border-radius:12px!important;font:800 14px/1 "Plus Jakarta Sans",system-ui,sans-serif!important;letter-spacing:0!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center}
 html:root body #casinoModal#casinoModal#casinoModal .cs-top #csBal#csBal.cs-guestw .cs-join{box-shadow:none!important}
@@ -15220,3 +15220,12 @@ html body #depositModal#depositModal #depositBox #dcpMmLink .dcp-go{flex:0 0 aut
 /* 2026-12-16 (propriétaire) : application Android seulement — Recharger un peu moins haut (la place va au solde) */
 html.and-app:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #btnExpressCrypto#btnExpressCrypto.wx-recharge{min-height:40px!important;height:auto!important;padding-top:4px!important;padding-bottom:4px!important}
 html.and-app:root body #drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile#drawerProfile #profWalletBal.wallet-card-v{line-height:1.15!important}
+
+/* 2026-12-16 (propriétaire) : petit rond vert « installer l'application » au bout, en haut de Recharger (caché dans l'application) */
+html:root body #drawerProfile #profWalletCard{position:relative!important}
+html:root body #drawerProfile#drawerProfile#drawerProfile #profWalletCard#profWalletCard #btnProfInstall.prof-inst{position:absolute!important;top:11px!important;right:14px!important;left:auto!important;bottom:auto!important;margin:0!important;grid-area:auto!important;order:0!important;width:34px;height:34px;padding:0;border:0;border-radius:50%;
+  background:linear-gradient(180deg,#34D399,#16A34A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer;z-index:2;width:30px!important;height:30px!important}
+html:root body #drawerProfile#drawerProfile#drawerProfile #profWalletCard#profWalletCard #btnProfInstall.prof-inst[hidden]{display:none!important}
+html:root body #drawerProfile #profWalletCard .prof-inst svg{width:17px;height:17px}
+html:root body #drawerProfile #profWalletCard .prof-inst:active{transform:scale(.94)}
+html:root body #drawerProfile #profWalletCard.has-inst #profWalletBal{padding-right:44px!important}

@@ -10834,6 +10834,15 @@
       }
     }
     D6.install = function () { try { doInstall().catch(function () { /* ignore */ }); } catch (eI) { /* ignore */ } };
+    // 2026-12-16 (propriétaire) : petit rond vert dans le profil, au bout en haut de Recharger : même installation que les autres boutons
+    (function () {
+      var pb = document.getElementById('btnProfInstall'); if (!pb) return;
+      var sa = !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+      if (sa) return;
+      pb.hidden = false;
+      var card = document.getElementById('profWalletCard'); if (card) card.classList.add('has-inst');
+      pb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); D6.install(); });
+    })();
     if ($('btnInstall')) $('btnInstall').addEventListener('click', D6.install);
     // 2026-10-21 (propriétaire) : bouton « Installer OROLADO » à la fin d'Apprendre et des Conditions (même effet que la bannière)
     function fillInstSlots() {
