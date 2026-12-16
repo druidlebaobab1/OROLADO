@@ -7984,8 +7984,23 @@
         if (!(k > 0.1)) apply(0);
       }
     };
-    if (window.requestAnimationFrame) requestAnimationFrame(function () { run(); fitProfIds(); }); else { run(); fitProfIds(); }
-    setTimeout(function () { run(); fitProfIds(); }, 200);
+    // 2026-12-16 (propriétaire) : APPLICATION ANDROID SEULEMENT (écran d'accueil) : Recharger un peu moins haut, le solde
+    // prend la plus grande taille qui tient sur une ligne (il était minuscule). Le site dans Chrome ne change pas.
+    var andApp = function () {
+      var de = document.documentElement;
+      var on = de.classList.contains('is-android') && !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      de.classList.toggle('and-app', on);
+      var b = $('profWalletBal');
+      if (!on || !b || !d.classList.contains('on')) return;
+      b.style.removeProperty('font-size');
+      var w = b.clientWidth; if (!w) return;
+      b.style.setProperty('white-space', 'nowrap', 'important');
+      var f = 30; b.style.setProperty('font-size', f + 'px', 'important');
+      while (f > 16 && b.scrollWidth > w + 0.5) { f -= 1; b.style.setProperty('font-size', f + 'px', 'important'); }
+    };
+    var run2 = function () { andApp(); run(); fitProfIds(); };
+    if (window.requestAnimationFrame) requestAnimationFrame(run2); else run2();
+    setTimeout(run2, 200);
   }
 
   function updateWithdrawMinHint() {
