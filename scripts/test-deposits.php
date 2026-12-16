@@ -80,7 +80,7 @@ check('solde 150 → 170', abs($bank['real'][$uuid] - 170) < 0.001, (string) $ba
 check('2e dépôt : « Dépôt réussi » (20 $)', count($notes) === 2 && $notes[1][1] == 20.0, json_encode($notes));
 
 echo "4b) 2026-11-28 : GeniusPay minimum 3 $ pour LANCER un dépôt, mais un dépôt de 1 $ lancé AVANT puis payé est crédité\n";
-check('GeniusPay : minimum 3 $ (retour 2026-12-15) ; Maketou : comme avant', OROLADO_DEP_MIN === 3.0 && orolado_min_deposit(null) === 1.0);
+check('GeniusPay : minimum 2 $ (2026-12-16) ; Maketou : comme avant', OROLADO_DEP_MIN === 2.0 && orolado_min_deposit(null) === 1.0);
 foreach ([['oro_old_gp', 'geniuspay', 1.0], ['oro_old_mk', 'maketou', 2.0]] as [$ref, $op, $am]) {
   $b0 = $bank['real'][$uuid];
   with_db_lock(function ($box) use ($uuid, $ref, $op, $am) { $box->db['deposits'][] = ['id' => $ref, 'ref' => $ref, 'userId' => $uuid, 'amount' => $am, 'status' => 'PENDING', 'operator' => $op]; return ['ok' => true]; });

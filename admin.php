@@ -8131,9 +8131,9 @@ function gmPlayerInit(u) {
       '<div><small>Rapporte par joueur</small><b class="' + (k.netPl < 0 ? 'frq-r' : 'frq-o') + '">' + usd(k.netPl) + '</b><i>dépôts moins retraits payés (' + usd(k.ws) + ')</i></div>' +
       '<div><small>Inscrits qui déposent</small><b class="frq-o">' + (Number(k.conv) || 0).toLocaleString('fr-FR') + ' %</b><i>' + n0(k.f) + ' sur ' + n0(k.s) + ' nouveaux</i></div></div>' +
       '<p class="muted" style="margin:6px 0 0">Depuis le début : ' + n0(j.depPeople) + ' joueurs ont déposé, en moyenne <b>' + usd(j.depAvgLife) + '</b> chacun.</p>';
-    const show = per === 'd30' ? 30 : 7, rows = (j.rows || []).slice(0, show);
-    h += '<div class="ptx-h">Jour par jour</div><div class="ptx-tw"><table class="ptx-t frq-t"><thead><tr><th>Date</th><th>Visit.</th><th>Conn.</th><th>Inscr.</th><th>Sans dépôt</th><th>1ers dépôts</th></tr></thead><tbody>' +
-      rows.map(r => '<tr><td>' + dd(r.d) + '</td><td class="frq-b"><b>' + n0(r.v) + '</b></td><td class="frq-g"><b>' + (r.cMin ? '≥ ' : '') + n0(r.c) + '</b></td><td class="frq-o"><b>' + n0(r.s) + '</b></td><td class="frq-r">' + n0(r.sn) + '</td><td>' + n0(r.f) + '</td></tr>').join('') +
+    const rows = (j.rows || []).slice(0, 60); // 2026-12-16 (propriétaire) : toujours la longue liste des 60 derniers jours + total des dépôts
+    h += '<div class="ptx-h">Jour par jour</div><div class="ptx-tw"><table class="ptx-t frq-t"><thead><tr><th>Date</th><th>Visit.</th><th>Conn.</th><th>Inscr.</th><th>Sans dépôt</th><th>1ers dépôts</th><th>Dépôts</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td>' + dd(r.d) + '</td><td class="frq-b"><b>' + n0(r.v) + '</b></td><td class="frq-g"><b>' + (r.cMin ? '≥ ' : '') + n0(r.c) + '</b></td><td class="frq-o"><b>' + n0(r.s) + '</b></td><td class="frq-r">' + n0(r.sn) + '</td><td>' + n0(r.f) + '</td><td class="frq-g"><b>' + usd(r.ds) + '</b><small style="display:block;opacity:.7">' + n0(r.dn) + ' dép.</small></td></tr>').join('') +
       '</tbody></table></div>';
     h += '<p class="muted" style="margin:8px 0 0">Visiteurs = téléphones ou ordinateurs qui ont ouvert le site (1 par appareil). Joueurs connectés = comptes inscrits qui ont ouvert le site. « ≥ » = jour d’avant le ' + j.actFrom.split('-').reverse().join('/') + ' : connu en partie seulement (au moins ce nombre).</p>';
     $p('frqBody').innerHTML = h;

@@ -3810,7 +3810,7 @@ function admin_pays_payload(array $req): array {
 function admin_freq_payload(array $req): array {
   $data = rtrim(orolado_data_dir(), DIRECTORY_SEPARATOR . '/');
   $today = gmdate('Y-m-d');
-  $days = []; for ($i = 0; $i < 30; $i++) $days[] = gmdate('Y-m-d', time() - $i * 86400);
+  $days = []; for ($i = 0; $i < 60; $i++) $days[] = gmdate('Y-m-d', time() - $i * 86400); // 2026-12-16 (propriétaire) : 60 jours
   $people = admin_stat_people(admin_profiles());
   $ids = []; foreach ($people as $p) { $id = (string) ($p['id'] ?? ''); if ($id !== '') $ids[$id] = true; }
   $dayOf = static function ($iso): string { $t = admin_ts((string) $iso); return $t > 0 ? gmdate('Y-m-d', $t) : ''; };
