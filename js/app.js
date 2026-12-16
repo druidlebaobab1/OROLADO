@@ -10683,14 +10683,18 @@
     }
     function privBlock(box, show) {
       var old = box.querySelector('.install-priv'); if (old) old.remove();
+      var st0 = box.querySelector('.install-ios-steps'); if (st0) st0.style.display = '';
       if (!show) return;
       var W = PRIV_T[String(document.documentElement.lang || 'en').slice(0, 2)] || PRIV_T.en, url = 'https://orolado.com';
       var d = document.createElement('div'); d.className = 'install-priv';
       d.innerHTML = '<b class="ip-t"></b><p class="ip-x"></p><div class="ip-row"><span class="ip-url" dir="ltr">orolado.com</span><button type="button" class="ip-copy"></button></div>';
       d.querySelector('.ip-t').textContent = W[0]; d.querySelector('.ip-x').textContent = W[1]; d.querySelector('.ip-copy').textContent = W[3];
       d.querySelector('.ip-copy').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); copyTxt(url); });
-      var steps = box.querySelector('.install-ios-steps'); if (steps && steps.parentNode) steps.parentNode.insertBefore(d, steps.nextSibling);
-      privMode().then(function (p) { if (!p || !d.isConnected) return; d.classList.add('on'); d.querySelector('.ip-t').style.display = 'none'; d.querySelector('.ip-x').textContent = '🔒 ' + W[2]; /* mode privé détecté : message direct, en haut */ if (steps && steps.parentNode) steps.parentNode.insertBefore(d, steps); });
+      var steps = box.querySelector('.install-ios-steps');
+      /* 2026-12-16 (propriétaire) : Android → le bloc orange SEULEMENT si la navigation privée est détectée, et alors SANS les étapes ;
+         sinon rien d'orange (le joueur installe normalement). */
+      if (steps) steps.style.display = '';
+      privMode().then(function (p) { if (!p || !steps || !steps.parentNode || box.querySelector('.install-priv')) return; d.classList.add('on'); d.querySelector('.ip-t').style.display = 'none'; d.querySelector('.ip-x').textContent = '🔒 ' + W[2]; steps.parentNode.insertBefore(d, steps); steps.style.display = 'none'; });
     }
     // 2026-10-23 : l'appli Android installée partage la mémoire du site avec Chrome → ouverte une fois, Chrome le sait
     // (plus de « Installer » dans Chrome pour un téléphone qui a déjà l'appli). Chrome qui annonce « installable » = plus installée.
