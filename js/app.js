@@ -2061,7 +2061,13 @@
       ? lastServerWager.slices
       : null;
     var locked;
-    if (required <= 0.009 || done + 0.001 >= required) {
+    var perDep = !!(lastServerWager && lastServerWager.perDeposit && isFinite(lastServerWager.locked));
+    if (perDep) {
+      // 2026-12-19 : mise ×2 comptée APRÈS chaque dépôt (calcul du serveur, orolado_wager_lock_marks)
+      locked = Math.min(bal, Math.max(0, lastServerWager.locked));
+      left = locked > 0.009 ? Math.max(0, D6.roundMoney(Number(lastServerWager.left) || 0)) : 0;
+      if (left > 0 && required > 0) pct = Math.min(99, Math.max(0, Math.round(((required - left) / required) * 100)));
+    } else if (required <= 0.009 || done + 0.001 >= required) {
       locked = 0;
     } else if (slices) {
       locked = Math.min(bal, wagerLockFifo(slices, done));
@@ -2283,6 +2289,8 @@
         done: Number(w.done),
         required: Number(w.required),
         last: Number(w.last),
+        perDeposit: !!w.perDeposit,
+        left: Number(w.left),
         slices: Array.isArray(w.slices) ? w.slices.map(function (n) { return Number(n) || 0; }).filter(function (n) { return n > 0.009; }) : [],
         at: Date.now()
       };

@@ -9,6 +9,8 @@
   de pouvoir retirer). Active côté serveur (`orolado_wager_check`, `orolado_lib.php`) ET côté site (`wagerStatus`,
   `js/app.js`). NE JAMAIS la neutraliser, la désactiver, ni glisser un retour anticipé « tout libre » : elle avait été
   retirée par erreur une fois (#1239), remise au #1243. Ne pas la changer sans demande explicite du propriétaire.
+  PAR DÉPÔT (propriétaire, 2026-12-19 : « il dépose et retire aussitôt ») : chaque dépôt doit être misé ×2 APRÈS ce dépôt
+  (`stakeAt` noté sur le dépôt, `orolado_wager_lock_marks`) ; ce qui a été misé avant ne libère jamais un nouveau dépôt.
   Contrôle : `php scripts/test-mise-x2.php` doit finir par « 0 échec(s) ».
   NB : à ne pas confondre avec le message « dépose d'abord » (jamais déposé, `orolado_wd_need_deposit_msg`), lui bien
   retiré sur demande du propriétaire (2026-12-06) — ce sont deux règles différentes.
