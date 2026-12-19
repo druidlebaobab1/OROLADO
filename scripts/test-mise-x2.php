@@ -36,6 +36,30 @@ check('déposé 10 / misé 10 : encore bloqué', $b['ok'] === false && $b['canWi
 $c = orolado_wager_check($db, ['id' => 'u1', 'realStakeVolume' => 20], 10.0);
 check('déposé 10 / misé 20 : libre', $c['ok'] === true && $c['canWithdraw'] === true && $c['locked'] < 0.009);
 
+
+echo "1b) Chaque dépôt misé ×2 APRÈS ce dépôt (2026-12-19 : il déposait 10 $ et retirait aussitôt)\n";
+// Cas réel : 39 $ déposés avant (déjà joués 363 $), puis nouveau dépôt de 10 $ (stakeAt = 363).
+$dbR = ['deposits' => [
+  ['id' => 'o1', 'userId' => 'u2', 'status' => 'COMPLETED', 'amount' => 39, 'at' => '2026-12-01T00:00:00Z'],
+  ['id' => 'n1', 'userId' => 'u2', 'status' => 'COMPLETED', 'amount' => 10, 'at' => '2026-12-19T06:00:00Z', 'stakeAt' => 363.41],
+]];
+$r1 = orolado_wager_check($dbR, ['id' => 'u2', 'realStakeVolume' => 363.41], 10.42);
+check('ancien volume 363 $ : le nouveau dépôt de 10 $ reste BLOQUÉ', $r1['ok'] === false && $r1['locked'] >= 9.99 && $r1['free'] <= 0.43, 'locked=' . $r1['locked'] . ' free=' . $r1['free']);
+check('reste à miser = 20 $', abs($r1['left'] - 20.0) < 0.01, 'left=' . $r1['left']);
+$r2 = orolado_wager_check($dbR, ['id' => 'u2', 'realStakeVolume' => 373.41], 10.42);
+check('misé 10 $ après le dépôt : encore bloqué (reste 10 $)', $r2['ok'] === false && abs($r2['left'] - 10.0) < 0.01, 'left=' . $r2['left']);
+$r3 = orolado_wager_check($dbR, ['id' => 'u2', 'realStakeVolume' => 383.41], 10.42);
+check('misé 20 $ après le dépôt : libre', $r3['ok'] === true && $r3['locked'] < 0.009 && $r3['free'] >= 10.41);
+// Deux nouveaux dépôts : 10 $ (stakeAt 100) puis 5 $ (stakeAt 105) ; misé 125 au total → le 1er est couvert (100→120), le 2e non (120→130).
+$dbT = ['deposits' => [
+  ['id' => 'a', 'userId' => 'u3', 'status' => 'COMPLETED', 'amount' => 10, 'at' => '2026-12-19T01:00:00Z', 'stakeAt' => 100],
+  ['id' => 'b', 'userId' => 'u3', 'status' => 'COMPLETED', 'amount' => 5, 'at' => '2026-12-19T02:00:00Z', 'stakeAt' => 105],
+]];
+$t1 = orolado_wager_check($dbT, ['id' => 'u3', 'realStakeVolume' => 125], 15.0);
+check('2 dépôts : le 2e reste bloqué (5 $, reste 5 $)', $t1['ok'] === false && abs($t1['locked'] - 5.0) < 0.01 && abs($t1['left'] - 5.0) < 0.01, 'locked=' . $t1['locked'] . ' left=' . $t1['left']);
+$srvAll = (string) file_get_contents(__DIR__ . '/../orolado_lib.php');
+check('le dépôt note le total misé (stakeAt)', substr_count($srvAll, "['stakeAt'] = orolado_user_real_wagered") >= 1 && strpos($srvAll, "'stakeAt' => (isset(") !== false);
+
 echo "2) Verrou dans le code (aucune neutralisation possible)\n";
 // Serveur : la fonction DOIT calculer dépôt × 2 avant son premier return.
 $srvFn = (string) file_get_contents(__DIR__ . '/../orolado_lib.php');

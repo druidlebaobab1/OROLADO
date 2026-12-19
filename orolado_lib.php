@@ -1442,10 +1442,12 @@ function orolado_completed_deposit_list(array $db, string $uid, array $user = []
     if ($st !== 'COMPLETED' && $st !== 'PAID') continue;
     $amt = orolado_money($d['amount'] ?? 0);
     if ($amt <= 0.009) continue;
-    $list[] = [
+    $row = [
       'amount' => $amt,
       'at' => (string) ($d['paidAt'] ?? $d['createdAt'] ?? $d['at'] ?? ''),
     ];
+    if (isset($d['stakeAt']) && is_numeric($d['stakeAt'])) $row['stakeAt'] = orolado_money($d['stakeAt']);
+    $list[] = $row;
   }
   usort($list, function ($a, $b) {
     return strcmp((string) ($a['at'] ?? ''), (string) ($b['at'] ?? ''));
@@ -1475,6 +1477,30 @@ function orolado_wager_lock_fifo(array $deposits, float $done): float {
     }
   }
   return $lock;
+}
+
+/**
+ * 2026-12-19 (propriétaire : « il dépose et retire aussitôt ») : chaque dépôt doit être misé ×2 APRÈS ce dépôt.
+ * stakeAt = total misé au moment du dépôt ; ce qui a été misé AVANT ne couvre plus un nouveau dépôt.
+ * Dépôts anciens sans stakeAt : comptés comme avant (dans l'ordre, depuis le début).
+ * Renvoie [montant bloqué, reste à miser].
+ */
+function orolado_wager_lock_marks(array $deposits, float $done): array {
+  $done = orolado_money($done);
+  $mark = 0.0; $lock = 0.0; $left = 0.0; $blocked = false;
+  foreach ($deposits as $d) {
+    $amt = orolado_money(is_array($d) ? ($d['amount'] ?? 0) : $d);
+    if ($amt <= 0.009) continue;
+    if ($blocked) { $lock = orolado_money($lock + $amt); $left = orolado_money($left + $amt * 2); continue; }
+    $start = $mark;
+    if (is_array($d) && isset($d['stakeAt'])) $start = max($start, orolado_money($d['stakeAt']));
+    $end = orolado_money($start + $amt * 2);
+    if ($done + 0.001 >= $end) { $mark = $end; continue; }
+    $blocked = true;
+    $lock = orolado_money($lock + $amt);
+    $left = orolado_money($left + max(0.0, $end - $done));
+  }
+  return [$lock, $left];
 }
 
 function orolado_last_completed_deposit(array $db, string $uid): float {
@@ -1559,7 +1585,13 @@ function orolado_wager_check(array $db, array $user, $balance = null): array {
   if ($last <= 0 && isset($user['lastDepositAmount'])) $last = orolado_money($user['lastDepositAmount']);
   $old = orolado_money(max(0.0, $deposits - $last));
   $uncovered = orolado_money(max(0.0, $deposits - ($done / 2.0)));
-  if ($ok) {
+  $perDep = false;
+  foreach ($list as $row) { if (is_array($row) && isset($row['stakeAt'])) { $perDep = true; break; } }
+  if ($perDep) {
+    // Règle par dépôt (voir orolado_wager_lock_marks) : un ancien gros volume de mises ne libère plus un nouveau dépôt.
+    [$lockAmt, $left] = orolado_wager_lock_marks($list, $done);
+    $ok = $lockAmt <= 0.009;
+  } else if ($ok) {
     $lockAmt = 0.0;
   } else if ($list) {
     $lockAmt = orolado_wager_lock_fifo($list, $done);
@@ -1589,6 +1621,7 @@ function orolado_wager_check(array $db, array $user, $balance = null): array {
     'last' => $last,
     'old' => $old,
     'slices' => $slices,
+    'perDeposit' => $perDep,
     'msg' => 'Vous devez miser x2 de votre dépôt avant de pouvoir effectuer un retrait.',
   ];
 }
@@ -1881,6 +1914,7 @@ function orolado_ledger_apply(array &$db, string $uid, float $delta, string $not
       'createdAt' => date('c'),
       'paidAt' => date('c'),
       'note' => $note,
+      'stakeAt' => (isset($db['users'][$uid]) && is_array($db['users'][$uid])) ? orolado_user_real_wagered($db, $db['users'][$uid]) : 0.0,
     ];
     if (isset($db['users'][$uid]) && is_array($db['users'][$uid])) {
       $db['users'][$uid]['realDepositTotal'] = orolado_money(($db['users'][$uid]['realDepositTotal'] ?? 0) + $delta);
@@ -4203,6 +4237,9 @@ function credit_paid_deposit_core(array $hit): array {
   // Déjà crédité par la base (le fichier avait « oublié ») : on remet juste le statut à jour,
   // sans recompter le dépôt dans les totaux ni la condition de mise.
   $alreadyCredited = !empty($once['duplicate']);
+  if (!$alreadyCredited && !isset($db['deposits'][$idx]['stakeAt']) && isset($db['users'][$uid]) && is_array($db['users'][$uid])) {
+    $db['deposits'][$idx]['stakeAt'] = orolado_user_real_wagered($db, $db['users'][$uid]); // mise ×2 comptée APRÈS ce dépôt
+  }
   if (!$alreadyCredited) {
     $db['users'][$uid]['realDepositTotal'] = orolado_money(($db['users'][$uid]['realDepositTotal'] ?? 0) + $amount);
     $db['users'][$uid]['requiredWagering'] = orolado_money(($db['users'][$uid]['realDepositTotal'] ?? 0) * 2);
