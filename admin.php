@@ -2946,6 +2946,13 @@ if ($isAjax) {
   if ($action === 'ptx') { // 2026-12-01 : page « 🏆 Partenaires » (site partenaires, managers, joueurs amenés)
     admin_json(admin_ptx_payload($req));
   }
+  if ($action === 'claude_key') { // 2026-12-20 : clé lecture seule pour Claude (chiffres seulement)
+    $op = (string) ($req['op'] ?? 'info');
+    if ($op === 'new') admin_json(['ok' => true, 'key' => claude_key_new()]);
+    if ($op === 'del') { claude_key_del(); admin_json(['ok' => true]); }
+    $st = claude_key_state();
+    admin_json(['ok' => true, 'on' => $st['hash'] !== '', 'at' => $st['at']]);
+  }
   if ($action === 'freq') { // 2026-12-09 (propriétaire, exemple 3) : page « 📊 Fréquentation » (visiteurs, joueurs connectés, inscrits)
     admin_json(admin_freq_payload($req));
   }
@@ -8101,6 +8108,14 @@ function gmPlayerInit(u) {
         <button type="button" data-fp="d30">30 jours</button>
       </div>
       <div id="frqBody"><p class="muted">Chargement…</p></div>
+      <div id="ckBox" style="margin-top:14px;padding:10px;border:1px solid #334155;border-radius:10px">
+        <b>🔑 Clé pour Claude</b> <small class="muted">lecture seule : chiffres uniquement, aucun nom, aucune action</small>
+        <p class="muted" id="ckState" style="margin:6px 0">…</p>
+        <div id="ckKey" style="display:none;margin:6px 0;word-break:break-all;font-family:monospace;background:#0b1220;padding:8px;border-radius:8px;user-select:all"></div>
+        <button class="mini" type="button" id="ckNew">Créer une clé</button>
+        <button class="mini" type="button" id="ckCopy" style="display:none">Copier</button>
+        <button class="mini" type="button" id="ckDel">Supprimer la clé</button>
+      </div>
     </div>
   </div>
 <script>
@@ -8164,7 +8179,15 @@ function gmPlayerInit(u) {
     if (j && j.ok && $p('frqTopN')) $p('frqTopN').textContent = n0(j.per.today.v);
   }
   document.querySelectorAll('#frqPer [data-fp]').forEach(b => b.onclick = () => { per = b.dataset.fp; document.querySelectorAll('#frqPer [data-fp]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
-  $p('btnFrq').onclick = () => { $p('frqModal').classList.add('on'); load(); };
+  async function ckInfo() { try { const j = await ajax({action: 'claude_key'}); $p('ckState').textContent = j && j.on ? 'Clé active (créée le ' + String(j.at).slice(0, 16).replace('T', ' à ') + ').' : 'Aucune clé : Claude ne voit rien.'; } catch (x) {} }
+  $p('ckNew').onclick = async () => {
+    if (!confirm('Créer une nouvelle clé ? L’ancienne ne marchera plus.')) return;
+    const j = await ajax({action: 'claude_key', op: 'new'});
+    if (j && j.key) { $p('ckKey').textContent = j.key; $p('ckKey').style.display = 'block'; $p('ckCopy').style.display = ''; ckInfo(); }
+  };
+  $p('ckCopy').onclick = () => { const k = $p('ckKey').textContent; try { navigator.clipboard.writeText(k); $p('ckCopy').textContent = 'Copié ✓'; } catch (x) {} };
+  $p('ckDel').onclick = async () => { if (!confirm('Supprimer la clé ? Claude ne pourra plus lire les chiffres.')) return; await ajax({action: 'claude_key', op: 'del'}); $p('ckKey').style.display = 'none'; $p('ckCopy').style.display = 'none'; ckInfo(); };
+  $p('btnFrq').onclick = () => { $p('frqModal').classList.add('on'); load(); ckInfo(); };
   $p('closeFrq').onclick = () => { $p('frqModal').classList.remove('on'); };
   setTimeout(async () => { try { const j = await ajax({action: 'freq'}); if (j && j.ok && $p('frqTopN')) $p('frqTopN').textContent = n0(j.per.today.v); } catch (x) {} }, 3500);
 })();
