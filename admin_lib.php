@@ -3905,3 +3905,17 @@ function admin_seen_latest(array $ids, array $stamps): string {
   }
   return $best > 0 ? gmdate('c', $best) : '';
 }
+
+/** 2026-12-20 — clé « lecture seule » pour Claude (claude_stats.php) : seule l'empreinte est gardée. */
+function claude_key_file(): string { return rtrim(orolado_data_dir(), '/') . '/claude_key.json'; }
+function claude_key_state(): array {
+  $j = json_decode((string) @file_get_contents(claude_key_file()), true);
+  return ['hash' => is_array($j) ? (string) ($j['hash'] ?? '') : '', 'at' => is_array($j) ? (string) ($j['at'] ?? '') : ''];
+}
+function claude_key_new(): string {
+  $k = 'oroc_' . bin2hex(random_bytes(24));
+  @file_put_contents(claude_key_file(), json_encode(['hash' => hash('sha256', $k), 'at' => date('c')]), LOCK_EX);
+  @chmod(claude_key_file(), 0600);
+  return $k;
+}
+function claude_key_del(): void { @unlink(claude_key_file()); }
