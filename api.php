@@ -2966,6 +2966,7 @@ if ($action === 'oxapayRecheck') {
   // 2026-11-19 : rattrapage des dépôts GeniusPay payés mais pas encore crédités.
   if (function_exists('orolado_geniuspay_recheck')) {
     try { $oxaRe['geniuspay'] = orolado_geniuspay_recheck(['token' => $token] + $req); } catch (Throwable $eGp) { /* jamais bloquant */ }
+    if (function_exists('orolado_saspay_recheck')) { try { $oxaRe['saspay'] = orolado_saspay_recheck(['token' => $token] + $req); } catch (Throwable $eSp) { /* jamais bloquant */ } }
   }
   echo json_encode($oxaRe);
   exit;
@@ -2973,11 +2974,15 @@ if ($action === 'oxapayRecheck') {
 
 if ($action === 'geniuspayOn') {
   $gpMe = orolado_session_user(load_db(orolado_data_file()), $token);
+  // 2026-12-24 : SasPay d'abord (mêmes boutons, même page de dépôt).
+  // Clé de test SasPay : seul l'admin passe par SasPay (les joueurs gardent GeniusPay pendant le test).
+  if (function_exists('sp_on_for') && sp_on_for($gpMe)) { echo json_encode(['ok' => true, 'on' => true, 'test' => sp_sandbox(), 'via' => 'saspay']); exit; }
   echo json_encode(['ok' => true, 'on' => function_exists('gp_on_for') && gp_on_for($gpMe), 'test' => function_exists('gp_sandbox') && gp_configured() && gp_sandbox()]);
   exit;
 }
 
 if ($action === 'geniuspayStart') {
+  if (function_exists('sp_on_for') && sp_on_for(orolado_session_user(load_db(orolado_data_file()), (string) $token))) { echo json_encode(orolado_saspay_start(['token' => $token] + $req)); exit; }
   echo json_encode(orolado_geniuspay_start(['token' => $token] + $req));
   exit;
 }

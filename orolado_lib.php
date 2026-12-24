@@ -5167,6 +5167,10 @@ function orolado_confirm_deposit(array $req): array {
   if ($depOp === 'flutterwave' || $depOp === 'flw' || str_starts_with($depRefGuess, 'flw_')) {
     return orolado_flutterwave_confirm($req, $dep);
   }
+  // 2026-12-24 : SasPay (saspay_lib.php).
+  if (($depOp === 'saspay' || str_starts_with($depRefGuess, 'sp_')) && function_exists('orolado_saspay_confirm')) {
+    return orolado_saspay_confirm($req, $dep);
+  }
   // 2026-11-19 : Mobile Money par GeniusPay (geniuspay_lib.php).
   if (($depOp === 'geniuspay' || str_starts_with($depRefGuess, 'gp_')) && function_exists('orolado_geniuspay_confirm')) {
     return orolado_geniuspay_confirm($req, $dep);
@@ -5342,6 +5346,9 @@ function orolado_pay_check_one(array $d): array {
       if (empty($pf['paid'])) return ['r' => 'pas payé chez Flutterwave'];
       orolado_flutterwave_credit($id, (string) ($pf['extId'] ?? ''), (float) ($pf['amount_usd'] ?? 0));
       return ['r' => 'payé chez Flutterwave', 'paid' => 1];
+    }
+    if ($op === 'saspay' || str_starts_with(strtolower($id), 'sp_')) {
+      return function_exists('sp_check_dep') ? sp_check_dep($d) : ['r' => 'SasPay non chargé'];
     }
     if ($op === 'geniuspay' || str_starts_with(strtolower($id), 'gp_')) {
       return function_exists('gp_check_dep') ? gp_check_dep($d) : ['r' => 'GeniusPay non chargé'];
@@ -9387,3 +9394,4 @@ if (is_file(__DIR__ . '/coffre_lib.php')) require_once __DIR__ . '/coffre_lib.ph
 if (is_file(__DIR__ . '/coffre_evm_lib.php')) require_once __DIR__ . '/coffre_evm_lib.php'; // Ethereum, BNB, Polygon, Base, Arbitrum
 if (is_file(__DIR__ . '/coffre_utxo_lib.php')) require_once __DIR__ . '/coffre_utxo_lib.php'; // Bitcoin, Litecoin, Dogecoin
 if (is_file(__DIR__ . '/geniuspay_lib.php')) require_once __DIR__ . '/geniuspay_lib.php'; // 2026-11-19 : Mobile Money par GeniusPay
+if (is_file(__DIR__ . '/saspay_lib.php')) require_once __DIR__ . '/saspay_lib.php'; // 2026-12-24 : SasPay remplace GeniusPay
