@@ -38,7 +38,8 @@
 
 - FLUTTERWAVE RETIRÉ (propriétaire, 2026-11-28 : « je suis bloqué là-bas, supprime-le complètement ») : ne JAMAIS le rebrancher.
   `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : GeniusPay (minimum 2 $ depuis le 2026-12-16, `OROLADO_DEP_MIN` ; historique : 1 $ jusqu'au 28/11/2026, puis 3 $, 5 $ quelques heures le 15/12),
-  Maketou en secours (comme avant), crypto inchangée (tout montant reçu est crédité).
+  Maketou SUPPRIMÉ (propriétaire, 2026-12-24 : « paie en 4 jours ») : plus aucun nouveau dépôt Maketou, ne jamais le rebrancher
+  (`orolado_initiate_deposit` refuse, `startMaketouDeposit` renvoie vers GeniusPay ou « réessaie » ; webhook/vérification gardés pour les anciens), crypto inchangée (tout montant reçu est crédité).
 
 - DÉMO PLUS FACILE (propriétaire, 2026-11-28 au soir) : en DÉMO du trading seulement, la LIGNE OBJECTIF est plus favorable
   (demo_fair.json + js/demo_fair.js, calculés par `php scripts/demo-fair-calib.php` avec le vrai moteur de prix) : ≈ 80 trades gagnés
