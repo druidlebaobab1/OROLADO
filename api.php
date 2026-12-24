@@ -2982,6 +2982,8 @@ if ($action === 'geniuspayOn') {
 }
 
 if ($action === 'geniuspayStart') {
+  // 2026-12-24 (propriétaire, temporaire 24-48 h) : CARTE → GeniusPay seulement ; tout le reste → SasPay.
+  if (strtolower((string) ($req['mode'] ?? '')) === 'card' && function_exists('gp_card_bridge') && gp_card_bridge()) { echo json_encode(orolado_geniuspay_start(['token' => $token] + $req)); exit; }
   if (function_exists('sp_on_for') && sp_on_for(orolado_session_user(load_db(orolado_data_file()), (string) $token))) { echo json_encode(orolado_saspay_start(['token' => $token] + $req)); exit; }
   echo json_encode(orolado_geniuspay_start(['token' => $token] + $req));
   exit;
