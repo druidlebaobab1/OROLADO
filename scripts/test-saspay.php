@@ -114,8 +114,8 @@ check('Wave payé → +3 $', abs(bank() - 8.0) < 0.001, (string) bank());
 echo "7) Carte (USD)\n";
 $r6 = orolado_saspay_start(['token' => 'tokS', 'amount' => 20, 'mode' => 'card']);
 $c = lastPost();
-check('softpay card en USD 20.00', !empty($r6['ok']) && $c[2]['network'] === 'card' && $c[2]['currency'] === 'USD' && $c[2]['amount'] === '20.00');
-$d6 = sp_find_dep($r6['ref']); $GLOBALS['SP'][$d6['spId']]['status'] = 'SUCCESS'; sp_check_dep($d6);
+check('carte → page SasPay directement', !empty($r6['ok']) && $c[1] === '/checkout-sessions/' && str_starts_with((string) $r6['url'], 'https://pay.saspay.me/'));
+$d6 = sp_find_dep($r6['ref']); $GLOBALS['SP'][$d6['spId']]['status'] = 'PAID'; sp_check_dep($d6);
 check('carte payée → +20 $', abs(bank() - 28.0) < 0.001, (string) bank());
 
 echo "7b) Carte pas activée chez SasPay → page SasPay (jamais bloqué)\n";
