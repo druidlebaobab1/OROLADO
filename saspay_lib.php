@@ -67,6 +67,15 @@ function sp_err(array $res): string {
   return (string) ($res['message'] ?? ('http ' . (int) ($res['_http'] ?? 0)));
 }
 
+/** Alerte Pushover pour un souci SasPay (au plus 1 fois / 20 min par sorte de souci). */
+function sp_alert(string $kind, string $msg): void {
+  if (PHP_SAPI === 'cli' || !is_file(__DIR__ . '/po_lib.php')) return;
+  if (function_exists('orolado_rate_ok') && !orolado_rate_ok('sp_alert', $kind, 1, 1200)) return;
+  register_shutdown_function(static function () use ($msg) {
+    try { require_once __DIR__ . '/push_lib.php'; require_once __DIR__ . '/po_lib.php'; if (po_ready()) po_send('⚠️ SasPay : dépôt en problème', $msg, '/admin.php', 1); } catch (Throwable $e) { /* jamais bloquant */ }
+  });
+}
+
 function sp_is_ours(array $d): bool {
   return strtolower((string) ($d['operator'] ?? '')) === 'saspay' || str_starts_with(strtolower((string) ($d['id'] ?? '')), 'sp_');
 }
@@ -150,6 +159,7 @@ function orolado_saspay_start(array $req): array {
   if ($spId === '' || !preg_match('#^https://#i', $url)) {
     $why = sp_err($res);
     error_log('OROLADO saspay refus : ' . $why);
+    sp_alert('refus', 'SasPay a refusé d\'ouvrir un paiement (' . $mode . ', ' . $amountUsd . ' $) : ' . substr($why, 0, 120) . '. Si ça se répète, regardez la clé SasPay dans l\'admin 🔑.');
     sp_mark($ref, ['status' => 'FAILED', 'failWhy' => substr($why, 0, 160)]);
     return ['ok' => false, 'server' => true, 'code' => 'sp', 'reason' => 'Paiement momentanément indisponible. Réessayez dans un instant.', 'detail' => substr($why, 0, 160)];
   }
@@ -204,6 +214,7 @@ function sp_credit(array $dep, array $proof): array {
   $pending = orolado_money($dep['amount'] ?? 0);
   // Arrondis FCFA ↔ USD : on accepte 3 % d'écart ; plus bas = pas crédité (on prévient l'admin).
   if ($usd <= 0 || ($pending > 0 && $usd + 0.0001 < $pending * 0.97)) {
+    sp_alert('montant', 'Paiement ' . $ref . ' payé chez SasPay mais montant ' . $usd . ' $ au lieu de ' . $pending . ' $ : pas crédité. Vérifiez sur SasPay.');
     orolado_health_event('Dépôts', 'SasPay : paiement ' . $ref . ' confirmé mais montant ' . $usd . ' $ ≠ ' . $pending . ' $ — pas crédité. Vérifiez sur SasPay.', 'warn');
     return ['ok' => false, 'code' => 'amount_unverified'];
   }
