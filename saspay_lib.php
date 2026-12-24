@@ -151,6 +151,9 @@ function orolado_saspay_start(array $req): array {
     return sp_http('POST', '/checkout-sessions/', $body);
   };
   // 2026-12-24 : carte pas activée chez SasPay (card_payments_disabled) → directement la page SasPay (le joueur paie quand même).
+  // 2026-12-24 (propriétaire) : carte pas encore activée chez SasPay → le bouton carte ouvre TOUJOURS la page SasPay.
+  // Quand la carte sera activée, enlever cette ligne pour revenir au paiement carte direct.
+  if ($mode === 'card') $mode = 'checkout';
   if ($mode === 'card' && sp_card_off()) $mode = 'checkout';
   if ($mode === 'checkout') {
     $res = $openSession();
