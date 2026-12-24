@@ -41,6 +41,15 @@
   Maketou SUPPRIMÉ (propriétaire, 2026-12-24 : « paie en 4 jours ») : plus aucun nouveau dépôt Maketou, ne jamais le rebrancher
   (`orolado_initiate_deposit` refuse, `startMaketouDeposit` renvoie vers GeniusPay ou « réessaie » ; webhook/vérification gardés pour les anciens), crypto inchangée (tout montant reçu est crédité).
 
+- SASPAY REMPLACE GENIUSPAY (propriétaire, 2026-12-24 : « GeniusPay ce sont des voleurs, on le supprime complètement ») :
+  `saspay_lib.php`. La PAGE DE DÉPÔT NE CHANGE PAS (mêmes boutons : geniuspayOn / geniuspayStart dans api.php passent par SasPay).
+  Clés collées par le propriétaire dans l'admin 🔑 : `SASPAY_SECRET_KEY` (sk_live_ = tous ; sk_test_ = admin seul) et `SASPAY_WEBHOOK_SECRET`.
+  Dès que la clé live est là, plus AUCUN nouveau dépôt GeniusPay (`gp_on_for` faux) ; anciens dépôts GeniusPay encore vérifiés.
+  Webhook : https://orolado.com/api/saspay-webhook.php (HMAC vérifié) ; retour : api/saspay-return.php. Wave : CI et SN seulement
+  (pas de Wave Burkina chez SasPay → page SasPay du Burkina). Jamais la vraie adresse e-mail envoyée. Contrôle : `php scripts/test-saspay.php`.
+  RÈGLE DU PROPRIÉTAIRE : quand il dit « je ne veux plus travailler avec cette plateforme », c'est qu'elle pose problème (argent bloqué,
+  pas payé) : on la retire COMPLÈTEMENT, on ne la garde pas « en secours ».
+
 - DÉMO PLUS FACILE (propriétaire, 2026-11-28 au soir) : en DÉMO du trading seulement, la LIGNE OBJECTIF est plus favorable
   (demo_fair.json + js/demo_fair.js, calculés par `php scripts/demo-fair-calib.php` avec le vrai moteur de prix) : ≈ 80 trades gagnés
   sur 100 à 90 %, ≈ 152 % rendus à ×5 / ×10 / ×50 (propriétaire, 2026-12-05, pour un temps : 80 → 70 dans un mois → retour à 62 ;
