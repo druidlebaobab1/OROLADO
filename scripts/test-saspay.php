@@ -36,6 +36,9 @@ $GLOBALS['OROLADO_FAKE_SP'] = function (string $method, string $path, ?array $bo
     $GLOBALS['SP'][$id] = ['kind' => 'session', 'amount' => $body['amount'], 'currency' => $body['currency'], 'status' => 'PENDING'];
     return ['success' => true, 'data' => ['id' => $id, 'checkout_url' => 'https://pay.saspay.me/checkout/' . $id, 'status' => 'PENDING'], 'code' => 201, '_http' => 201];
   }
+  if ($method === 'POST' && $path === '/payments/softpay/' && !empty($GLOBALS['CARD_OFF']) && $body['network'] === 'card') {
+    return ['success' => false, 'error' => ['code' => 'card_payments_disabled', 'message' => 'Le paiement par carte n\'est pas disponible pour ce marchand.'], '_http' => 400];
+  }
   if ($method === 'POST' && $path === '/payments/softpay/') {
     $id = 'tx_' . bin2hex(random_bytes(5));
     $GLOBALS['SP'][$id] = ['kind' => 'payment', 'amount' => $body['amount'], 'currency' => $body['currency'], 'status' => 'PENDING', 'network' => $body['network']];
@@ -114,6 +117,15 @@ $c = lastPost();
 check('softpay card en USD 20.00', !empty($r6['ok']) && $c[2]['network'] === 'card' && $c[2]['currency'] === 'USD' && $c[2]['amount'] === '20.00');
 $d6 = sp_find_dep($r6['ref']); $GLOBALS['SP'][$d6['spId']]['status'] = 'SUCCESS'; sp_check_dep($d6);
 check('carte payée → +20 $', abs(bank() - 28.0) < 0.001, (string) bank());
+
+echo "7b) Carte pas activée chez SasPay → page SasPay (jamais bloqué)\n";
+$GLOBALS['CARD_OFF'] = true;
+$r8 = orolado_saspay_start(['token' => 'tokS', 'amount' => 2, 'mode' => 'card']);
+check('carte refusée → lien pay.saspay.me', !empty($r8['ok']) && str_starts_with((string) $r8['url'], 'https://pay.saspay.me/checkout/'), json_encode($r8));
+$d8 = sp_find_dep($r8['ref']);
+check('dépôt suivi comme page SasPay', ($d8['spKind'] ?? '') === 'session' && $d8['status'] === 'PENDING');
+$GLOBALS['SP'][$d8['spId']]['status'] = 'PAID'; sp_check_dep($d8);
+check('payé → +2 $', abs(bank() - 30.0) < 0.001, (string) bank());
 
 echo "8) Webhook signé\n";
 $raw = json_encode(['event' => 'transaction.success', 'data' => ['id' => 'x']]);

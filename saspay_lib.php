@@ -76,6 +76,13 @@ function sp_alert(string $kind, string $msg): void {
   });
 }
 
+/** Carte désactivée chez SasPay ? (noté 6 h après un refus card_payments_disabled) */
+function sp_card_off(bool $set = false): bool {
+  $f = orolado_data_dir() . '/saspay_card_off.json';
+  if ($set) { @file_put_contents($f, (string) time(), LOCK_EX); return true; }
+  return is_file($f) && time() - (int) @file_get_contents($f) < 6 * 3600;
+}
+
 function sp_is_ours(array $d): bool {
   return strtolower((string) ($d['operator'] ?? '')) === 'saspay' || str_starts_with(strtolower((string) ($d['id'] ?? '')), 'sp_');
 }
@@ -137,11 +144,16 @@ function orolado_saspay_start(array $req): array {
   if (function_exists('supabase_insert_deposit')) {
     supabase_insert_deposit(['id' => $ref, 'user_id' => orolado_balance_uuid($db, $uid), 'amount' => $amountUsd, 'status' => 'PENDING', 'reference' => $ref, 'operator' => 'saspay']);
   }
-  if ($mode === 'checkout') {
+  $openSession = function () use ($cfa, $email, $name, $ret, $meta, $digits, $country) {
     $body = ['amount' => number_format($cfa, 2, '.', ''), 'currency' => 'XOF', 'description' => 'Recharge OROLADO',
       'customer_email' => $email, 'customer_name' => $name, 'return_url' => $ret, 'metadata' => $meta];
     if ($digits !== '') { $body['country'] = $country; $body['customer_phone'] = '+' . $digits; }
-    $res = sp_http('POST', '/checkout-sessions/', $body);
+    return sp_http('POST', '/checkout-sessions/', $body);
+  };
+  // 2026-12-24 : carte pas activée chez SasPay (card_payments_disabled) → directement la page SasPay (le joueur paie quand même).
+  if ($mode === 'card' && sp_card_off()) $mode = 'checkout';
+  if ($mode === 'checkout') {
+    $res = $openSession();
     $kind = 'session';
   } else {
     $phone = $digits !== '' ? '+' . $digits : '+2250700000000';
@@ -152,6 +164,15 @@ function orolado_saspay_start(array $req): array {
       'customer' => ['email' => $email, 'first_name' => $first, 'last_name' => $last, 'phone' => $phone]];
     $res = sp_http('POST', '/payments/softpay/', $body, $ref);
     $kind = 'payment';
+    $d0 = sp_data($res);
+    if ((string) ($d0['id'] ?? '') === '' || !preg_match('#^https://#i', (string) ($d0['checkout_url'] ?? ''))) {
+      // Carte ou Wave refusé par SasPay → on ouvre la page SasPay à la place (jamais un joueur bloqué).
+      if ($mode === 'card' && stripos(sp_err($res), 'card_payments_disabled') !== false) sp_card_off(true);
+      error_log('OROLADO saspay ' . $mode . ' refusé, page SasPay à la place : ' . sp_err($res));
+      $res = $openSession();
+      $kind = 'session';
+      sp_mark($ref, ['method' => 'saspay_' . $mode . '_page', 'payAmount' => $cfa, 'payCurrency' => 'XOF']);
+    }
   }
   $d = sp_data($res);
   $spId = (string) ($d['id'] ?? '');
