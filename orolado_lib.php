@@ -4855,6 +4855,9 @@ function orolado_pay_enabled(string $method): bool {
 }
 
 function orolado_initiate_deposit(array $req): array {
+  // 2026-12-24 (propriétaire) : Maketou SUPPRIMÉ pour les nouveaux dépôts (paie en 4 jours). Ne jamais le rebrancher.
+  // Les dépôts Maketou déjà payés restent crédités par le webhook / la vérification (rien n'est perdu).
+  return ['ok' => false, 'server' => true, 'code' => 'disabled', 'reason' => 'Moyen de paiement indisponible'];
   if (!orolado_pay_enabled('maketou')) return ['ok' => false, 'server' => true, 'code' => 'disabled', 'reason' => 'Moyen de paiement indisponible'];
   $file = orolado_data_file();
   $db = load_db($file);

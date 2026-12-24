@@ -7442,7 +7442,19 @@
   }
   var mkBusy = false;
   var MM_MIN = { fr: 'Le minimum pour le Mobile Money est de 2 $.', en: 'The minimum for Mobile Money is $2.', es: 'El mínimo para dinero móvil es 2 $.', pt: 'O mínimo para dinheiro móvel é 2 $.', ar: 'الحد الأدنى للدفع عبر الهاتف هو 2 $.', tr: 'Mobil para için en az 2 $.', vi: 'Tối thiểu cho ví điện thoại là 2 $.', id: 'Minimal uang seluler adalah 2 $.', ru: 'Минимум для мобильных денег — 2 $.', de: 'Mindestbetrag für Mobile Money: 2 $.', hi: 'मोबाइल मनी के लिए न्यूनतम 2 $ है।', zh: '移动支付最低 2 $。' };
+  // 2026-12-24 (propriétaire : « Maketou paie en 4 jours, on le supprime complètement ») : plus AUCUN dépôt Maketou.
+  // Ne jamais le rebrancher. Mobile Money → GeniusPay seulement ; s'il n'est pas disponible, le joueur réessaie.
+  var mkNoLoop = 0;
   async function startMaketouDeposit() {
+    if (Date.now() - mkNoLoop < 8000) { toast(t('momoOff'), 'err', 7000); return; }
+    mkNoLoop = Date.now();
+    gpAsked = 0;
+    try { await refreshGpOn(); } catch (eR) { /* ignore */ }
+    if (gpOn) { startGeniusDeposit('checkout'); return; }
+    toast(t('momoOff'), 'err', 7000);
+    return;
+  }
+  async function startMaketouDepositRetire() {
     if (mkBusy || depositing) return;
     var u = user();
     if (!u || !requireAccount()) return;
