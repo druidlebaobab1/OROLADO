@@ -47,6 +47,8 @@
   Dès que la clé live est là, plus AUCUN nouveau dépôt GeniusPay (`gp_on_for` faux) ; anciens dépôts GeniusPay encore vérifiés.
   Webhook : https://orolado.com/api/saspay-webhook.php (HMAC vérifié) ; retour : api/saspay-return.php. Wave : CI et SN seulement
   (pas de Wave Burkina chez SasPay → page SasPay du Burkina). Jamais la vraie adresse e-mail envoyée. Contrôle : `php scripts/test-saspay.php`.
+  EXCEPTION TEMPORAIRE (propriétaire, 2026-12-24, « 24-48 h, le temps que SasPay active la carte ») : le SEUL bouton « carte bancaire »
+  (mode card) passe par GeniusPay (`gp_card_bridge`, api.php geniuspayStart). Mobile Money / Wave = SasPay. À retirer dès que SasPay a la carte.
   RÈGLE DU PROPRIÉTAIRE : quand il dit « je ne veux plus travailler avec cette plateforme », c'est qu'elle pose problème (argent bloqué,
   pas payé) : on la retire COMPLÈTEMENT, on ne la garde pas « en secours ».
 

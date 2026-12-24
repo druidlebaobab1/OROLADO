@@ -43,6 +43,11 @@ function gp_on_for(?array $me): bool {
   return !gp_sandbox() || orolado_is_admin_user($me);
 }
 
+/** Bouton carte par GeniusPay (temporaire) : clés GeniusPay présentes, pas coupé (GENIUSPAY_OFF / GENIUSPAY_CARD_OFF). */
+function gp_card_bridge(): bool {
+  return gp_configured() && !gp_sandbox() && gp_env('GENIUSPAY_OFF') !== '1' && gp_env('GENIUSPAY_CARD_OFF') !== '1';
+}
+
 function gp_http(string $method, string $path, ?array $body = null): ?array {
   // Tests locaux uniquement (scripts/test-geniuspay.php) : faux GeniusPay, jamais en ligne.
   if (PHP_SAPI === 'cli' && isset($GLOBALS['OROLADO_FAKE_GP']) && is_callable($GLOBALS['OROLADO_FAKE_GP'])) return ($GLOBALS['OROLADO_FAKE_GP'])($method, $path, $body);
@@ -87,7 +92,9 @@ function orolado_geniuspay_start(array $req): array {
   $db = load_db(orolado_data_file());
   $me = orolado_session_user($db, $tok);
   if (!$me) return ['ok' => false, 'server' => true, 'reason' => 'Session invalide', 'code' => 'session'];
-  if (!gp_on_for($me)) return ['ok' => false, 'server' => true, 'code' => 'off', 'reason' => 'GeniusPay pas activé'];
+  // 2026-12-24 (propriétaire, pour 24-48 h) : le bouton CARTE seul repasse par GeniusPay (SasPay n'a pas encore la carte).
+  $gpCardOnly = strtolower(trim((string) ($req['mode'] ?? ''))) === 'card' && gp_card_bridge();
+  if (!gp_on_for($me) && !$gpCardOnly) return ['ok' => false, 'server' => true, 'code' => 'off', 'reason' => 'GeniusPay pas activé'];
   $amountUsd = orolado_money($req['amount'] ?? 0);
   // 2026-11-20 (propriétaire) : retour à 1 $ minimum.
   $gpMin = defined('OROLADO_DEP_MIN') ? OROLADO_DEP_MIN : 3.0; // 2026-11-28 (propriétaire) : 3 $ minimum
