@@ -73,7 +73,11 @@ $r = orolado_saspay_start(['token' => 'tokS', 'amount' => 5, 'mode' => 'checkout
 check('réponse OK, lien pay.saspay.me', !empty($r['ok']) && str_starts_with((string) $r['url'], 'https://pay.saspay.me/checkout/'), json_encode($r));
 $c = lastPost(); $p = $c[2];
 check('POST /checkout-sessions/ en XOF au taux du site', $c[1] === '/checkout-sessions/' && $p['currency'] === 'XOF' && (float) $p['amount'] === (float) round(5 * $rate), json_encode($p));
-check('jamais la vraie adresse e-mail', !str_contains(json_encode($p), 'yahoo') && str_ends_with((string) $p['customer_email'], '@orolado.com'));
+$em = (string) $p['customer_email']; $diff = 0; $a = 'awa.vraie'; $b = explode('@', $em)[0];
+for ($i = 0; $i < min(strlen($a), strlen($b)); $i++) if ($a[$i] !== $b[$i]) $diff++;
+check('e-mail : même fin @yahoo.fr, 3 caractères changés, jamais la vraie', $em !== 'awa.vraie@yahoo.fr' && str_ends_with($em, '@yahoo.fr') && strlen($b) === strlen($a) && $diff === 3 && !str_contains($em, 'orolado'), $em);
+$ok = true; for ($k = 0; $k < 300; $k++) { $x = orolado_mask_email('jean123@gmail.com'); $l = explode('@', $x)[0]; $d = 0; for ($i = 0; $i < 7; $i++) { if ($l[$i] !== 'jean123'[$i]) { $d++; if (ctype_digit('jean123'[$i]) !== ctype_digit($l[$i])) $ok = false; } } if ($d !== 3 || !str_ends_with($x, '@gmail.com')) $ok = false; }
+check('300 essais : toujours 3 changés, lettre→lettre, chiffre→chiffre, @gmail.com gardé', $ok);
 check('retour vers /api/saspay-return.php', str_contains((string) $p['return_url'], '/api/saspay-return.php?ref=' . $r['ref']));
 $dep = sp_find_dep($r['ref']);
 check('dépôt PENDING noté avec l\'identifiant SasPay', $dep && $dep['status'] === 'PENDING' && str_starts_with((string) $dep['spId'], 'cs_'));

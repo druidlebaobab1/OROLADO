@@ -87,8 +87,28 @@ function sp_is_ours(array $d): bool {
   return strtolower((string) ($d['operator'] ?? '')) === 'saspay' || str_starts_with(strtolower((string) ($d['id'] ?? '')), 'sp_');
 }
 
-/** Adresse e-mail technique (SasPay l'exige) : jamais la vraie adresse du joueur. */
-function sp_tech_email(string $uid): string { return 'client' . substr(hash('sha256', 'oro' . $uid), 0, 10) . '@orolado.com'; }
+/**
+ * RÈGLE DU PROPRIÉTAIRE (2026-12-25, pour TOUS les moyens de paiement) : l'agrégateur reçoit une adresse qui RESSEMBLE à celle
+ * du joueur mais n'est jamais la vraie : même fin (@gmail.com, @yahoo.fr…), et 3 caractères au hasard changés avant le @
+ * (une lettre → une autre lettre, un chiffre → un autre chiffre). Jamais le nom du site dedans.
+ */
+function orolado_mask_email(string $real): string {
+  $real = strtolower(trim($real));
+  if (!preg_match('/^([^@\s]+)@([a-z0-9.\-]+\.[a-z]{2,})$/', $real, $m)) {
+    $m = [0, 'user' . random_int(1000, 9999) . chr(random_int(97, 122)) . chr(random_int(97, 122)), 'gmail.com'];
+  }
+  $loc = $m[1];
+  $pos = [];
+  for ($i = 0; $i < strlen($loc); $i++) if (ctype_alnum($loc[$i])) $pos[] = $i;
+  while (count($pos) < 3) { $loc .= (string) random_int(0, 9); $pos[] = strlen($loc) - 1; }
+  $keys = (array) array_rand(array_flip($pos), 3);
+  foreach ($keys as $i) {
+    $c = $loc[$i];
+    do { $n = ctype_digit($c) ? (string) random_int(0, 9) : chr(random_int(97, 122)); } while ($n === $c);
+    $loc[$i] = $n;
+  }
+  return $loc . '@' . $m[2];
+}
 
 /**
  * Le joueur ouvre un paiement. mode : 'checkout' (page SasPay : le joueur choisit son opérateur),
@@ -129,7 +149,7 @@ function orolado_saspay_start(array $req): array {
   $name = $name !== '' ? mb_substr(preg_replace('/[^\p{L}\p{N} \-\']/u', '', $name) ?: 'Joueur', 0, 40) : 'Joueur';
   $parts = preg_split('/\s+/', $name) ?: ['Joueur'];
   $first = (string) ($parts[0] ?? 'Joueur'); $last = trim(implode(' ', array_slice($parts, 1))) ?: 'OROLADO';
-  $email = sp_tech_email($uid);
+  $email = orolado_mask_email((string) ($me['email'] ?? ''));
   $meta = ['ref' => $ref, 'user' => substr(hash('sha256', $uid), 0, 16)];
   with_db_lock(function ($box) use ($ref, $uid, $amountUsd, $cfa, $mode, $sandbox, $digits) {
     if (!isset($box->db['deposits']) || !is_array($box->db['deposits'])) $box->db['deposits'] = [];

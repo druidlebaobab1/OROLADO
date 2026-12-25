@@ -49,6 +49,10 @@
   (pas de Wave Burkina chez SasPay → page SasPay du Burkina). Jamais la vraie adresse e-mail envoyée. Contrôle : `php scripts/test-saspay.php`.
   EXCEPTION TEMPORAIRE (propriétaire, 2026-12-24, « 24-48 h, le temps que SasPay active la carte ») : le SEUL bouton « carte bancaire »
   (mode card) passe par GeniusPay (`gp_card_bridge`, api.php geniuspayStart). Mobile Money / Wave = SasPay. À retirer dès que SasPay a la carte.
+  E-MAIL DES CLIENTS (propriétaire, 2026-12-25, À VIE, pour TOUT moyen de paiement présent ou futur) : l'agrégateur ne reçoit JAMAIS
+  la vraie adresse, mais une adresse qui y ressemble (`orolado_mask_email`, saspay_lib.php) : même fin (@gmail.com, @yahoo.fr…),
+  3 caractères au hasard changés avant le @ (lettre → lettre, chiffre → chiffre). Jamais le nom du site dedans. Pas le téléphone
+  du profil (seulement le numéro tapé pour Wave). Nom = pseudo du joueur.
   RÈGLE DU PROPRIÉTAIRE : quand il dit « je ne veux plus travailler avec cette plateforme », c'est qu'elle pose problème (argent bloqué,
   pas payé) : on la retire COMPLÈTEMENT, on ne la garde pas « en secours ».
 
