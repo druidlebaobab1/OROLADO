@@ -37,7 +37,7 @@
   Contrôle (2026-11-30, les ~1 400 jeux un par un) : `php scripts/audit-marges.php` doit finir par « 0 échec(s) ».
 
 - FLUTTERWAVE RETIRÉ (propriétaire, 2026-11-28 : « je suis bloqué là-bas, supprime-le complètement ») : ne JAMAIS le rebrancher.
-  `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : GeniusPay (minimum 2 $ depuis le 2026-12-16, `OROLADO_DEP_MIN` ; historique : 1 $ jusqu'au 28/11/2026, puis 3 $, 5 $ quelques heures le 15/12),
+  `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : Mobile Money minimum 3 $ (propriétaire, 2026-12-26, retour « comme avant », `OROLADO_DEP_MIN` ; 2 $ du 16/12 au 26/12 ; historique : 1 $ jusqu'au 28/11/2026, puis 3 $, 5 $ quelques heures le 15/12),
   Maketou SUPPRIMÉ (propriétaire, 2026-12-24 : « paie en 4 jours ») : plus aucun nouveau dépôt Maketou, ne jamais le rebrancher
   (`orolado_initiate_deposit` refuse, `startMaketouDeposit` renvoie vers GeniusPay ou « réessaie » ; webhook/vérification gardés pour les anciens), crypto inchangée (tout montant reçu est crédité).
 
@@ -158,6 +158,6 @@
 - RETRAIT CRYPTO (propriétaire, 2026-12-13, exemple 1 validé) : chaque bouton crypto = nom en gros + réseau en petit dessous (`.wd-nm`,
   index.html), une ligne chacun, même taille par rangée. USDC : Solana SEULEMENT (`orolado_wd_crypto_nets` + `WD_NETS`). Pas de phrase
   de conseil (« le moins cher… ») au-dessus : « ça fait amateur ». Admin : le nom du bouton touché, une seule fois (« TRX », « USDT TRC-20 »).
-- DÉPÔT CRYPTO MINIMUM 5 $ (propriétaire, 2026-12-15, gardé le soir : « crypto change pas ») : un envoi plus petit est GARDÉ puis crédité quand le total du joueur atteint 5 $ (`coffre_small_*`, `coffre_small_min()` = 5 fixe). Cadre « Dépôt minimum 5 $ » (`paintOxaMin`). Mobile Money : 2 $ (2026-12-16), boutons $5 $10 $20 $50 $100 $200 $500 (comme avant). Contrôle : `php scripts/test-coffre-small.php`.
+- DÉPÔT CRYPTO MINIMUM 5 $ (propriétaire, 2026-12-15, gardé le soir : « crypto change pas ») : un envoi plus petit est GARDÉ puis crédité quand le total du joueur atteint 5 $ (`coffre_small_*`, `coffre_small_min()` = 5 fixe). Cadre « Dépôt minimum 5 $ » (`paintOxaMin`). Mobile Money : 3 $ (2026-12-26), boutons $5 $10 $20 $50 $100 $200 $500 (comme avant). Contrôle : `php scripts/test-coffre-small.php`.
 - COFFRE (propriétaire, 2026-12-15) : grand cadre en tête « 💰 Mon argent crypto » — « Pas encore chez moi » / « Déjà sur mon Trust Wallet »,
   tout en dollars (`usd` de chaque carte, coffre_lib.php). Cartes à zéro cachées.
