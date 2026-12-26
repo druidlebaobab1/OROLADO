@@ -124,12 +124,12 @@ check('carte payée → +20 $', abs(bank() - 28.0) < 0.001, (string) bank());
 
 echo "7b) Carte pas activée chez SasPay → page SasPay (jamais bloqué)\n";
 $GLOBALS['CARD_OFF'] = true;
-$r8 = orolado_saspay_start(['token' => 'tokS', 'amount' => 2, 'mode' => 'card']);
+$r8 = orolado_saspay_start(['token' => 'tokS', 'amount' => 3, 'mode' => 'card']);
 check('carte refusée → lien pay.saspay.me', !empty($r8['ok']) && str_starts_with((string) $r8['url'], 'https://pay.saspay.me/checkout/'), json_encode($r8));
 $d8 = sp_find_dep($r8['ref']);
 check('dépôt suivi comme page SasPay', ($d8['spKind'] ?? '') === 'session' && $d8['status'] === 'PENDING');
 $GLOBALS['SP'][$d8['spId']]['status'] = 'PAID'; sp_check_dep($d8);
-check('payé → +2 $', abs(bank() - 30.0) < 0.001, (string) bank());
+check('payé → +3 $', abs(bank() - 31.0) < 0.001, (string) bank());
 
 echo "8) Webhook signé\n";
 $raw = json_encode(['event' => 'transaction.success', 'data' => ['id' => 'x']]);
@@ -142,7 +142,7 @@ $w = orolado_saspay_webhook($raw, ['ts' => (string) (time() - 900), 'sig' => has
 check('message trop vieux → refusé', $w['http'] === 403);
 
 echo "9) Minimum\n";
-$r7 = orolado_saspay_start(['token' => 'tokS', 'amount' => 1, 'mode' => 'checkout']);
-check('1 $ refusé (minimum)', empty($r7['ok']) && ($r7['code'] ?? '') === 'min');
+$r7 = orolado_saspay_start(['token' => 'tokS', 'amount' => 2.99, 'mode' => 'checkout']);
+check('2,99 $ refusé (minimum 3 $)', empty($r7['ok']) && ($r7['code'] ?? '') === 'min');
 
 echo "\nRÉSULTAT : $pass OK, $fail échec(s)\n";

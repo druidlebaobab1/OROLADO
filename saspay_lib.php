@@ -122,7 +122,7 @@ function orolado_saspay_start(array $req): array {
   if (!$me) return ['ok' => false, 'server' => true, 'reason' => 'Session invalide', 'code' => 'session'];
   if (!sp_on_for($me)) return ['ok' => false, 'server' => true, 'code' => 'off', 'reason' => 'SasPay pas activé'];
   $amountUsd = orolado_money($req['amount'] ?? 0);
-  $min = defined('OROLADO_DEP_MIN') ? OROLADO_DEP_MIN : 2.0;
+  $min = defined('OROLADO_DEP_MIN') ? OROLADO_DEP_MIN : 3.0;
   if ($amountUsd + 0.0001 < $min) return ['ok' => false, 'server' => true, 'code' => 'min', 'min' => $min, 'reason' => 'Le dépôt minimum est de $' . $min . '.'];
   if (function_exists('orolado_deposit_over_cap') && orolado_deposit_over_cap($amountUsd)) return ['ok' => false, 'server' => true, 'code' => 'max', 'reason' => 'Montant trop élevé.'];
   $cfa = max(200, orolado_usd_to_cfa_int($amountUsd));
