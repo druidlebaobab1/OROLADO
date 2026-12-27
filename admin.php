@@ -2823,7 +2823,7 @@ function admin_credit_player(string $uid, float $delta, string $motif, array $hi
   // (sinon le joueur suivant recharge toute la liste des profils : plusieurs secondes) — vidé une fois en fin de paquet.
   if (empty($GLOBALS['OROLADO_BULK_CREDIT'])) admin_bust_cache();
   // 2026-10-19 : argent / bonus envoyé par l'admin → le joueur est prévenu (notification + e-mail)
-  if ($delta > 0) { require_once __DIR__ . '/notify_lib.php'; orolado_notify_player((string) $targets[0], 'bonus', $delta); }
+  if ($delta > 0) { require_once __DIR__ . '/notify_lib.php'; orolado_notify_player((string) $targets[0], (string) ($GLOBALS['OROLADO_BONUS_KIND'] ?? 'bonus'), $delta); }
   return ['ok' => true, 'real' => $lastReal];
 }
 
@@ -4424,6 +4424,8 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
         <label class="nt-lab">Envoyer à</label>
         <select id="baGroup" class="nt-in"><option value="all">Tous les joueurs</option><option value="fr">🎉 Francophones seulement</option></select>
         <p class="muted" style="margin:4px 0 8px">Francophones = même groupe que « E-mail à tous ».</p>
+        <label class="nt-lab">Message</label>
+        <select id="baStyle" class="nt-in"><option value="bonus">🎁 Cadeau reçu (habituel)</option><option value="fete">🎉 Cadeau de fête</option></select>
         <label class="nt-lab">Montant pour chaque joueur ($)</label>
         <input id="baAmt" class="nt-in" type="number" min="0.01" max="5" step="0.01" value="0.20" inputmode="decimal" style="max-width:140px">
         <p class="muted" style="margin:6px 0 0">Chaque joueur reçoit le montant sur son solde réel et un e-mail « Vous avez reçu … » (dans sa langue, avec son nom). Comptes admin, suspendus et bannis exclus. Un même jour, un même montant n’est jamais versé deux fois au même joueur. L’envoi continue sur le serveur : vous pouvez fermer la page.</p>
@@ -6757,7 +6759,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     const box = $m('baBg');
     if (!b || !b.job) { box.hidden = true; return; }
     box.hidden = false;
-    $m('baBgLine').textContent = (b.group === 'fr' ? '🎉 Francophones · ' : '') + money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s)' + (b.eligible ? ' sur ' + b.eligible : '') + ' · ' + money(b.total || 0)
+    $m('baBgLine').textContent = (b.style === 'fete' ? '🎉 Fête · ' : '') + (b.group === 'fr' ? 'Francophones · ' : '') + money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s)' + (b.eligible ? ' sur ' + b.eligible : '') + ' · ' + money(b.total || 0)
       + (b.remaining != null ? ' · il en reste ' + b.remaining : '') + (b.check ? ' · ' + b.check + ' en cours / à vérifier' : '') + (b.mailFailed ? ' · ⚠ ' + b.mailFailed + ' e-mail(s) non parti(s) (bonus crédité)' : '');
     $m('baBgState').textContent = b.active ? '⏳ En cours sur le serveur — vous pouvez fermer la page.' : (b.reason || 'Arrêté.');
     $m('baBgState').style.color = b.active ? '' : (/^Arrêt/.test(b.reason || '') ? '#FCA5A5' : '#86EFAC');
@@ -6773,10 +6775,10 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
   async function baRun() {
     if (baBusy || !baPlan || !(baPlan.count > 0)) return;
     const plan = baPlan;
-    const c = prompt((plan.group === 'fr' ? 'BONUS SPÉCIAL FRANCOPHONES\n' : '') + 'Envoyer ' + money(plan.amount) + ' à ' + plan.count + ' joueur(s) — TOTAL ' + money(plan.total) + ' (argent réel, sur leur solde), avec un e-mail à chacun.\nL’envoi continue sur le serveur : vous pourrez fermer la page.\nTapez PAYER pour confirmer :') || '';
+    const c = prompt(($m('baStyle').value === 'fete' ? '🎉 CADEAU DE FÊTE\n' : '') + (plan.group === 'fr' ? 'BONUS SPÉCIAL FRANCOPHONES\n' : '') + 'Envoyer ' + money(plan.amount) + ' à ' + plan.count + ' joueur(s) — TOTAL ' + money(plan.total) + ' (argent réel, sur leur solde), avec un e-mail à chacun.\nL’envoi continue sur le serveur : vous pourrez fermer la page.\nTapez PAYER pour confirmer :') || '';
     if (c.trim() !== 'PAYER') { baSay('Annulé : rien n’a été envoyé.'); return; }
     baBusy = true; $m('baRun').disabled = true;
-    const j = await ajax({action:'bonus_all_start', confirm:'PAYER', amount: plan.amount, group: plan.group || 'all'});
+    const j = await ajax({action:'bonus_all_start', confirm:'PAYER', amount: plan.amount, group: plan.group || 'all', style: $m('baStyle').value});
     baBusy = false;
     if (!j.ok) { baSay(j.reason || 'Erreur', 'bad'); $m('baRun').disabled = false; return; }
     baSay('C’est parti ✓ L’envoi continue tout seul sur le serveur : vous pouvez fermer la page.', 'good');

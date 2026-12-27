@@ -109,6 +109,11 @@ admin_all_pay_run(['amount' => '0.25', 'group' => 'fr', 'confirm' => 'PAYER'], $
 admin_all_pay_run(['amount' => '0.25', 'group' => 'fr', 'confirm' => 'PAYER'], $plFr, $payFr, 50);
 check('payé une seule fois à chaque francophone (relancé = rien de plus)', count($gotFr) === 3, json_encode($gotFr));
 
+$kinds = []; $payK = static function () use (&$kinds) { $kinds[] = $GLOBALS['OROLADO_BONUS_KIND'] ?? '?'; return ['ok' => true]; };
+admin_all_pay_run(['amount' => '0.21', 'style' => 'fete', 'confirm' => 'PAYER'], [['id' => $U(21), 'email' => 'a@gmail.com', 'publicId' => '', 'alt' => '']], $payK, 5);
+admin_all_pay_run(['amount' => '0.21', 'confirm' => 'PAYER'], [['id' => $U(22), 'email' => 'b@gmail.com', 'publicId' => '', 'alt' => '']], $payK, 5);
+check('message « Cadeau de fête » seulement quand choisi', $kinds === ['fete', 'bonus'] && !isset($GLOBALS['OROLADO_BONUS_KIND']), json_encode($kinds));
+
 echo "6) Bonus à tous en arrière-plan\n";
 $plB = [['id' => $U(11), 'email' => 'b1@gmail.com', 'name' => '', 'publicId' => ''], ['id' => $U(12), 'email' => '', 'name' => '', 'publicId' => '']];
 check('lancement sans PAYER : refusé', admin_all_job_start(['amount' => '0.30'], 'u_adm', 'adm@x.com')['ok'] === false);

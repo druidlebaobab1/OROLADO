@@ -673,6 +673,7 @@ function admin_all_pay_run(array $req, array $players, callable $pay, int $limit
     return ['ok' => false, 'busy' => true, 'reason' => 'Un envoi du bonus est déjà en cours (autre onglet ?). Attendez qu’il finisse.'];
   }
   $paid = 0; $errors = []; $mailFailed = 0; $t0 = microtime(true);
+  $GLOBALS['OROLADO_BONUS_KIND'] = (string) ($req['style'] ?? '') === 'fete' ? 'fete' : 'bonus'; // 2026-12-27 : e-mail « Cadeau de fête 🎉 »
   $GLOBALS['OROLADO_BULK_CREDIT'] = true; // v3556 : pas de rechargement de toute la liste après chaque joueur
   try {
     // 2026-11-28 : registre lu UNE fois par paquet (avant : relu sous verrou pour chaque joueur, même déjà payé → de plus en
@@ -713,6 +714,7 @@ function admin_all_pay_run(array $req, array $players, callable $pay, int $limit
   } finally {
     if (function_exists('admin_bulk_json_flush')) admin_bulk_json_flush(); // 2026-12-07 : copie locale écrite d'un coup (voir admin.php)
     $GLOBALS['OROLADO_BULK_CREDIT'] = false;
+    unset($GLOBALS['OROLADO_BONUS_KIND']);
     unset($GLOBALS['OROLADO_BULK_DB']);
     flock($lk, LOCK_UN);
     fclose($lk);
@@ -744,7 +746,7 @@ function admin_all_job_start(array $req, string $adminUid, string $adminEmail, ?
   $token = bin2hex(random_bytes(16));
   $busy = admin_all_job_update(static function (array &$j) use ($p, $now, $token, $adminUid, $adminEmail): bool {
     if (!empty($j['active']) && (int) ($j['lastAt'] ?? 0) > $now - 120) return true;
-    $j = ['key' => $p['key'], 'amount' => $p['amount'], 'group' => $p['group'], 'token' => $token, 'active' => true, 'uid' => $adminUid, 'by' => $adminEmail,
+    $j = ['key' => $p['key'], 'amount' => $p['amount'], 'group' => $p['group'], 'style' => (string) ($req['style'] ?? '') === 'fete' ? 'fete' : 'bonus', 'token' => $token, 'active' => true, 'uid' => $adminUid, 'by' => $adminEmail,
       'startedAt' => $now, 'lastAt' => $now, 'paid' => 0, 'total' => 0.0, 'mailFailed' => 0, 'reason' => '', 'finishedAt' => 0];
     return false;
   });
@@ -787,7 +789,7 @@ function admin_all_job_step(string $token, array $players, callable $pay, ?int $
   if (!$j || empty($j['active']) || !hash_equals((string) ($j['token'] ?? ''), $token)) return 'bad';
   admin_all_job_update(static function (array &$x) use ($token): void { if (hash_equals((string) ($x['token'] ?? ''), $token)) $x['lastAt'] = time(); });
   if (function_exists('orolado_bonus_all_marker')) @touch(orolado_bonus_all_marker());
-  $r = admin_all_pay_run(['amount' => (string) $j['amount'], 'group' => (string) ($j['group'] ?? 'all'), 'confirm' => 'PAYER'], $players, $pay, $limit, $now, $maxSec, $lane);
+  $r = admin_all_pay_run(['amount' => (string) $j['amount'], 'group' => (string) ($j['group'] ?? 'all'), 'style' => (string) ($j['style'] ?? 'bonus'), 'confirm' => 'PAYER'], $players, $pay, $limit, $now, $maxSec, $lane);
   // voie finie : la tâche n'est finie que si TOUS les joueurs sont payés (les autres voies peuvent encore travailler)
   $allLeft = $lane >= 0 && empty($r['more']) && !empty($r['ok']) ? (int) (admin_all_pay_preview(['amount' => (string) $j['amount'], 'group' => (string) ($j['group'] ?? 'all')], $players, $now)['count'] ?? 0) : null;
   if ($allLeft !== null && $allLeft > 0) {

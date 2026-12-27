@@ -26,6 +26,21 @@ function orolado_notify_texts(string $kind, string $lang, string $amt, string $f
       'hi' => ['उपहार मिला 🎁', 'आपके OROLADO असली खाते में %s आए हैं। मज़े करें!'],
       'zh' => ['收到礼物 🎁', '您的 OROLADO 真实账户已收到 %s。祝您玩得开心！'],
     ],
+    // 2026-12-27 (propriétaire) : « Bonus à tous » des fêtes — pas « cadeau » habituel, un message de célébration.
+    'fete' => [
+      'fr' => ['Cadeau de fête 🎉🎊', 'Joyeuses fêtes ! 🎉 L\'équipe OROLADO vous offre %s sur votre compte réel. Amusez-vous bien ! 🎊'],
+      'en' => ['Holiday gift 🎉🎊', 'Happy holidays! 🎉 The OROLADO team gives you %s on your real account. Have fun! 🎊'],
+      'es' => ['Regalo de fiestas 🎉🎊', '¡Felices fiestas! 🎉 El equipo de OROLADO te regala %s en tu cuenta real. ¡Diviértete! 🎊'],
+      'pt' => ['Presente de festas 🎉🎊', 'Boas festas! 🎉 A equipa OROLADO oferece-lhe %s na sua conta real. Divirta-se! 🎊'],
+      'ar' => ['هدية العيد 🎉🎊', 'أعياد سعيدة! 🎉 فريق OROLADO يهديك %s في حسابك الحقيقي. استمتع! 🎊'],
+      'tr' => ['Bayram hediyesi 🎉🎊', 'Mutlu bayramlar! 🎉 OROLADO ekibi gerçek hesabınıza %s hediye ediyor. İyi eğlenceler! 🎊'],
+      'vi' => ['Quà mừng lễ 🎉🎊', 'Chúc mừng ngày lễ! 🎉 Đội ngũ OROLADO tặng bạn %s vào tài khoản thật. Chúc vui vẻ! 🎊'],
+      'id' => ['Hadiah liburan 🎉🎊', 'Selamat berlibur! 🎉 Tim OROLADO memberimu %s di akun asli. Selamat bersenang-senang! 🎊'],
+      'ru' => ['Праздничный подарок 🎉🎊', 'С праздниками! 🎉 Команда OROLADO дарит вам %s на реальный счёт. Веселитесь! 🎊'],
+      'de' => ['Festtagsgeschenk 🎉🎊', 'Frohe Feiertage! 🎉 Das OROLADO-Team schenkt dir %s auf dein Echtgeldkonto. Viel Spaß! 🎊'],
+      'hi' => ['त्योहार का उपहार 🎉🎊', 'त्योहार की शुभकामनाएँ! 🎉 OROLADO टीम आपके असली खाते में %s भेंट करती है। मज़े करें! 🎊'],
+      'zh' => ['节日礼物 🎉🎊', '节日快乐！🎉 OROLADO 团队赠送您 %s 至真实账户。玩得开心！🎊'],
+    ],
     // 2026-10-24 (propriétaire) : dépôt validé (bouton Valider de l'admin ou paiement automatique) → « Dépôt réussi », son nom, le montant
     'dep' => [
       'fr' => ['Dépôt réussi ✅', 'Votre dépôt de %s a bien été crédité sur votre compte OROLADO. Bon jeu !'],
@@ -111,6 +126,11 @@ function orolado_notify_player(string $uid, string $kind, float $amount, string 
         '<tr><td style="padding:10px 28px 26px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#A5B4D8;">OROLADO · <a href="https://orolado.com" style="color:#A5B4D8;">orolado.com</a></td></tr>' .
         '</table></td></tr></table></body></html>';
       $text = $greet . "\n\n" . $b . "\n\nOROLADO\nhttps://orolado.com\n";
+      if ($kind === 'fete') {
+        $sig = ['fr' => 'L\'équipe OROLADO', 'es' => 'El equipo de OROLADO', 'pt' => 'A equipa OROLADO', 'de' => 'Das OROLADO-Team', 'ru' => 'Команда OROLADO', 'tr' => 'OROLADO ekibi', 'zh' => 'OROLADO 团队'][$lang] ?? 'The OROLADO team';
+        $html = str_replace('<tr><td style="padding:10px 28px 26px;', '<tr><td style="padding:0 28px 12px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:23px;color:#E8EEF9;">' . $e($sig) . '</td></tr><tr><td style="padding:10px 28px 26px;', $html);
+        $text = $greet . "\n\n" . $b . "\n\n" . $sig . "\n\nOROLADO\nhttps://orolado.com\n";
+      }
       $GLOBALS['OROLADO_NOTIFY_LAST'] = ['uid' => $uid, 'mail' => 'failed', 'email' => $email];
       if (PHP_SAPI === 'cli' && isset($GLOBALS['OROLADO_FAKE_MAIL']) && is_callable($GLOBALS['OROLADO_FAKE_MAIL'])) $r = ($GLOBALS['OROLADO_FAKE_MAIL'])($email, $t, $text);
       else {
