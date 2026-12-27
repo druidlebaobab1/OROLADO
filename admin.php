@@ -8051,8 +8051,12 @@ function gmPlayerInit(u) {
       '\nJoueur : ' + (r.name || '—') + (r.publicId ? ' (' + r.publicId + ')' : '') + '\nDemandé le : ' + fdate(r.createdAt) + ' (il y a ' + ageTxt(r.ageH) + ')' +
       ((r.flags || []).length ? '\n\n' + r.flags.map(f => (f.lvl === 'red' ? '🔴 ' : '🟠 ') + f.txt).join('\n') : '');
   }
+  // 2026-12-27 (propriétaire : « quand je valide un, tous les autres s'éteignent ») : seul le retrait touché attend la réponse du
+  // serveur ; les autres restent cliquables. Le serveur garde ses sécurités (réservation, jamais payé deux fois).
+  const inFlight = new Set();
+  function rowBtns(r) { const i = (last && last.rows || []).indexOf(r); return i < 0 ? [] : [...document.querySelectorAll('#wdxList [data-pay="' + i + '"], #wdxList [data-rej="' + i + '"]')]; }
   async function act(r, a) {
-    if (busy) return;
+    if (!r || inFlight.has(r.id)) return;
     let motif = '';
     let force = 0;
     if (a === 'approve' && r.offsite) {
@@ -8065,16 +8069,19 @@ function gmPlayerInit(u) {
       if (p === null) return;
       motif = p;
     }
-    busy = true;
-    document.querySelectorAll('#wdxList .wdx-act button').forEach(b => { b.disabled = true; });
+    inFlight.add(r.id); busy = true;
+    const mine = rowBtns(r);
+    mine.forEach(b => { b.disabled = true; if (b.dataset.pay != null) { b.dataset.t0 = b.textContent; b.textContent = '⏳ Validation…'; } });
     let res;
     try { res = await ajax({action: 'resolve_wd', id: r.id, act: a, motif, expectAmount: r.amount, expectOpen: 1, force_offsite: force}); } catch (e) { res = {ok: false, reason: 'Connexion perdue : rien n’est sûr, rafraîchissez avant de recliquer.'}; }
-    busy = false;
+    inFlight.delete(r.id); busy = inFlight.size > 0;
     const eb = $w('wdxErr');
+    if (!res.ok) mine.forEach(b => { b.disabled = false; if (b.dataset.t0) b.textContent = b.dataset.t0; });
+    else mine.forEach(b => { if (b.dataset.pay != null) b.textContent = '✅ Payé'; });
     if (!res.ok) { if (eb) { eb.hidden = false; eb.innerHTML = '<b>❌ Pas validé</b> (' + esc(m2(r.amount)) + ' · ' + esc(r.name || r.publicId || '') + ') : ' + esc(res.reason || 'échec') + '<br>Rien n’a changé pour ce retrait.'; eb.scrollIntoView({block: 'center'}); } else alert(res.reason || 'Échec'); }
     else { if (eb) { eb.hidden = true; eb.innerHTML = ''; } if (a !== 'approve') alert('✖ Rejeté' + (res.refunded ? ' et remboursé au joueur' : '') + '.'); }
     try { bustList(); loadBadges(); } catch (e) { /* ignore */ }
-    load(true);
+    if (!busy) load(true); // liste rechargée quand plus aucune validation n'est en cours
   }
   $w('wdxList').addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b || !last) return;
