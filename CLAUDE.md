@@ -82,6 +82,8 @@
 - BONUS SPÉCIAL FRANCOPHONES (propriétaire, 2026-12-27, pour les fêtes) : dans « 🎁 Bonus à tous », choix « Envoyer à » = Tous / 🎉 Francophones
   seulement (`admin_profile_is_fr`, même groupe que « E-mail à tous »). Registre à part (clé …-fr) : même jour + même montant = jamais versé 2 fois ;
   réutilisable un autre jour pour une autre fête. Contrôle : `php scripts/test-admin-cadeaux.php` (« 5b) »).
+  CHOIX « Message » (2026-12-27) : 🎁 Cadeau reçu (habituel) / 🎉 Cadeau de fête (e-mail + notification « Cadeau de fête 🎉🎊 … Joyeuses fêtes ! »,
+  signé L'équipe OROLADO, 12 langues, `orolado_notify_texts` 'fete', `OROLADO_BONUS_KIND`).
 - TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
   « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,
   le message admin le dit. Les comptes DÉMO D'AFFILIÉ ne sont jamais classés (`orolado_top_rank`).
