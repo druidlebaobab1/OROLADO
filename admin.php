@@ -70,7 +70,7 @@ function admin_bonus_all_step_here(string $tok, array $job, int $limit = 200, in
   $sj = is_file($snap) ? json_decode((string) @file_get_contents($snap), true) : null;
   if (is_array($sj) && hash_equals((string) ($sj['tok'] ?? ''), hash('sha256', $tok)) && is_array($sj['list'] ?? null)) $allPl = $sj['list'];
   else {
-    $allPl = admin_all_pay_players(admin_profiles(), static fn(string $id, array $row): bool => admin_is_house_account($id, $row));
+    $allPl = admin_all_pay_players(admin_profiles(), static fn(string $id, array $row): bool => admin_is_house_account($id, $row), $whyS, (string) ($job['group'] ?? 'all'));
     @file_put_contents($snap, json_encode(['tok' => hash('sha256', $tok), 'list' => $allPl], JSON_UNESCAPED_UNICODE), LOCK_EX);
   }
   $by = (string) ($job['by'] ?? '');
@@ -3205,7 +3205,7 @@ if ($isAjax) {
   // 2026-10-22 (propriétaire) — 🎁 Bonus à tous : même montant pour tous les joueurs (crédit + e-mail, comme « Ajuster »).
   if ($action === 'bonus_all_preview' || $action === 'bonus_all_run') {
     $why = [];
-    $allPl = admin_all_pay_players(admin_profiles(), static fn(string $id, array $row): bool => admin_is_house_account($id, $row), $why);
+    $allPl = admin_all_pay_players(admin_profiles(), static fn(string $id, array $row): bool => admin_is_house_account($id, $row), $why, (string) ($req['group'] ?? '') === 'fr' ? 'fr' : 'all');
     if ($action === 'bonus_all_preview') admin_json(admin_all_pay_preview($req, $allPl, null, $why) + ['bg' => admin_all_job_status(), 'inscrits' => admin_inscrits_count()]);
     @set_time_limit(0);
     ignore_user_abort(true);
@@ -3215,7 +3215,7 @@ if ($isAjax) {
   }
   if ($action === 'bonus_all_start') {
     $r = admin_all_job_start($req, (string) ($me['id'] ?? ''), (string) ($me['email'] ?? ''));
-    if (!empty($r['ok'])) { admin_persist_admin_log((string) ($me['email'] ?? ''), 'TOUS', 'credit', 0, 'Bonus à tous lancé : ' . (string) ($req['amount'] ?? '') . ' $ par joueur'); orolado_bonus_all_kick((string) $r['token']); }
+    if (!empty($r['ok'])) { admin_persist_admin_log((string) ($me['email'] ?? ''), 'TOUS', 'credit', 0, ((string) ($req['group'] ?? '') === 'fr' ? 'Bonus spécial francophones lancé : ' : 'Bonus à tous lancé : ') . (string) ($req['amount'] ?? '') . ' $ par joueur'); orolado_bonus_all_kick((string) $r['token']); }
     admin_json(['ok' => !empty($r['ok']), 'reason' => (string) ($r['reason'] ?? ''), 'bg' => admin_all_job_status()]);
   }
   if ($action === 'bonus_all_status') {
@@ -4421,6 +4421,9 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
       <button class="mini" type="button" id="closeBonusAll">Retour</button>
       <h2 style="color:#86EFAC;margin:10px 0 4px">🎁 Bonus à tous les joueurs</h2>
       <div class="nt-card">
+        <label class="nt-lab">Envoyer à</label>
+        <select id="baGroup" class="nt-in"><option value="all">Tous les joueurs</option><option value="fr">🎉 Francophones seulement</option></select>
+        <p class="muted" style="margin:4px 0 8px">Francophones = même groupe que « E-mail à tous ».</p>
         <label class="nt-lab">Montant pour chaque joueur ($)</label>
         <input id="baAmt" class="nt-in" type="number" min="0.01" max="5" step="0.01" value="0.20" inputmode="decimal" style="max-width:140px">
         <p class="muted" style="margin:6px 0 0">Chaque joueur reçoit le montant sur son solde réel et un e-mail « Vous avez reçu … » (dans sa langue, avec son nom). Comptes admin, suspendus et bannis exclus. Un même jour, un même montant n’est jamais versé deux fois au même joueur. L’envoi continue sur le serveur : vous pouvez fermer la page.</p>
@@ -6732,7 +6735,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
   const baSay = (t, cls) => { const e = $m('baMsg'); e.textContent = t || ''; e.style.color = cls === 'bad' ? '#FCA5A5' : (cls === 'good' ? '#86EFAC' : ''); };
   async function baPreview() {
     baSay('Calcul…'); $m('baRun').disabled = true;
-    const j = await ajax({action:'bonus_all_preview', amount: $m('baAmt').value});
+    const j = await ajax({action:'bonus_all_preview', amount: $m('baAmt').value, group: $m('baGroup').value});
     if (!j.ok) { baPlan = null; baSay(j.reason || 'Erreur', 'bad'); return; }
     baPlan = j;
     $m('baRun').disabled = !(j.count > 0);
@@ -6745,6 +6748,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
         if (w.role) p.push(w.role + ' suspendus, bannis ou supprimés');
         if (w.house) p.push(w.house + ' comptes de la maison');
         if (w.dup) p.push(w.dup + ' en double');
+        if (w.notfr) p.push(w.notfr + ' hors pays francophones');
         return p.length ? '\nNon payés ' + p.join(', ') + '.' : '';
       })());
   }
@@ -6753,7 +6757,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
     const box = $m('baBg');
     if (!b || !b.job) { box.hidden = true; return; }
     box.hidden = false;
-    $m('baBgLine').textContent = money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s)' + (b.eligible ? ' sur ' + b.eligible : '') + ' · ' + money(b.total || 0)
+    $m('baBgLine').textContent = (b.group === 'fr' ? '🎉 Francophones · ' : '') + money(b.amount) + ' par joueur · ' + (b.paid || 0) + ' payé(s)' + (b.eligible ? ' sur ' + b.eligible : '') + ' · ' + money(b.total || 0)
       + (b.remaining != null ? ' · il en reste ' + b.remaining : '') + (b.check ? ' · ' + b.check + ' en cours / à vérifier' : '') + (b.mailFailed ? ' · ⚠ ' + b.mailFailed + ' e-mail(s) non parti(s) (bonus crédité)' : '');
     $m('baBgState').textContent = b.active ? '⏳ En cours sur le serveur — vous pouvez fermer la page.' : (b.reason || 'Arrêté.');
     $m('baBgState').style.color = b.active ? '' : (/^Arrêt/.test(b.reason || '') ? '#FCA5A5' : '#86EFAC');
@@ -6769,10 +6773,10 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
   async function baRun() {
     if (baBusy || !baPlan || !(baPlan.count > 0)) return;
     const plan = baPlan;
-    const c = prompt('Envoyer ' + money(plan.amount) + ' à ' + plan.count + ' joueur(s) — TOTAL ' + money(plan.total) + ' (argent réel, sur leur solde), avec un e-mail à chacun.\nL’envoi continue sur le serveur : vous pourrez fermer la page.\nTapez PAYER pour confirmer :') || '';
+    const c = prompt((plan.group === 'fr' ? 'BONUS SPÉCIAL FRANCOPHONES\n' : '') + 'Envoyer ' + money(plan.amount) + ' à ' + plan.count + ' joueur(s) — TOTAL ' + money(plan.total) + ' (argent réel, sur leur solde), avec un e-mail à chacun.\nL’envoi continue sur le serveur : vous pourrez fermer la page.\nTapez PAYER pour confirmer :') || '';
     if (c.trim() !== 'PAYER') { baSay('Annulé : rien n’a été envoyé.'); return; }
     baBusy = true; $m('baRun').disabled = true;
-    const j = await ajax({action:'bonus_all_start', confirm:'PAYER', amount: plan.amount});
+    const j = await ajax({action:'bonus_all_start', confirm:'PAYER', amount: plan.amount, group: plan.group || 'all'});
     baBusy = false;
     if (!j.ok) { baSay(j.reason || 'Erreur', 'bad'); $m('baRun').disabled = false; return; }
     baSay('C’est parti ✓ L’envoi continue tout seul sur le serveur : vous pouvez fermer la page.', 'good');
@@ -6781,6 +6785,7 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
   $m('baPause').onclick = async () => { const j = await ajax({action:'bonus_all_pause'}); if (j.ok) baBg(j.bg); };
   $m('baResume').onclick = async () => { const j = await ajax({action:'bonus_all_resume'}); if (j.ok) { baBg(j.bg); baTimer = setTimeout(baStatus, 3000); } };
   $m('btnBonusAll').onclick = () => { $m('bonusAllModal').classList.add('on'); baPlan = null; $m('baRun').disabled = true; baSay(''); baStatus(); };
+  $m('baGroup').onchange = () => { baPlan = null; $m('baRun').disabled = true; baSay(''); };
   $m('closeBonusAll').onclick = () => { clearTimeout(baTimer); $m('bonusAllModal').classList.remove('on'); };
   $m('baPreview').onclick = baPreview;
   $m('baRun').onclick = baRun;

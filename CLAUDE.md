@@ -79,6 +79,9 @@
   (`orolado_aff_refused`, data/aff/refused_<uid>.jsonl), fine ligne dans le tableau du partenaire, liste + bouton « Vérifier » dans la
   fiche admin (`admin_ptx_why`). Rien n'est payé dans ces cas. Contrôle : test-partners « 16) ».
   Ne pas changer ces règles sans demande explicite du propriétaire.
+- BONUS SPÉCIAL FRANCOPHONES (propriétaire, 2026-12-27, pour les fêtes) : dans « 🎁 Bonus à tous », choix « Envoyer à » = Tous / 🎉 Francophones
+  seulement (`admin_profile_is_fr`, même groupe que « E-mail à tous »). Registre à part (clé …-fr) : même jour + même montant = jamais versé 2 fois ;
+  réutilisable un autre jour pour une autre fête. Contrôle : `php scripts/test-admin-cadeaux.php` (« 5b) »).
 - TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
   « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,
   le message admin le dit. Les comptes DÉMO D'AFFILIÉ ne sont jamais classés (`orolado_top_rank`).

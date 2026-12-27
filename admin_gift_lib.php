@@ -591,7 +591,7 @@ function admin_top_pay_mark(array $req, ?array $db = null): array {
 const ADMIN_ALL_PAY_MAX = 5.0;
 
 function admin_all_paid_file(string $key): string {
-  return rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'bonus_all_' . preg_replace('/[^0-9-]/', '', $key) . '.json';
+  return rtrim(orolado_data_dir(), '/\\') . DIRECTORY_SEPARATOR . 'bonus_all_' . preg_replace('/[^0-9a-z-]/', '', $key) . '.json';
 }
 
 function admin_all_pay_params(array $req, ?int $now = null): array {
@@ -600,11 +600,13 @@ function admin_all_pay_params(array $req, ?int $now = null): array {
   $amt = round((float) $raw, 2);
   if ($amt < 0.01) return ['ok' => false, 'reason' => 'Le montant doit être d’au moins 0,01 $'];
   if ($amt > ADMIN_ALL_PAY_MAX) return ['ok' => false, 'reason' => 'Montant trop grand (5 $ au plus par joueur)'];
-  return ['ok' => true, 'amount' => $amt, 'key' => gmdate('Ymd', $now ?? time()) . '-' . (int) round($amt * 100)];
+  // 2026-12-27 (propriétaire) : « Bonus spécial francophones » (fêtes) — registre à part : même jour + même montant = jamais 2 fois.
+  $group = (string) ($req['group'] ?? '') === 'fr' ? 'fr' : 'all';
+  return ['ok' => true, 'amount' => $amt, 'group' => $group, 'key' => gmdate('Ymd', $now ?? time()) . '-' . (int) round($amt * 100) . ($group === 'fr' ? '-fr' : '')];
 }
 
 /** Joueurs à qui verser : [['id' => uuid, 'email', 'name', 'publicId']] ; $players = liste des profils (admin_profiles()). */
-function admin_all_pay_players(array $players, callable $isHouse, ?array &$why = null): array {
+function admin_all_pay_players(array $players, callable $isHouse, ?array &$why = null, string $group = 'all'): array {
   // 2026-11-28 (propriétaire : « 3046 inscrits mais 2183 à payer, pourquoi ? ») : chaque compte laissé de côté est COMPTÉ
   // par raison ($why), et l'Aperçu l'affiche. Rien ne change sur qui est payé.
   $out = []; $seen = []; $why = ['house' => 0, 'role' => 0, 'noid' => 0, 'partner' => 0, 'dup' => 0];
@@ -624,6 +626,7 @@ function admin_all_pay_players(array $players, callable $isHouse, ?array &$why =
       if (is_array($loc[$id] ?? null) && !empty($loc[$id]['partner'])) { $why['partner']++; continue; }
       if (!str_starts_with($id, 'u_') || !is_array($loc[$id] ?? null) || !filter_var($em, FILTER_VALIDATE_EMAIL) || str_ends_with($em, '.local') || str_ends_with($em, '.invalid')) { $why['noid']++; continue; }
     }
+    if ($group === 'fr' && !(function_exists('admin_profile_is_fr') && admin_profile_is_fr($p))) { $why['notfr'] = ($why['notfr'] ?? 0) + 1; continue; } // jamais « tout le monde » par erreur
     if (isset($seen[$id])) { $why['dup']++; continue; }
     $seen[$id] = 1;
     $alt = str_starts_with($id, 'u_') ? (string) ($loc[$id]['sbId'] ?? '') : (string) ($sb2u[$id] ?? '');
@@ -645,7 +648,7 @@ function admin_all_pay_preview(array $req, array $players, ?int $now = null, arr
     elseif (is_array($e) && !empty($e['skip'])) $skip++;
     else { $todo++; if ($r['email'] !== '') $mail++; }
   }
-  return ['ok' => true, 'key' => $p['key'], 'amount' => $p['amount'], 'players' => count($players), 'count' => $todo, 'withMail' => $mail,
+  return ['ok' => true, 'key' => $p['key'], 'amount' => $p['amount'], 'group' => $p['group'], 'players' => count($players), 'count' => $todo, 'withMail' => $mail,
     'total' => round($todo * $p['amount'], 2), 'already' => $paid, 'check' => $check, 'skip' => $skip, 'why' => $why];
 }
 
@@ -741,7 +744,7 @@ function admin_all_job_start(array $req, string $adminUid, string $adminEmail, ?
   $token = bin2hex(random_bytes(16));
   $busy = admin_all_job_update(static function (array &$j) use ($p, $now, $token, $adminUid, $adminEmail): bool {
     if (!empty($j['active']) && (int) ($j['lastAt'] ?? 0) > $now - 120) return true;
-    $j = ['key' => $p['key'], 'amount' => $p['amount'], 'token' => $token, 'active' => true, 'uid' => $adminUid, 'by' => $adminEmail,
+    $j = ['key' => $p['key'], 'amount' => $p['amount'], 'group' => $p['group'], 'token' => $token, 'active' => true, 'uid' => $adminUid, 'by' => $adminEmail,
       'startedAt' => $now, 'lastAt' => $now, 'paid' => 0, 'total' => 0.0, 'mailFailed' => 0, 'reason' => '', 'finishedAt' => 0];
     return false;
   });
@@ -784,9 +787,9 @@ function admin_all_job_step(string $token, array $players, callable $pay, ?int $
   if (!$j || empty($j['active']) || !hash_equals((string) ($j['token'] ?? ''), $token)) return 'bad';
   admin_all_job_update(static function (array &$x) use ($token): void { if (hash_equals((string) ($x['token'] ?? ''), $token)) $x['lastAt'] = time(); });
   if (function_exists('orolado_bonus_all_marker')) @touch(orolado_bonus_all_marker());
-  $r = admin_all_pay_run(['amount' => (string) $j['amount'], 'confirm' => 'PAYER'], $players, $pay, $limit, $now, $maxSec, $lane);
+  $r = admin_all_pay_run(['amount' => (string) $j['amount'], 'group' => (string) ($j['group'] ?? 'all'), 'confirm' => 'PAYER'], $players, $pay, $limit, $now, $maxSec, $lane);
   // voie finie : la tâche n'est finie que si TOUS les joueurs sont payés (les autres voies peuvent encore travailler)
-  $allLeft = $lane >= 0 && empty($r['more']) && !empty($r['ok']) ? (int) (admin_all_pay_preview(['amount' => (string) $j['amount']], $players, $now)['count'] ?? 0) : null;
+  $allLeft = $lane >= 0 && empty($r['more']) && !empty($r['ok']) ? (int) (admin_all_pay_preview(['amount' => (string) $j['amount'], 'group' => (string) ($j['group'] ?? 'all')], $players, $now)['count'] ?? 0) : null;
   if ($allLeft !== null && $allLeft > 0) {
     admin_all_job_update(static function (array &$x) use ($token, $r): void { if (hash_equals((string) ($x['token'] ?? ''), $token)) { $x['paid'] = (int) ($x['paid'] ?? 0) + (int) $r['paid']; $x['total'] = round((float) ($x['total'] ?? 0) + (float) $r['total'], 2); $x['lastAt'] = time(); } });
     return 'idle';
