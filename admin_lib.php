@@ -881,13 +881,24 @@ function admin_wd_paid_at(array $w): string {
   return '';
 }
 
+/** Joueur « francophone » (pays francophone, indicatif francophone ou site en français) : même tri que l'« E-mail à tous ». */
+function admin_profile_is_fr(array $p): bool {
+  static $frIso = null, $frDial = null;
+  if ($frIso === null) {
+    $frIso = array_flip(['CI', 'SN', 'CM', 'ML', 'BF', 'NE', 'TG', 'BJ', 'GA', 'CG', 'CD', 'GN', 'TD', 'MG', 'CF', 'DJ', 'KM', 'RW', 'BI', 'HT', 'FR', 'BE', 'LU', 'MC', 'CH', 'MA', 'DZ', 'TN', 'MR', 'RE', 'GP', 'MQ', 'GF', 'YT', 'NC', 'PF']);
+    $frDial = array_flip(['225', '221', '237', '223', '226', '227', '228', '229', '241', '242', '243', '224', '235', '261', '236', '253', '269', '250', '257', '509', '33', '32', '352', '377', '212', '213', '216', '222']);
+  }
+  $cc = strtoupper(trim((string) ($p['country'] ?? '')));
+  $dial = preg_replace('/\D/', '', $cc) ?? '';
+  $lang = strtolower(substr((string) ($p['lang'] ?? ''), 0, 2));
+  return $lang === 'fr' || (preg_match('/^[A-Z]{2}$/', $cc) && isset($frIso[$cc])) || ($dial !== '' && isset($frDial[$dial]));
+}
+
 /**
  * v2664 — destinataires de « E-mail à tous » : vrais joueurs (pas admin, pas suspendus / supprimés, e-mail valide),
  * séparés en « fr » (pays francophones ou site en français) et « en » (tous les autres).
  */
 function admin_mail_groups(): array {
-  $frIso = array_flip(['CI', 'SN', 'CM', 'ML', 'BF', 'NE', 'TG', 'BJ', 'GA', 'CG', 'CD', 'GN', 'TD', 'MG', 'CF', 'DJ', 'KM', 'RW', 'BI', 'HT', 'FR', 'BE', 'LU', 'MC', 'CH', 'MA', 'DZ', 'TN', 'MR', 'RE', 'GP', 'MQ', 'GF', 'YT', 'NC', 'PF']);
-  $frDial = array_flip(['225', '221', '237', '223', '226', '227', '228', '229', '241', '242', '243', '224', '235', '261', '236', '253', '269', '250', '257', '509', '33', '32', '352', '377', '212', '213', '216', '222']);
   $out = ['fr' => [], 'en' => []];
   $seen = [];
   foreach (admin_profiles() as $p) {
@@ -898,11 +909,7 @@ function admin_mail_groups(): array {
     if (in_array(strtolower((string) ($p['role'] ?? '')), ['suspended', 'banned', 'deleted', 'admin'], true)) continue;
     $seen[$em] = 1;
     $GLOBALS['OROLADO_MAIL_NAMES'][$em] = (string) ($p['name'] ?? $p['display_name'] ?? '');
-    $cc = strtoupper(trim((string) ($p['country'] ?? '')));
-    $dial = preg_replace('/\D/', '', $cc) ?? '';
-    $lang = strtolower(substr((string) ($p['lang'] ?? ''), 0, 2));
-    $fr = $lang === 'fr' || (preg_match('/^[A-Z]{2}$/', $cc) && isset($frIso[$cc])) || ($dial !== '' && isset($frDial[$dial]));
-    $out[$fr ? 'fr' : 'en'][] = $em;
+    $out[admin_profile_is_fr($p) ? 'fr' : 'en'][] = $em;
   }
   return $out;
 }

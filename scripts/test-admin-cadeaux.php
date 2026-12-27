@@ -90,6 +90,25 @@ $pl2 = array_merge($pl, [['id' => $U(7), 'email' => 'p7@gmail.com', 'name' => ''
 $r4 = admin_all_pay_run(['amount' => '0.20', 'confirm' => 'PAYER'], $pl2, static fn() => ['ok' => false, 'reason' => 'Solde base indisponible'], 5);
 check('crédit refusé : arrêt, rien noté (pourra être retenté)', $r4['ok'] === false && $r4['paid'] === 0 && admin_all_pay_preview(['amount' => '0.20'], $pl2)['count'] === 1, json_encode($r4));
 
+echo "5b) Bonus spécial francophones\n";
+if (!function_exists('admin_profile_is_fr')) { $src = file_get_contents(__DIR__ . '/../admin_lib.php'); $a = strpos($src, 'function admin_profile_is_fr'); $b = strpos($src, "\n}\n", $a); eval(substr($src, $a, $b - $a + 2)); }
+$profFr = [
+  ['id' => $U(11), 'email' => 'ci@gmail.com', 'role' => 'user', 'country' => 'CI'],
+  ['id' => $U(12), 'email' => 'ng@gmail.com', 'role' => 'user', 'country' => 'NG'],
+  ['id' => $U(13), 'email' => 'fr@gmail.com', 'role' => 'user', 'lang' => 'fr'],
+  ['id' => $U(14), 'email' => 'sn@gmail.com', 'role' => 'user', 'country' => '+221'],
+  ['id' => $U(15), 'email' => 'us@gmail.com', 'role' => 'user', 'country' => 'US', 'lang' => 'en'],
+];
+$plFr = admin_all_pay_players($profFr, static fn() => false, $whyFr, 'fr');
+check('francophones seulement : CI, français, Sénégal ; Nigeria et USA exclus', array_column($plFr, 'id') === [$U(11), $U(13), $U(14)] && ($whyFr['notfr'] ?? 0) === 2, json_encode(array_column($plFr, 'id')));
+check('tous : les 5', count(admin_all_pay_players($profFr, static fn() => false)) === 5);
+$kFr = admin_all_pay_params(['amount' => '0.25', 'group' => 'fr']); $kAll = admin_all_pay_params(['amount' => '0.25']);
+check('registre à part pour le bonus spécial (clé …-fr)', str_ends_with($kFr['key'], '-25-fr') && $kAll['key'] !== $kFr['key'] && admin_all_paid_file($kFr['key']) !== admin_all_paid_file($kAll['key']));
+$gotFr = []; $payFr = static function (string $id, float $a) use (&$gotFr) { $gotFr[] = $id; return ['ok' => true]; };
+admin_all_pay_run(['amount' => '0.25', 'group' => 'fr', 'confirm' => 'PAYER'], $plFr, $payFr, 50);
+admin_all_pay_run(['amount' => '0.25', 'group' => 'fr', 'confirm' => 'PAYER'], $plFr, $payFr, 50);
+check('payé une seule fois à chaque francophone (relancé = rien de plus)', count($gotFr) === 3, json_encode($gotFr));
+
 echo "6) Bonus à tous en arrière-plan\n";
 $plB = [['id' => $U(11), 'email' => 'b1@gmail.com', 'name' => '', 'publicId' => ''], ['id' => $U(12), 'email' => '', 'name' => '', 'publicId' => '']];
 check('lancement sans PAYER : refusé', admin_all_job_start(['amount' => '0.30'], 'u_adm', 'adm@x.com')['ok'] === false);
