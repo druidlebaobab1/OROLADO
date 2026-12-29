@@ -250,7 +250,7 @@
   <!-- 2026-10-20 : polices Google chargées SANS bloquer la page (avant : tout, même l'écran de chargement, les attendait) -->
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-    <link rel="stylesheet" href="/css/app.css?v=3968">
+    <link rel="stylesheet" href="/css/app.css?v=3971">
     <link rel="stylesheet" href="/css/auth.css?v=3908">
     <link rel="stylesheet" href="/css/tv.css?v=3908">
     <link rel="stylesheet" href="/css/galaxy.css?v=3951">
@@ -797,7 +797,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     // Version de CETTE page, lue au moment de la vérification (la ligne qui la porte est plus bas dans la page).
     function mine() {
       try {
-        var sc = document.querySelector('script[src*="js/app.js?v=3969"]');
+        var sc = document.querySelector('script[src*="js/app.js?v=3971"]');
         return sc ? parseInt(String(sc.getAttribute('src')).split('v=')[1], 10) || 0 : 0;
       } catch (e0) { return 0; }
     }
@@ -1517,39 +1517,29 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     </div>
     <nav class="drawer-nav" data-i18n-aria="profileMenu" aria-label="Profile menu">
       <div class="drawer-section">
-        <button type="button" class="drawer-item" id="btnFinance">
-          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span class="di-label" data-i18n="financeHist">Historique financier</span>
-          <span class="di-chev">›</span>
-        </button>
-        <button type="button" class="drawer-item" id="btnWithdraw">
+        <button type="button" class="drawer-item di-main" id="btnWithdraw">
           <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
           <span class="di-label" data-i18n="withdraw">Retirer des fonds</span>
           <span class="di-chev">›</span>
         </button>
       </div>
       <div class="drawer-section">
-        <button type="button" class="drawer-item" id="btnHistTrade">
-          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 19V5m0 14h16M8 15l3-4 3 2 4-6"/></svg>
-          <span class="di-label" data-i18n="tradeHist">Historique de trading</span>
+        <button type="button" class="drawer-item" id="btnHistAll">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span class="di-label" data-i18n="histAll">Historique</span>
           <span class="di-chev">›</span>
         </button>
       </div>
       <div class="drawer-section">
-        <button type="button" class="drawer-item" id="btnOpenPass">
+        <button type="button" class="drawer-item" id="btnAcctSec">
           <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span class="di-label" data-i18n="changePass">Changer le mot de passe</span>
+          <span class="di-label" data-i18n="acctSec">Paramètres du compte</span>
           <span class="di-chev">›</span>
         </button>
-        <button type="button" class="drawer-item" id="btnOpenEmail">
-          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="m4 7 8 6 8-6"/></svg>
-          <span class="di-label" data-i18n="changeEmail">Changer d’adresse e-mail</span>
-          <span class="di-chev">›</span>
-        </button>
-        <button type="button" class="drawer-item" id="btnLogoutOthers">
-          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 18h5M17 9h4v11h-6v-3"/></svg>
-          <span class="di-label" data-i18n="logoutOthers">Déconnecter mes autres appareils</span>
-          <span class="di-chev">›</span>
+        <button type="button" class="drawer-item" id="btnNotifRow" role="switch" aria-checked="false">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>
+          <span class="di-label di-two"><span data-i18n="notifRow">Notifications</span><small id="notifSub" class="di-sub" data-i18n="notifInstall">Installe l’application pour les recevoir</small></span>
+          <span class="di-sw" aria-hidden="true"></span>
         </button>
         <button type="button" class="drawer-item drawer-logout" id="btnLogout">
           <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M10 7V5a2 2 0 0 1 2-2h7v18h-7a2 2 0 0 1-2-2v-2M4 12h11m-3-4 4 4-4 4"/></svg>
@@ -1560,6 +1550,45 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
     <p class="legal drawer-legal" data-i18n="legal">© 2026 OROLADO.COM · Synthetic indices trading 24/7 · 18+</p>
   </aside>
 
+  <div data-nosnippet class="modal-backdrop" id="histPickModal">
+    <div class="modal-box glass prof-pick">
+      <div class="modal-title" data-i18n="histAll">Historique</div>
+      <div class="prof-pick-list">
+        <button type="button" class="drawer-item" id="btnFinance">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span class="di-label" data-i18n="financeHist">Historique financier</span>
+          <span class="di-chev">›</span>
+        </button>
+        <button type="button" class="drawer-item" id="btnHistTrade">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 19V5m0 14h16M8 15l3-4 3 2 4-6"/></svg>
+          <span class="di-label" data-i18n="tradeHist">Historique de trading</span>
+          <span class="di-chev">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div data-nosnippet class="modal-backdrop" id="secPickModal">
+    <div class="modal-box glass prof-pick">
+      <div class="modal-title" data-i18n="acctSec">Paramètres du compte</div>
+      <div class="prof-pick-list">
+        <button type="button" class="drawer-item" id="btnOpenPass">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="di-label" data-i18n="changePass">Changer le mot de passe</span>
+          <span class="di-chev">›</span>
+        </button>
+        <button type="button" class="drawer-item" id="btnOpenEmail">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="m4 7 8 6 8-6"/></svg>
+          <span class="di-label" data-i18n="changeEmail">Changer d’adresse e-mail</span>
+          <span class="di-chev">›</span>
+        </button>
+  <button type="button" class="drawer-item" id="btnLogoutOthers">
+          <svg class="di-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="13" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 18h5M17 9h4v11h-6v-3"/></svg>
+          <span class="di-label" data-i18n="logoutOthers">Déconnecter mes autres appareils</span>
+          <span class="di-chev">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
   <div data-nosnippet class="modal-backdrop" id="logoutModal">
     <div class="modal-box glass logout-box">
       <div class="modal-title" data-i18n="logoutTitle">Voulez-vous vraiment vous déconnecter ?</div>
@@ -2424,7 +2453,7 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   <script src="/js/config.js?v=3908"></script>
   <!-- 2026-10-20 (vieux Android) : traductions par langue — le noyau écrit juste après lui js/i18n/en.js + la langue du joueur
        (avant : les 12 langues à chaque visite). Textes : js/i18n-src.js, js/translations.js, js/i18n-zh.js → node scripts/gen-i18n.js -->
-  <script src="/js/i18n/core.js?v=81ff5b0879"></script>
+  <script src="/js/i18n/core.js?v=67a88015f9"></script>
   <script src="/js/store.js?v=3908"></script>
   <script src="/js/api.js?v=3908"></script>
   <!-- 2026-10-20 : Supabase servi par orolado.com (avant : cdn.jsdelivr.net, version non fixée, bloquait le chargement si lent) -->
@@ -2486,8 +2515,8 @@ ld.querySelectorAll('.ol-bub.ol-ic, .ol-world .ow').forEach(function(el){var u=e
   </script>
   <script src="/js/receipt.js?v=3951"></script>
   <script src="/js/back.js?v=3909"></script>
-  <script src="/js/push.js?v=3949"></script>
-  <script src="/js/app.js?v=3969"></script>
+  <script src="/js/push.js?v=3970"></script>
+  <script src="/js/app.js?v=3971"></script>
   <script src="/js/bb.js?v=3930" defer></script>
   <script src="/js/dep-crypto.js?v=3947"></script>
   <script src="/js/portal.js?v=3908"></script>

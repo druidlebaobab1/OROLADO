@@ -7951,6 +7951,19 @@
         });
       };
       setZ(1);
+      // 2026-12-29 (propriétaire) : 7 lignes → 5. La place libérée est partagée en 3 : 1/3 pour « Retirer des fonds »,
+      // 2/3 partagés entre les autres lignes du menu (elles étaient « très maigres »). « Se déconnecter » ne change pas.
+      (function () {
+        var its = [].filter.call(items, function (el) { return el.id !== 'btnLogout' && el.offsetParent; });
+        if (its.length < 3) return;
+        var hs = its.map(function (el) { return el.getBoundingClientRect().height; });
+        var row = hs.reduce(function (a, b) { return a + b; }, 0) / hs.length;
+        var others = its.length - 1, freed = Math.max(0, 6 - its.length) * row; // avant : 6 lignes (sans « Se déconnecter »)
+        its.forEach(function (el, i) {
+          var add = el.id === 'btnWithdraw' ? freed / 3 : (freed * 2 / 3) / others;
+          el.style.setProperty('min-height', Math.round(hs[i] + add) + 'px', 'important');
+        });
+      })();
       // 2026-10-23 : la photo est maintenant un vrai rond (avant, sur Android, un ovale moitié moins haut) ; si même la plus
       // petite taille ne tient pas (iPhone SE), la photo rapetisse un peu (jamais sous 64 px) : jamais de défilement.
       for (var tries = 0; tries < 4 && !fits(); tries++) {
@@ -9844,6 +9857,52 @@
       toast(t('passUpdated') || 'Password updated successfully', 'ok');
     });
     $('btnFinance').addEventListener('click', openFinance);
+    // 2026-12-29 (propriétaire) : profil — « Historique » et « Sécurité du compte » ouvrent 2 choix (mêmes pages qu'avant).
+    [['btnHistAll', 'histPickModal'], ['btnAcctSec', 'secPickModal']].forEach(function (pr) {
+      var b = $(pr[0]), m = $(pr[1]);
+      if (!b || !m) return;
+      b.addEventListener('click', function () {
+        openModal(pr[1]);
+        // chaque choix sur UNE ligne : le texte rapetisse juste assez (jamais superposé, jamais coupé)
+        requestAnimationFrame(function () {
+          m.querySelectorAll('.prof-pick-list .di-label').forEach(function (l) { l.style.removeProperty('font-size'); });
+          m.querySelectorAll('.prof-pick-list .di-label').forEach(function (l) {
+            var f = parseFloat(getComputedStyle(l).fontSize) || 15, n = 0;
+            while (l.scrollWidth > l.clientWidth + 0.5 && f > 10 && n++ < 30) { f -= 0.5; l.style.setProperty('font-size', f + 'px', 'important'); }
+          });
+        });
+      });
+      m.addEventListener('click', function (ev) {
+        if (ev.target === m || ev.target.closest('.prof-pick-list button')) setTimeout(function () { closeModal(pr[1]); }, 0);
+      });
+    });
+    (function () {
+      var nb = $('btnNotifRow'), sub = $('notifSub');
+      if (!nb || !sub) return;
+      var P = function () { return window.D6 && D6.Push; };
+      var paint = function (st) {
+        nb.classList.toggle('on', st === 'on');
+        nb.setAttribute('aria-checked', st === 'on' ? 'true' : 'false');
+        var key = st === 'on' ? 'notifOn' : st === 'off' ? 'notifOff' : st === 'blocked' ? 'notifBlocked' : 'notifInstall';
+        sub.setAttribute('data-i18n', key); sub.textContent = t(key);
+        sub.classList.toggle('di-inst', st === 'install'); // petit logo « télécharger » devant « Installe… »
+      };
+      var refresh = function () {
+        var p = P();
+        if (!p || !p.isApp || !p.isApp()) { paint('install'); return; }
+        if ('Notification' in window && Notification.permission === 'denied') { paint('blocked'); return; }
+        p.on().then(function (v) { paint(v ? 'on' : 'off'); });
+      };
+      nb.addEventListener('click', function () {
+        var p = P();
+        if (!p || !p.isApp || !p.isApp()) { try { if (D6.install) D6.install(); } catch (e) { /* ignore */ } return; }
+        if (nb.classList.contains('on')) { paint('off'); p.disable().then(refresh); }
+        else { paint('on'); p.enable().then(refresh); }
+      });
+      refresh(); setTimeout(refresh, 1500);
+      document.addEventListener('oro:lang', refresh);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    })();
     $('btnFinance').addEventListener('pointerup', openFinance);
     function openFinance(e) {
       if (e) { e.preventDefault(); e.stopPropagation(); }
