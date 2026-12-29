@@ -220,7 +220,7 @@
       loadKey();
       // Déjà autorisé : abonnement remis à jour (lien avec le compte, appareil) au plus une fois par semaine,
       // ou recréé s'il avait été perdu.
-      if (Notification.permission === 'granted') {
+      if (Notification.permission === 'granted' && ls('oro_push_off') !== '1') { // éteint par le joueur : on ne le rallume pas
         var last = parseInt(ls('oro_push_sent') || '0', 10) || 0;
         readyReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) {
           if (!sub) return subscribe();
@@ -243,6 +243,30 @@
       }).catch(function () { /* ignore */ });
     },
     show: showCard,
+    // 2026-12-29 (propriétaire) : interrupteur « Notifications » du profil.
+    isApp: isApp,
+    on: function () {
+      if (!reg || !supported() || Notification.permission !== 'granted') return Promise.resolve(false);
+      if (ls('oro_push_off') === '1') return Promise.resolve(false);
+      return readyReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { return !!s; }).catch(function () { return false; });
+    },
+    enable: function () {
+      if (!('Notification' in window)) return Promise.resolve(false);
+      var p; try { p = Notification.requestPermission(); } catch (e) { p = null; }
+      return Promise.resolve(p).then(function (res) {
+        if ((res || Notification.permission) !== 'granted') return false;
+        ls('oro_push_off', '0');
+        return subscribe().then(function (j) { return !!(j && j.ok); });
+      }).catch(function () { return false; });
+    },
+    disable: function () {
+      ls('oro_push_off', '1');
+      return readyReg().then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) {
+        if (!s) return true;
+        post({ action: 'unsub', endpoint: s.endpoint });
+        return s.unsubscribe().then(function () { return true; });
+      }).catch(function () { return true; });
+    },
     state: function () {
       return { reg: !!reg, supported: supported(), perm: ('Notification' in window) ? Notification.permission : 'absent', asked: asked, canAsk: canAsk(), app: isApp(), plat: plat() };
     }

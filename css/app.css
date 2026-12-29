@@ -15229,3 +15229,22 @@ html:root body #drawerProfile#drawerProfile#drawerProfile #profWalletCard#profWa
 html:root body #drawerProfile #profWalletCard .prof-inst svg{width:19px;height:19px}
 html:root body #drawerProfile #profWalletCard .prof-inst:active{transform:scale(.94)}
 html:root body #drawerProfile #profWalletCard.has-inst #profWalletBal{padding-right:48px!important}
+/* 2026-12-29 (propriétaire) : profil — Retirer en tête, Historique / Sécurité du compte (2 choix), interrupteur Notifications */
+#drawerProfile .drawer-item.di-main .di-label{font-weight:700}
+#drawerProfile .drawer-item .di-two{display:flex;flex-direction:column;line-height:1.2}
+#drawerProfile .drawer-item .di-sub{font-size:.78em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+#drawerProfile .drawer-item .di-sw{flex:0 0 auto;width:34px;height:20px;border-radius:10px;background:rgba(255,255,255,.16);position:relative;transition:background .2s}
+#drawerProfile .drawer-item .di-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+#drawerProfile .drawer-item.on .di-sw{background:#E5B53B}
+#drawerProfile .drawer-item.on .di-sw::after{transform:translateX(14px)}
+.prof-pick .prof-pick-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.prof-pick .prof-pick-list .drawer-item{min-height:52px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:.95rem}
+.prof-pick .prof-pick-list .drawer-item .di-ico{width:18px;height:18px}
+.prof-pick .prof-pick-list .di-label{white-space:nowrap;overflow:hidden}
+/* « Déconnecter mes autres appareils » : important → touche de rouge (cadre, logo, texte), sans halo */
+.prof-pick .prof-pick-list #btnLogoutOthers{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.07)}
+.prof-pick .prof-pick-list #btnLogoutOthers .di-ico{color:#F87171;opacity:1}
+.prof-pick .prof-pick-list #btnLogoutOthers .di-label{color:#FCA5A5}
+#drawerProfile .drawer-item .di-sub.di-inst::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.3em;vertical-align:-.08em;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m0 0-5-5m5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m0 0-5-5m5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat}
