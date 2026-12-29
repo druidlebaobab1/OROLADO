@@ -7960,7 +7960,7 @@
         var row = hs.reduce(function (a, b) { return a + b; }, 0) / hs.length;
         var others = its.length - 1, freed = Math.max(0, 6 - its.length) * row; // avant : 6 lignes (sans « Se déconnecter »)
         its.forEach(function (el, i) {
-          var add = el.id === 'btnWithdraw' ? freed / 3 : (freed * 2 / 3) / others;
+          var add = el.id === 'btnWithdraw' ? freed * 0.4 : (freed * 0.6) / others; // Retirer reste le plus haut
           el.style.setProperty('min-height', Math.round(hs[i] + add) + 'px', 'important');
         });
       })();
@@ -9858,7 +9858,7 @@
     });
     $('btnFinance').addEventListener('click', openFinance);
     // 2026-12-29 (propriétaire) : profil — « Historique » et « Sécurité du compte » ouvrent 2 choix (mêmes pages qu'avant).
-    [['btnHistAll', 'histPickModal'], ['btnAcctSec', 'secPickModal']].forEach(function (pr) {
+    [['btnAcctSec', 'secPickModal']].forEach(function (pr) {
       var b = $(pr[0]), m = $(pr[1]);
       if (!b || !m) return;
       b.addEventListener('click', function () {
@@ -9873,7 +9873,7 @@
         });
       });
       m.addEventListener('click', function (ev) {
-        if (ev.target === m || ev.target.closest('.prof-pick-list button')) setTimeout(function () { closeModal(pr[1]); }, 0);
+        if (ev.target === m || ev.target.closest('.prof-pick-list button, .prof-pick-x')) setTimeout(function () { closeModal(pr[1]); }, 0);
       });
     });
     (function () {

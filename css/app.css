@@ -15248,3 +15248,16 @@ html:root body #drawerProfile #profWalletCard.has-inst #profWalletBal{padding-ri
 #drawerProfile .drawer-item .di-sub.di-inst::before{content:"";display:inline-block;width:.85em;height:.85em;margin-right:.3em;vertical-align:-.08em;background:currentColor;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m0 0-5-5m5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12m0 0-5-5m5 5 5-5M4 21h16'/%3E%3C/svg%3E") center/contain no-repeat}
+/* 2026-12-29 : la fenêtre « Paramètres du compte » est une PETITE carte (pas une longue page), petite croix en haut */
+#secPickModal .modal-box.prof-pick{height:auto!important;min-height:0!important;max-height:80dvh!important;bottom:auto!important;top:50%!important;width:min(92vw,420px)!important;padding:16px 14px 14px!important;overflow:visible!important}
+#secPickModal .prof-pick-x{position:absolute;top:10px;right:10px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#secPickModal .prof-pick-x .x-ico{width:16px;height:16px}
+#secPickModal .modal-title{padding-right:36px}
+/* interrupteur Notifications plus grand */
+#drawerProfile .drawer-item .di-sw{width:46px;height:26px;border-radius:13px}
+#drawerProfile .drawer-item .di-sw::after{width:22px;height:22px}
+#drawerProfile .drawer-item.on .di-sw::after{transform:translateX(20px)}
+#secPickModal .modal-box.prof-pick{overflow:hidden!important}
+#secPickModal .prof-pick-x{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;color:#E8EEF9!important}
+#secPickModal .prof-pick-x::before,#secPickModal .prof-pick-x::after{display:none!important}
+#secPickModal .prof-pick-x .x-ico{width:14px!important;height:14px!important;stroke:currentColor;stroke-width:2.4;fill:none}
