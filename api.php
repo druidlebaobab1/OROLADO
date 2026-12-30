@@ -440,7 +440,8 @@ if ($action === 'affCur') { // 2026-12-30 : monnaie choisie par l'admin pour un 
     $mid = (string) $me['id'];
     foreach ((array) ($db['users'] ?? []) as $k => $u) {
       if (!is_array($u) || empty($u['partner'])) continue;
-      if ((string) $k === $mid || (string) ($u['sbId'] ?? '') === $mid || (string) ($u['id'] ?? '') === $mid) { $out['cur'] = (string) ($u['affCur'] ?? 'off'); $out['cc'] = (string) ($u['countryCode'] ?? ''); break; }
+      $mm = strtolower((string) ($me['email'] ?? ''));
+      if ((string) $k === $mid || (string) ($u['sbId'] ?? '') === $mid || (string) ($u['id'] ?? '') === $mid || ($mm !== '' && strtolower((string) ($u['email'] ?? '')) === $mm)) { $out['cur'] = (string) ($u['affCur'] ?? 'off'); $out['cc'] = (string) ($u['countryCode'] ?? ''); break; }
     }
   }
   echo json_encode($out); exit;
