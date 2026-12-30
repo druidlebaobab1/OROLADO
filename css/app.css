@@ -15266,3 +15266,5 @@ html:root body #drawerProfile #profWalletCard.has-inst #profWalletBal{padding-ri
   background:#22C55E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M12 5v10m0 0-4-4m4 4 4-4M6 19h12'/%3E%3C/svg%3E") center/70% no-repeat}
 #drawerProfile .drawer-item .di-two{min-width:0;overflow:hidden;gap:1px}
 #drawerProfile .drawer-item .di-sub{text-overflow:clip}
+/* 2026-12-30 : compte démo affilié — conversion dans sa monnaie, en petit sous le solde */
+#profWalletCard .wallet-card-loc{font-size:.78rem;color:#A8A29E;margin:-2px 0 6px;white-space:nowrap;overflow:hidden}

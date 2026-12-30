@@ -433,6 +433,19 @@ if ($action === 'presence') {
 // paie la récompense une seule fois. Visible seulement du compte admin tant que le propriétaire
 // n'a pas validé (OROLADO_DEFI_PUBLIC=1).
 // 2026-12-11 : dépôts à envoyer à Facebook par le téléphone (orolado_fb_pend, sans clé de l'API Conversions)
+if ($action === 'affCur') { // 2026-12-30 : monnaie choisie par l'admin pour un compte démo affilié
+  $me = session_user($db, $token);
+  $out = ['ok' => true, 'server' => true, 'cur' => 'off', 'cc' => ''];
+  if ($me && !empty($me['id'])) {
+    $mid = (string) $me['id'];
+    foreach ((array) ($db['users'] ?? []) as $k => $u) {
+      if (!is_array($u) || empty($u['partner'])) continue;
+      if ((string) $k === $mid || (string) ($u['sbId'] ?? '') === $mid || (string) ($u['id'] ?? '') === $mid) { $out['cur'] = (string) ($u['affCur'] ?? 'off'); $out['cc'] = (string) ($u['countryCode'] ?? ''); break; }
+    }
+  }
+  echo json_encode($out); exit;
+}
+
 if ($action === 'fbPend' || $action === 'fbAck') {
   $me = session_user($db, $token);
   if (!$me || empty($me['id'])) { echo json_encode(['ok' => false, 'server' => true, 'reason' => 'Session invalide']); exit; }

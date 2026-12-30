@@ -9857,6 +9857,33 @@
       toast(t('passUpdated') || 'Password updated successfully', 'ok');
     });
     $('btnFinance').addEventListener('click', openFinance);
+    // 2026-12-30 (propriétaire) : compte démo affilié — conversion « ≈ … » dans la monnaie choisie par l'admin, sous le solde
+    (function () {
+      var bal = $('profWalletBal'), loc = $('profWalletLoc');
+      if (!bal || !loc || !D6.Api) return;
+      var R = { XOF: [600, 'FCFA'], XAF: [600, 'FCFA'], NGN: [1550, 'NGN'], GHS: [15, 'GHS'], KES: [129, 'KES'], UGX: [3700, 'UGX'], TZS: [2600, 'TZS'], CDF: [2850, 'CDF'], GNF: [8600, 'GNF'], MAD: [9.9, 'MAD'], EGP: [50, 'EGP'], ZAR: [18.5, 'ZAR'], IDR: [16300, 'IDR'], INR: [85, 'INR'], PHP: [58, 'PHP'], VND: [25500, 'VND'], TRY: [35, 'TRY'], RUB: [95, 'RUB'], BRL: [5.8, 'BRL'], EUR: [0.92, 'EUR'] };
+      var CC = { '+225': 'XOF', '+221': 'XOF', '+226': 'XOF', '+223': 'XOF', '+228': 'XOF', '+229': 'XOF', '+227': 'XOF', '+245': 'XOF', '+237': 'XAF', '+241': 'XAF', '+242': 'XAF', '+236': 'XAF', '+235': 'XAF', '+240': 'XAF', '+234': 'NGN', '+233': 'GHS', '+254': 'KES', '+256': 'UGX', '+255': 'TZS', '+243': 'CDF', '+224': 'GNF', '+212': 'MAD', '+20': 'EGP', '+27': 'ZAR', '+62': 'IDR', '+91': 'INR', '+63': 'PHP', '+84': 'VND', '+90': 'TRY', '+7': 'RUB', '+55': 'BRL', '+33': 'EUR', '+32': 'EUR', '+49': 'EUR', '+34': 'EUR', '+39': 'EUR', '+351': 'EUR' };
+      var cur = '';
+      var paint = function () {
+        var r = R[cur];
+        if (!r) { loc.hidden = true; loc.textContent = ''; return; }
+        var usd = parseFloat(String(bal.textContent || '').replace(/[^0-9.]/g, '')) || 0;
+        var v = usd * r[0];
+        loc.textContent = '≈ ' + (v >= 100 ? Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : v.toFixed(2)) + '\u00a0' + r[1];
+        loc.hidden = false;
+      };
+      try { new MutationObserver(paint).observe(bal, { childList: true, characterData: true, subtree: true }); } catch (eM) { /* ignore */ }
+      var ask = function () {
+        var u = user(); if (!u || isGuest(u)) { cur = ''; paint(); return; }
+        D6.Api.post('affCur', {}, 15000).then(function (j) {
+          var c = j && j.cur || 'off';
+          if (c === 'auto') c = CC[String((j && j.cc) || (u.countryCode || ''))] || '';
+          cur = R[c] ? c : ''; paint();
+        }).catch(function () { /* ignore */ });
+      };
+      ask();
+      if ($('btnProfile')) $('btnProfile').addEventListener('click', function () { setTimeout(ask, 300); });
+    })();
     // 2026-12-29 (propriétaire) : profil — « Historique » et « Sécurité du compte » ouvrent 2 choix (mêmes pages qu'avant).
     [['btnAcctSec', 'secPickModal']].forEach(function (pr) {
       var b = $(pr[0]), m = $(pr[1]);

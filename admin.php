@@ -3047,10 +3047,20 @@ if ($isAjax) {
       $sb = (string) ($u['sbId'] ?? '');
       $bal = null;
       if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $sb)) { $v = supabase_admin_vault($sb); if ($v) $bal = orolado_money($v['real'] ?? 0); }
-      $rows[] = ['id' => (string) $id, 'sbId' => $sb, 'name' => (string) ($u['displayName'] ?? ''), 'email' => (string) ($u['email'] ?? ''), 'publicId' => (string) ($u['publicId'] ?? ''), 'pw' => (string) ($u['partnerPw'] ?? ''), 'balance' => $bal, 'createdAt' => (string) ($u['createdAt'] ?? '')];
+      $rows[] = ['id' => (string) $id, 'sbId' => $sb, 'name' => (string) ($u['displayName'] ?? ''), 'email' => (string) ($u['email'] ?? ''), 'publicId' => (string) ($u['publicId'] ?? ''), 'cur' => (string) ($u['affCur'] ?? 'off'), 'pw' => (string) ($u['partnerPw'] ?? ''), 'balance' => $bal, 'createdAt' => (string) ($u['createdAt'] ?? '')];
     }
     usort($rows, static fn($a, $b) => strcmp($b['createdAt'], $a['createdAt']));
     admin_json(['ok' => true, 'rows' => $rows]);
+  }
+  if ($action === 'partner_cur') { // 2026-12-30 (propriétaire) : monnaie affichée en petit sous le solde d'un compte démo affilié
+    $pid = (string) ($req['id'] ?? ''); $cur = strtoupper((string) ($req['cur'] ?? 'OFF'));
+    if (!in_array(strtolower($cur), ['off', 'auto'], true) && !preg_match('/^[A-Z]{3}$/', $cur)) admin_json(['ok' => false, 'reason' => 'Monnaie inconnue']);
+    $cur = in_array(strtolower($cur), ['off', 'auto'], true) ? strtolower($cur) : $cur;
+    $r = with_db_lock(function ($box) use ($pid, $cur) {
+      if (!isset($box->db['users'][$pid]) || !is_array($box->db['users'][$pid]) || empty($box->db['users'][$pid]['partner'])) return ['ok' => false, 'reason' => 'Seulement pour un compte démo affilié'];
+      $box->db['users'][$pid]['affCur'] = $cur; return ['ok' => true];
+    });
+    admin_json($r);
   }
   if ($action === 'partner_newpass') { // 2026-11-21 (propriétaire : « je n'arrive pas à me connecter avec le mot de passe ») : nouveau mot de passe d'un compte démo affilié
     $pid = (string) ($req['id'] ?? '');
@@ -7184,6 +7194,7 @@ setInterval(() => {
     };
   })();
   // v3631 : liste des comptes affiliés (solde, recharger, ouvrir la fiche)
+  const CUR_NAME = {off:'Désactivé', auto:'Automatique (pays)', XOF:'FCFA (Afrique de l’Ouest)', XAF:'FCFA (Afrique centrale)', NGN:'Naira', GHS:'Cedi', KES:'Shilling kényan', UGX:'Shilling ougandais', TZS:'Shilling tanzanien', CDF:'Franc congolais', GNF:'Franc guinéen', MAD:'Dirham', EGP:'Livre égyptienne', ZAR:'Rand', IDR:'Rupiah', INR:'Roupie', PHP:'Peso philippin', VND:'Dong', TRY:'Livre turque', RUB:'Rouble', BRL:'Real', EUR:'Euro'};
   (function () {
     const go = $c('btnAffList'), box = $c('affListBox'); if (!go || !box) return;
     const load = async () => {
@@ -7197,7 +7208,15 @@ setInterval(() => {
         'Solde : <b>' + (r.balance == null ? '—' : esc(r.balance) + ' $') + '</b><br>' +
         '<button class="mini ok" data-rech="' + esc(r.sbId || r.id) + '" data-em="' + esc(r.email) + '" data-pid="' + esc(r.publicId) + '">💰 Recharger</button> ' +
         '<button class="mini" data-open="' + esc(r.sbId || r.id) + '">Ouvrir la fiche</button> ' +
-        '<button class="mini" data-npw="' + esc(r.id) + '">🔑 Nouveau mot de passe</button></div>').join('');
+        '<button class="mini" data-npw="' + esc(r.id) + '">🔑 Nouveau mot de passe</button> ' +
+        '<button class="mini" data-cur="' + esc(r.id) + '" style="border-color:#F59E0B;color:#FCD34D">💱 Monnaie : ' + esc(CUR_NAME[r.cur || 'off'] || r.cur) + '</button></div>').join('');
+      box.querySelectorAll('button[data-cur]').forEach(b => b.onclick = async () => {
+        const keys = Object.keys(CUR_NAME);
+        const v = prompt('Monnaie affichée en petit sous le solde de ce compte :\n\n' + keys.map((k, i) => (i + 1) + ' = ' + CUR_NAME[k]).join('\n') + '\n\nTape le numéro :', '2');
+        if (v === null) return; const k = keys[parseInt(v, 10) - 1]; if (!k) { alert('Numéro invalide'); return; }
+        b.disabled = true; let j; try { j = await ajax({action:'partner_cur', id:b.getAttribute('data-cur'), cur:k}); } catch (e) { j = {ok:false, reason:'Réseau'}; }
+        b.disabled = false; if (!j.ok) { alert('❌ ' + (j.reason || 'Échec')); return; } load();
+      });
       box.querySelectorAll('button[data-npw]').forEach(b => b.onclick = async () => {
         if (!confirm('Créer un nouveau mot de passe pour ce compte ? L\'ancien ne marchera plus.')) return;
         b.disabled = true; let j; try { j = await ajax({action:'partner_newpass', id:b.getAttribute('data-npw')}); } catch (e) { j = {ok:false, reason:'Réseau'}; }
