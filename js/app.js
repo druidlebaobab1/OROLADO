@@ -9857,44 +9857,20 @@
       toast(t('passUpdated') || 'Password updated successfully', 'ok');
     });
     $('btnFinance').addEventListener('click', openFinance);
-    // 2026-12-30 (propriétaire) : compte démo affilié — conversion « ≈ … » dans la monnaie choisie par l'admin, sous le solde
+    // 2026-12-30 (propriétaire) : compte démo affilié — la monnaie choisie par l'admin passe par js/localcur.js
+    // (mêmes « ≈ » que partout : Compte réel, Démo, plein écran, mise, gain… qui s'adaptent à chaque téléphone)
     (function () {
-      var bal = $('profWalletBal'), loc = $('profWalletLoc');
-      if (!bal || !loc || !D6.Api) return;
-      var R = { XOF: [600, 'FCFA'], XAF: [600, 'FCFA'], NGN: [1550, 'NGN'], GHS: [15, 'GHS'], KES: [129, 'KES'], UGX: [3700, 'UGX'], TZS: [2600, 'TZS'], CDF: [2850, 'CDF'], GNF: [8600, 'GNF'], MAD: [9.9, 'MAD'], EGP: [50, 'EGP'], ZAR: [18.5, 'ZAR'], IDR: [16300, 'IDR'], INR: [85, 'INR'], PHP: [58, 'PHP'], VND: [25500, 'VND'], TRY: [35, 'TRY'], RUB: [95, 'RUB'], BRL: [5.8, 'BRL'], EUR: [0.92, 'EUR'] };
-      var CC = { '+225': 'XOF', '+221': 'XOF', '+226': 'XOF', '+223': 'XOF', '+228': 'XOF', '+229': 'XOF', '+227': 'XOF', '+245': 'XOF', '+237': 'XAF', '+241': 'XAF', '+242': 'XAF', '+236': 'XAF', '+235': 'XAF', '+240': 'XAF', '+234': 'NGN', '+233': 'GHS', '+254': 'KES', '+256': 'UGX', '+255': 'TZS', '+243': 'CDF', '+224': 'GNF', '+212': 'MAD', '+20': 'EGP', '+27': 'ZAR', '+62': 'IDR', '+91': 'INR', '+63': 'PHP', '+84': 'VND', '+90': 'TRY', '+7': 'RUB', '+55': 'BRL', '+33': 'EUR', '+32': 'EUR', '+49': 'EUR', '+34': 'EUR', '+39': 'EUR', '+351': 'EUR' };
-      var cur = '';
-      // aussi sur l'écran principal : sous « COMPTE RÉEL » (en haut) et en plein écran
-      var tops = [['modeRealAmt', 'modeReal'], ['fsRealAmt', 'fsBtnReal']].map(function (pr) {
-        var a = $(pr[0]), btn = $(pr[1]); if (!a || !btn) return null;
-        var s = document.createElement('span'); s.className = 'mb-loc'; s.hidden = true; a.insertAdjacentElement('afterend', s);
-        return [a, s];
-      }).filter(Boolean);
-      var fmt = function (usd, r) {
-        var v = usd * r[0];
-        return '≈ ' + (v >= 100 ? Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') : v.toFixed(2)) + '\u00a0' + r[1];
-      };
-      var num = function (el) { return parseFloat(String(el.textContent || '').replace(/[^0-9.]/g, '')) || 0; };
-      var paint = function () {
-        var r = R[cur];
-        document.documentElement.classList.toggle('aff-cur', !!r);
-        if (!r) { loc.hidden = true; loc.textContent = ''; tops.forEach(function (t) { t[1].hidden = true; t[1].textContent = ''; }); return; }
-        loc.textContent = fmt(num(bal), r); loc.hidden = false;
-        tops.forEach(function (t) { var x = fmt(num(t[0]), r); if (t[1].textContent !== x) t[1].textContent = x; t[1].hidden = false; });
-      };
-      D6.affCurSet = function (c) { cur = R[c] ? c : ''; paint(); }; // essais
-      try { var mo = new MutationObserver(paint); mo.observe(bal, { childList: true, characterData: true, subtree: true }); tops.forEach(function (t) { mo.observe(t[0], { childList: true, characterData: true, subtree: true }); }); } catch (eM) { /* ignore */ }
+      if (!D6.Api) return;
       var ask = function () {
-        var u = user(); if (!u || isGuest(u)) { cur = ''; paint(); return; }
+        var u = user(); if (!u || isGuest(u)) { if (D6.affCurCode) { D6.affCurCode = ''; try { D6.LocalCur.paint(); } catch (e) { /* ignore */ } } return; }
         D6.Api.post('affCur', {}, 15000).then(function (j) {
-          var c = j && j.cur || 'off';
-          if (c === 'auto') c = CC[String((j && j.cc) || (u.countryCode || ''))] || '';
-          cur = R[c] ? c : ''; paint();
+          var c = String((j && j.cur) || 'off');
+          var v = c === 'auto' ? 'AUTO' : (c === 'off' ? '' : c.toUpperCase());
+          if (v !== (D6.affCurCode || '')) { D6.affCurCode = v; try { D6.LocalCur.paint(); } catch (e) { /* ignore */ } }
         }).catch(function () { /* ignore */ });
       };
       ask(); setTimeout(ask, 4000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) ask(); });
-      if ($('btnProfile')) $('btnProfile').addEventListener('click', function () { setTimeout(ask, 300); });
     })();
     // 2026-12-29 (propriétaire) : profil — « Historique » et « Sécurité du compte » ouvrent 2 choix (mêmes pages qu'avant).
     [['btnAcctSec', 'secPickModal']].forEach(function (pr) {

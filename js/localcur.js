@@ -118,6 +118,13 @@
     if (!sim) { try { sim = localStorage.getItem('oro_sim_keep') || ''; } catch (eK) { sim = ''; } }
     // lien ?simcur=… (affichage seulement) : visiteur, admin OU tout compte connecté (v3631 : comptes affiliés, propriétaire)
     if (sim && CUR[sim]) return sim;
+    // 2026-12-30 (propriétaire) : compte démo affilié — monnaie choisie par l'admin (bouton « 💱 Monnaie », api affCur)
+    var ac = D6.affCurCode || '';
+    if (ac && CUR[ac]) return ac;
+    if (ac === 'AUTO' && u && !u.guest) {
+      var dA = String(u.countryCode || '').replace(/\D/g, '');
+      return (dA && DIAL[dA]) || byPlace();
+    }
     if (!u || u.guest) return byPlace();
     // compte admin : JAMAIS automatique (propriétaire)
     if (u.role === 'admin') return '';
