@@ -438,7 +438,10 @@ if ($action === 'affCur') { // 2026-12-30 : monnaie choisie par l'admin pour un 
   $out = ['ok' => true, 'server' => true, 'cur' => 'off', 'cc' => ''];
   if ($me && !empty($me['id'])) {
     $mid = (string) $me['id'];
-    foreach ((array) ($db['users'] ?? []) as $k => $u) {
+    // $db['users'] est une table « fiches » (objet) : on passe par la liste des comptes affiliés, puis par l'id direct
+    $cands = array_values(array_unique(array_merge([$mid], array_map('strval', (array) ($db['partnerIds'] ?? [])))));
+    foreach ($cands as $k) {
+      $u = $db['users'][$k] ?? null;
       if (!is_array($u) || empty($u['partner'])) continue;
       $mm = strtolower((string) ($me['email'] ?? ''));
       if ((string) $k === $mid || (string) ($u['sbId'] ?? '') === $mid || (string) ($u['id'] ?? '') === $mid || ($mm !== '' && strtolower((string) ($u['email'] ?? '')) === $mm)) { $out['cur'] = (string) ($u['affCur'] ?? 'off'); $out['cc'] = (string) ($u['countryCode'] ?? ''); break; }
