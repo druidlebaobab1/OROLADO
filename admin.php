@@ -7194,7 +7194,7 @@ setInterval(() => {
     };
   })();
   // v3631 : liste des comptes affiliés (solde, recharger, ouvrir la fiche)
-  const CUR_NAME = {off:'Désactivé', auto:'Automatique (pays)', XOF:'FCFA (Afrique de l’Ouest)', XAF:'FCFA (Afrique centrale)', NGN:'Naira', GHS:'Cedi', KES:'Shilling kényan', UGX:'Shilling ougandais', TZS:'Shilling tanzanien', CDF:'Franc congolais', GNF:'Franc guinéen', MAD:'Dirham', EGP:'Livre égyptienne', ZAR:'Rand', IDR:'Rupiah', INR:'Roupie', PHP:'Peso philippin', VND:'Dong', TRY:'Livre turque', RUB:'Rouble', BRL:'Real', EUR:'Euro'};
+  const CUR_NAME = {off:'Désactivé', auto:'Automatique (pays)', XOF:'FCFA (Afrique de l’Ouest)', XAF:'FCFA (Afrique centrale)', NGN:'Naira', GHS:'Cedi', KES:'Shilling kényan', UGX:'Shilling ougandais', TZS:'Shilling tanzanien', CDF:'Franc congolais', GNF:'Franc guinéen', MAD:'Dirham', EGP:'Livre égyptienne', ZAR:'Rand', IDR:'Rupiah', INR:'Roupie', VND:'Dong', TRY:'Livre turque', RUB:'Rouble', BRL:'Real', EUR:'Euro'};
   (function () {
     const go = $c('btnAffList'), box = $c('affListBox'); if (!go || !box) return;
     const load = async () => {

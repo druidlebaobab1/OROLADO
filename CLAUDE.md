@@ -85,8 +85,7 @@
   CHOIX « Message » (2026-12-27) : 🎁 Cadeau reçu (habituel) / 🎉 Cadeau de fête (e-mail + notification « Cadeau de fête 🎉🎊 … Joyeuses fêtes ! »,
   signé L'équipe OROLADO, 12 langues, `orolado_notify_texts` 'fete', `OROLADO_BONUS_KIND`).
 - MONNAIE DES COMPTES DÉMO AFFILIÉS (propriétaire, 2026-12-30) : admin « 📋 Comptes démo affiliés », bouton « 💱 Monnaie » par compte
-  (Désactivé / Automatique selon l'indicatif / FCFA, Naira, Cedi, Rupiah…) : « ≈ … » en petit sous le solde du profil (`affCur`, api affCur,
-  `profWalletLoc`). Estimation à taux fixe ; tout reste en dollars. Les vrais joueurs ne voient rien.
+  (Désactivé / Automatique selon l'indicatif / FCFA, Naira, Cedi, Rupiah…) : mêmes « ≈ » que tout le site (js/localcur.js, `D6.affCurCode`, api affCur) ; jamais de ligne à part. Estimation à taux fixe ; tout reste en dollars. Les vrais joueurs ne voient rien.
 - TOURNOI DÉMO (2026-12-01) : paiement automatique des 50 places (`skipFail` : un refus ne bloque plus les suivants, 3 essais puis
   « à payer à la main » ; référence fixe `top_…` : jamais crédité deux fois ; paquets de 5). Si moins de 50 joueurs ont fait 20 trades,
   le message admin le dit. Les comptes DÉMO D'AFFILIÉ ne sont jamais classés (`orolado_top_rank`).
