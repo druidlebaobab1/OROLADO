@@ -15261,3 +15261,8 @@ html:root body #drawerProfile #profWalletCard.has-inst #profWalletBal{padding-ri
 #secPickModal .prof-pick-x{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:none!important;color:#E8EEF9!important}
 #secPickModal .prof-pick-x::before,#secPickModal .prof-pick-x::after{display:none!important}
 #secPickModal .prof-pick-x .x-ico{width:14px!important;height:14px!important;stroke:currentColor;stroke-width:2.4;fill:none}
+/* 2026-12-30 (propriétaire) : devant « Installe… », le MÊME rond vert ⬇ que le bouton d'installation, en tout petit */
+#drawerProfile .drawer-item .di-sub.di-inst::before{width:1.05em;height:1.05em;vertical-align:-.18em;margin-right:.35em;border-radius:50%;-webkit-mask:none;mask:none;
+  background:#22C55E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M12 5v10m0 0-4-4m4 4 4-4M6 19h12'/%3E%3C/svg%3E") center/70% no-repeat}
+#drawerProfile .drawer-item .di-two{min-width:0;overflow:hidden;gap:1px}
+#drawerProfile .drawer-item .di-sub{text-overflow:clip}
