@@ -9886,6 +9886,13 @@
         var key = st === 'on' ? 'notifOn' : st === 'off' ? 'notifOff' : st === 'blocked' ? 'notifBlocked' : 'notifInstall';
         sub.setAttribute('data-i18n', key); sub.textContent = t(key);
         sub.classList.toggle('di-inst', st === 'install'); // petit logo « télécharger » devant « Installe… »
+        // la petite ligne tient TOUJOURS sur une ligne : elle rapetisse juste assez (jamais coupée, jamais sur le titre)
+        sub.style.removeProperty('font-size');
+        requestAnimationFrame(function () {
+          if (!sub.clientWidth) return;
+          var f = parseFloat(getComputedStyle(sub).fontSize) || 11, n = 0;
+          while (sub.scrollWidth > sub.clientWidth + 0.5 && f > 8 && n++ < 30) { f -= 0.25; sub.style.setProperty('font-size', f + 'px', 'important'); }
+        });
       };
       var refresh = function () {
         var p = P();
@@ -9900,6 +9907,7 @@
         else { paint('on'); p.enable().then(refresh); }
       });
       refresh(); setTimeout(refresh, 1500);
+      if ($('btnProfile')) $('btnProfile').addEventListener('click', function () { setTimeout(refresh, 450); });
       document.addEventListener('oro:lang', refresh);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
     })();
