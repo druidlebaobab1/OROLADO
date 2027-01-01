@@ -1037,9 +1037,40 @@ function admin_stat_keep_deposit_id(string $id): bool {
 /** v2632 — canal d'un dépôt : un Wave / Mobile Money payé par Flutterwave en direct n'est plus classé « Carte ». */
 function admin_dep_channel_row($d): string {
   if (!is_array($d)) return 'Autre';
+  // 2027-01-02 (propriétaire : « quand ils voient Autre, ils ne comprennent rien ») : le vrai moyen (Wave, Orange Money, MTN, USDT TRC-20…)
   $m = strtolower((string) ($d['method'] ?? ''));
-  if (str_starts_with($m, 'mobilemoney_')) return 'Mobile Money';
-  return admin_dep_channel((string) ($d['operator'] ?? ''));
+  $op = strtolower(trim((string) ($d['operator'] ?? '')));
+  $ph = preg_replace('/\D/', '', (string) ($d['customerPhone'] ?? '')) ?? '';
+  $cc = ['225' => 'CI', '221' => 'SN', '226' => 'BF', '223' => 'ML', '228' => 'TG', '229' => 'BJ', '237' => 'CM', '241' => 'GA', '242' => 'CG', '243' => 'CD', '227' => 'NE', '224' => 'GN'];
+  $ctry = ''; foreach ($cc as $k => $v) if (str_starts_with($ph, (string) $k)) { $ctry = $v; break; }
+  $net = strtolower(trim((string) ($d['payNet'] ?? '')));
+  if ($net === '' && (str_starts_with($m, 'mobilemoney_') || str_starts_with($m, 'saspay_') || str_starts_with($m, 'geniuspay_'))) $net = (string) preg_replace('/^(mobilemoney|saspay|geniuspay)_/', '', $m);
+  if ($net === '' && trim((string) ($d['payment_method'] ?? '')) !== '') $net = strtolower((string) $d['payment_method']);
+  if ($net === '' && in_array($op, ['wave', 'orange', 'mtn', 'moov', 'mpesa', 'airtel', 'tmoney', 'celtiis', 'free'], true)) $net = $op;
+  if ($net !== '' && $net !== 'checkout') {
+    if (preg_match('/_(ci|sn|bf|ml|tg|bj|cm|ga|cg|cd|ne|gn)$/', $net, $mm)) { $ctry = $ctry ?: strtoupper($mm[1]); $net = substr($net, 0, -3); }
+    $names = ['wave' => 'Wave', 'orange' => 'Orange Money', 'om' => 'Orange Money', 'orange_money' => 'Orange Money', 'mtn' => 'MTN MoMo', 'mtn_momo' => 'MTN MoMo', 'momo' => 'MTN MoMo',
+      'moov' => 'Moov Money', 'moov_money' => 'Moov Money', 'flooz' => 'Moov Flooz', 'free' => 'Free Money', 'free_money' => 'Free Money', 'airtel' => 'Airtel Money', 'mpesa' => 'M-Pesa',
+      'tmoney' => 'T-Money', 'celtiis' => 'Celtiis', 'card' => 'Carte bancaire', 'visa' => 'Carte bancaire', 'mastercard' => 'Carte bancaire', 'wizall' => 'Wizall', 'emoney' => 'E-Money'];
+    $lbl = $names[$net] ?? '';
+    if ($lbl === '') foreach ($names as $k => $v) if (strlen($k) > 2 && str_contains($net, $k)) { $lbl = $v; break; }
+    if ($lbl !== '') return $lbl . ($ctry !== '' && $lbl !== 'Carte bancaire' ? ' ' . $ctry : '');
+  }
+  $coin = strtolower(trim((string) ($d['coin'] ?? '')));
+  $isCrypto = $coin !== '' || admin_dep_channel($op) === 'Crypto';
+  if ($isCrypto) {
+    if ($coin === '' && in_array($op, ['usdt', 'btc', 'eth', 'trx', 'sol', 'bnb', 'ltc', 'doge', 'usdc'], true)) $coin = $op;
+    if ($coin === '') $coin = strtolower(trim((string) ($d['payCurrency'] ?? '')));
+    $parts = explode('_', $coin);
+    $sym = strtoupper($parts[0] ?? '');
+    $nw = strtoupper(trim((string) ($d['network'] ?? ($parts[1] ?? ''))));
+    $nw = preg_replace('/^(TRC|ERC|BEP)[ \-]?(\d+)$/', '$1-$2', $nw) ?? $nw;
+    if ($sym !== '' && $sym !== 'CRYPTO' && $sym !== 'OXAPAY' && $sym !== 'COFFRE') return trim($sym . ($nw !== '' && $nw !== $sym ? ' ' . $nw : ''));
+    return 'Crypto';
+  }
+  $base = admin_dep_channel($op);
+  if ($base === 'Autre' && in_array($op, ['saspay', 'geniuspay'], true)) return 'Mobile Money';
+  return $base;
 }
 
 function admin_dep_channel(string $op): string {
@@ -1931,6 +1962,10 @@ function admin_deposits(): array {
       'createdRaw' => (string) ($d['createdAt'] ?? $d['at'] ?? ''),
       'motif' => (string) ($d['motif'] ?? $d['note'] ?? ''),
     ];
+    // 2027-01-02 (propriétaire) : de quoi afficher le VRAI moyen de paiement (Wave, Orange, MTN, USDT TRC-20…)
+    $pay = [];
+    foreach (['method', 'network', 'coin', 'payCurrency', 'payNet', 'customerPhone', 'payment_method'] as $k) { $v = trim((string) ($d[$k] ?? '')); if ($v !== '') $pay[$k] = $v; }
+    $row += $pay;
     if (!isset($byId[$id]) && admin_dep_is_abandoned($row) && !admin_dep_is_paid($row)) {
       $ts = admin_ts($row['createdRaw'] !== '' ? $row['createdRaw'] : $row['createdAt']) ?: 0;
       if ($ts > 0 && $ts < $cutTs) continue; // vieux dépôt jamais payé : plus affiché (voir plus haut)
@@ -1938,6 +1973,7 @@ function admin_deposits(): array {
     if (!isset($byId[$id])) {
       $byId[$id] = $row;
     } else {
+      $byId[$id] += $pay;
       if ($row['motif'] !== '') $byId[$id]['motif'] = $row['motif'];
       $cur = $byId[$id];
       $rowPaid = admin_dep_is_paid($row);
