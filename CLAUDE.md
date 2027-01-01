@@ -160,7 +160,8 @@
   Résultats ; club sans logo → rond sobre avec ses initiales (`tini`, js/sports.js). Noms sur une ligne : d'abord plus petits (≥ 10,5 px),
   « … » seulement si ça ne tient pas, même taille pour les deux équipes d'un match.
 - ADMIN « 🌍 Pays » (propriétaire, 2027-01-02, exemple C) : pastilles Aujourd'hui / Hier / Avant-hier / jour d'avant (date) / 7 j / 30 j / Tout + « 📅 Calendrier » qui s'ouvre au toucher
-  (1 jour ou du … au …). Par pays : inscrits, déposants, taux, argent reçu sur la période ; en haut visiteurs (tous pays), inscrits, déposants, argent (`admin_pays_payload` from/to).
+  (1 jour ou du … au …). 15 cases en haut + tableau qui glisse, par pays : visiteurs (pays de connexion), inscrits, NOUVEAUX déposants (1er dépôt de leur vie),
+  inscrit → 1er dépôt, déposants (tous), nombre de dépôts, dépôts répétés, argent, retraits payés, bénéfice. Toucher un pays = liste de ses joueurs (`admin_pays_payload` from/to/cc).
 - ADMIN DATES PARTOUT (propriétaire, 2027-01-02) : toutes les listes de l'admin ont les mêmes pastilles (Toutes dates / Aujourd'hui / Hier / Avant-hier / jour d'avant / 7 j / 30 j)
   + « 📅 Calendrier » (`#dtBar`, règle les anciens champs cachés preset / cal / dateFrom / dateTo). Case « 1ers dépôts » et sa liste : même règle (seuls les comptes maison exclus).
 - ADMIN Fréquentation : partie « Argent » (dépôt moyen, dépose / rapporte par joueur, % d'inscrits qui déposent) — `admin_freq_payload`.

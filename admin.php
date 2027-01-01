@@ -8315,6 +8315,21 @@ function gmPlayerInit(u) {
   #paysModal .py-k{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
   #paysModal .py-k>div{background:#111827;border:1px solid #1F2937;border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
   #paysModal .py-k small{display:block;font-size:11px;color:#94A3B8}#paysModal .py-k b{display:block;font-size:17px;white-space:nowrap}
+  #paysModal .py-k{grid-template-columns:repeat(3,1fr)!important}
+  #paysModal .py-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #1F2937;border-radius:12px}
+  #paysModal .py-t{border-collapse:collapse;font-size:13px;min-width:100%}
+  #paysModal .py-t th{font-size:10.5px;color:#94A3B8;padding:8px 8px;text-align:right;font-weight:700;line-height:1.15;white-space:nowrap;background:#0F172A}
+  #paysModal .py-t td{padding:9px 8px;border-top:1px solid #1F2937;text-align:right;white-space:nowrap}
+  #paysModal .py-t th:first-child,#paysModal .py-t td:first-child{text-align:left;position:sticky;left:0;background:#0B1220;z-index:1}
+  #paysModal .py-t tfoot td{border-top:2px solid #334155;font-weight:700;background:#0F172A}
+  #paysModal .py-r{cursor:pointer}#paysModal .py-r.on td{background:#0C2A3E}#paysModal .py-ar{color:#38BDF8;font-size:11px}
+  #paysModal .py-dr td{padding:0;position:static!important;background:#0B1220}
+  #paysModal .py-dbox{position:sticky;left:0;max-width:calc(100vw - 40px);padding:6px}
+  #paysModal .py-dw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #paysModal .py-dt{border-collapse:collapse;font-size:12px}#paysModal .py-dt th{color:#94A3B8;font-size:10.5px;padding:6px;text-align:left;white-space:nowrap}
+  #paysModal .py-dt td{padding:7px 6px;border-top:1px solid #1F2937;white-space:nowrap;vertical-align:top;text-align:left}
+  #paysModal .py-dt th,#paysModal .py-dt td{text-align:left!important;position:static!important;background:none!important;font-weight:inherit}#paysModal .py-dt th{font-weight:700;border:0}
+  #paysModal .py-new{font-size:10px;background:#1E3A8A;color:#BFDBFE;border-radius:6px;padding:1px 5px}#paysModal .py-ftd{color:#4ADE80;font-weight:800}
   #paysModal .py-t td,#paysModal .py-t th{white-space:nowrap}#paysModal .py-t td:not(:first-child),#paysModal .py-t th:not(:first-child){text-align:right}
 </style>
   <div class="modal" id="paysModal">
@@ -8362,25 +8377,59 @@ function gmPlayerInit(u) {
     return '<div class="py-calbox"><div class="py-m"><button type="button" data-m="-1">‹</button><b>' + Mn + ' ' + y + '</b><button type="button" data-m="1">›</button></div>' +
       '<div class="py-g">' + g + '</div><p class="muted" style="margin:6px 0 0;font-size:12px">' + (pick ? 'Touche le dernier jour (ou le même jour).' : 'Touche un jour, puis un 2ᵉ pour plusieurs jours.') + '</p></div>';
   }
+  let open = '', det = {};
+  const pc = (a, b) => b ? Math.round(a * 1000 / b) / 10 + ' %' : '—';
+  const dd = s => { if (!s) return '—'; const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleString('fr-FR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}); };
+  const COLS = [['vis', 'Visiteurs'], ['reg', 'Inscrits'], ['ftd', 'Nouveaux<br>déposants'], ['conv', 'Inscrit →<br>1er dépôt'], ['ftdSum', '1ers dépôts<br>$'],
+    ['depU', 'Déposants<br>(tous)'], ['depN', 'Nombre<br>de dépôts'], ['rep', 'Dépôts<br>répétés'], ['depSum', 'Argent<br>reçu'], ['wdN', 'Retraits<br>payés'], ['wdSum', 'Retraits<br>$'], ['profit', 'Bénéfice']];
+  const cell = (r, k) => {
+    if (k === 'conv') return pc(r.ftd, r.reg);
+    if (k === 'ftdSum' || k === 'depSum' || k === 'wdSum') return m2(r[k]);
+    if (k === 'profit') return '<b style="color:' + (r.profit < 0 ? '#F87171' : '#4ADE80') + '">' + m2(r.profit) + '</b>';
+    return n0(r[k]);
+  };
+  function detail(iso) {
+    const d = det[iso];
+    if (!d) return '<p class="muted" style="margin:8px">Chargement…</p>';
+    if (!d.ok) return '<p class="muted" style="margin:8px">Impossible de charger.</p>';
+    const L = d.players || [];
+    if (!L.length) return '<p class="muted" style="margin:8px">Aucun joueur inscrit, déposant ou retrait sur cette période.</p>';
+    return '<div class="py-dw"><table class="py-dt"><thead><tr><th>Joueur</th><th>Inscrit</th><th>1er dépôt</th><th>Dépôts</th><th>Déposé</th><th>Déposé à vie</th><th>Moyen</th><th>Retraits</th><th>Trades</th><th>Vu</th></tr></thead><tbody>' +
+      L.map(x => '<tr><td><b>' + e(x.name || '—') + '</b><br><small class="muted">' + e(x.pid) + ' ' + e(x.email) + '</small></td>' +
+        '<td>' + (x.reg ? '<span class="py-new">nouveau</span><br>' : '') + dd(x.at) + '</td>' +
+        '<td>' + (x.ftd ? '<span class="py-ftd">✓</span> ' + dd(x.ftd) : '—') + '</td>' +
+        '<td>' + n0(x.depN) + '</td><td style="color:#FBBF24"><b>' + m2(x.depSum) + '</b></td><td>' + m2(x.depAll) + '</td><td>' + e(x.meth || '—') + '</td>' +
+        '<td>' + (x.wdN ? n0(x.wdN) + ' · ' + m2(x.wdSum) : '—') + '</td><td>' + n0(x.trades) + '</td><td>' + dd(x.seen) + '</td></tr>').join('') + '</tbody></table></div>';
+  }
   function render(j) {
     let h = bar();
     if (!j || !j.ok) { $p('paysBody').innerHTML = h + '<p class="muted">' + e((j && j.reason) || 'Impossible de charger.') + '</p>'; wire(); return; }
-    const rows = j.rows || [];
-    h += '<div class="py-k"><div><small>Visiteurs</small><b style="color:#38BDF8">' + n0(j.visitors) + '</b></div><div><small>Inscrits</small><b>' + n0(j.nPlayers) + '</b></div>' +
-      '<div><small>Déposants</small><b style="color:#4ADE80">' + n0(j.nDepositors) + '</b></div><div><small>Argent reçu</small><b style="color:#FBBF24">' + m2(j.sum) + '</b></div></div>';
+    const rows = j.rows || [], T = j.tot || {};
+    const K = (l, v, c) => '<div><small>' + l + '</small><b' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</b></div>';
+    h += '<div class="py-k">' + K('Visiteurs', n0(T.vis), '#38BDF8') + K('Inscrits', n0(T.reg)) + K('Visiteur → inscrit', pc(T.reg, T.vis)) +
+      K('Nouveaux déposants', n0(T.ftd), '#4ADE80') + K('Inscrit → 1er dépôt', pc(T.ftd, T.reg)) + K('Montant 1ers dépôts', m2(T.ftdSum), '#4ADE80') +
+      K('Déposants (tous)', n0(T.depU)) + K('Nombre de dépôts', n0(T.depN)) + K('Dépôts répétés', n0(T.rep)) +
+      K('Argent reçu', m2(T.depSum), '#FBBF24') + K('Dépôt moyen', m2(T.depN ? T.depSum / T.depN : 0)) + K('Retraits payés', n0(T.wdN) + ' · ' + m2(T.wdSum), '#F59E0B') +
+      K('Bénéfice', m2(T.profit), T.profit < 0 ? '#F87171' : '#4ADE80') + K('Pays actifs', n0(j.nCountries)) + K('Argent par inscrit', m2(T.reg ? T.depSum / T.reg : 0)) + '</div>';
     if (!rows.length) h += '<p class="muted">Rien sur cette période.</p>';
     else {
-      const tr = rows.map((r, i) => '<tr><td><span class="pays-rk">' + (i + 1) + '</span>' + e(r.flag) + ' <b>' + e(r.name) + '</b></td><td>' + n0(r.players) + '</td>' +
-        '<td style="color:#4ADE80">' + n0(r.depositors) + '</td><td>' + (r.players ? Math.round(r.depositors * 1000 / r.players) / 10 + ' %' : '—') + '</td>' +
-        '<td style="color:#FBBF24"><b>' + m2(r.total) + '</b></td></tr>').join('');
-      h += '<div class="ptx-tw"><table class="ptx-t py-t"><thead><tr><th>Pays</th><th>Inscrits</th><th>Déposants</th><th>Taux</th><th>Argent</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
-      h += '<p class="muted" style="margin:8px 0 0;font-size:12px">Inscrits = comptes créés sur la période. Déposants / Argent = dépôts réels payés sur la période (anciens inscrits compris). Taux = déposants ÷ inscrits. Visiteurs = appareils qui ont ouvert le site (tous pays).</p>';
+      h += '<p class="muted" style="margin:0 0 6px;font-size:12px">Glisse le tableau vers la gauche pour tout voir. Touche un pays pour la liste de ses joueurs.</p>';
+      h += '<div class="py-tw"><table class="py-t"><thead><tr><th>Pays</th>' + COLS.map(c => '<th>' + c[1] + '</th>').join('') + '</tr></thead><tbody>' +
+        rows.map((r, i) => '<tr class="py-r' + (open === r.iso ? ' on' : '') + '" data-cc="' + e(r.iso) + '"><td><span class="pays-rk">' + (i + 1) + '</span>' + e(r.flag) + ' <b>' + e(r.name) + '</b> <span class="py-ar">' + (open === r.iso ? '▾' : '▸') + '</span></td>' +
+          COLS.map(c => '<td>' + cell(r, c[0]) + '</td>').join('') + '</tr>' +
+          (open === r.iso ? '<tr class="py-dr"><td colspan="' + (COLS.length + 1) + '"><div class="py-dbox">' + detail(r.iso) + '</div></td></tr>' : '')).join('') +
+        '</tbody><tfoot><tr><td><b>Total</b></td>' + COLS.map(c => '<td>' + cell(Object.assign({}, T, {conv: 0}), c[0]) + '</td>').join('') + '</tr></tfoot></table></div>';
+      h += '<p class="muted" style="margin:8px 0 0;font-size:12px">Nouveaux déposants = joueurs dont le TOUT PREMIER dépôt est dans la période. Déposants (tous) = nouveaux + anciens qui ont redéposé. Dépôts répétés = joueurs qui ont déposé 2 fois ou plus sur la période. Bénéfice = argent reçu − retraits payés. Visiteurs = appareils qui ont ouvert le site, pays de leur connexion.</p>';
     }
+    const sx = document.querySelector('#paysBody .py-tw'), keep = sx ? sx.scrollLeft : 0;
     $p('paysBody').innerHTML = h; wire();
-    const tw = document.querySelector('#paysBody .ptx-tw'), t = tw && tw.querySelector('table');
-    if (t) { let f = 14; t.style.fontSize = f + 'px'; while (f > 9 && t.scrollWidth > tw.clientWidth + 0.5) { f -= 0.5; t.style.fontSize = f + 'px'; } }
-    const K = [...document.querySelectorAll('#paysBody .py-k b')]; let kf = 17; K.forEach(b => b.style.fontSize = kf + 'px');
-    while (kf > 9 && K.some(b => b.scrollWidth > b.clientWidth + 0.5)) { kf -= 0.5; K.forEach(b => b.style.fontSize = kf + 'px'); }
+    const nx = document.querySelector('#paysBody .py-tw'); if (nx) nx.scrollLeft = keep;
+    const KB = [...document.querySelectorAll('#paysBody .py-k b')]; let kf = 17; KB.forEach(b => b.style.fontSize = kf + 'px');
+    while (kf > 9 && KB.some(b => b.scrollWidth > b.clientWidth + 0.5)) { kf -= 0.5; KB.forEach(b => b.style.fontSize = kf + 'px'); }
+    document.querySelectorAll('#paysBody .py-r').forEach(tr => tr.onclick = async () => {
+      const cc = tr.dataset.cc; open = open === cc ? '' : cc; render(last);
+      if (open && !det[cc]) { let d = null; try { d = await ajax({action: 'pays', from: F, to: T, cc}); } catch (x) { d = null; } det[cc] = d || {ok: false}; if (open === cc) render(last); }
+    });
   }
   let last = null;
   function wire() {
@@ -8394,6 +8443,7 @@ function gmPlayerInit(u) {
     }; });
   }
   async function load() {
+    det = {}; open = '';
     $p('paysBody').innerHTML = bar() + '<p class="muted">Chargement…</p>'; wire();
     let j = null; try { j = await ajax({action: 'pays', from: F, to: T}); } catch (x) { j = null; }
     last = j; render(j);
