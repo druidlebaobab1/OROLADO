@@ -524,6 +524,7 @@ function admin_persist_admin_log(string $adminEmail, string $targetPid, string $
 function admin_badges(): array { return admin_swr('badges_epoch5', 30, 'admin_badges_compute'); }
 function admin_badges_compute(): array {
   $people = admin_stat_people(admin_profiles()); // 2026-10-22 (propriétaire) : comptes admin (maison) hors de TOUS les chiffres
+  $pmap = []; foreach (admin_profiles() as $pp) if (is_array($pp) && ($pp['id'] ?? '') !== '') $pmap[(string) $pp['id']] = $pp; // 2027-01-02 : fiches pour admin_is_house_account
   $wds = admin_withdrawals();
   $deps = admin_deposits();
   [$t0, $t1] = admin_day_bounds('today');
@@ -662,7 +663,7 @@ function admin_badges_compute(): array {
   $firstDep = [];
   foreach ($deps as $d) {
     if (!admin_dep_is_paid($d)) continue;
-    $u = (string) ($d['userId'] ?? ''); if ($u === '') continue;
+    $u = (string) ($d['userId'] ?? ''); if ($u === '' || admin_is_house_account($u, $pmap[$u] ?? [])) continue; // 2027-01-02 : même règle que la liste (6 ≠ 5)
     $ts = admin_ts((string) ($d['createdAt'] ?? '')) ?: 0;
     if (!isset($firstDep[$u]) || $ts < $firstDep[$u][0]) $firstDep[$u] = [$ts, (float) ($d['amount'] ?? 0), (string) ($d['createdAt'] ?? '')];
   }
@@ -1243,11 +1244,14 @@ function admin_list_payload_raw(string $view, array $req): array {
     $first = [];
     foreach ($deps as $d) {
       if (!admin_dep_is_paid($d)) continue;
-      $u = (string) ($d['userId'] ?? ''); if ($u === '' || !isset($stat[$u])) continue;
+      $u = (string) ($d['userId'] ?? ''); if ($u === '' || admin_is_house_account($u, $pmap[$u] ?? [])) continue; // 2027-01-02 : un joueur sans fiche chargée n'est plus oublié
       $ts = admin_ts((string) ($d['createdAt'] ?? '')) ?: 0;
       if (!isset($first[$u]) || $ts < $first[$u][0]) $first[$u] = [$ts, (float) ($d['amount'] ?? 0), (string) ($d['createdAt'] ?? '')];
     }
-    $first = array_filter($first, static fn($fd) => admin_in_range($fd[2], $t0, $t1));
+    // 2027-01-02 (propriétaire) : une date choisie (pastilles / calendrier) remplace « aujourd'hui »
+    [$f0, $f1] = [$t0, $t1]; $fp = (string) ($req['preset'] ?? 'all');
+    if ($fp !== 'all' && $fp !== '') { $fc = (string) ($req['cal'] ?? ''); [$f0, $f1] = $fp === 'date' && $fc !== '' ? admin_day_bounds('date', $fc, $fc) : admin_day_bounds($fp, (string) ($req['dateFrom'] ?? ''), (string) ($req['dateTo'] ?? '')); }
+    $first = array_filter($first, static fn($fd) => admin_in_range($fd[2], $f0, $f1));
     uasort($first, static fn($a, $b) => $b[0] <=> $a[0]);
     // 2026-11-16 (propriétaire : « ça affiche seulement Côte d'Ivoire ») : pastilles de TOUS les pays + choix d'un pays
     $fl = []; foreach ($first as $u => $fd) $fl[] = ['u' => (string) $u, 'amount' => $fd[1]];
@@ -1266,7 +1270,7 @@ function admin_list_payload_raw(string $view, array $req): array {
       ], 'userId' => $u];
     }
     return ['ok' => true, 'cols' => $cols, 'rows' => $rows, 'total' => count($rows), 'page' => 1, 'pages' => 1,
-      'summary' => count($rows) . ' nouveau(x) joueur(s) avec 1er dépôt aujourd’hui · total ' . admin_money($sum) . ($wantC !== '' ? ' · ' . $wantC : (count($countries) > 1 ? ' · ' . count($countries) . ' pays' : '')), 'actions' => false, 'countries' => $countries];
+      'summary' => count($rows) . ' nouveau(x) joueur(s) avec 1er dépôt' . ($fp !== 'all' && $fp !== '' ? '' : ' aujourd’hui') . ' · total ' . admin_money($sum) . ($wantC !== '' ? ' · ' . $wantC : (count($countries) > 1 ? ' · ' . count($countries) . ' pays' : '')), 'actions' => false, 'countries' => $countries];
   }
 
   if ($view === 'signup_closed') {
@@ -4378,6 +4382,18 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
       <input id="idFrom" placeholder="12 ou 12-40" style="display:none;width:160px">
       <select id="country" title="Pays" style="display:none"><option value="">🌍 Tous les pays</option></select>
     </div>
+    <div id="dtBar" data-today="<?php echo admin_esc(admin_now()->format('Y-m-d')); ?>"></div>
+    <style>
+      .filters #preset,.filters #cal,.filters #dateFrom,.filters #dateTo{display:none!important}
+      #dtBar{margin:2px 0 10px}#dtBar .py-ch{display:flex;flex-wrap:wrap;gap:7px}
+      #dtBar .py-c{padding:8px 13px;border-radius:999px;background:#111827;border:1px solid #1F2937;color:#CBD5E1;font-size:14px;font-weight:600}
+      #dtBar .py-c.on{background:#38BDF8;border-color:#38BDF8;color:#04121C}#dtBar .py-cal{border-style:dashed;color:#7DD3FC}#dtBar .py-cal.on{border-style:solid;color:#04121C}
+      #dtBar .py-calbox{background:#111827;border:1px solid #1F2937;border-radius:16px;padding:10px;margin-top:8px;max-width:420px}
+      #dtBar .py-m{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#dtBar .py-m button{background:none;border:0;color:#E5E7EB;font-size:22px;padding:0 12px}
+      #dtBar .py-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:14px}
+      #dtBar .py-g span{padding:8px 0;border-radius:9px;cursor:pointer}#dtBar .py-g .h{color:#64748B;font-size:11px;cursor:default}
+      #dtBar .py-g .r{background:#0C4A6E;color:#E0F2FE}#dtBar .py-g .e{background:#38BDF8;color:#04121C;font-weight:800}#dtBar .py-g .x{color:#374151;cursor:default}
+    </style>
     <div class="cty-bar" id="ctyBar" hidden></div>
     <div class="panel-title" id="viewTitle">Inscrits</div>
     <p class="muted" id="viewSum"></p>
@@ -6989,6 +7005,67 @@ document.getElementById('btnHealthBar').onclick = () => { showBoardPanel(); };
 });
 document.getElementById('q').addEventListener('keydown', e => { if (e.key==='Enter'){ page=1; bustList(); loadList(true); } });
 document.getElementById('preset').addEventListener('change', filters);
+
+// 2027-01-02 (propriétaire) : dates en pastilles + calendrier (même forme que la page Pays) pour TOUTES les listes de l'admin.
+// Les pastilles règlent les anciens champs (preset / cal / dateFrom / dateTo, cachés) : le serveur ne change pas.
+(function () {
+  const bar = document.getElementById('dtBar'); if (!bar) return;
+  const $ = id => document.getElementById(id);
+  const T0 = bar.dataset.today || new Date().toISOString().slice(0, 10);
+  const add = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const lab = d => { const x = new Date(d + 'T12:00:00Z'); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MO[x.getUTCMonth()]; };
+  const CH = [['Toutes dates', 'all'], ['Aujourd’hui', 'today'], ['Hier', 'yesterday'], ['Avant-hier', 'd2'], [lab(add(T0, -3)), 'd3'], ['7 jours', '7d'], ['30 jours', '30d']];
+  let calOn = false, pick = null, calM = null;
+  function cur() {
+    const p = $('preset').value, c = $('cal').value, f = $('dateFrom').value, t = $('dateTo').value;
+    if (p === 'date' && c === add(T0, -2)) return 'd2';
+    if (p === 'date' && c === add(T0, -3)) return 'd3';
+    if (p === 'date' && c) return 'cal:' + c + ':' + c;
+    if (p === 'range' && f) return 'cal:' + f + ':' + (t || f);
+    return p;
+  }
+  function set(p, c, f, t) {
+    $('preset').value = p; $('cal').value = c || ''; $('dateFrom').value = f || ''; $('dateTo').value = t || '';
+    $('preset').dispatchEvent(new Event('change'));
+  }
+  function cal(a, z) {
+    const m = calM || (a || T0).slice(0, 7), y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1;
+    const n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), off = (new Date(Date.UTC(y, mo, 1)).getUTCDay() + 6) % 7;
+    let g = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => '<span class="h">' + x + '</span>').join('');
+    for (let i = 0; i < off; i++) g += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const k = m + '-' + String(d).padStart(2, '0'), A = pick || a, Z = pick || z;
+      g += '<span class="' + (k > T0 ? 'x' : (k === A || k === Z) ? 'e' : (A && k > A && k < Z) ? 'r' : '') + '" data-d="' + k + '">' + d + '</span>';
+    }
+    const Mn = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][mo];
+    return '<div class="py-calbox"><div class="py-m"><button type="button" data-m="-1">‹</button><b>' + Mn + ' ' + y + '</b><button type="button" data-m="1">›</button></div><div class="py-g">' + g +
+      '</div><p class="muted" style="margin:6px 0 0;font-size:12px">' + (pick ? 'Touche le dernier jour (ou le même jour).' : 'Touche un jour, puis un 2ᵉ pour plusieurs jours.') + '</p></div>';
+  }
+  function paint() {
+    const k = cur(), isCal = k.indexOf('cal:') === 0, pr = isCal ? k.split(':') : null;
+    let h = '<div class="py-ch">' + CH.map((c, i) => '<button type="button" class="py-c' + (c[1] === k ? ' on' : '') + '" data-i="' + i + '">' + c[0] + '</button>').join('');
+    h += '<button type="button" class="py-c py-cal' + (isCal || calOn ? ' on' : '') + '" data-cal="1">📅 ' + (isCal ? (pr[1] === pr[2] ? lab(pr[1]) : lab(pr[1]) + ' → ' + lab(pr[2])) : 'Calendrier') + '</button></div>';
+    if (calOn) h += cal(isCal ? pr[1] : '', isCal ? pr[2] : '');
+    bar.innerHTML = h;
+    bar.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const v = CH[+b.dataset.i][1]; calOn = false; pick = null;
+      if (v === 'd2') set('date', add(T0, -2)); else if (v === 'd3') set('date', add(T0, -3)); else set(v);
+      paint();
+    });
+    bar.querySelector('[data-cal]').onclick = () => { calOn = !calOn; pick = null; calM = null; paint(); };
+    bar.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const m = calM || ((pr && pr[1]) || T0).slice(0, 7); const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + (+b.dataset.m), 1)); calM = d.toISOString().slice(0, 7); paint(); });
+    bar.querySelectorAll('[data-d]').forEach(b => { if (b.classList.contains('x')) return; b.onclick = () => {
+      const d = b.dataset.d; if (!pick) { pick = d; paint(); return; }
+      const a = pick < d ? pick : d, z = pick < d ? d : pick; pick = null; calOn = false;
+      if (a === z) set('date', a); else set('range', '', a, z);
+      paint();
+    }; });
+  }
+  $('preset').addEventListener('change', () => setTimeout(paint, 0));
+  window.dtBarPaint = paint;
+  paint();
+})();
 loadBadges().then(() => loadList(true));
 setInterval(() => {
   if (document.hidden) return; // 2026-11-23 : onglet caché = pas de relecture (serveur moins chargé)

@@ -161,6 +161,8 @@
   « … » seulement si ça ne tient pas, même taille pour les deux équipes d'un match.
 - ADMIN « 🌍 Pays » (propriétaire, 2027-01-02, exemple C) : pastilles Aujourd'hui / Hier / Avant-hier / jour d'avant (date) / 7 j / 30 j / Tout + « 📅 Calendrier » qui s'ouvre au toucher
   (1 jour ou du … au …). Par pays : inscrits, déposants, taux, argent reçu sur la période ; en haut visiteurs (tous pays), inscrits, déposants, argent (`admin_pays_payload` from/to).
+- ADMIN DATES PARTOUT (propriétaire, 2027-01-02) : toutes les listes de l'admin ont les mêmes pastilles (Toutes dates / Aujourd'hui / Hier / Avant-hier / jour d'avant / 7 j / 30 j)
+  + « 📅 Calendrier » (`#dtBar`, règle les anciens champs cachés preset / cal / dateFrom / dateTo). Case « 1ers dépôts » et sa liste : même règle (seuls les comptes maison exclus).
 - ADMIN Fréquentation : partie « Argent » (dépôt moyen, dépose / rapporte par joueur, % d'inscrits qui déposent) — `admin_freq_payload`.
 - RETRAITS « HORS REGISTRE » (propriétaire, 2026-12-15 : 6-7 vrais retraits avaient disparu) : ils RESTENT dans « Retraits à payer » en orange « à vérifier » (`admin_wd_is_open`), validables après confirmation (`force_offsite`). Ne jamais les refaire disparaître.
 - ADMIN RETRAITS (propriétaire, 2026-12-15) : la méthode affiche TOUJOURS le bouton + le réseau en entier (« ETH, réseau Ethereum (ERC-20) »).
