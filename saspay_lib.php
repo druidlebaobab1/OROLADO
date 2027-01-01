@@ -249,7 +249,22 @@ function sp_verify(array $dep): array {
     $amt = (float) ($tx['requested_amount'] ?? $tx['amount'] ?? 0); $cur = strtoupper((string) ($tx['currency'] ?? ''));
   }
   $usd = ($cur === 'XOF' || $cur === 'XAF') ? orolado_cfa_to_usd($amt) : ($cur === 'USD' ? orolado_money($amt) : 0.0);
-  return ['paid' => true, 'spId' => $id, 'amount_usd' => $usd, 'amount' => $amt, 'currency' => $cur];
+  // 2027-01-02 (propriétaire) : le moyen de paiement choisi chez SasPay (Orange, MTN, Moov, Wave…) est gardé pour l'admin
+  $net = sp_pick_net(array_filter([$full ?? null, $st ?? null, $tx ?? null], 'is_array'));
+  return ['paid' => true, 'spId' => $id, 'amount_usd' => $usd, 'amount' => $amt, 'currency' => $cur, 'net' => $net];
+}
+
+/** Cherche le réseau / opérateur dans une réponse SasPay (noms de champs possibles, y compris imbriqués). */
+function sp_pick_net(array $parts): string {
+  $keys = ['network', 'payment_network', 'operator', 'mobile_operator', 'provider', 'payment_provider', 'payment_method', 'method', 'channel', 'wallet', 'payment_type'];
+  $walk = static function ($a, int $depth) use (&$walk, $keys): string {
+    if (!is_array($a) || $depth > 3) return '';
+    foreach ($keys as $k) if (isset($a[$k]) && is_scalar($a[$k])) { $v = strtolower(trim((string) $a[$k])); if ($v !== '' && preg_match('/^[a-z0-9_\- ]{2,40}$/', $v) && !in_array($v, ['saspay', 'checkout', 'softpay', 'mobile_money', 'mobilemoney'], true)) return $v; }
+    foreach ($a as $v) if (is_array($v)) { $r = $walk($v, $depth + 1); if ($r !== '') return $r; }
+    return '';
+  };
+  foreach ($parts as $p) { $r = $walk($p, 0); if ($r !== '') return $r; }
+  return '';
 }
 
 function sp_credit(array $dep, array $proof): array {
@@ -266,6 +281,8 @@ function sp_credit(array $dep, array $proof): array {
   $paid = credit_paid_deposit(['ref' => $ref, 'amount' => $usd, 'extId' => (string) ($proof['spId'] ?? $ref), 'paid' => true,
     'creditReceived' => true, 'allowSmall' => true, 'operator' => 'saspay']);
   if (!empty($paid['ok']) || !empty($paid['duplicate'])) {
+    $net = (string) ($proof['net'] ?? '');
+    if ($net !== '') { try { with_db_lock(static function ($box) use ($ref, $net) { foreach (($box->db['deposits'] ?? []) as $i => $d) if (is_array($d) && (string) ($d['id'] ?? '') === $ref) { $box->db['deposits'][$i]['payNet'] = $net; break; } return ['ok' => true]; }); } catch (Throwable $e) { /* affichage seulement */ } }
     $uid = (string) ($dep['userId'] ?? '');
     $vault = $uid !== '' ? orolado_crypto_vault(load_db(orolado_data_file()), $uid) : null;
     if ($uid !== '' && $vault && function_exists('supabase_sync_real_min')) supabase_sync_real_min($uid, $vault['real'] ?? 0);
