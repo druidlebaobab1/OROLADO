@@ -3763,46 +3763,49 @@ function admin_iso_name_fr(string $iso): string {
 }
 
 function admin_pays_payload(array $req): array {
+  // 2027-01-02 (propriétaire, exemple C) : période choisie (from / to, jours en Y-m-d, heure de Côte d'Ivoire = UTC) ; vide = tout
+  $re = '/^\d{4}-\d{2}-\d{2}$/';
+  $from = preg_match($re, (string) ($req['from'] ?? '')) ? (string) $req['from'] : '';
+  $to = preg_match($re, (string) ($req['to'] ?? '')) ? (string) $req['to'] : '';
+  if ($from !== '' && $to === '') $to = $from;
+  if ($from !== '' && $to < $from) [$from, $to] = [$to, $from];
+  $in = static function (string $d) use ($from, $to): bool { return $d !== '' && ($from === '' || ($d >= $from && $d <= $to)); };
+  $dayOf = static function ($iso): string { $t = admin_ts((string) $iso); return $t > 0 ? gmdate('Y-m-d', $t) : ''; };
   $profiles = function_exists('admin_profiles') ? admin_profiles() : [];
-  $by = [];               // iso => ['players'=>n,'dep'=>n,'total'=>usd]
-  $nPlayers = 0; $nDep = 0; $sum = 0.0; $unknown = 0;
+  $cty = []; $by = [];
+  $row = static function () { return ['players' => 0, 'dep' => [], 'total' => 0.0, 'n' => 0]; };
   foreach ($profiles as $p) {
     if (!is_array($p)) continue;
     if ((string) ($p['role'] ?? 'user') === 'admin') continue;
     $raw = trim((string) ($p['country'] ?? ''));
     if ($raw === '') $raw = trim((string) ($p['phone'] ?? ''));
     [$iso] = function_exists('admin_match_dial') ? admin_match_dial($raw) : ['', ''];
-    $iso = strtoupper((string) $iso);
-    $dep = (float) ($p['depositTotal'] ?? 0);
-    if ($iso === '') { $unknown++; if ($dep > 0.0001) { $nDep++; $sum += $dep; } $nPlayers++; continue; }
-    if (!isset($by[$iso])) $by[$iso] = ['players' => 0, 'dep' => 0, 'total' => 0.0];
-    $by[$iso]['players']++;
-    $nPlayers++;
-    if ($dep > 0.0001) { $by[$iso]['dep']++; $by[$iso]['total'] += $dep; $nDep++; $sum += $dep; }
+    $iso = strtoupper((string) $iso); if ($iso === '') $iso = '??';
+    $id = (string) ($p['id'] ?? ''); if ($id !== '') $cty[$id] = $iso;
+    if ($in($dayOf($p['createdAt'] ?? ''))) { if (!isset($by[$iso])) $by[$iso] = $row(); $by[$iso]['players']++; }
   }
-  $rows = [];
+  foreach (admin_deposits() as $dp) {
+    if (!is_array($dp) || !admin_dep_is_paid($dp)) continue;
+    $u = (string) ($dp['userId'] ?? ''); if ($u === '' || !isset($cty[$u])) continue;
+    if (!$in($dayOf($dp['createdAt'] ?? ''))) continue;
+    $iso = $cty[$u]; if (!isset($by[$iso])) $by[$iso] = $row();
+    $by[$iso]['dep'][$u] = true; $by[$iso]['total'] += max(0.0, (float) ($dp['amount'] ?? 0)); $by[$iso]['n']++;
+  }
+  // visiteurs (appareils, tous pays confondus) : data/visits/<jour>/ (gardé 90 jours)
+  $data = rtrim(orolado_data_dir(), DIRECTORY_SEPARATOR . '/'); $vis = [];
+  foreach ((@scandir($data . '/visits') ?: []) as $d) {
+    if (!preg_match($re, (string) $d) || !$in((string) $d)) continue;
+    foreach ((@scandir($data . '/visits/' . $d) ?: []) as $f) if (is_string($f) && $f !== '.' && $f !== '..' && $f !== '') $vis[$f] = true;
+  }
+  $rows = []; $nP = 0; $nD = 0; $sum = 0.0; $nN = 0;
   foreach ($by as $iso => $v) {
-    $avg = $v['dep'] > 0 ? $v['total'] / $v['dep'] : 0.0;
-    $rows[] = [
-      'iso' => $iso,
-      'flag' => admin_iso_flag($iso),
-      'name' => admin_iso_name_fr($iso),
-      'players' => $v['players'],
-      'depositors' => $v['dep'],
-      'total' => round($v['total'], 2),
-      'avg' => round($avg, 2),
-    ];
+    $dc = count($v['dep']); $nP += $v['players']; $nD += $dc; $sum += $v['total']; $nN += $v['n'];
+    $rows[] = ['iso' => $iso, 'flag' => $iso === '??' ? '🏳️' : admin_iso_flag($iso), 'name' => $iso === '??' ? 'Inconnu' : admin_iso_name_fr($iso),
+      'players' => $v['players'], 'depositors' => $dc, 'n' => $v['n'], 'total' => round($v['total'], 2), 'avg' => $dc > 0 ? round($v['total'] / $dc, 2) : 0.0];
   }
-  usort($rows, static fn($a, $b) => $b['total'] <=> $a['total']);
-  return [
-    'ok' => true,
-    'rows' => $rows,
-    'nPlayers' => $nPlayers,
-    'nDepositors' => $nDep,
-    'sum' => round($sum, 2),
-    'nCountries' => count($rows),
-    'unknown' => $unknown,
-  ];
+  usort($rows, static fn($a, $b) => [$b['total'], $b['players']] <=> [$a['total'], $a['players']]);
+  return ['ok' => true, 'from' => $from, 'to' => $to, 'rows' => $rows, 'nPlayers' => $nP, 'nDepositors' => $nD, 'nDeposits' => $nN,
+    'sum' => round($sum, 2), 'visitors' => count($vis), 'nCountries' => count(array_filter($rows, static fn($r) => $r['iso'] !== '??'))];
 }
 
 /**
