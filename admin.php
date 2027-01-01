@@ -4299,7 +4299,7 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
     <!-- 2026-12-05 (propriétaire) : bouton « Pays » : classement des dépôts réels par pays (où la pub rapporte) -->
     <!-- 2026-12-09 (propriétaire, exemple 3 choisi) : bouton « Fréquentation » : qui ouvre le site, aujourd'hui / hier / 7 j / 30 j -->
     <button type="button" class="frq-top" id="btnFrq"><span>📊 Fréquentation</span><b id="frqTopN">…</b><small>visiteurs, joueurs connectés, inscrits sans dépôt — aujourd’hui, hier, 7 et 30 jours</small></button>
-    <button type="button" class="pays-top" id="btnPays"><span>🌍 Pays</span><b id="paysTopN">…</b><small>d'où vient l'argent réel — classement des dépôts par pays</small></button>
+    <button type="button" class="pays-top" id="btnPays"><span>🌍 Pays</span><b id="paysTopN">…</b><small>inscrits, déposants et argent reçu par pays, jour par jour</small></button>
     <div class="tb-groups">
       <div class="tb-g"><div class="tb-t">💬 Joueurs &amp; messages</div><div class="tb-row">
         <button class="mini tb-b" id="btnLiveA" type="button" style="--c:#F43F6E">💬 Social <b id="lvBadge" class="tb-badge"></b></button>
@@ -8225,11 +8225,25 @@ function gmPlayerInit(u) {
   setTimeout(async () => { try { const j = await ajax({action: 'freq'}); if (j && j.ok && $p('frqTopN')) $p('frqTopN').textContent = n0(j.per.today.v); } catch (x) {} }, 3500);
 })();
 </script>
+<style>
+  #paysModal .py-ch{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+  #paysModal .py-c{padding:8px 13px;border-radius:999px;background:#111827;border:1px solid #1F2937;color:#CBD5E1;font-size:14px;font-weight:600}
+  #paysModal .py-c.on{background:#38BDF8;border-color:#38BDF8;color:#04121C}
+  #paysModal .py-cal{border-style:dashed;color:#7DD3FC}#paysModal .py-cal.on{border-style:solid}
+  #paysModal .py-calbox{background:#111827;border:1px solid #1F2937;border-radius:16px;padding:10px;margin-bottom:10px}
+  #paysModal .py-m{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#paysModal .py-m button{background:none;border:0;color:#E5E7EB;font-size:22px;padding:0 12px}
+  #paysModal .py-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:14px}
+  #paysModal .py-g span{padding:8px 0;border-radius:9px;cursor:pointer}#paysModal .py-g .h{color:#64748B;font-size:11px;cursor:default}
+  #paysModal .py-g .r{background:#0C4A6E;color:#E0F2FE}#paysModal .py-g .e{background:#38BDF8;color:#04121C;font-weight:800}#paysModal .py-g .x{color:#374151;cursor:default}
+  #paysModal .py-k{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+  #paysModal .py-k>div{background:#111827;border:1px solid #1F2937;border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
+  #paysModal .py-k small{display:block;font-size:11px;color:#94A3B8}#paysModal .py-k b{display:block;font-size:17px;white-space:nowrap}
+  #paysModal .py-t td,#paysModal .py-t th{white-space:nowrap}#paysModal .py-t td:not(:first-child),#paysModal .py-t th:not(:first-child){text-align:right}
+</style>
   <div class="modal" id="paysModal">
     <div class="modal-box">
       <button class="mini" type="button" id="closePays">Retour</button>
-      <h2 style="color:#38BDF8">🌍 Pays — d'où vient l'argent</h2>
-      <p class="muted" style="margin:0 0 6px">Classement des <b>dépôts réels</b> par pays (démo exclue). C'est la vérité de TES joueurs, pas une estimation. Sert à choisir où lancer la pub. Lecture seule, mis à jour à chaque ouverture.</p>
+      <h2 style="color:#38BDF8">🌍 Pays</h2>
       <div id="paysBody"><p class="muted">Chargement…</p></div>
     </div>
   </div>
@@ -8241,32 +8255,73 @@ function gmPlayerInit(u) {
   const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const n0 = v => { const n = Number(v) || 0; return n.toLocaleString('fr-FR'); };
   const m2 = v => { const n = Number(v) || 0; return n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' $'; };
+  // 2027-01-02 (propriétaire, exemple C) : dates en pastilles + calendrier qui s'ouvre au toucher
+  const D0 = n => { const d = new Date(Date.now() - n * 864e5); return d.toISOString().slice(0, 10); };
+  const MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const WD = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const lab = d => { const x = new Date(d + 'T12:00:00Z'); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + MO[x.getUTCMonth()]; };
+  let F = D0(0), T = D0(0), pick = null, calM = null, calOn = false;
+  const CH = () => [['Aujourd’hui', D0(0), D0(0)], ['Hier', D0(1), D0(1)], ['Avant-hier', D0(2), D0(2)], [lab(D0(3)), D0(3), D0(3)],
+    ['7 jours', D0(6), D0(0)], ['30 jours', D0(29), D0(0)], ['Tout', '', '']];
+  function bar() {
+    const ch = CH(); let any = false;
+    let h = '<div class="py-ch">' + ch.map((c, i) => { const on = c[1] === F && c[2] === T; any = any || on; return '<button type="button" class="py-c' + (on ? ' on' : '') + '" data-i="' + i + '">' + e(c[0]) + '</button>'; }).join('');
+    const cl = !any ? (F === T ? lab(F) : lab(F) + ' → ' + lab(T)) : 'Calendrier';
+    h += '<button type="button" class="py-c py-cal' + (!any || calOn ? ' on' : '') + '" id="pyCal">📅 ' + e(cl) + '</button></div>';
+    if (calOn) h += cal();
+    return h;
+  }
+  function cal() {
+    const m = calM || (F || D0(0)).slice(0, 7), y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1;
+    const first = new Date(Date.UTC(y, mo, 1)), n = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(), off = (first.getUTCDay() + 6) % 7, today = D0(0);
+    let g = ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => '<span class="h">' + x + '</span>').join('');
+    for (let i = 0; i < off; i++) g += '<span></span>';
+    for (let d = 1; d <= n; d++) {
+      const k = m + '-' + String(d).padStart(2, '0'), a = pick || F, z = pick || T;
+      const c = k > today ? 'x' : (k === a || k === z) ? 'e' : (a && k > a && k < z) ? 'r' : '';
+      g += '<span class="' + c + '" data-d="' + k + '">' + d + '</span>';
+    }
+    const Mn = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][mo];
+    return '<div class="py-calbox"><div class="py-m"><button type="button" data-m="-1">‹</button><b>' + Mn + ' ' + y + '</b><button type="button" data-m="1">›</button></div>' +
+      '<div class="py-g">' + g + '</div><p class="muted" style="margin:6px 0 0;font-size:12px">' + (pick ? 'Touche le dernier jour (ou le même jour).' : 'Touche un jour, puis un 2ᵉ pour plusieurs jours.') + '</p></div>';
+  }
   function render(j) {
-    if (!j || !j.ok) { $p('paysBody').innerHTML = '<p class="muted">' + e((j && j.reason) || 'Impossible de charger.') + '</p>'; return; }
+    let h = bar();
+    if (!j || !j.ok) { $p('paysBody').innerHTML = h + '<p class="muted">' + e((j && j.reason) || 'Impossible de charger.') + '</p>'; wire(); return; }
     const rows = j.rows || [];
-    let h = '<div class="ptx-k">' +
-      '<div><small class="muted">Total déposé (réel)</small><br><b style="font-size:1.1rem">' + m2(j.sum) + '</b></div>' +
-      '<div><small class="muted">Déposants</small><br><b style="font-size:1.1rem">' + n0(j.nDepositors) + '</b></div>' +
-      '<div><small class="muted">Joueurs</small><br><b style="font-size:1.1rem">' + n0(j.nPlayers) + '</b></div>' +
-      '<div><small class="muted">Pays</small><br><b style="font-size:1.1rem">' + n0(j.nCountries) + '</b></div></div>';
-    if (!rows.length) { $p('paysBody').innerHTML = h + '<p class="muted">Aucun dépôt pour l’instant.</p>'; return; }
-    const tr = rows.map((r, i) => '<tr>' +
-      '<td><span class="pays-rk">' + (i + 1) + '</span>' + e(r.flag) + ' <b>' + e(r.name) + '</b></td>' +
-      '<td>' + n0(r.players) + '</td>' +
-      '<td>' + n0(r.depositors) + '</td>' +
-      '<td><b>' + m2(r.total) + '</b></td>' +
-      '<td>' + m2(r.avg) + '</td></tr>').join('');
-    h += '<div class="ptx-tw"><table class="ptx-t"><thead><tr><th>Pays</th><th>Joueurs</th><th>Déposants</th><th>Total déposé</th><th>Moy./déposant</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
-    h += '<p class="muted" style="margin:8px 0 0">« Moy./déposant » = argent moyen qu’un joueur qui dépose met dans ce pays. Un pays avec peu de déposants mais une grosse moyenne (ex. Gabon, Sénégal) = joueurs puissants.</p>';
-    $p('paysBody').innerHTML = h;
+    h += '<div class="py-k"><div><small>Visiteurs</small><b style="color:#38BDF8">' + n0(j.visitors) + '</b></div><div><small>Inscrits</small><b>' + n0(j.nPlayers) + '</b></div>' +
+      '<div><small>Déposants</small><b style="color:#4ADE80">' + n0(j.nDepositors) + '</b></div><div><small>Argent reçu</small><b style="color:#FBBF24">' + m2(j.sum) + '</b></div></div>';
+    if (!rows.length) h += '<p class="muted">Rien sur cette période.</p>';
+    else {
+      const tr = rows.map((r, i) => '<tr><td><span class="pays-rk">' + (i + 1) + '</span>' + e(r.flag) + ' <b>' + e(r.name) + '</b></td><td>' + n0(r.players) + '</td>' +
+        '<td style="color:#4ADE80">' + n0(r.depositors) + '</td><td>' + (r.players ? Math.round(r.depositors * 1000 / r.players) / 10 + ' %' : '—') + '</td>' +
+        '<td style="color:#FBBF24"><b>' + m2(r.total) + '</b></td></tr>').join('');
+      h += '<div class="ptx-tw"><table class="ptx-t py-t"><thead><tr><th>Pays</th><th>Inscrits</th><th>Déposants</th><th>Taux</th><th>Argent</th></tr></thead><tbody>' + tr + '</tbody></table></div>';
+      h += '<p class="muted" style="margin:8px 0 0;font-size:12px">Inscrits = comptes créés sur la période. Déposants / Argent = dépôts réels payés sur la période (anciens inscrits compris). Taux = déposants ÷ inscrits. Visiteurs = appareils qui ont ouvert le site (tous pays).</p>';
+    }
+    $p('paysBody').innerHTML = h; wire();
+    const tw = document.querySelector('#paysBody .ptx-tw'), t = tw && tw.querySelector('table');
+    if (t) { let f = 14; t.style.fontSize = f + 'px'; while (f > 9 && t.scrollWidth > tw.clientWidth + 0.5) { f -= 0.5; t.style.fontSize = f + 'px'; } }
+    const K = [...document.querySelectorAll('#paysBody .py-k b')]; let kf = 17; K.forEach(b => b.style.fontSize = kf + 'px');
+    while (kf > 9 && K.some(b => b.scrollWidth > b.clientWidth + 0.5)) { kf -= 0.5; K.forEach(b => b.style.fontSize = kf + 'px'); }
+  }
+  let last = null;
+  function wire() {
+    document.querySelectorAll('#paysBody .py-c[data-i]').forEach(b => b.onclick = () => { const c = CH()[+b.dataset.i]; F = c[1]; T = c[2]; calOn = false; pick = null; load(); });
+    const cb = $p('pyCal'); if (cb) cb.onclick = () => { calOn = !calOn; pick = null; calM = null; render(last); };
+    document.querySelectorAll('#paysBody .py-m [data-m]').forEach(b => b.onclick = () => { const m = calM || (F || D0(0)).slice(0, 7); const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + (+b.dataset.m), 1)); calM = d.toISOString().slice(0, 7); render(last); });
+    document.querySelectorAll('#paysBody .py-g [data-d]').forEach(b => { if (b.classList.contains('x')) return; b.onclick = () => {
+      const k = b.dataset.d;
+      if (!pick) { pick = k; render(last); return; }
+      F = pick < k ? pick : k; T = pick < k ? k : pick; pick = null; calOn = false; load();
+    }; });
   }
   async function load() {
-    $p('paysBody').innerHTML = '<p class="muted">Chargement…</p>';
-    let j = null; try { j = await ajax({action: 'pays'}); } catch (x) { j = null; }
-    render(j);
-    if (j && j.ok && $p('paysTopN')) $p('paysTopN').textContent = n0(j.nCountries);
+    $p('paysBody').innerHTML = bar() + '<p class="muted">Chargement…</p>'; wire();
+    let j = null; try { j = await ajax({action: 'pays', from: F, to: T}); } catch (x) { j = null; }
+    last = j; render(j);
   }
-  $p('btnPays').onclick = () => { $p('paysModal').classList.add('on'); load(); };
+  $p('btnPays').onclick = () => { F = T = D0(0); calOn = false; pick = null; $p('paysModal').classList.add('on'); load(); };
   $p('closePays').onclick = () => { $p('paysModal').classList.remove('on'); };
   setTimeout(async () => { try { const j = await ajax({action: 'pays'}); if (j && j.ok && $p('paysTopN')) $p('paysTopN').textContent = n0(j.nCountries); } catch (x) {} }, 3000);
 })();

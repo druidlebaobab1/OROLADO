@@ -159,6 +159,8 @@
 - LOGOS DES ÉQUIPES (2026-12-12) : vrais logos du fournisseur (API-Football, gratuits) dans la liste des matchs, la page du match et les
   Résultats ; club sans logo → rond sobre avec ses initiales (`tini`, js/sports.js). Noms sur une ligne : d'abord plus petits (≥ 10,5 px),
   « … » seulement si ça ne tient pas, même taille pour les deux équipes d'un match.
+- ADMIN « 🌍 Pays » (propriétaire, 2027-01-02, exemple C) : pastilles Aujourd'hui / Hier / Avant-hier / jour d'avant (date) / 7 j / 30 j / Tout + « 📅 Calendrier » qui s'ouvre au toucher
+  (1 jour ou du … au …). Par pays : inscrits, déposants, taux, argent reçu sur la période ; en haut visiteurs (tous pays), inscrits, déposants, argent (`admin_pays_payload` from/to).
 - ADMIN Fréquentation : partie « Argent » (dépôt moyen, dépose / rapporte par joueur, % d'inscrits qui déposent) — `admin_freq_payload`.
 - RETRAITS « HORS REGISTRE » (propriétaire, 2026-12-15 : 6-7 vrais retraits avaient disparu) : ils RESTENT dans « Retraits à payer » en orange « à vérifier » (`admin_wd_is_open`), validables après confirmation (`force_offsite`). Ne jamais les refaire disparaître.
 - ADMIN RETRAITS (propriétaire, 2026-12-15) : la méthode affiche TOUJOURS le bouton + le réseau en entier (« ETH, réseau Ethereum (ERC-20) »).
