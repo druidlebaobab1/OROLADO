@@ -3763,49 +3763,99 @@ function admin_iso_name_fr(string $iso): string {
 }
 
 function admin_pays_payload(array $req): array {
-  // 2027-01-02 (propriétaire, exemple C) : période choisie (from / to, jours en Y-m-d, heure de Côte d'Ivoire = UTC) ; vide = tout
+  // 2027-01-02 (propriétaire) : suivi des pubs PAR PAYS sur la période choisie (from / to, Y-m-d, jour UTC = Abidjan ; vide = tout).
+  // Par pays : visiteurs, inscrits, NOUVEAUX déposants (1er dépôt de leur vie), déposants, nombre de dépôts, argent, dépôts répétés,
+  // retraits payés, bénéfice (dépôts − retraits). cc = un pays → liste de ses joueurs actifs sur la période.
   $re = '/^\d{4}-\d{2}-\d{2}$/';
   $from = preg_match($re, (string) ($req['from'] ?? '')) ? (string) $req['from'] : '';
   $to = preg_match($re, (string) ($req['to'] ?? '')) ? (string) $req['to'] : '';
   if ($from !== '' && $to === '') $to = $from;
   if ($from !== '' && $to < $from) [$from, $to] = [$to, $from];
+  $want = strtoupper(preg_replace('/[^A-Za-z?]/', '', (string) ($req['cc'] ?? '')) ?? '');
   $in = static function (string $d) use ($from, $to): bool { return $d !== '' && ($from === '' || ($d >= $from && $d <= $to)); };
   $dayOf = static function ($iso): string { $t = admin_ts((string) $iso); return $t > 0 ? gmdate('Y-m-d', $t) : ''; };
   $profiles = function_exists('admin_profiles') ? admin_profiles() : [];
-  $cty = []; $by = [];
-  $row = static function () { return ['players' => 0, 'dep' => [], 'total' => 0.0, 'n' => 0]; };
+  $cty = []; $pm = []; $by = [];
+  $blank = ['vis' => 0, 'reg' => 0, 'ftd' => [], 'ftdSum' => 0.0, 'dep' => [], 'depN' => 0, 'depSum' => 0.0, 'wd' => [], 'wdN' => 0, 'wdSum' => 0.0];
+  $U = [];   // joueurs du pays demandé
+  $touch = static function (string $u) use (&$U, &$pm): void { if (!isset($U[$u])) $U[$u] = ['reg' => false, 'ftd' => '', 'depN' => 0, 'depSum' => 0.0, 'meth' => [], 'wdN' => 0, 'wdSum' => 0.0, 'last' => '']; };
   foreach ($profiles as $p) {
     if (!is_array($p)) continue;
-    if ((string) ($p['role'] ?? 'user') === 'admin') continue;
-    $raw = trim((string) ($p['country'] ?? ''));
-    if ($raw === '') $raw = trim((string) ($p['phone'] ?? ''));
+    $id = (string) ($p['id'] ?? ''); if ($id === '') continue;
+    if ((string) ($p['role'] ?? 'user') === 'admin' || admin_is_house_account($id, $p)) continue;
+    $raw = trim((string) ($p['country'] ?? '')); if ($raw === '') $raw = trim((string) ($p['phone'] ?? ''));
     [$iso] = function_exists('admin_match_dial') ? admin_match_dial($raw) : ['', ''];
     $iso = strtoupper((string) $iso); if ($iso === '') $iso = '??';
-    $id = (string) ($p['id'] ?? ''); if ($id !== '') $cty[$id] = $iso;
-    if ($in($dayOf($p['createdAt'] ?? ''))) { if (!isset($by[$iso])) $by[$iso] = $row(); $by[$iso]['players']++; }
+    $cty[$id] = $iso; $pm[$id] = $p;
+    if ($in($dayOf($p['createdAt'] ?? ''))) { $by[$iso] ??= $blank; $by[$iso]['reg']++; if ($iso === $want) { $touch($id); $U[$id]['reg'] = true; } }
   }
+  // dépôts payés : 1er dépôt de la vie de chaque joueur, puis ceux de la période
+  $first = []; $deps = [];
   foreach (admin_deposits() as $dp) {
     if (!is_array($dp) || !admin_dep_is_paid($dp)) continue;
     $u = (string) ($dp['userId'] ?? ''); if ($u === '' || !isset($cty[$u])) continue;
-    if (!$in($dayOf($dp['createdAt'] ?? ''))) continue;
-    $iso = $cty[$u]; if (!isset($by[$iso])) $by[$iso] = $row();
-    $by[$iso]['dep'][$u] = true; $by[$iso]['total'] += max(0.0, (float) ($dp['amount'] ?? 0)); $by[$iso]['n']++;
+    $t = admin_ts((string) ($dp['createdAt'] ?? '')); if ($t <= 0) continue;
+    if (!isset($first[$u]) || $t < $first[$u][0]) $first[$u] = [$t, max(0.0, (float) ($dp['amount'] ?? 0))];
+    $deps[] = [$u, $t, max(0.0, (float) ($dp['amount'] ?? 0)), $dp];
   }
-  // visiteurs (appareils, tous pays confondus) : data/visits/<jour>/ (gardé 90 jours)
+  foreach ($deps as [$u, $t, $amt, $dp]) {
+    if (!$in(gmdate('Y-m-d', $t))) continue;
+    $iso = $cty[$u]; $by[$iso] ??= $blank;
+    $by[$iso]['dep'][$u] = ($by[$iso]['dep'][$u] ?? 0) + 1; $by[$iso]['depN']++; $by[$iso]['depSum'] += $amt;
+    if ($first[$u][0] === $t) { $by[$iso]['ftd'][$u] = true; $by[$iso]['ftdSum'] += $amt; }
+    if ($iso === $want) {
+      $touch($u); $U[$u]['depN']++; $U[$u]['depSum'] += $amt;
+      if ($first[$u][0] === $t) $U[$u]['ftd'] = gmdate('c', $t);
+      $m = function_exists('admin_dep_channel_row') ? trim(admin_dep_channel_row($dp)) : ''; if ($m !== '') $U[$u]['meth'][$m] = true;
+      if (gmdate('c', $t) > $U[$u]['last']) $U[$u]['last'] = gmdate('c', $t);
+    }
+  }
+  foreach (admin_withdrawals() as $w) {
+    if (!is_array($w) || !admin_wd_is_paid($w)) continue;
+    $u = (string) ($w['userId'] ?? ''); if ($u === '' || !isset($cty[$u])) continue;
+    $t = admin_ts(admin_wd_paid_at($w)); if ($t <= 0 || !$in(gmdate('Y-m-d', $t))) continue;
+    $iso = $cty[$u]; $by[$iso] ??= $blank; $amt = abs((float) ($w['amount'] ?? 0));
+    $by[$iso]['wd'][$u] = true; $by[$iso]['wdN']++; $by[$iso]['wdSum'] += $amt;
+    if ($iso === $want) { $touch($u); $U[$u]['wdN']++; $U[$u]['wdSum'] += $amt; }
+  }
+  // visiteurs : 1 par appareil sur la période, pays de la connexion (data/visits/<jour>/<appareil> = code pays)
   $data = rtrim(orolado_data_dir(), DIRECTORY_SEPARATOR . '/'); $vis = [];
   foreach ((@scandir($data . '/visits') ?: []) as $d) {
     if (!preg_match($re, (string) $d) || !$in((string) $d)) continue;
-    foreach ((@scandir($data . '/visits/' . $d) ?: []) as $f) if (is_string($f) && $f !== '.' && $f !== '..' && $f !== '') $vis[$f] = true;
+    foreach ((@scandir($data . '/visits/' . $d) ?: []) as $f) {
+      if (!is_string($f) || $f === '.' || $f === '..' || $f === '' || isset($vis[$f])) continue;
+      $c = strtoupper(trim((string) @file_get_contents($data . '/visits/' . $d . '/' . $f)));
+      $vis[$f] = preg_match('/^[A-Z]{2}$/', $c) ? $c : '??';
+    }
   }
-  $rows = []; $nP = 0; $nD = 0; $sum = 0.0; $nN = 0;
+  foreach ($vis as $c) { $by[$c] ??= $blank; $by[$c]['vis']++; }
+  $T = ['vis' => count($vis), 'reg' => 0, 'ftd' => 0, 'ftdSum' => 0.0, 'depU' => 0, 'depN' => 0, 'depSum' => 0.0, 'rep' => 0, 'wdU' => 0, 'wdN' => 0, 'wdSum' => 0.0];
+  $rows = [];
   foreach ($by as $iso => $v) {
-    $dc = count($v['dep']); $nP += $v['players']; $nD += $dc; $sum += $v['total']; $nN += $v['n'];
-    $rows[] = ['iso' => $iso, 'flag' => $iso === '??' ? '🏳️' : admin_iso_flag($iso), 'name' => $iso === '??' ? 'Inconnu' : admin_iso_name_fr($iso),
-      'players' => $v['players'], 'depositors' => $dc, 'n' => $v['n'], 'total' => round($v['total'], 2), 'avg' => $dc > 0 ? round($v['total'] / $dc, 2) : 0.0];
+    $rep = count(array_filter($v['dep'], static fn($n) => $n >= 2));
+    $r = ['iso' => $iso, 'flag' => $iso === '??' ? '🏳️' : admin_iso_flag($iso), 'name' => $iso === '??' ? 'Inconnu' : admin_iso_name_fr($iso),
+      'vis' => $v['vis'], 'reg' => $v['reg'], 'ftd' => count($v['ftd']), 'ftdSum' => round($v['ftdSum'], 2), 'depU' => count($v['dep']), 'depN' => $v['depN'],
+      'depSum' => round($v['depSum'], 2), 'rep' => $rep, 'wdU' => count($v['wd']), 'wdN' => $v['wdN'], 'wdSum' => round($v['wdSum'], 2), 'profit' => round($v['depSum'] - $v['wdSum'], 2)];
+    foreach (['reg', 'ftd', 'ftdSum', 'depU', 'depN', 'depSum', 'rep', 'wdU', 'wdN', 'wdSum'] as $k) $T[$k] += $r[$k];
+    if ($r['reg'] || $r['depN'] || $r['wdN'] || $r['vis']) $rows[] = $r;
   }
-  usort($rows, static fn($a, $b) => [$b['total'], $b['players']] <=> [$a['total'], $a['players']]);
-  return ['ok' => true, 'from' => $from, 'to' => $to, 'rows' => $rows, 'nPlayers' => $nP, 'nDepositors' => $nD, 'nDeposits' => $nN,
-    'sum' => round($sum, 2), 'visitors' => count($vis), 'nCountries' => count(array_filter($rows, static fn($r) => $r['iso'] !== '??'))];
+  $T['profit'] = round($T['depSum'] - $T['wdSum'], 2); foreach (['ftdSum', 'depSum', 'wdSum'] as $k) $T[$k] = round($T[$k], 2);
+  usort($rows, static fn($a, $b) => [$b['depSum'], $b['ftd'], $b['reg'], $b['vis']] <=> [$a['depSum'], $a['ftd'], $a['reg'], $a['vis']]);
+  $out = ['ok' => true, 'from' => $from, 'to' => $to, 'rows' => $rows, 'tot' => $T,
+    'nCountries' => count(array_filter($rows, static fn($r) => $r['iso'] !== '??' && ($r['reg'] || $r['depN'])))];
+  if ($want !== '') {
+    $list = [];
+    foreach ($U as $u => $x) {
+      $p = $pm[$u] ?? [];
+      $list[] = ['id' => $u, 'pid' => (string) ($p['publicId'] ?? ''), 'name' => (string) ($p['name'] ?? ''), 'email' => (string) ($p['email'] ?? ''),
+        'at' => (string) ($p['createdAt'] ?? ''), 'reg' => $x['reg'], 'ftd' => $x['ftd'], 'depN' => $x['depN'], 'depSum' => round($x['depSum'], 2),
+        'depAll' => round((float) ($p['depositTotal'] ?? 0), 2), 'meth' => implode(', ', array_keys($x['meth'])), 'wdN' => $x['wdN'], 'wdSum' => round($x['wdSum'], 2),
+        'seen' => (string) ($p['lastSeen'] ?? ''), 'trades' => (int) ($p['realTrades'] ?? 0)];
+    }
+    usort($list, static fn($a, $b) => [$b['depSum'], $b['ftd'] !== '', $b['at']] <=> [$a['depSum'], $a['ftd'] !== '', $a['at']]);
+    $out['cc'] = $want; $out['players'] = $list;
+  }
+  return $out;
 }
 
 /**
