@@ -7445,16 +7445,8 @@
   // 2026-12-24 (propriétaire : « Maketou paie en 4 jours, on le supprime complètement ») : plus AUCUN dépôt Maketou.
   // Ne jamais le rebrancher. Mobile Money → GeniusPay seulement ; s'il n'est pas disponible, le joueur réessaie.
   var mkNoLoop = 0;
+  // 2027-01-02 (propriétaire : « remets Maketou comme avant ») : le bouton Mobile Money ouvre de nouveau la page Maketou.
   async function startMaketouDeposit() {
-    if (Date.now() - mkNoLoop < 8000) { toast(t('momoOff'), 'err', 7000); return; }
-    mkNoLoop = Date.now();
-    gpAsked = 0;
-    try { await refreshGpOn(); } catch (eR) { /* ignore */ }
-    if (gpOn) { startGeniusDeposit('checkout'); return; }
-    toast(t('momoOff'), 'err', 7000);
-    return;
-  }
-  async function startMaketouDepositRetire() {
     if (mkBusy || depositing) return;
     var u = user();
     if (!u || !requireAccount()) return;
