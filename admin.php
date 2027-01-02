@@ -5765,8 +5765,21 @@ async function openUser(uid) {
   const um = document.getElementById('userModal'), ub = document.getElementById('userDetail');
   if (um) { um.classList.add('on'); if (!um.style.zIndex) um.style.zIndex = '400'; }
   if (ub) ub.innerHTML = '<p class="muted" style="padding:20px;text-align:center">Chargement de la fiche…</p>';
-  let j = null;
-  try { j = await ajax({action:'profile', userId: uid}); } catch (e) { j = null; }
+  let j = null, why = '';
+  // 2027-01-02 : 2 essais, et la vraie raison affichée (délai dépassé, erreur du serveur…) si la fiche ne vient pas.
+  for (let k = 0; k < 2 && !(j && j.ok); k++) {
+    try {
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const tm = ctl ? setTimeout(() => ctl.abort(), 45000) : 0;
+      const r = await fetch('admin.php?ajax=1', {method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'}, body: JSON.stringify({action: 'profile', userId: uid}), signal: ctl ? ctl.signal : undefined, credentials: 'same-origin'});
+      if (tm) clearTimeout(tm);
+      const txt = await r.text();
+      try { j = JSON.parse(txt); why = j && !j.ok ? (j.reason || 'refusé') : ''; }
+      catch (e2) { j = null; why = 'réponse ' + r.status + ' : ' + txt.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140); }
+    } catch (e) { j = null; why = (e && e.name === 'AbortError') ? 'trop long (plus de 45 s)' : 'réseau : ' + (e && e.message || e); }
+  }
+  if (j && !j.ok && !j.reason) j.reason = why;
+  if (!j) j = {ok: false, reason: why};
   if (!j || !j.ok) { if (ub) ub.innerHTML = '<p style="padding:20px;text-align:center;color:#FCA5A5">Fiche pas chargée' + (j && j.reason ? ' (' + String(j.reason).replace(/[<>&]/g, '') + ')' : '') + '. Touchez Retour puis réessayez.</p>'; return; }
   const u = j.user;
   const tbl = (title, arr, cols, map) => {
