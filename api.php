@@ -2990,9 +2990,10 @@ if ($action === 'oxapayRecheck') {
 }
 
 if ($action === 'geniuspayOn') {
-  // 2027-01-02 (propriétaire) : Mobile Money par Maketou comme avant → page de dépôt d'avant (pas de ligne Wave, un seul bouton).
+  // 2027-01-02 (propriétaire) : Maketou → page de dépôt d'avant (un bouton) ; GeniusPay → page GeniusPay (Wave, Mobile Money, carte).
   if (function_exists('orolado_momo_via_maketou') && orolado_momo_via_maketou()) { echo json_encode(['ok' => true, 'on' => false, 'via' => 'maketou']); exit; }
   $gpMe = orolado_session_user(load_db(orolado_data_file()), $token);
+  if (function_exists('orolado_momo_via') && orolado_momo_via() === 'geniuspay') { echo json_encode(['ok' => true, 'on' => function_exists('gp_on_for') && gp_on_for($gpMe), 'test' => function_exists('gp_sandbox') && gp_configured() && gp_sandbox(), 'via' => 'geniuspay']); exit; }
   // 2026-12-24 : SasPay d'abord (mêmes boutons, même page de dépôt).
   // Clé de test SasPay : seul l'admin passe par SasPay (les joueurs gardent GeniusPay pendant le test).
   if (function_exists('sp_on_for') && sp_on_for($gpMe)) { echo json_encode(['ok' => true, 'on' => true, 'test' => sp_sandbox(), 'via' => 'saspay']); exit; }
@@ -3003,6 +3004,7 @@ if ($action === 'geniuspayOn') {
 if ($action === 'geniuspayStart') {
   // 2026-12-24 (propriétaire, temporaire 24-48 h) : CARTE → GeniusPay seulement ; tout le reste → SasPay.
   if (strtolower((string) ($req['mode'] ?? '')) === 'card' && function_exists('gp_card_bridge') && gp_card_bridge()) { echo json_encode(orolado_geniuspay_start(['token' => $token] + $req)); exit; }
+  if (function_exists('orolado_momo_via') && orolado_momo_via() === 'geniuspay') { echo json_encode(orolado_geniuspay_start(['token' => $token] + $req)); exit; }
   if (function_exists('sp_on_for') && sp_on_for(orolado_session_user(load_db(orolado_data_file()), (string) $token))) { echo json_encode(orolado_saspay_start(['token' => $token] + $req)); exit; }
   echo json_encode(orolado_geniuspay_start(['token' => $token] + $req));
   exit;

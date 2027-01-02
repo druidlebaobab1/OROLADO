@@ -65,7 +65,7 @@ save_db(orolado_data_file(), $db);
 $rate = orolado_usd_fcfa_rate();
 
 echo "1) GeniusPay coupé dès que SasPay (live) est branché\n";
-check('gp_on_for faux', !gp_on_for($db['users'][$uid]));
+putenv('OROLADO_MOMO_VIA=saspay'); check('gp_on_for faux (SasPay choisi)', !gp_on_for($db['users'][$uid])); putenv('OROLADO_MOMO_VIA=geniuspay'); check('GeniusPay choisi → actif (2027-01-02)', gp_on_for($db['users'][$uid])); putenv('OROLADO_MOMO_VIA=saspay');
 check('sp_on_for vrai', sp_on_for($db['users'][$uid]));
 
 echo "2) Page de paiement SasPay\n";
