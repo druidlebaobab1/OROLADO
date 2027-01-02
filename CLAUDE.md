@@ -41,6 +41,8 @@
   MOBILE MONEY = GENIUSPAY (propriétaire, 2027-01-02 au soir : « faut faire revenir GeniusPay, on a géré plus de 1 700 000 avec ») :
   `orolado_momo_via()` = 'geniuspay' par défaut (page GeniusPay : ligne Wave, Mobile Money, carte) ; GeniusPay indisponible → Maketou en secours
   (Maketou remis plus tôt le même jour). OROLADO_MOMO_VIA=maketou / saspay dans .env pour changer. Anciens dépôts SasPay toujours vérifiés. Crypto inchangée.
+  LIGNE WAVE (+225 / +221 / +226) : seulement pour Côte d'Ivoire, Sénégal, Burkina (`waveCountryOk`, js/app.js : indicatif du compte, sinon pays de
+  connexion geo.php, sinon fuseau) ; ailleurs (Vietnam, Émirats…) : logos, « Payer maintenant », carte, crypto (propriétaire, 2027-01-02).
 
 - SASPAY REMPLACE GENIUSPAY (propriétaire, 2026-12-24 : « GeniusPay ce sont des voleurs, on le supprime complètement ») :
   `saspay_lib.php`. La PAGE DE DÉPÔT NE CHANGE PAS (mêmes boutons : geniuspayOn / geniuspayStart dans api.php passent par SasPay).
