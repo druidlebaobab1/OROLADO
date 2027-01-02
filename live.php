@@ -129,7 +129,29 @@ if ($action === 'send') {
     $hasWdContext = ($depTot > 0.009) || ($realBal > 0.009) || $hasWd;
   } catch (Throwable $e) { $hasWdContext = true; }
   $auto = null;
+  // 2027-01-02 (propriétaire, choix A) : réponse par sujet (dépôt, retrait, fiable, bonus…) selon les mots ET la situation du joueur.
+  $ctx = ['dep' => true, 'depWait' => false, 'wdOpen' => false, 'x2' => false];
   try {
+    $ctx['dep'] = isset($depTot) && $depTot > 0.009;
+    $now = time();
+    foreach (($dbx['deposits'] ?? []) as $d) {
+      if (!is_array($d) || (string) ($d['userId'] ?? '') !== $uid) continue;
+      $st = strtoupper((string) ($d['status'] ?? ''));
+      $ts = strtotime((string) ($d['paidAt'] ?? $d['at'] ?? $d['createdAt'] ?? '')) ?: 0;
+      if ($st === 'PENDING' && $ts > $now - 172800 && (float) ($d['amount'] ?? 0) > 0) $ctx['depWait'] = true;
+      if ($st !== 'PENDING' && $st !== 'STATIC' && $ts > $now - 7200 && (float) ($d['amount'] ?? 0) > 0) $ctx['depWait'] = true;
+    }
+    foreach (($dbx['withdrawals'] ?? []) as $w) {
+      if (!is_array($w) || (string) ($w['userId'] ?? '') !== $uid) continue;
+      if (in_array(strtolower((string) ($w['status'] ?? '')), ['pending', 'processing', 'review', 'queued', 'sending', 'approved'], true)) $ctx['wdOpen'] = true;
+    }
+    if ($ctx['dep'] && function_exists('orolado_wager_check')) { $wc = orolado_wager_check($dbx, $me); $ctx['x2'] = empty($wc['ok']); }
+  } catch (Throwable $e) { /* sans la situation : on répond moins, jamais faux */ }
+  try {
+    $sr = live_smart_reply($uid, substr(preg_replace('/[^a-z]/', '', strtolower((string) ($req['lang'] ?? 'fr'))), 0, 2), $text, $ctx);
+    if (is_array($sr) && !empty($sr['ok'])) $auto = ['id' => $sr['msg']['id'], 'f' => 'a', 't' => $sr['msg']['t'], 'at' => $sr['msg']['at']];
+  } catch (Throwable $e) { $auto = null; }
+  if ($auto === null) try {
     $ar = live_auto_reply($uid, substr(preg_replace('/[^a-z]/', '', strtolower((string) ($req['lang'] ?? 'fr'))), 0, 2), $text, $hasWdContext);
     if (is_array($ar) && !empty($ar['ok'])) $auto = ['id' => $ar['msg']['id'], 'f' => 'a', 't' => $ar['msg']['t'], 'at' => $ar['msg']['at']];
   } catch (Throwable $e) { $auto = null; }

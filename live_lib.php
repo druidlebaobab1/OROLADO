@@ -1463,3 +1463,174 @@ function live_dm_answer(string $uid, string $peer, bool $yes): void {
   });
   if (!$yes) live_set_block($uid, $peer, true);
 }
+
+/**
+ * 2027-01-02 (propriétaire, choix A) — RÉPONSES AUTOMATIQUES PAR SUJET : courtes, positives, comme une personne, dans la langue
+ * du joueur (fr / en / es / pt, sinon anglais). Le sujet est reconnu par des mots ET par la situation du joueur (a-t-il déjà
+ * déposé, un dépôt en cours, un retrait en cours, la mise ×2 atteinte…) pour ne jamais répondre à côté. Sujet inconnu → rien ici
+ * (message d'accueil habituel, l'admin répond). Un humain a répondu → plus rien. Jamais 2 fois le même sujet à la suite.
+ * Contrôle : php scripts/test-live-smart.php
+ */
+function live_smart_texts(): array {
+  return [
+    'dep_fail' => [
+      'fr' => 'Bonjour, essayez avec un autre moyen de paiement, par exemple un autre opérateur ou un autre numéro : en général ça passe tout de suite. Le moyen le plus sûr reste la crypto (USDT).',
+      'en' => 'Hello, please try another payment method, for example another operator or another number: it usually goes through right away. The safest option is crypto (USDT).',
+      'es' => 'Hola, pruebe con otro método de pago, por ejemplo otro operador u otro número: normalmente pasa enseguida. La opción más segura es la cripto (USDT).',
+      'pt' => 'Olá, tente outro meio de pagamento, por exemplo outra operadora ou outro número: normalmente passa logo. A opção mais segura é a cripto (USDT).',
+    ],
+    'dep_fail2' => [
+      'fr' => 'Si ça ne passe toujours pas, faites votre dépôt en crypto (USDT) : c\'est simple et ça fonctionne très bien. Sur la page Recharger, touchez Crypto, tout y est expliqué.',
+      'en' => 'If it still doesn\'t go through, make your deposit in crypto (USDT): it\'s simple and works very well. On the Deposit page, tap Crypto, everything is explained there.',
+      'es' => 'Si todavía no pasa, haga su depósito en cripto (USDT): es sencillo y funciona muy bien. En la página Recargar, toque Cripto, allí está todo explicado.',
+      'pt' => 'Se ainda não passar, faça o seu depósito em cripto (USDT): é simples e funciona muito bem. Na página Recarregar, toque em Cripto, está tudo explicado.',
+    ],
+    'dep_wait' => [
+      'fr' => 'Bonjour, votre dépôt est en cours. Merci de patienter un petit instant, il sera ajouté à votre solde très bientôt.',
+      'en' => 'Hello, your deposit is in progress. Please wait a moment, it will be added to your balance very soon.',
+      'es' => 'Hola, su depósito está en curso. Espere un momento, se añadirá a su saldo muy pronto.',
+      'pt' => 'Olá, o seu depósito está em curso. Aguarde um momento, será adicionado ao seu saldo muito em breve.',
+    ],
+    'trust' => [
+      'fr' => 'Bonjour, oui, OROLADO est une plateforme fiable et sécurisée. Nous restons disponibles ici.',
+      'en' => 'Hello, yes, OROLADO is a reliable and secure platform. We remain available here.',
+      'es' => 'Hola, sí, OROLADO es una plataforma confiable y segura. Seguimos disponibles aquí.',
+      'pt' => 'Olá, sim, a OROLADO é uma plataforma confiável e segura. Continuamos disponíveis aqui.',
+    ],
+    'where' => [
+      'fr' => 'OROLADO est une plateforme internationale, présente en Afrique, en Asie, en Europe et en Amérique.',
+      'en' => 'OROLADO is an international platform, present in Africa, Asia, Europe and America.',
+      'es' => 'OROLADO es una plataforma internacional, presente en África, Asia, Europa y América.',
+      'pt' => 'A OROLADO é uma plataforma internacional, presente em África, Ásia, Europa e América.',
+    ],
+    'wd' => [
+      'fr' => 'Bonjour, votre retrait est en cours de traitement. Vous le recevrez très bientôt.',
+      'en' => 'Hello, your withdrawal is being processed. You will receive it very soon.',
+      'es' => 'Hola, su retiro se está procesando. Lo recibirá muy pronto.',
+      'pt' => 'Olá, o seu levantamento está a ser processado. Vai recebê-lo muito em breve.',
+    ],
+    'wd_late' => [
+      'fr' => 'Votre retrait est bien en cours, merci de patienter encore un peu : vous allez le recevoir.',
+      'en' => 'Your withdrawal is on its way, please be patient a little longer: you will receive it.',
+      'es' => 'Su retiro está en camino, tenga un poco más de paciencia: lo va a recibir.',
+      'pt' => 'O seu levantamento está a caminho, aguarde só mais um pouco: vai recebê-lo.',
+    ],
+    'wd_x2' => [
+      'fr' => 'Pour retirer, il vous reste à jouer le montant indiqué sur la page Retrait. Une fois atteint, le retrait est possible.',
+      'en' => 'To withdraw, you just need to play the amount shown on the Withdraw page. Once reached, the withdrawal is possible.',
+      'es' => 'Para retirar, solo le falta jugar el monto indicado en la página Retiro. Una vez alcanzado, el retiro es posible.',
+      'pt' => 'Para levantar, falta apenas jogar o valor indicado na página Levantamento. Depois de atingido, o levantamento é possível.',
+    ],
+    'wd_nodep' => [
+      'fr' => 'Le retrait est possible après un premier dépôt sur votre compte.',
+      'en' => 'Withdrawals are possible after a first deposit on your account.',
+      'es' => 'El retiro es posible después de un primer depósito en su cuenta.',
+      'pt' => 'O levantamento é possível depois de um primeiro depósito na sua conta.',
+    ],
+    'bonus' => [
+      'fr' => 'Les bonus sont offerts par surprise, sans date précise. Continuez à jouer, votre tour viendra.',
+      'en' => 'Bonuses are given as a surprise, with no set date. Keep playing, your turn will come.',
+      'es' => 'Los bonos se ofrecen por sorpresa, sin fecha fija. Siga jugando, su turno llegará.',
+      'pt' => 'Os bónus são oferecidos de surpresa, sem data fixa. Continue a jogar, a sua vez vai chegar.',
+    ],
+    'howto' => [
+      'fr' => 'Choisissez un jeu, placez votre mise et jouez. Vous pouvez d\'abord vous entraîner gratuitement avec le compte démo.',
+      'en' => 'Choose a game, place your bet and play. You can first practise for free with the demo account.',
+      'es' => 'Elija un juego, haga su apuesta y juegue. Primero puede practicar gratis con la cuenta demo.',
+      'pt' => 'Escolha um jogo, faça a sua aposta e jogue. Pode primeiro treinar grátis com a conta demo.',
+    ],
+    'pwd' => [
+      'fr' => 'Sur la page de connexion, touchez « Mot de passe oublié » : vous recevrez un code par e-mail.',
+      'en' => 'On the login page, tap "Forgot password": you will receive a code by e-mail.',
+      'es' => 'En la página de inicio de sesión, toque «¿Olvidó su contraseña?»: recibirá un código por correo.',
+      'pt' => 'Na página de início de sessão, toque em «Esqueci a palavra-passe»: vai receber um código por e-mail.',
+    ],
+    'ref' => [
+      'fr' => 'Dans votre profil, touchez « Invite tes amis » : avec votre lien, vous gagnez 60 % de ce que vos amis perdent en jouant, à vie.',
+      'en' => 'In your profile, tap "Invite friends": with your link, you earn 60% of what your friends lose while playing, for life.',
+      'es' => 'En su perfil, toque «Invita a tus amigos»: con su enlace, gana el 60 % de lo que sus amigos pierden jugando, de por vida.',
+      'pt' => 'No seu perfil, toque em «Convida os teus amigos»: com o seu link, ganha 60 % do que os seus amigos perdem a jogar, para sempre.',
+    ],
+    'thanks' => ['fr' => 'Avec plaisir, bon jeu !', 'en' => 'You\'re welcome, enjoy the game!', 'es' => '¡Con gusto, buen juego!', 'pt' => 'Com prazer, bom jogo!'],
+    'hello' => ['fr' => 'Bonjour, comment pouvons-nous vous aider ?', 'en' => 'Hello, how can we help you?', 'es' => 'Hola, ¿cómo podemos ayudarle?', 'pt' => 'Olá, como podemos ajudar?'],
+  ];
+}
+
+/** Langue du message lui-même (le joueur peut écrire en anglais sur un téléphone réglé en français). */
+function live_smart_lang(string $text, string $siteLang): string {
+  $t = ' ' . mb_strtolower($text) . ' ';
+  $score = ['fr' => 0, 'en' => 0, 'es' => 0, 'pt' => 0];
+  $w = [
+    'fr' => ['bonjour', 'salut', 'je ', ' mon ', ' ma ', ' mes ', ' est ', ' pas ', 'dépôt', 'retrait', 'merci', ' vous ', ' pourquoi', ' comment', ' fiable', ' ça ', ' suis ', ' j\'', 'argent'],
+    'en' => ['hello', ' hi ', ' my ', ' is ', ' not ', ' can', 'deposit', 'withdraw', 'thank', ' you ', ' why ', ' how ', ' the ', ' i ', ' am ', 'money', ' please', 'still'],
+    'es' => ['hola', ' mi ', ' es ', ' no ', 'depósito', 'deposito', 'retiro', 'gracias', ' usted', ' por qué', ' porque', ' cómo', ' como ', ' dinero', ' puedo', ' qué ', ' está', ' todavía', ' hermano', 'confiable', 'página', '¿', 'esta '],
+    'pt' => ['olá', ' oi ', ' meu ', ' não ', 'depósito', 'saque', 'levantamento', 'obrigad', ' você', ' por que', ' como ', ' dinheiro', ' posso', ' está', ' ainda', ' consigo'],
+  ];
+  foreach ($w as $l => $list) foreach ($list as $k) if (str_contains($t, $k)) $score[$l]++;
+  arsort($score);
+  $best = (string) array_key_first($score);
+  if ($score[$best] >= 1) return $best;
+  return in_array($siteLang, ['fr', 'en', 'es', 'pt'], true) ? $siteLang : 'en';
+}
+
+/**
+ * Sujet du message selon les mots ET la situation ($ctx : dep = a déjà déposé, depWait = dépôt commencé / payé il y a peu,
+ * wdOpen = retrait en cours, x2 = mise ×2 pas encore atteinte). '' = pas sûr → on ne répond pas ici.
+ */
+function live_smart_topic(string $text, array $ctx, string $lastTopic = ''): string {
+  $t = mb_strtolower($text);
+  $has = static fn(string $re): bool => (bool) preg_match('/' . $re . '/iu', $t);
+  $wd = $has('retra|retir|withdr|cash ?out|payout|saque|sacar|levantamento|levantar');
+  $dep = $has('d[ée]p[oô]t|d[ée]pos|recharg|deposit|top ?up|fund|recarg|dep[oó]sit');
+  $late = $has('retard|toujours pas|pas encore|pas re[çc]u|attend|depuis|long|still|waiting|not (yet )?receiv|haven.?t receiv|delay|todav[ií]a|a[uú]n no|no (he |me )?lleg|esperando|ainda n[aã]o|n[aã]o (recebi|chegou)|demora');
+  $fail = $has('refus|passe pas|marche pas|fonctionne pas|[ée]chec|[ée]chou|erreur|impossible|bloqu|n.?arrive pas|peux pas|can.?t|cannot|unable|fail|not work|declin|error|reject|no funciona|rechaz|no puedo|no pasa|n[aã]o funciona|n[aã]o consigo|n[aã]o passa|falh|recus');
+  $paid = $has('pay[ée]|d[ée]bit|pr[ée]lev|pas cr[ée]dit|pas (re[çc]u|ajout)|solde|paid|deducted|debited|not credited|charged|balance|pagu[ée]|descont|cobr|no (se )?acredit|saldo|paguei|descontado|n[aã]o (caiu|creditou)');
+  if ($wd) {
+    if (!empty($ctx['wdOpen'])) return $late ? 'wd_late' : 'wd';
+    if (empty($ctx['dep'])) return 'wd_nodep';
+    if (!empty($ctx['x2'])) return 'wd_x2';
+    return '';
+  }
+  if ($dep || ($fail && !$wd) || ($paid && !empty($ctx['depWait']))) {
+    if ($paid && !empty($ctx['depWait'])) return 'dep_wait';
+    if ($fail || $dep && $has('comment|how|c[oó]mo|como')) {
+      if (!$fail) return '';
+      return $lastTopic === 'dep_fail' || $lastTopic === 'dep_fail2' ? 'dep_fail2' : 'dep_fail';
+    }
+    return '';
+  }
+  if ($has('bonus|b[oô]nus|cadeau|gift|regalo|presente|free money|argent gratuit')) return !empty($ctx['dep']) || !$has('retir|withdr|saque') ? 'bonus' : 'wd_nodep';
+  if ($has('fiable|arnaque|escro|s[ée]rieu|l[ée]gitim|vrai site|confiance|voleur|scam|legit|trust|fake|fraud|real site|confiable|estafa|fraude|seguro|leg[ií]tim|golpe|confi[aá]vel|ladr')) return 'trust';
+  if ($has('o[uù] (est|[eê]tes)|bas[ée]|situ[ée]|quel pays|localis|where are you|based|located|which country|d[oó]nde (est[aá]n|se encuentran|queda)|ubicad|onde (fica|est[aã]o)|que pa[ií]s')) return 'where';
+  if ($has('parrain|invit|referr|refer a|affili|referid|invitar|indica[çc]|indicar|convidar')) return 'ref';
+  if ($has('mot de passe|password|passwd|contrase[ñn]a|senha|palavra-passe|forgot|oubli')) return 'pwd';
+  if ($has('comment (on )?jou|comment [çc]a marche|comment fonctionne|how (to|do i) play|how does (it|this) work|c[oó]mo (se )?jueg|c[oó]mo funciona|como jogar|como funciona')) return 'howto';
+  $short = mb_strlen(trim($t)) <= 40;
+  if ($short && $has('^\W*(merci|thanks?|thank you|thx|gracias|obrigad)')) return 'thanks';
+  if (mb_strlen(trim($t)) <= 25 && $has('^\W*(bonjour|bonsoir|salut|hello|hi|hey|hola|buenas|buenos d[ií]as|ol[aá]|oi|bom dia|boa tarde)\W*(\w+)?\W*$')) return 'hello';
+  return '';
+}
+
+/** Ajoute la réponse par sujet si elle s'applique. null = rien (on laisse le message d'accueil habituel). */
+function live_smart_reply(string $uid, string $siteLang, string $text, array $ctx): ?array {
+  $th = live_thread($uid);
+  $last = '';
+  $n = 0;
+  foreach ((array) ($th['msgs'] ?? []) as $m) {
+    if (($m['f'] ?? '') !== 'a') continue;
+    if (empty($m['auto'])) return null;                 // un humain a répondu : le cas est suivi à la main
+    if (!empty($m['topic'])) { $last = (string) $m['topic']; $n++; }
+  }
+  if ($n >= 8) return null;
+  $topic = live_smart_topic($text, $ctx, $last);
+  if ($topic === '' || $topic === $last) return null;
+  $all = live_smart_texts();
+  $lang = live_smart_lang($text, $siteLang);
+  $t = (string) ($all[$topic][$lang] ?? $all[$topic]['en']);
+  return live_update(live_thread_file($uid), function ($th) use ($t, $topic) {
+    foreach ((array) ($th['msgs'] ?? []) as $m) if (($m['f'] ?? '') === 'a' && empty($m['auto'])) return ['ok' => false];
+    $msg = ['id' => 'm' . bin2hex(random_bytes(6)), 'f' => 'a', 't' => $t, 'at' => time(), 'auto' => 1, 'topic' => $topic];
+    $th['msgs'] = array_slice(array_merge((array) ($th['msgs'] ?? []), [$msg]), -LIVE_THREAD_KEEP);
+    return ['ok' => true, 'msg' => $msg, '__write' => $th];
+  });
+}
