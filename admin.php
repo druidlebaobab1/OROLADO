@@ -4051,8 +4051,13 @@ $inscritsHead = $logged ? admin_inscrits_count() : 0;
   <!-- v2601 : fond sombre dès la 1re image (plus d'écran blanc à l'ouverture de l'admin dans son onglet). -->
   <meta name="color-scheme" content="dark"><style>html{background:#0A0F1D}</style>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="robots" content="noindex,nofollow">
+  <!-- 2027-01-02 (propriétaire) : l'admin ne s'agrandit jamais (pincement, double toucher, toucher un champ), comme le site. -->
+  <style>html,body,*{touch-action:pan-x pan-y}input,select,textarea{font-size:16px!important}</style>
+  <script>(function(){function s(e){e.preventDefault();}['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,s,{passive:false});});
+  document.addEventListener('touchmove',function(e){if((e.touches&&e.touches.length>1)||(typeof e.scale==='number'&&e.scale!==1))e.preventDefault();},{passive:false});
+  document.addEventListener('dblclick',s,{passive:false});})();</script>
   <title>OROLADO · Dashboard Admin</title>
   <style>
     :root{--gold:#F59E0B;--muted:#94A3B8;--bg:#0A0F1D;--card:#121A2B;--line:rgba(255,255,255,.08);--text:#E8EEF9;--red:#F43F5E;--green:#34D399}
@@ -5756,8 +5761,13 @@ function affPanelInit(A, u) {
 }
 async function openUser(uid) {
   if (!uid) return;
-  const j = await ajax({action:'profile', userId: uid});
-  if (!j.ok) return;
+  // 2027-01-02 (propriétaire : « je touche le joueur, rien ne s'ouvre ») : la fiche s'ouvre tout de suite avec « Chargement… », et dit pourquoi si ça échoue.
+  const um = document.getElementById('userModal'), ub = document.getElementById('userDetail');
+  if (um) { um.classList.add('on'); if (!um.style.zIndex) um.style.zIndex = '400'; }
+  if (ub) ub.innerHTML = '<p class="muted" style="padding:20px;text-align:center">Chargement de la fiche…</p>';
+  let j = null;
+  try { j = await ajax({action:'profile', userId: uid}); } catch (e) { j = null; }
+  if (!j || !j.ok) { if (ub) ub.innerHTML = '<p style="padding:20px;text-align:center;color:#FCA5A5">Fiche pas chargée' + (j && j.reason ? ' (' + String(j.reason).replace(/[<>&]/g, '') + ')' : '') + '. Touchez Retour puis réessayez.</p>'; return; }
   const u = j.user;
   const tbl = (title, arr, cols, map) => {
     if (!arr.length) return '<p class="muted">'+title+' : aucun</p>';
