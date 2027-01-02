@@ -176,5 +176,5 @@
 - RÉPONSES AUTOMATIQUES DU SUPPORT (propriétaire, 2027-01-02, choix A) : `live_smart_reply` (live_lib.php) répond tout seul par SUJET
   (dépôt refusé → autre moyen puis crypto ; dépôt en cours ; fiable ; où êtes-vous ; retrait en cours / en retard / ×2 / jamais déposé ;
   bonus « par surprise » ; parrainage 60 % ; mot de passe ; merci ; bonjour), selon les mots ET la situation du joueur, dans sa langue
-  (fr / en / es / pt, sinon anglais). Courts, positifs, jamais « vérification ». Sujet pas sûr → message d'accueil habituel, l'admin répond.
+  (12 langues : langue du message, sinon celle du téléphone). Courts, positifs, jamais « vérification ». Sujet pas sûr → message d'accueil habituel, l'admin répond.
   Un humain a répondu → plus rien. Contrôle : `php scripts/test-live-smart.php` (« 0 échec(s) »).
