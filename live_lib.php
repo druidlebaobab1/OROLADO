@@ -1478,87 +1478,110 @@ function live_smart_texts(): array {
       'en' => 'Hello, please try another payment method, for example another operator or another number: it usually goes through right away. The safest option is crypto (USDT).',
       'es' => 'Hola, pruebe con otro método de pago, por ejemplo otro operador u otro número: normalmente pasa enseguida. La opción más segura es la cripto (USDT).',
       'pt' => 'Olá, tente outro meio de pagamento, por exemplo outra operadora ou outro número: normalmente passa logo. A opção mais segura é a cripto (USDT).',
+      'zh' => '您好，请换一种支付方式试试，例如换一个运营商或换一个号码：通常马上就能成功。最稳妥的方式是加密货币（USDT）。', 'ar' => 'مرحبًا، جرّب وسيلة دفع أخرى، مثل مشغّل آخر أو رقم آخر: عادةً يتم الدفع فورًا. الخيار الأكثر أمانًا هو العملات الرقمية (USDT).', 'tr' => 'Merhaba, lütfen başka bir ödeme yöntemi deneyin, örneğin başka bir operatör veya başka bir numara: genelde hemen geçer. En güvenli yol kripto (USDT).', 'vi' => 'Xin chào, vui lòng thử phương thức thanh toán khác, ví dụ nhà mạng khác hoặc số khác: thường sẽ thành công ngay. Cách an toàn nhất là crypto (USDT).', 'id' => 'Halo, silakan coba metode pembayaran lain, misalnya operator lain atau nomor lain: biasanya langsung berhasil. Cara paling aman adalah kripto (USDT).', 'ru' => 'Здравствуйте, попробуйте другой способ оплаты, например другого оператора или другой номер: обычно проходит сразу. Самый надёжный способ — криптовалюта (USDT).', 'de' => 'Hallo, bitte versuchen Sie eine andere Zahlungsmethode, zum Beispiel einen anderen Anbieter oder eine andere Nummer: meist klappt es sofort. Am sichersten ist Krypto (USDT).', 'hi' => 'नमस्ते, कृपया कोई दूसरा भुगतान तरीका आज़माएँ, जैसे दूसरा ऑपरेटर या दूसरा नंबर: आमतौर पर तुरंत हो जाता है। सबसे सुरक्षित तरीका क्रिप्टो (USDT) है।',
     ],
     'dep_fail2' => [
       'fr' => 'Si ça ne passe toujours pas, faites votre dépôt en crypto (USDT) : c\'est simple et ça fonctionne très bien. Sur la page Recharger, touchez Crypto, tout y est expliqué.',
       'en' => 'If it still doesn\'t go through, make your deposit in crypto (USDT): it\'s simple and works very well. On the Deposit page, tap Crypto, everything is explained there.',
       'es' => 'Si todavía no pasa, haga su depósito en cripto (USDT): es sencillo y funciona muy bien. En la página Recargar, toque Cripto, allí está todo explicado.',
       'pt' => 'Se ainda não passar, faça o seu depósito em cripto (USDT): é simples e funciona muito bem. Na página Recarregar, toque em Cripto, está tudo explicado.',
+      'zh' => '如果仍然不行，请用加密货币（USDT）充值：简单又好用。在“充值”页面点“加密货币”，里面有详细说明。', 'ar' => 'إذا لم ينجح الأمر بعد، قم بالإيداع بالعملات الرقمية (USDT): الأمر بسيط ويعمل جيدًا جدًا. في صفحة الإيداع، اضغط على «العملات الرقمية»، ستجد كل الشرح هناك.', 'tr' => 'Hâlâ geçmiyorsa, yatırımınızı kripto (USDT) ile yapın: basit ve çok iyi çalışıyor. Para Yatır sayfasında Kripto\'ya dokunun, her şey orada anlatılıyor.', 'vi' => 'Nếu vẫn chưa được, hãy nạp tiền bằng crypto (USDT): đơn giản và hoạt động rất tốt. Trên trang Nạp tiền, chạm vào Crypto, mọi thứ đều được hướng dẫn ở đó.', 'id' => 'Jika masih belum berhasil, lakukan deposit dengan kripto (USDT): mudah dan berjalan sangat baik. Di halaman Isi Saldo, ketuk Kripto, semuanya dijelaskan di sana.', 'ru' => 'Если всё ещё не проходит, пополните счёт криптовалютой (USDT): это просто и отлично работает. На странице «Пополнить» нажмите «Крипто», там всё объяснено.', 'de' => 'Wenn es immer noch nicht klappt, zahlen Sie mit Krypto (USDT) ein: das ist einfach und funktioniert sehr gut. Tippen Sie auf der Einzahlungsseite auf Krypto, dort ist alles erklärt.', 'hi' => 'अगर फिर भी न हो, तो क्रिप्टो (USDT) से जमा करें: यह आसान है और बहुत अच्छा काम करता है। रिचार्ज पेज पर क्रिप्टो दबाएँ, वहाँ सब समझाया गया है।',
     ],
     'dep_wait' => [
       'fr' => 'Bonjour, votre dépôt est en cours. Merci de patienter un petit instant, il sera ajouté à votre solde très bientôt.',
       'en' => 'Hello, your deposit is in progress. Please wait a moment, it will be added to your balance very soon.',
       'es' => 'Hola, su depósito está en curso. Espere un momento, se añadirá a su saldo muy pronto.',
       'pt' => 'Olá, o seu depósito está em curso. Aguarde um momento, será adicionado ao seu saldo muito em breve.',
+      'zh' => '您好，您的充值正在进行中。请稍等片刻，很快就会到账。', 'ar' => 'مرحبًا، إيداعكم قيد التنفيذ. يرجى الانتظار قليلًا، سيُضاف إلى رصيدكم قريبًا جدًا.', 'tr' => 'Merhaba, yatırımınız işlemde. Lütfen biraz bekleyin, çok yakında bakiyenize eklenecek.', 'vi' => 'Xin chào, khoản nạp của Quý khách đang được xử lý. Vui lòng chờ một chút, tiền sẽ sớm được cộng vào số dư.', 'id' => 'Halo, deposit Anda sedang diproses. Mohon tunggu sebentar, saldo Anda akan segera bertambah.', 'ru' => 'Здравствуйте, ваше пополнение в процессе. Подождите немного, средства очень скоро поступят на баланс.', 'de' => 'Hallo, Ihre Einzahlung läuft. Bitte warten Sie einen Moment, sie wird Ihrem Guthaben sehr bald gutgeschrieben.', 'hi' => 'नमस्ते, आपकी जमा राशि प्रक्रिया में है। कृपया थोड़ा इंतज़ार करें, यह जल्द ही आपके बैलेंस में जुड़ जाएगी।',
     ],
     'trust' => [
       'fr' => 'Bonjour, oui, OROLADO est une plateforme fiable et sécurisée. Nous restons disponibles ici.',
       'en' => 'Hello, yes, OROLADO is a reliable and secure platform. We remain available here.',
       'es' => 'Hola, sí, OROLADO es una plataforma confiable y segura. Seguimos disponibles aquí.',
       'pt' => 'Olá, sim, a OROLADO é uma plataforma confiável e segura. Continuamos disponíveis aqui.',
+      'zh' => '您好，是的，OROLADO 是一个可靠、安全的平台。我们随时在这里为您服务。', 'ar' => 'مرحبًا، نعم، OROLADO منصة موثوقة وآمنة. نحن متواجدون هنا دائمًا.', 'tr' => 'Merhaba, evet, OROLADO güvenilir ve güvenli bir platformdur. Burada her zaman yanınızdayız.', 'vi' => 'Xin chào, vâng, OROLADO là nền tảng đáng tin cậy và an toàn. Chúng tôi luôn có mặt tại đây.', 'id' => 'Halo, ya, OROLADO adalah platform yang tepercaya dan aman. Kami selalu siap di sini.', 'ru' => 'Здравствуйте, да, OROLADO — надёжная и безопасная платформа. Мы всегда на связи здесь.', 'de' => 'Hallo, ja, OROLADO ist eine zuverlässige und sichere Plattform. Wir sind hier weiterhin für Sie da.', 'hi' => 'नमस्ते, हाँ, OROLADO एक भरोसेमंद और सुरक्षित प्लेटफ़ॉर्म है। हम यहाँ हमेशा उपलब्ध हैं।',
     ],
     'where' => [
       'fr' => 'OROLADO est une plateforme internationale, présente en Afrique, en Asie, en Europe et en Amérique.',
       'en' => 'OROLADO is an international platform, present in Africa, Asia, Europe and America.',
       'es' => 'OROLADO es una plataforma internacional, presente en África, Asia, Europa y América.',
       'pt' => 'A OROLADO é uma plataforma internacional, presente em África, Ásia, Europa e América.',
+      'zh' => 'OROLADO 是一个国际平台，业务遍及非洲、亚洲、欧洲和美洲。', 'ar' => 'OROLADO منصة دولية، حاضرة في أفريقيا وآسيا وأوروبا وأمريكا.', 'tr' => 'OROLADO uluslararası bir platformdur; Afrika, Asya, Avrupa ve Amerika\'da hizmet verir.', 'vi' => 'OROLADO là nền tảng quốc tế, có mặt tại châu Phi, châu Á, châu Âu và châu Mỹ.', 'id' => 'OROLADO adalah platform internasional, hadir di Afrika, Asia, Eropa, dan Amerika.', 'ru' => 'OROLADO — международная платформа, представленная в Африке, Азии, Европе и Америке.', 'de' => 'OROLADO ist eine internationale Plattform, vertreten in Afrika, Asien, Europa und Amerika.', 'hi' => 'OROLADO एक अंतरराष्ट्रीय प्लेटफ़ॉर्म है, जो अफ्रीका, एशिया, यूरोप और अमेरिका में मौजूद है।',
     ],
     'wd' => [
       'fr' => 'Bonjour, votre retrait est en cours de traitement. Vous le recevrez très bientôt.',
       'en' => 'Hello, your withdrawal is being processed. You will receive it very soon.',
       'es' => 'Hola, su retiro se está procesando. Lo recibirá muy pronto.',
       'pt' => 'Olá, o seu levantamento está a ser processado. Vai recebê-lo muito em breve.',
+      'zh' => '您好，您的提现正在处理中，很快就会到账。', 'ar' => 'مرحبًا، عملية السحب الخاصة بكم قيد المعالجة. ستصلكم قريبًا جدًا.', 'tr' => 'Merhaba, çekiminiz işleniyor. Çok yakında elinize ulaşacak.', 'vi' => 'Xin chào, lệnh rút tiền của Quý khách đang được xử lý. Quý khách sẽ sớm nhận được.', 'id' => 'Halo, penarikan Anda sedang diproses. Anda akan segera menerimanya.', 'ru' => 'Здравствуйте, ваш вывод обрабатывается. Вы получите его очень скоро.', 'de' => 'Hallo, Ihre Auszahlung wird bearbeitet. Sie erhalten sie sehr bald.', 'hi' => 'नमस्ते, आपकी निकासी प्रक्रिया में है। आपको यह बहुत जल्द मिल जाएगी।',
     ],
     'wd_late' => [
       'fr' => 'Votre retrait est bien en cours, merci de patienter encore un peu : vous allez le recevoir.',
       'en' => 'Your withdrawal is on its way, please be patient a little longer: you will receive it.',
       'es' => 'Su retiro está en camino, tenga un poco más de paciencia: lo va a recibir.',
       'pt' => 'O seu levantamento está a caminho, aguarde só mais um pouco: vai recebê-lo.',
+      'zh' => '您的提现正在路上，请再耐心等待一下：您一定会收到。', 'ar' => 'عملية السحب في الطريق، يرجى الصبر قليلًا بعد: ستصلكم بالتأكيد.', 'tr' => 'Çekiminiz yolda, lütfen biraz daha sabredin: mutlaka alacaksınız.', 'vi' => 'Lệnh rút của Quý khách đang trên đường, vui lòng kiên nhẫn thêm chút nữa: Quý khách sẽ nhận được.', 'id' => 'Penarikan Anda sedang dalam perjalanan, mohon bersabar sedikit lagi: Anda pasti akan menerimanya.', 'ru' => 'Ваш вывод уже в пути, пожалуйста, подождите ещё немного: вы его получите.', 'de' => 'Ihre Auszahlung ist unterwegs, bitte haben Sie noch etwas Geduld: Sie werden sie erhalten.', 'hi' => 'आपकी निकासी रास्ते में है, कृपया थोड़ा और धैर्य रखें: आपको यह ज़रूर मिलेगी।',
     ],
     'wd_x2' => [
       'fr' => 'Pour retirer, il vous reste à jouer le montant indiqué sur la page Retrait. Une fois atteint, le retrait est possible.',
       'en' => 'To withdraw, you just need to play the amount shown on the Withdraw page. Once reached, the withdrawal is possible.',
       'es' => 'Para retirar, solo le falta jugar el monto indicado en la página Retiro. Una vez alcanzado, el retiro es posible.',
       'pt' => 'Para levantar, falta apenas jogar o valor indicado na página Levantamento. Depois de atingido, o levantamento é possível.',
+      'zh' => '要提现，只需再玩够“提现”页面上显示的金额。达到后即可提现。', 'ar' => 'للسحب، يكفي أن تلعبوا المبلغ المبيّن في صفحة السحب. بمجرد الوصول إليه يصبح السحب ممكنًا.', 'tr' => 'Çekim için Para Çek sayfasında gösterilen tutarı oynamanız yeterli. Ulaştığınızda çekim yapabilirsiniz.', 'vi' => 'Để rút tiền, Quý khách chỉ cần chơi đủ số tiền hiển thị trên trang Rút tiền. Khi đạt, Quý khách có thể rút.', 'id' => 'Untuk menarik dana, Anda cukup memainkan jumlah yang tertera di halaman Penarikan. Setelah tercapai, penarikan bisa dilakukan.', 'ru' => 'Для вывода осталось сыграть сумму, указанную на странице «Вывод». Как только она достигнута, вывод доступен.', 'de' => 'Für eine Auszahlung müssen Sie nur noch den auf der Auszahlungsseite angezeigten Betrag spielen. Danach ist die Auszahlung möglich.', 'hi' => 'निकासी के लिए, बस निकासी पेज पर दिखाई गई राशि खेलनी है। पूरी होते ही निकासी संभव है।',
     ],
     'wd_nodep' => [
       'fr' => 'Le retrait est possible après un premier dépôt sur votre compte.',
       'en' => 'Withdrawals are possible after a first deposit on your account.',
       'es' => 'El retiro es posible después de un primer depósito en su cuenta.',
       'pt' => 'O levantamento é possível depois de um primeiro depósito na sua conta.',
+      'zh' => '在您的账户首次充值后即可提现。', 'ar' => 'السحب ممكن بعد أول إيداع في حسابكم.', 'tr' => 'Hesabınıza ilk yatırımdan sonra çekim yapılabilir.', 'vi' => 'Có thể rút tiền sau lần nạp đầu tiên vào tài khoản.', 'id' => 'Penarikan bisa dilakukan setelah deposit pertama di akun Anda.', 'ru' => 'Вывод доступен после первого пополнения счёта.', 'de' => 'Auszahlungen sind nach einer ersten Einzahlung auf Ihr Konto möglich.', 'hi' => 'आपके खाते में पहली जमा के बाद निकासी संभव है।',
     ],
     'bonus' => [
       'fr' => 'Les bonus sont offerts par surprise, sans date précise. Continuez à jouer, votre tour viendra.',
       'en' => 'Bonuses are given as a surprise, with no set date. Keep playing, your turn will come.',
       'es' => 'Los bonos se ofrecen por sorpresa, sin fecha fija. Siga jugando, su turno llegará.',
       'pt' => 'Os bónus são oferecidos de surpresa, sem data fixa. Continue a jogar, a sua vez vai chegar.',
+      'zh' => '奖金是惊喜发放的，没有固定日期。继续玩吧，总会轮到您。', 'ar' => 'المكافآت تُمنح كمفاجأة، دون موعد محدد. واصلوا اللعب، سيأتي دوركم.', 'tr' => 'Bonuslar sürpriz olarak verilir, belirli bir tarihi yoktur. Oynamaya devam edin, sıranız gelecek.', 'vi' => 'Tiền thưởng được tặng bất ngờ, không có ngày cố định. Hãy tiếp tục chơi, sẽ đến lượt Quý khách.', 'id' => 'Bonus diberikan secara kejutan, tanpa tanggal pasti. Terus bermain, giliran Anda akan tiba.', 'ru' => 'Бонусы дарятся сюрпризом, без определённой даты. Продолжайте играть, ваша очередь придёт.', 'de' => 'Boni werden als Überraschung vergeben, ohne festes Datum. Spielen Sie weiter, Sie sind auch an der Reihe.', 'hi' => 'बोनस सरप्राइज़ के रूप में दिए जाते हैं, कोई तय तारीख नहीं। खेलते रहिए, आपकी बारी आएगी।',
     ],
     'howto' => [
       'fr' => 'Choisissez un jeu, placez votre mise et jouez. Vous pouvez d\'abord vous entraîner gratuitement avec le compte démo.',
       'en' => 'Choose a game, place your bet and play. You can first practise for free with the demo account.',
       'es' => 'Elija un juego, haga su apuesta y juegue. Primero puede practicar gratis con la cuenta demo.',
       'pt' => 'Escolha um jogo, faça a sua aposta e jogue. Pode primeiro treinar grátis com a conta demo.',
+      'zh' => '选择一个游戏，下注即可开始。您也可以先用模拟账户免费练习。', 'ar' => 'اختاروا لعبة، ضعوا رهانكم والعبوا. يمكنكم التدرّب مجانًا أولًا بالحساب التجريبي.', 'tr' => 'Bir oyun seçin, bahsinizi yapın ve oynayın. Önce demo hesapla ücretsiz pratik yapabilirsiniz.', 'vi' => 'Chọn một trò chơi, đặt cược và chơi. Quý khách có thể luyện tập miễn phí trước với tài khoản demo.', 'id' => 'Pilih permainan, pasang taruhan, dan mainkan. Anda bisa berlatih gratis dulu dengan akun demo.', 'ru' => 'Выберите игру, сделайте ставку и играйте. Сначала можно бесплатно потренироваться на демо-счёте.', 'de' => 'Wählen Sie ein Spiel, setzen Sie Ihren Einsatz und spielen Sie. Sie können zuerst kostenlos mit dem Demokonto üben.', 'hi' => 'कोई गेम चुनें, दांव लगाएँ और खेलें। आप पहले डेमो खाते से मुफ़्त अभ्यास कर सकते हैं।',
     ],
     'pwd' => [
       'fr' => 'Sur la page de connexion, touchez « Mot de passe oublié » : vous recevrez un code par e-mail.',
       'en' => 'On the login page, tap "Forgot password": you will receive a code by e-mail.',
       'es' => 'En la página de inicio de sesión, toque «¿Olvidó su contraseña?»: recibirá un código por correo.',
       'pt' => 'Na página de início de sessão, toque em «Esqueci a palavra-passe»: vai receber um código por e-mail.',
+      'zh' => '在登录页面点击“忘记密码”：您会通过邮件收到验证码。', 'ar' => 'في صفحة تسجيل الدخول، اضغط على «نسيت كلمة المرور»: ستصلك رسالة برمز على بريدك الإلكتروني.', 'tr' => 'Giriş sayfasında "Şifremi unuttum"a dokunun: e-posta ile bir kod alacaksınız.', 'vi' => 'Trên trang đăng nhập, chạm vào "Quên mật khẩu": Quý khách sẽ nhận mã qua e-mail.', 'id' => 'Di halaman masuk, ketuk "Lupa kata sandi": Anda akan menerima kode lewat e-mail.', 'ru' => 'На странице входа нажмите «Забыли пароль»: вы получите код по электронной почте.', 'de' => 'Tippen Sie auf der Anmeldeseite auf „Passwort vergessen“: Sie erhalten einen Code per E-Mail.', 'hi' => 'लॉगिन पेज पर "पासवर्ड भूल गए" दबाएँ: आपको ई-मेल पर एक कोड मिलेगा।',
     ],
     'ref' => [
       'fr' => 'Dans votre profil, touchez « Invite tes amis » : avec votre lien, vous gagnez 60 % de ce que vos amis perdent en jouant, à vie.',
       'en' => 'In your profile, tap "Invite friends": with your link, you earn 60% of what your friends lose while playing, for life.',
       'es' => 'En su perfil, toque «Invita a tus amigos»: con su enlace, gana el 60 % de lo que sus amigos pierden jugando, de por vida.',
       'pt' => 'No seu perfil, toque em «Convida os teus amigos»: com o seu link, ganha 60 % do que os seus amigos perdem a jogar, para sempre.',
+      'zh' => '在个人资料中点击“邀请好友”：通过您的链接，您可终身获得好友游戏亏损的 60%。', 'ar' => 'في ملفكم الشخصي، اضغطوا على «ادعُ أصدقاءك»: برابطكم تربحون 60% مما يخسره أصدقاؤكم في اللعب، مدى الحياة.', 'tr' => 'Profilinizde "Arkadaşlarını davet et"e dokunun: bağlantınızla arkadaşlarınızın oyunda kaybettiğinin %60\'ını ömür boyu kazanırsınız.', 'vi' => 'Trong hồ sơ, chạm vào "Mời bạn bè": với liên kết của mình, Quý khách nhận 60% số tiền bạn bè thua khi chơi, trọn đời.', 'id' => 'Di profil Anda, ketuk "Undang teman": dengan tautan Anda, Anda mendapat 60% dari kekalahan teman saat bermain, seumur hidup.', 'ru' => 'В профиле нажмите «Пригласи друзей»: по вашей ссылке вы получаете 60% от проигрышей ваших друзей, пожизненно.', 'de' => 'Tippen Sie in Ihrem Profil auf „Lade deine Freunde ein“: Mit Ihrem Link erhalten Sie lebenslang 60 % dessen, was Ihre Freunde beim Spielen verlieren.', 'hi' => 'अपनी प्रोफ़ाइल में "दोस्तों को बुलाएँ" दबाएँ: अपने लिंक से आपको आपके दोस्तों के खेल में हारे पैसों का 60% जीवनभर मिलता है।',
     ],
-    'thanks' => ['fr' => 'Avec plaisir, bon jeu !', 'en' => 'You\'re welcome, enjoy the game!', 'es' => '¡Con gusto, buen juego!', 'pt' => 'Com prazer, bom jogo!'],
-    'hello' => ['fr' => 'Bonjour, comment pouvons-nous vous aider ?', 'en' => 'Hello, how can we help you?', 'es' => 'Hola, ¿cómo podemos ayudarle?', 'pt' => 'Olá, como podemos ajudar?'],
+    'thanks' => ['fr' => 'Avec plaisir, bon jeu !', 'en' => 'You\'re welcome, enjoy the game!', 'es' => '¡Con gusto, buen juego!', 'pt' => 'Com prazer, bom jogo!', 'zh' => '不客气，祝您玩得开心！', 'ar' => 'بكل سرور، لعبًا ممتعًا!', 'tr' => 'Rica ederiz, iyi oyunlar!', 'vi' => 'Rất hân hạnh, chúc chơi vui!', 'id' => 'Sama-sama, selamat bermain!', 'ru' => 'Пожалуйста, приятной игры!', 'de' => 'Gern geschehen, viel Spaß beim Spielen!', 'hi' => 'आपका स्वागत है, खेल का आनंद लें!'],
+    'hello' => ['fr' => 'Bonjour, comment pouvons-nous vous aider ?', 'en' => 'Hello, how can we help you?', 'es' => 'Hola, ¿cómo podemos ayudarle?', 'pt' => 'Olá, como podemos ajudar?', 'zh' => '您好，请问有什么可以帮您？', 'ar' => 'مرحبًا، كيف يمكننا مساعدتكم؟', 'tr' => 'Merhaba, size nasıl yardımcı olabiliriz?', 'vi' => 'Xin chào, chúng tôi có thể giúp gì cho Quý khách?', 'id' => 'Halo, ada yang bisa kami bantu?', 'ru' => 'Здравствуйте, чем можем помочь?', 'de' => 'Hallo, wie können wir Ihnen helfen?', 'hi' => 'नमस्ते, हम आपकी कैसे मदद कर सकते हैं?'],
   ];
 }
 
 /** Langue du message lui-même (le joueur peut écrire en anglais sur un téléphone réglé en français). */
 function live_smart_lang(string $text, string $siteLang): string {
   $t = ' ' . mb_strtolower($text) . ' ';
+  // 12 langues : écritures non latines reconnues d'abord, puis la langue du téléphone si le message ne ressemble pas à fr / en / es / pt.
+  if (preg_match('/\p{Han}/u', $text)) return 'zh';
+  if (preg_match('/\p{Arabic}/u', $text)) return 'ar';
+  if (preg_match('/\p{Cyrillic}/u', $text)) return 'ru';
+  if (preg_match('/\p{Devanagari}/u', $text)) return 'hi';
+  $extra = ['tr' => ['merhaba', 'para ', 'yatır', 'çek', 'neden', 'teşekkür', 'güven', ' bir ', ' ve ', 'nasıl'],
+    'vi' => ['xin chào', 'tiền', ' nạp', ' rút', 'cảm ơn', 'tại sao', 'không', ' tôi', 'được'],
+    'id' => ['halo', ' saya', ' tidak', ' bisa', 'terima kasih', 'kenapa', 'penarikan', ' uang', ' sudah', ' belum'],
+    'de' => ['hallo', ' ich ', ' nicht', ' mein', 'einzahl', 'auszahl', 'danke', 'warum', ' geld', ' ist ']];
+  foreach ($extra as $l => $list) { $c = 0; foreach ($list as $k) if (str_contains($t, $k)) $c++; if ($c >= 2) return $l; }
   $score = ['fr' => 0, 'en' => 0, 'es' => 0, 'pt' => 0];
   $w = [
     'fr' => ['bonjour', 'salut', 'je ', ' mon ', ' ma ', ' mes ', ' est ', ' pas ', 'dépôt', 'retrait', 'merci', ' vous ', ' pourquoi', ' comment', ' fiable', ' ça ', ' suis ', ' j\'', 'argent'],
@@ -1569,8 +1592,8 @@ function live_smart_lang(string $text, string $siteLang): string {
   foreach ($w as $l => $list) foreach ($list as $k) if (str_contains($t, $k)) $score[$l]++;
   arsort($score);
   $best = (string) array_key_first($score);
-  if ($score[$best] >= 1) return $best;
-  return in_array($siteLang, ['fr', 'en', 'es', 'pt'], true) ? $siteLang : 'en';
+  if ($score[$best] >= 1 && (in_array($siteLang, ['fr', 'en', 'es', 'pt'], true) || $score[$best] >= 2)) return $best;
+  return in_array($siteLang, ['fr', 'en', 'es', 'pt', 'zh', 'ar', 'tr', 'vi', 'id', 'ru', 'de', 'hi'], true) ? $siteLang : 'en';
 }
 
 /**
@@ -1580,10 +1603,10 @@ function live_smart_lang(string $text, string $siteLang): string {
 function live_smart_topic(string $text, array $ctx, string $lastTopic = ''): string {
   $t = mb_strtolower($text);
   $has = static fn(string $re): bool => (bool) preg_match('/' . $re . '/iu', $t);
-  $wd = $has('retra|retir|withdr|cash ?out|payout|saque|sacar|levantamento|levantar');
-  $dep = $has('d[ée]p[oô]t|d[ée]pos|recharg|deposit|top ?up|fund|recarg|dep[oó]sit');
+  $wd = $has('retra|retir|withdr|cash ?out|payout|saque|sacar|levantamento|levantar|提现|提款|سحب|çek|rút tiền|rut tien|penarikan|tarik|вывод|вывес|auszahl|निकासी');
+  $dep = $has('d[ée]p[oô]t|d[ée]pos|recharg|deposit|top ?up|fund|recarg|dep[oó]sit|充值|存款|إيداع|ايداع|yatır|nạp|nap tien|isi saldo|пополн|einzahl|जमा|रिचार्ज');
   $late = $has('retard|toujours pas|pas encore|pas re[çc]u|attend|depuis|long|still|waiting|not (yet )?receiv|haven.?t receiv|delay|todav[ií]a|a[uú]n no|no (he |me )?lleg|esperando|ainda n[aã]o|n[aã]o (recebi|chegou)|demora');
-  $fail = $has('refus|passe pas|marche pas|fonctionne pas|[ée]chec|[ée]chou|erreur|impossible|bloqu|n.?arrive pas|peux pas|can.?t|cannot|unable|fail|not work|declin|error|reject|no funciona|rechaz|no puedo|no pasa|n[aã]o funciona|n[aã]o consigo|n[aã]o passa|falh|recus');
+  $fail = $has('refus|passe pas|marche pas|fonctionne pas|[ée]chec|[ée]chou|erreur|impossible|bloqu|n.?arrive pas|peux pas|can.?t|cannot|unable|fail|not work|declin|error|reject|no funciona|rechaz|no puedo|no pasa|n[aã]o funciona|n[aã]o consigo|n[aã]o passa|falh|recus|失败|不能|无法|不行|فشل|لا يعمل|لا أستطيع|olmuyor|yapamıyorum|başarısız|hata|không được|lỗi|thất bại|gagal|tidak bisa|tidak berhasil|не могу|не проходит|ошибк|не работает|geht nicht|funktioniert nicht|fehler|klappt nicht|नहीं हो|नहीं हुआ|असफल');
   $paid = $has('pay[ée]|d[ée]bit|pr[ée]lev|pas cr[ée]dit|pas (re[çc]u|ajout)|solde|paid|deducted|debited|not credited|charged|balance|pagu[ée]|descont|cobr|no (se )?acredit|saldo|paguei|descontado|n[aã]o (caiu|creditou)');
   if ($wd) {
     if (!empty($ctx['wdOpen'])) return $late ? 'wd_late' : 'wd';
@@ -1599,15 +1622,15 @@ function live_smart_topic(string $text, array $ctx, string $lastTopic = ''): str
     }
     return '';
   }
-  if ($has('bonus|b[oô]nus|cadeau|gift|regalo|presente|free money|argent gratuit')) return !empty($ctx['dep']) || !$has('retir|withdr|saque') ? 'bonus' : 'wd_nodep';
-  if ($has('fiable|arnaque|escro|s[ée]rieu|l[ée]gitim|vrai site|confiance|voleur|scam|legit|trust|fake|fraud|real site|confiable|estafa|fraude|seguro|leg[ií]tim|golpe|confi[aá]vel|ladr')) return 'trust';
-  if ($has('o[uù] (est|[eê]tes)|bas[ée]|situ[ée]|quel pays|localis|where are you|based|located|which country|d[oó]nde (est[aá]n|se encuentran|queda)|ubicad|onde (fica|est[aã]o)|que pa[ií]s')) return 'where';
+  if ($has('bonus|b[oô]nus|cadeau|gift|regalo|presente|free money|argent gratuit|奖金|红包|مكافأة|hediye|tiền thưởng|hadiah|бонус|बोनस')) return !empty($ctx['dep']) || !$has('retir|withdr|saque') ? 'bonus' : 'wd_nodep';
+  if ($has('fiable|arnaque|escro|s[ée]rieu|l[ée]gitim|vrai site|confiance|voleur|scam|legit|trust|fake|fraud|real site|confiable|estafa|fraude|seguro|leg[ií]tim|golpe|confi[aá]vel|ladr|可靠|骗|موثوق|نصب|احتيال|güvenilir|dolandır|uy tín|lừa đảo|terpercaya|penipuan|надёжн|надежн|мошен|развод|seriös|betrug|vertrauen|भरोसेमंद|धोखा|फ्रॉड')) return 'trust';
+  if ($has('o[uù] (est|[eê]tes)|bas[ée]|situ[ée]|quel pays|localis|where are you|based|located|which country|d[oó]nde (est[aá]n|se encuentran|queda)|ubicad|onde (fica|est[aã]o)|que pa[ií]s|你们在哪|在哪里|أين|nerede|ở đâu|di mana|где вы|wo sind sie|wo befind|कहाँ')) return 'where';
   if ($has('parrain|invit|referr|refer a|affili|referid|invitar|indica[çc]|indicar|convidar')) return 'ref';
   if ($has('mot de passe|password|passwd|contrase[ñn]a|senha|palavra-passe|forgot|oubli')) return 'pwd';
   if ($has('comment (on )?jou|comment [çc]a marche|comment fonctionne|how (to|do i) play|how does (it|this) work|c[oó]mo (se )?jueg|c[oó]mo funciona|como jogar|como funciona')) return 'howto';
   $short = mb_strlen(trim($t)) <= 40;
-  if ($short && $has('^\W*(merci|thanks?|thank you|thx|gracias|obrigad)')) return 'thanks';
-  if (mb_strlen(trim($t)) <= 25 && $has('^\W*(bonjour|bonsoir|salut|hello|hi|hey|hola|buenas|buenos d[ií]as|ol[aá]|oi|bom dia|boa tarde)\W*(\w+)?\W*$')) return 'hello';
+  if ($short && $has('^\W*(merci|thanks?|thank you|thx|gracias|obrigad|谢谢|شكرا|teşekkür|sağol|cảm ơn|terima kasih|спасибо|danke|धन्यवाद|शुक्रिया)')) return 'thanks';
+  if (mb_strlen(trim($t)) <= 25 && $has('^\W*(bonjour|bonsoir|salut|hello|hi|hey|hola|buenas|buenos d[ií]as|ol[aá]|oi|bom dia|boa tarde|你好|您好|مرحبا|السلام عليكم|merhaba|selam|xin chào|chào|halo|hai|здравствуйте|привет|hallo|guten tag|नमस्ते)\W*(\w+)?\W*$')) return 'hello';
   return '';
 }
 

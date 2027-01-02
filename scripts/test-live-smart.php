@@ -33,15 +33,27 @@ $cases = [
   ['hello', $new, 'hello', 'en'],
   ['je veux savoir combien de temps dure un match de foot virtuel', $new, '', ''],
   ['Comment faire un dépôt ?', $new, '', ''],
+  ['你好，我充值失败了', $new, 'dep_fail', 'zh'],
+  ['Здравствуйте, не могу пополнить счёт', $new, 'dep_fail', 'ru'],
+  ['Merhaba, para yatıramıyorum, olmuyor', $new, 'dep_fail', 'tr'],
+  ['Hallo, die Einzahlung funktioniert nicht', $new, 'dep_fail', 'de'],
+  ['Halo, saya tidak bisa deposit', $new, 'dep_fail', 'id'],
+  ['Xin chào, tôi nạp tiền không được', $new, 'dep_fail', 'vi'],
+  ['هل هذا الموقع موثوق؟', $new, 'trust', 'ar'],
+  ['क्या यह भरोसेमंद है?', $new, 'trust', 'hi'],
 ];
 foreach ($cases as [$txt, $ctx, $want, $lang]) {
   $got = live_smart_topic($txt, $ctx + $new);
   chk("« $txt »", $got === $want, "→ $got au lieu de $want");
   if ($lang !== '') { $l = live_smart_lang($txt, 'fr'); chk("langue « $txt »", $l === $lang, "→ $l"); }
 }
+chk('chinois', live_smart_lang('你好，我不能充值', 'fr') === 'zh');
+chk('russe', live_smart_lang('Здравствуйте, не могу пополнить', 'fr') === 'ru');
+chk('turc', live_smart_lang('merhaba para yatıramıyorum neden', 'fr') === 'tr');
+chk('téléphone allemand, message court', live_smart_lang('ok', 'de') === 'de');
 chk('2e échec de dépôt → crypto', live_smart_topic('ça refuse encore le dépôt', $new, 'dep_fail') === 'dep_fail2');
 $all = live_smart_texts();
-foreach ($all as $k => $v) foreach (['fr', 'en', 'es', 'pt'] as $l) {
+foreach ($all as $k => $v) foreach (['fr', 'en', 'es', 'pt', 'zh', 'ar', 'tr', 'vi', 'id', 'ru', 'de', 'hi'] as $l) {
   chk("texte $k/$l", isset($v[$l]) && $v[$l] !== '');
   chk("pas « vérification » $k/$l", !preg_match('/v[ée]rif|verif/i', (string) ($v[$l] ?? '')) || $k === 'x');
 }
