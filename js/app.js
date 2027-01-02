@@ -5640,13 +5640,43 @@
     return 3; // 2026-12-26 (propriétaire) : retour à 3 $ ; 2026-12-16 : 2 $ ; 2026-11-28 : GeniusPay 3 $ (serveur OROLADO_DEP_MIN) ; sans GeniusPay (Maketou) : 3 $ comme avant
   }
   // Case Wave + ligne « carte bancaire » (ancien menu de dépôt direct) : montrées seulement quand GeniusPay est actif.
+  // Pays du joueur pour la ligne Wave : indicatif du compte, sinon pays de la connexion, sinon fuseau horaire du téléphone.
+  var waveGeoAsked = false;
+  function waveCountryOk() {
+    var ok = { CI: 1, SN: 1, BF: 1 }, cc = '';
+    try {
+      var u = user(), dial = String((u && (u.countryCode || u.country)) || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+      var DIAL = { '225': 'CI', '221': 'SN', '226': 'BF' };
+      if (/^[A-Z]{2}$/.test(dial)) cc = dial; else if (dial) cc = DIAL[dial.slice(0, 3)] || 'XX';
+    } catch (e) { /* ignore */ }
+    if (!cc) { try { var g = JSON.parse(localStorage.getItem('oro_geo') || 'null'); if (g && g.cc) cc = String(g.cc).toUpperCase(); } catch (e2) { /* ignore */ } }
+    if (!cc && !waveGeoAsked) {
+      waveGeoAsked = true;
+      try { fetch('geo.php', { credentials: 'omit', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        var c = String((j && j.cc) || '').toUpperCase();
+        if (c) { try { localStorage.setItem('oro_geo', JSON.stringify({ cc: c, t: Date.now() })); } catch (eS) { /* ignore */ } applyGpUi(); }
+      }).catch(function () { /* ignore */ }); } catch (eF) { /* ignore */ }
+    }
+    if (!cc) {
+      try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (/Abidjan|Dakar|Ouagadougou/.test(tz)) return true;
+        if (tz && !/^Africa\//.test(tz)) return false;
+      } catch (e3) { /* ignore */ }
+      return true; // pays inconnu en Afrique : on montre la ligne Wave (comme avant)
+    }
+    return !!ok[cc];
+  }
   function applyGpUi() {
     var m = $('depositModal');
     if (m) m.classList.toggle('gp-on', gpOn);
     ['payMomoBox', 'btnMomoDeposit', 'btnCardOnly'].forEach(function (id) {
       var el = $(id);
       if (!el) return;
-      if (gpOn) { el.removeAttribute('hidden'); el.style.display = ''; } else { el.setAttribute('hidden', ''); el.style.display = 'none'; }
+      // 2027-01-02 (propriétaire) : la ligne Wave (+225 / +221 / +226) seulement pour la Côte d'Ivoire, le Sénégal et le Burkina ;
+      // ailleurs (Vietnam, Émirats…) : logos, « Payer maintenant », carte et crypto, sans la ligne Wave. Inscrit ou non.
+      var show = gpOn && (id !== 'payMomoBox' || waveCountryOk());
+      if (show) { el.removeAttribute('hidden'); el.style.display = ''; } else { el.setAttribute('hidden', ''); el.style.display = 'none'; }
     });
     var min = minCardDeposit(), inp = $('depositAmt');
     if (inp) {
