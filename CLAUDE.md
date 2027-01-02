@@ -173,3 +173,8 @@
 - DÉPÔT CRYPTO MINIMUM 5 $ (propriétaire, 2026-12-15, gardé le soir : « crypto change pas ») : un envoi plus petit est GARDÉ puis crédité quand le total du joueur atteint 5 $ (`coffre_small_*`, `coffre_small_min()` = 5 fixe). Cadre « Dépôt minimum 5 $ » (`paintOxaMin`). Mobile Money : 3 $ (2026-12-26), boutons $5 $10 $20 $50 $100 $200 $500 (comme avant). Contrôle : `php scripts/test-coffre-small.php`.
 - COFFRE (propriétaire, 2026-12-15) : grand cadre en tête « 💰 Mon argent crypto » — « Pas encore chez moi » / « Déjà sur mon Trust Wallet »,
   tout en dollars (`usd` de chaque carte, coffre_lib.php). Cartes à zéro cachées.
+- RÉPONSES AUTOMATIQUES DU SUPPORT (propriétaire, 2027-01-02, choix A) : `live_smart_reply` (live_lib.php) répond tout seul par SUJET
+  (dépôt refusé → autre moyen puis crypto ; dépôt en cours ; fiable ; où êtes-vous ; retrait en cours / en retard / ×2 / jamais déposé ;
+  bonus « par surprise » ; parrainage 60 % ; mot de passe ; merci ; bonjour), selon les mots ET la situation du joueur, dans sa langue
+  (fr / en / es / pt, sinon anglais). Courts, positifs, jamais « vérification ». Sujet pas sûr → message d'accueil habituel, l'admin répond.
+  Un humain a répondu → plus rien. Contrôle : `php scripts/test-live-smart.php` (« 0 échec(s) »).
