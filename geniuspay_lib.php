@@ -39,7 +39,10 @@ function gp_on_for(?array $me): bool {
   if (!gp_configured() || !$me) return false;
   if (gp_env('GENIUSPAY_OFF') === '1') return false;
   // 2026-12-24 (propriétaire : « GeniusPay, on le supprime complètement ») : dès que SasPay est branché, plus aucun nouveau dépôt GeniusPay.
-  if (function_exists('sp_configured') && sp_configured() && !sp_sandbox()) return false;
+  // 2027-01-02 (propriétaire : « faut faire revenir GeniusPay ») : GeniusPay de nouveau choisi → actif même si SasPay est branché.
+  $via = function_exists('orolado_momo_via') ? orolado_momo_via() : 'saspay';
+  if ($via === 'maketou') return false;
+  if ($via !== 'geniuspay' && function_exists('sp_configured') && sp_configured() && !sp_sandbox()) return false;
   return !gp_sandbox() || orolado_is_admin_user($me);
 }
 

@@ -4846,8 +4846,15 @@ const OROLADO_DEP_CREDIT_FLOOR = 1.0;
  * pas seulement cachés à l'écran. Pour en rallumer un un jour : .env OROLADO_PAY_MAKETOU=1
  * ou OROLADO_PAY_USDT_DIRECT=1. (Actifs : Flutterwave et OxaPay, qui ne passent pas par ici.)
  */
-/** 2027-01-02 (propriétaire) : le Mobile Money passe par Maketou (comme avant SasPay) ; OROLADO_MOMO_VIA=saspay dans .env pour revenir à SasPay. */
-function orolado_momo_via_maketou(): bool { return strtolower(supabase_env('OROLADO_MOMO_VIA')) !== 'saspay'; }
+/**
+ * 2027-01-02 (propriétaire : « faut faire revenir GeniusPay », après Maketou le même jour) : qui fait le Mobile Money.
+ * 'geniuspay' (par défaut) / 'maketou' / 'saspay' — OROLADO_MOMO_VIA dans .env pour changer. GeniusPay indisponible → Maketou en secours.
+ */
+function orolado_momo_via(): string {
+  $v = strtolower(trim(supabase_env('OROLADO_MOMO_VIA')));
+  return in_array($v, ['geniuspay', 'maketou', 'saspay'], true) ? $v : 'geniuspay';
+}
+function orolado_momo_via_maketou(): bool { return orolado_momo_via() === 'maketou'; }
 
 function orolado_pay_enabled(string $method): bool {
   // 2026-11-16 (propriétaire : « les frais Flutterwave ont trop augmenté, on fait revenir Maketou ») : Maketou est actif par

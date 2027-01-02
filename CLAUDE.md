@@ -38,9 +38,9 @@
 
 - FLUTTERWAVE RETIRÉ (propriétaire, 2026-11-28 : « je suis bloqué là-bas, supprime-le complètement ») : ne JAMAIS le rebrancher.
   `orolado_flw_configured()` renvoie toujours false, api/flutterwave-* supprimés. Dépôts : Mobile Money minimum 3 $ (propriétaire, 2026-12-26, retour « comme avant », `OROLADO_DEP_MIN` ; 2 $ du 16/12 au 26/12 ; historique : 1 $ jusqu'au 28/11/2026, puis 3 $, 5 $ quelques heures le 15/12),
-  MAKETOU REMIS (propriétaire, 2027-01-02 : « remets Maketou comme avant », SasPay trop lent à payer ; il avait été coupé le 2026-12-24) :
-  le Mobile Money passe de nouveau par Maketou, page de dépôt d'avant (un bouton, pas de ligne Wave ni de carte : api geniuspayOn → off,
-  `orolado_momo_via_maketou`). Retour à SasPay : OROLADO_MOMO_VIA=saspay dans .env. Anciens dépôts SasPay / GeniusPay toujours vérifiés. Crypto inchangée.
+  MOBILE MONEY = GENIUSPAY (propriétaire, 2027-01-02 au soir : « faut faire revenir GeniusPay, on a géré plus de 1 700 000 avec ») :
+  `orolado_momo_via()` = 'geniuspay' par défaut (page GeniusPay : ligne Wave, Mobile Money, carte) ; GeniusPay indisponible → Maketou en secours
+  (Maketou remis plus tôt le même jour). OROLADO_MOMO_VIA=maketou / saspay dans .env pour changer. Anciens dépôts SasPay toujours vérifiés. Crypto inchangée.
 
 - SASPAY REMPLACE GENIUSPAY (propriétaire, 2026-12-24 : « GeniusPay ce sont des voleurs, on le supprime complètement ») :
   `saspay_lib.php`. La PAGE DE DÉPÔT NE CHANGE PAS (mêmes boutons : geniuspayOn / geniuspayStart dans api.php passent par SasPay).
