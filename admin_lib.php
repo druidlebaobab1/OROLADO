@@ -1693,6 +1693,17 @@ function admin_enrich_wd(array $w, array $pmap): array {
   if ($wNet !== '' && isset($netNames[$wNet]) && !str_contains((string) $w['operator'], 'réseau')) {
     $w['operator'] = preg_replace('/ (TRC-20|BEP20|TRC20|ERC20)$/', '', (string) $w['operator']) . ', réseau ' . $netNames[$wNet];
   }
+  // 2027-01-02 (propriétaire : « il voit MTN, il pense Côte d'Ivoire, alors que c'est MTN Bénin ») : le PAYS du numéro de retrait
+  // écrit à côté du moyen (« MTN Bénin », « Wave Côte d'Ivoire »). Crypto : inchangé (le réseau suffit).
+  $wCc = trim((string) ($w['countryCode'] ?? ''));
+  if ($wCc !== '' && !str_contains((string) $w['operator'], 'réseau') && (string) $w['operator'] !== '') {
+    [$wIso] = admin_match_dial($wCc);
+    $wIso = strtoupper((string) $wIso);
+    if (preg_match('/^[A-Z]{2}$/', $wIso) && $wIso !== '??') {
+      $wName = admin_iso_name_fr($wIso);
+      if ($wName !== '' && !str_contains((string) $w['operator'], $wName)) $w['operator'] = trim((string) $w['operator']) . ' ' . $wName;
+    }
+  }
   $w['email'] = admin_fill((string) ($w['email'] ?? ''), (string) ($u['email'] ?? ''), (string) ($ct['email'] ?? ''));
   $w['name'] = admin_fill((string) ($w['name'] ?? ''), (string) ($u['name'] ?? ''), (string) ($ct['name'] ?? ''));
   $w['publicId'] = admin_fill((string) ($u['publicId'] ?? ''), (string) ($w['publicId'] ?? ''));
