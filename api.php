@@ -2990,6 +2990,8 @@ if ($action === 'oxapayRecheck') {
 }
 
 if ($action === 'geniuspayOn') {
+  // 2027-01-02 (propriétaire) : Mobile Money par Maketou comme avant → page de dépôt d'avant (pas de ligne Wave, un seul bouton).
+  if (function_exists('orolado_momo_via_maketou') && orolado_momo_via_maketou()) { echo json_encode(['ok' => true, 'on' => false, 'via' => 'maketou']); exit; }
   $gpMe = orolado_session_user(load_db(orolado_data_file()), $token);
   // 2026-12-24 : SasPay d'abord (mêmes boutons, même page de dépôt).
   // Clé de test SasPay : seul l'admin passe par SasPay (les joueurs gardent GeniusPay pendant le test).

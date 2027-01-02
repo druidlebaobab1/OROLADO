@@ -4846,6 +4846,9 @@ const OROLADO_DEP_CREDIT_FLOOR = 1.0;
  * pas seulement cachés à l'écran. Pour en rallumer un un jour : .env OROLADO_PAY_MAKETOU=1
  * ou OROLADO_PAY_USDT_DIRECT=1. (Actifs : Flutterwave et OxaPay, qui ne passent pas par ici.)
  */
+/** 2027-01-02 (propriétaire) : le Mobile Money passe par Maketou (comme avant SasPay) ; OROLADO_MOMO_VIA=saspay dans .env pour revenir à SasPay. */
+function orolado_momo_via_maketou(): bool { return strtolower(supabase_env('OROLADO_MOMO_VIA')) !== 'saspay'; }
+
 function orolado_pay_enabled(string $method): bool {
   // 2026-11-16 (propriétaire : « les frais Flutterwave ont trop augmenté, on fait revenir Maketou ») : Maketou est actif par
   // défaut (OROLADO_PAY_MAKETOU=0 dans .env pour le couper). Sans clé MAKETOU_API_KEY, la création du panier échoue
@@ -4855,9 +4858,7 @@ function orolado_pay_enabled(string $method): bool {
 }
 
 function orolado_initiate_deposit(array $req): array {
-  // 2026-12-24 (propriétaire) : Maketou SUPPRIMÉ pour les nouveaux dépôts (paie en 4 jours). Ne jamais le rebrancher.
-  // Les dépôts Maketou déjà payés restent crédités par le webhook / la vérification (rien n'est perdu).
-  return ['ok' => false, 'server' => true, 'code' => 'disabled', 'reason' => 'Moyen de paiement indisponible'];
+  // 2027-01-02 (propriétaire : « remets Maketou comme avant ») : Maketou de nouveau actif pour le Mobile Money (SasPay trop lent à payer).
   if (!orolado_pay_enabled('maketou')) return ['ok' => false, 'server' => true, 'code' => 'disabled', 'reason' => 'Moyen de paiement indisponible'];
   $file = orolado_data_file();
   $db = load_db($file);
